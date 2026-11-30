@@ -62,6 +62,14 @@ class Eichung(unittest.TestCase):
         self.assertEqual(lp.pruefe_klischee("ci/x/arbeit/routen/a/logo/logo-zeichen.svg", "", besch), [])
         self.assertTrue(lp.pruefe_klischee("ci/x/arbeit/routen/c/logo/logo-zeichen.svg", "", besch))
 
+    def test_blatt_als_papier_ist_kein_klischee(self):
+        # Kritik Runde 4: „blatt“ erzwang sinnlose Zeilen „Klischee: Blatt – Wendung: Papier“
+        besch = ("## Route A\n- Idee: Treppe mit Wange.\n- Szenen: Aufmaßblatt mit Zeichen, Blatt gefüllt, `aufmass-blatt.svg`\n"
+                 "- Zeichen: Stempel auf dem Blatt Papier des Lieferscheins\n")
+        self.assertEqual(lp.pruefe_klischee("ci/x/arbeit/routen/a/logo/logo-zeichen.svg", "", besch), [])
+        besch2 = "## Route A\n- Zeichen: ein Blatt, das sich zur Treppe rollt\n"
+        self.assertTrue(lp.pruefe_klischee("ci/x/arbeit/routen/a/logo/logo-zeichen.svg", "", besch2))
+
     def test_klischee_braucht_begruendung(self):
         d = tempfile.mkdtemp()
         p = os.path.join(d, "zahnrad-zeichen.svg")

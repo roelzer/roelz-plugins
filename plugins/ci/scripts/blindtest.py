@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
 """Blindtest des CI-Bauers (Kritik Runde 3: Route C las sich bei 32 px als Haus mit Dach, das Prüfskript meldete nichts,
-weil auf seine Heuristik hin gebaut wurde). Ein Fremder ohne Kontext (Agent ci-blindtest) sagt, was er sieht; dieses
-Skript bereitet die neutralen Bilder vor und vergleicht seine Antworten mit Sperrliste und Verwechslungsfallen.
+weil auf seine Heuristik hin gebaut wurde; Kritik Runde 4: Pfeil/Play, Stufenfunktion, „Иolzmann“ und ein kleines Zeichen,
+in dem niemand das Maß sah). Ein Fremder ohne Kontext (Agent ci-blindtest) sagt, was er sieht; dieses Skript bereitet die
+neutralen Bilder vor und vergleicht seine Antworten mit Sperrliste, Verwechslungsfallen und der beabsichtigten Idee.
+Der Blindtest läuft VOR Farbe, Mockups und Seite; einbetten.py bricht ohne gültiges Ergebnis ab.
 
-  python3 blindtest.py vorbereiten <arbeit/routen> <arbeit/blindtest> [--auch-quer]
-      Je Route jedes logo/logo-zeichen*.svg (mit --auch-quer auch logo-quer.svg) → bilder/zeichen-<n>-32.png und
-      -64.png auf Weiß, Reihenfolge gemischt, Namen neutral. Zuordnung (nur für den Skill) in zuordnung.md und .json.
+  python3 blindtest.py vorbereiten <arbeit/routen> <arbeit/blindtest> [--ohne-wort] [--seed n]
+      Je Route jedes logo/logo-zeichen*.svg → bilder/zeichen-<n>-32.png und -64.png, jedes logo-quer*.svg und
+      logo-wort*.svg → bilder/wort-<n>-24.png und -48.png (Höhe; „Was steht da?“), auf Weiß, gemischt, Namen neutral.
+      Zuordnung (nur für den Skill) in zuordnung.md und .json, mit `soll` (route.json: Stichworte der beabsichtigten
+      Idee, z. B. ["Treppe", "Stufe"]) und `name` (route.json: wortzeichen, sonst firma).
   python3 blindtest.py auswerten <arbeit/blindtest/antworten-<n>.md> [--klischees wissen/klischees.md]
-      Liest die Antworten des Agenten, sucht Wörter aus Sperrliste und Verwechslungsfallen, schreibt ergebnis.json.
-      Jeder Treffer ist P0 – kein Skriptergebnis (logo_pruefen.py) und keine „Wendung“ in routen.md hebt ihn auf.
+      Liest die Antworten, schreibt ergebnis.json. Treffer:
+      - P0: Wort aus Sperrliste oder einer P0-Zeile der Tabelle „Blindtest-Wörter“ (Haus, Warndreieck, Pfeil/Play,
+        Diagramm/Stufenfunktion, Menü …); Wortmarke liest sich anders als der Name („Иolzmann“ statt „Holzmann“).
+      - P1: schwächere Falle (Hufeisen/Magnet, Ablage/Download, Glocke …); kein `soll`-Stichwort genannt
+        („Idee kommt nicht an“). P1 wird in routen.md mit „Blindtest P1: <Wort> – <Entscheidung>“ beantwortet.
+      Kein Skriptergebnis (logo_pruefen.py) und keine „Wendung“ in routen.md hebt einen P0 auf.
       Beginnt die Datei mit „Blindtest ausstehend“ (Unteragent ohne Agent-Werkzeug), wird nichts ausgewertet.
 
-Exit: 0 = keine Treffer, 1 = Treffer (P0) oder ausstehend, 2 = Aufruf falsch.
+Exit: 0 = kein P0 (P1 werden gemeldet), 1 = P0, ausstehend oder nichts gelesen, 2 = Aufruf falsch.
 """
 
 import argparse
@@ -25,61 +33,118 @@ import time
 
 PLUGIN = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
-# Gepflegte Fallen: Muster (Wortanfang, klein) → Regel in klischees.md (Suchwort für das wörtliche Zitat)
+# Rückfall, wenn klischees.md keine Tabelle „Blindtest-Wörter“ hat: Muster (Wortanfang, klein) → Regel, Schwere
 FALLEN = [
-    (r"haus|häus|dach|giebel|hütte|huette|scheune|zelt", "Haus mit Dach"),
-    (r"warndreieck|warnschild|warnzeichen|gefahr|achtung|vorfahrt|verkehrszeichen|verkehrsschild", "Warndreieck"),
-    (r"pyramide", "Pyramide"),
-    (r"sportmarke|adidas|drei streifen", "Sportmarken"),
-    (r"länderkennzeichen|laenderkennzeichen|nationalitätszeichen|autokennzeichen|kennzeichen", "Länderkennzeichen"),
-    (r"einfahrt|durchfahrt verboten|verbotsschild", "Verbot der Einfahrt"),
-    (r"sprechblase|chat|schreibt gerade", "Sprechblase"),
-    (r"minus|minuszeichen|gleichheitszeichen|ist-gleich", "Minus"),
-    (r"ordner|datei-?icon|dateisymbol|karteireiter|registerkarte", "Ordner"),
-    (r"avatar|profilbild|schachfigur|schneemann|männchen", "Figur-Avatar"),
-    (r"tetris|balkendiagramm|diagramm|wachstumskurve|aktienkurs", "Pixel-Klötzchen"),
-    (r"badge|plakette|preisschild", "Pill-Plakette"),
+    (r"haus|häus|dach|giebel|hütte|huette|scheune|zelt", "Haus mit Dach", "P0"),
+    (r"warndreieck|warnschild|warnzeichen|gefahr|achtung|vorfahrt|verkehrszeichen|verkehrsschild", "Warndreieck", "P0"),
+    (r"pyramide", "Pyramide", "P0"),
+    (r"sportmarke|adidas|drei streifen", "Sportmarken", "P0"),
+    (r"länderkennzeichen|laenderkennzeichen|nationalitätszeichen|autokennzeichen|kennzeichen", "Länderkennzeichen", "P0"),
+    (r"einfahrt|durchfahrt verboten|verbotsschild", "Verbot der Einfahrt", "P0"),
+    (r"sprechblase|chat|schreibt gerade", "Sprechblase", "P0"),
+    (r"minus|minuszeichen|gleichheitszeichen|ist-gleich", "Minus", "P0"),
+    (r"ordner|datei-?icon|dateisymbol|karteireiter|registerkarte", "Ordner", "P0"),
+    (r"avatar|profilbild|schachfigur|schneemann|männchen", "Figur-Avatar", "P0"),
+    (r"tetris|balkendiagramm|diagramm|stufenfunktion|treppenfunktion|signal|pegel|wachstumskurve|aktienkurs|statistik",
+     "Stufenfunktion", "P0"),
+    (r"pfeil|play|abspiel|vorspul|weiter-|weitersymbol|vorwärts|navigation", "Pfeil, Play", "P0"),
+    (r"menü|menu|hamburger", "Menü-Symbol", "P0"),
+    (r"badge|plakette|preisschild", "Pill-Plakette", "P0"),
+    (r"hufeisen|magnet", "Hufeisen", "P1"),
+    (r"download|herunterlad|upload|ablage|posteingang|inbox", "Ablage-/Download", "P1"),
+    (r"glocke", "Glocke", "P1"),
+]
+# Sperrliste als Wortstämme, immer dabei; dazu die Begriffe der Tabelle „Sperrliste Symbole“ aus klischees.md
+SPERRLISTE = [
     (r"glühbirne|gluehbirne|zahnrad|weltkugel|globus|swoosh|häkchen|haekchen|puzzle|handschlag|strichmännchen|"
-     r"pfeil nach oben|unendlich|hammer|schraubenschlüssel|hobel|säge|saege|baum|tanne", "Sperrliste"),
+     r"unendlich|hammer|schraubenschlüssel|hobel|säge|saege|baum|tanne", "Sperrliste", "P0"),
     (r"blatt|sonne|blitz|welle|tropfen|windrad|kreuz|herz|puls|schaltkreis|schutzschild|wolke|schloss|monitor|"
-     r"cursor|mauszeiger|kochmütze|ähre|wappen", "Sperrliste"),
+     r"cursor|mauszeiger|kochmütze|ähre|wappen", "Sperrliste", "P0"),
 ]
 
 
+def _tabelle(text, titel):
+    """Zeilen einer Markdown-Tabelle unter „## <titel>“ → Liste von Spalten (\\| bleibt als | im Inhalt)."""
+    if "## " + titel not in text:
+        return []
+    teil = text.split("## " + titel, 1)[1].split("\n## ", 1)[0]
+    out = []
+    for z in teil.splitlines():
+        z = z.strip()
+        if not z.startswith("|"):
+            continue
+        spalten = [s.strip().replace("\\|", "|") for s in re.split(r"(?<!\\)\|", z.strip("|"))]
+        if not spalten or set(spalten[0]) <= set("-: ") or spalten[0] in ("Branche", "Muster"):
+            continue
+        out.append(spalten)
+    return out
+
+
 def regeln(klischees_pfad):
-    """Sperrlisten-Begriffe aus der Tabelle und alle Regelzeilen für Zitate."""
+    """Muster (Sperrliste + Blindtest-Wörter) und alle Regelzeilen für Zitate."""
     text = open(klischees_pfad, encoding="utf-8").read() if klischees_pfad and os.path.exists(klischees_pfad) else ""
     zeilen = [z.strip() for z in text.splitlines() if z.strip().startswith(("|", "-"))]
-    begriffe = []
-    teil = text.split("## Sperrliste", 1)[-1].split("\n## ", 1)[0] if "## Sperrliste" in text else ""
-    for z in teil.splitlines():
-        spalten = [s.strip() for s in z.strip().strip("|").split("|")]
-        if len(spalten) < 3 or spalten[0] in ("Branche", "---") or set(spalten[1]) <= set("-"):
+    muster = []
+    for spalten in _tabelle(text, "Blindtest-Wörter"):
+        if len(spalten) >= 3 and spalten[2] in ("P0", "P1"):
+            muster.append((spalten[0], spalten[1], spalten[2]))
+    if not muster:
+        muster = list(FALLEN)
+    sperr = []
+    for spalten in _tabelle(text, "Sperrliste Symbole"):
+        if len(spalten) < 3:
             continue
         for b in re.split(r",| plus | und ", re.sub(r"\(.*?\)|`.*?`", "", spalten[1])):
             b = re.sub(r"\b(als Strichzeichnung|gekreuzt|mit Bewegungslinien|mit 12 Details)\b", "", b).strip().lower()
             b = b.split("/")[0].strip()
             if len(b) >= 4:
-                begriffe.append((re.escape(b.split()[0]), "Sperrliste"))
-    return begriffe, zeilen
+                sperr.append((re.escape(b.split()[0]), "Sperrliste", "P0"))
+    return muster + sperr + SPERRLISTE, zeilen   # feste Stämme dazu („puzzle“ trifft, „puzzleteil“ allein nicht)
 
 
 def zitat(zeilen, stichwort):
-    for z in zeilen:
-        if stichwort.lower() in z.lower():
+    # zuerst die Regelzeilen (Spiegelstriche), dann Tabellen – die Blindtest-Tabelle selbst ist kein Zitat
+    for z in [z for z in zeilen if z.startswith("-")] + [z for z in zeilen if z.startswith("|")]:
+        if stichwort.lower() in z.lower() and not re.search(r"\|\s*P[01]\s*\|\s*$", z):
             return z
     return ""
 
 
 def bloecke(text):
-    """## zeichen-<n> … bis zum nächsten ## → {zeichen: text}"""
+    """## zeichen-<n> / ## wort-<n> … bis zum nächsten ## → {kennung: text}"""
     out = {}
-    for m in re.finditer(r"^##\s*(zeichen-\d+)\s*$(.*?)(?=^##\s|\Z)", text, re.M | re.S):
+    for m in re.finditer(r"^##\s*((?:zeichen|wort)-\d+)\s*$(.*?)(?=^##\s|\Z)", text, re.M | re.S):
         out[m.group(1)] = m.group(2)
     # Auch Einzeilen-Form: „zeichen-1: Was ist das? … | Erinnert an: …“
-    for m in re.finditer(r"^\s*(zeichen-\d+)\s*:\s*(.+)$", text, re.M):
+    for m in re.finditer(r"^\s*((?:zeichen|wort)-\d+)\s*:\s*(.+)$", text, re.M):
         out.setdefault(m.group(1), m.group(2).replace("|", "\n"))
     return out
+
+
+def _klein(s):
+    return s.lower().replace("ß", "ss")
+
+
+def _norm_wort(s):
+    """Buchstaben jeder Schrift, klein, ohne Leerzeichen und Satzzeichen („Иolzmann“ bleibt Иolzmann)."""
+    return "".join(ch for ch in s.lower() if ch.isalpha())
+
+
+def _gelesen(block):
+    m = re.search(r"Was steht da\??\s*:?\s*(.+)", block)
+    if not m:
+        return None
+    s = m.group(1).strip()
+    q = re.search(r"[„\"»‚'“](.+?)[“\"«‘'”]", s)
+    return (q.group(1) if q else re.split(r"\s+[–—-]\s+|\s*\(|\s*\|", s)[0]).strip()
+
+
+def soll_liste(wert):
+    if not wert:
+        return []
+    if isinstance(wert, str):
+        wert = re.split(r"[,;]", wert)
+    return [w.strip() for w in wert if w and w.strip()]
 
 
 def auswerten(antworten_pfad, klischees_pfad):
@@ -90,71 +155,131 @@ def auswerten(antworten_pfad, klischees_pfad):
     zuordnung = {}
     zj = os.path.join(ordner, "zuordnung.json")
     if os.path.exists(zj):
-        zuordnung = {z["zeichen"]: z for z in json.load(open(zj, encoding="utf-8"))}
-    begriffe, zeilen = regeln(klischees_pfad)
-    muster = FALLEN + begriffe
+        zuordnung = {z.get("bild") or z["zeichen"]: z for z in json.load(open(zj, encoding="utf-8"))}
+    muster, zeilen = regeln(klischees_pfad)
     treffer = []
-    for zeichen, block in bloecke(text).items():
+    gelesen = bloecke(text)
+
+    def neu(kennung, wort, regel, schwere, z=None, text_=None):
+        z = zuordnung.get(kennung, {})
+        treffer.append({"zeichen": kennung, "route": z.get("route"), "datei": z.get("datei"), "wort": wort, "regel": regel,
+                        "zitat": text_ or zitat(zeilen, regel if regel != "Sperrliste" else wort) or regel, "schwere": schwere})
+
+    for kennung, block in gelesen.items():
+        z = zuordnung.get(kennung, {})
         # Nur die Antwortzeilen, nicht „Sicher:“/„Kontext“
-        inhalt = " ".join(re.findall(r"^(?:Was ist das|Erinnert an|Bei 64 px anders)\s*:\s*(.*)$", block, re.M)) or block
+        inhalt = " ".join(re.findall(r"^\s*(?:Was ist das|Was steht da|Erinnert an|Bei \d+ px anders|Auffällig)\??\s*:?\s*(.*)$",
+                                     block, re.M)) or block
         klein = inhalt.lower()
         gesehen = set()
-        for re_, regel in muster:
+        for re_, regel, schwere in muster:
             for m in re.finditer(r"(?<![a-zäöüß])(?:%s)" % re_, klein):
                 # Verneinung direkt davor („kein Haus“) zählt nicht
                 vor = klein[max(0, m.start() - 12):m.start()]
-                if re.search(r"\b(kein|keine|nicht|ohne)\s+$", vor):
+                if re.search(r"\b(kein|keine|keinen|nicht|ohne)\s+$", vor):
                     continue
                 wort = re.match(r"[\wäöüß-]+", klein[m.start():]).group(0)
-                if (wort, regel) in gesehen:
+                if wort in gesehen:   # ein Wort nur einmal (Falle vor Sperrliste)
                     continue
-                gesehen.add((wort, regel))
-                z = zuordnung.get(zeichen, {})
-                treffer.append({"zeichen": zeichen, "route": z.get("route"), "datei": z.get("datei"), "wort": wort,
-                                "regel": regel, "zitat": zitat(zeilen, regel if regel != "Sperrliste" else wort) or regel,
-                                "schwere": "P0"})
-    gelesen = sorted(bloecke(text))
+                gesehen.add(wort)
+                neu(kennung, wort, regel, schwere)
+        if kennung.startswith("wort-"):
+            name = z.get("name")
+            lesung = _gelesen(block)
+            if name and lesung is not None and _norm_wort(name) not in _norm_wort(lesung):
+                neu(kennung, lesung, "Wortmarke", "P0",
+                    text_="Wortmarke liest sich als „%s“ statt „%s“ – ein Buchstabe ist zum Zeichen geworden oder kippt in "
+                          "eine andere Schrift (Kritik Runde 4: „Иolzmann“)" % (lesung, name))
+            elif name and lesung is None:
+                neu(kennung, "?", "Wortmarke", "P1", text_="Antwort ohne „Was steht da:“ – Wortmarke nicht geprüft")
+        else:
+            soll = soll_liste(z.get("soll"))
+            if soll and not any(_klein(s) in _klein(inhalt) for s in soll):
+                neu(kennung, "/".join(soll), "Idee kommt nicht an", "P1",
+                    text_="Keins der Soll-Stichworte (%s) genannt – die beabsichtigte Idee kommt ohne Erklärung nicht an "
+                          "(Kritik Runde 4: im kleinen Zeichen von B sah niemand das Maß)" % ", ".join(soll))
     if not gelesen:
         # Nichts gelesen ist kein Bestehen (Fehler aus Runde 4: falsches Format → „keine Treffer“)
-        return {"ausstehend": False, "ok": False, "treffer": [], "zeichen": [], "fehler": "keine Antworten erkannt (Format: ## zeichen-<n> oder zeichen-<n>: …)"}
-    return {"ausstehend": False, "ok": not treffer, "treffer": treffer, "zeichen": gelesen}
+        return {"ausstehend": False, "ok": False, "treffer": [], "zeichen": [],
+                "fehler": "keine Antworten erkannt (Format: ## zeichen-<n> / ## wort-<n> oder zeichen-<n>: …)"}
+    fehlt = sorted(k for k in zuordnung if k not in gelesen)
+    p0 = [t for t in treffer if t["schwere"] == "P0"]
+    e = {"ausstehend": False, "ok": not p0 and not fehlt, "treffer": treffer, "zeichen": sorted(gelesen),
+         "p0": len(p0), "p1": len(treffer) - len(p0)}
+    if fehlt:
+        e["fehler"] = "keine Antwort zu %s" % ", ".join(fehlt)
+    return e
 
 
-def vorbereiten(routen, ziel, auch_quer=False, seed=None):
+def _rendern(roh, hoehe_px, quadrat=None):
+    """SVG → RGB-Bild: quadrat=px passt in ein Quadrat ein, sonst Höhe hoehe_px mit Rand."""
     from PIL import Image
     import cairosvg
-    logos = []
+    png = cairosvg.svg2png(bytestring=roh, output_height=hoehe_px * 4)
+    im = Image.open(io.BytesIO(png)).convert("RGBA")
+    if quadrat:
+        k = min(quadrat / im.width, quadrat / im.height)   # in ein Quadrat einpassen (breite Logos: Höhe kleiner)
+        im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+        grund = Image.new("RGBA", (quadrat, quadrat), "white")
+        grund.alpha_composite(im, ((quadrat - im.width) // 2, (quadrat - im.height) // 2))
+        return grund.convert("RGB")
+    k = hoehe_px / im.height
+    im = im.resize((max(1, round(im.width * k)), hoehe_px), Image.LANCZOS)
+    rand = max(4, hoehe_px // 2)
+    grund = Image.new("RGBA", (im.width + 2 * rand, hoehe_px + 2 * rand), "white")
+    grund.alpha_composite(im, (rand, rand))
+    return grund.convert("RGB")
+
+
+def vorbereiten(routen, ziel, mit_wort=True, seed=None, auch_quer=False):
+    zeichen, worte = [], []
     for r in sorted(os.listdir(routen)):
         lo = os.path.join(routen, r, "logo")
         if not os.path.isdir(lo):
             continue
+        rj = {}
+        try:
+            rj = json.load(open(os.path.join(routen, r, "route.json"), encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+        info = {"route": r, "soll": soll_liste(rj.get("soll")), "name": rj.get("wortzeichen") or rj.get("firma")}
         for n in sorted(os.listdir(lo)):
-            if n.endswith(".svg") and (n.startswith("logo-zeichen") or (auch_quer and n.startswith("logo-quer"))):
-                logos.append((r, os.path.join(lo, n)))
+            if not n.endswith(".svg"):
+                continue
+            if n.startswith("logo-zeichen"):
+                zeichen.append((info, os.path.join(lo, n)))
+            elif mit_wort and (n.startswith("logo-quer") or n.startswith("logo-wort")):
+                worte.append((info, os.path.join(lo, n)))
     rnd = random.Random(seed)
-    rnd.shuffle(logos)
+    rnd.shuffle(zeichen)
+    rnd.shuffle(worte)
     bilder = os.path.join(ziel, "bilder")
     os.makedirs(bilder, exist_ok=True)
     for alt in os.listdir(bilder):
-        if alt.startswith("zeichen-"):
+        if alt.startswith(("zeichen-", "wort-")):
             os.remove(os.path.join(bilder, alt))
     zuordnung = []
-    for i, (r, svg) in enumerate(logos, 1):
+    for i, (info, svg) in enumerate(zeichen, 1):
         roh = open(svg, "rb").read()
         for px in (32, 64):
-            png = cairosvg.svg2png(bytestring=roh, output_height=px * 4)
-            im = Image.open(io.BytesIO(png)).convert("RGBA")
-            k = min(px / im.width, px / im.height)   # in ein Quadrat px × px einpassen (breite Logos: Höhe kleiner)
-            im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
-            grund = Image.new("RGBA", (px, px), "white")
-            grund.alpha_composite(im, ((px - im.width) // 2, (px - im.height) // 2))
-            grund.convert("RGB").save(os.path.join(bilder, "zeichen-%d-%d.png" % (i, px)))
-        zuordnung.append({"zeichen": "zeichen-%d" % i, "route": r, "datei": os.path.relpath(svg, ziel)})
+            _rendern(roh, px, quadrat=px).save(os.path.join(bilder, "zeichen-%d-%d.png" % (i, px)))
+        zuordnung.append({"zeichen": "zeichen-%d" % i, "art": "zeichen", "route": info["route"],
+                          "datei": os.path.relpath(svg, ziel), "soll": info["soll"]})
+    for i, (info, svg) in enumerate(worte, 1):
+        roh = open(svg, "rb").read()
+        for px in (24, 48):
+            _rendern(roh, px).save(os.path.join(bilder, "wort-%d-%d.png" % (i, px)))
+        zuordnung.append({"zeichen": "wort-%d" % i, "art": "wort", "route": info["route"],
+                          "datei": os.path.relpath(svg, ziel), "name": info["name"]})
     json.dump(zuordnung, open(os.path.join(ziel, "zuordnung.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     with open(os.path.join(ziel, "zuordnung.md"), "w", encoding="utf-8") as f:
-        f.write("# Zuordnung Blindtest (nicht an den Agenten geben)\n\n| Bild | Route | Datei |\n|---|---|---|\n")
+        f.write("# Zuordnung Blindtest (nicht an den Agenten geben)\n\n| Bild | Route | Datei | Soll / Name |\n|---|---|---|---|\n")
         for z in zuordnung:
-            f.write("| %s | %s | %s |\n" % (z["zeichen"], z["route"], z["datei"]))
+            f.write("| %s | %s | %s | %s |\n" % (z["zeichen"], z["route"], z["datei"],
+                                               ", ".join(z.get("soll") or []) if z["art"] == "zeichen" else (z.get("name") or "")))
+        ohne = sorted({z["route"] for z in zuordnung if z["art"] == "zeichen" and not z.get("soll")})
+        if ohne:
+            f.write("\nACHTUNG: Route %s ohne `soll` in route.json – ob die Idee ankommt, wird nicht geprüft.\n" % ", ".join(ohne))
         f.write("\nDem Agenten ci-blindtest nur den Ordner `bilder/` nennen, ohne Namen, Branche oder Idee.\n")
     return zuordnung
 
@@ -165,7 +290,8 @@ def main():
     v = sub.add_parser("vorbereiten")
     v.add_argument("routen")
     v.add_argument("ziel")
-    v.add_argument("--auch-quer", action="store_true")
+    v.add_argument("--ohne-wort", action="store_true", help="Wortmarken nicht blindtesten (nur mit Grund)")
+    v.add_argument("--auch-quer", action="store_true", help=argparse.SUPPRESS)   # alt: Wortmarken sind jetzt Standard
     v.add_argument("--seed", type=int)
     a = sub.add_parser("auswerten")
     a.add_argument("antworten")
@@ -173,8 +299,11 @@ def main():
     a.add_argument("--json")
     arg = ap.parse_args()
     if arg.cmd == "vorbereiten":
-        z = vorbereiten(arg.routen, arg.ziel, arg.auch_quer, arg.seed)
-        print("%d Zeichen → %s/bilder (Zuordnung in zuordnung.md)" % (len(z), arg.ziel))
+        z = vorbereiten(arg.routen, arg.ziel, not arg.ohne_wort, arg.seed)
+        nz = sum(1 for x in z if x["art"] == "zeichen")
+        print("%d Zeichen und %d Wortmarken → %s/bilder (Zuordnung in zuordnung.md)" % (nz, len(z) - nz, arg.ziel))
+        for r in sorted({x["route"] for x in z if x["art"] == "zeichen" and not x["soll"]}):
+            print("HINWEIS: Route %s ohne „soll“ in route.json – ob die Idee ankommt, wird nicht geprüft" % r)
         return 0
     e = auswerten(arg.antworten, arg.klischees)
     e["zeit"] = time.time()
@@ -184,14 +313,18 @@ def main():
     if e["ausstehend"]:
         print("Blindtest ausstehend – die Hauptsitzung startet den Agenten ci-blindtest mit dem Ordner bilder/.")
         return 1
-    if e.get("fehler"):
+    if e.get("fehler") and not e.get("zeichen"):
         print("FEHLER Blindtest: " + e["fehler"])
         return 1
     for t in e["treffer"]:
-        print("P0 Blindtest %s (Route %s): „%s“ – %s" % (t["zeichen"], t["route"] or "?", t["wort"], t["zitat"]))
+        print("%s Blindtest %s (Route %s): „%s“ – %s" % (t["schwere"], t["zeichen"], t["route"] or "?", t["wort"], t["zitat"]))
+    if e.get("fehler"):
+        print("FEHLER Blindtest: " + e["fehler"])
     if not e["treffer"]:
-        print("Blindtest: keine Treffer aus Sperrliste und Verwechslungsfallen (%d Zeichen)." % len(e["zeichen"]))
-    return 1 if e["treffer"] else 0
+        print("Blindtest: keine Treffer (%d Bilder)." % len(e["zeichen"]))
+    elif not e.get("p0"):
+        print("Kein P0. P1 in routen.md beantworten: „Blindtest P1: <Wort> – <Entscheidung>“.")
+    return 0 if e["ok"] else 1
 
 
 if __name__ == "__main__":

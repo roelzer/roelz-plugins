@@ -10,11 +10,13 @@
 //    gezeichnet bzw. ohne geprüftes Foto (keine fremde Beschriftung) zeigen,
 //  - vor Stopp 1 der Blindtest fehlt, nur „Blindtest ausstehend“ sagt, älter als die Logos ist oder Treffer aus
 //    Sperrliste/Verwechslungsfallen hat (arbeit/blindtest/, scripts/blindtest.py; Kritik Runde 3: C las sich als Haus),
+//  - eine Route mit eigenem Bildzeichen es in keiner eigenen Szene zeigt (0.5.0, Kritik Runde 4: nur die Wortmarke),
 //  - vor Stopp 1 das Wettbewerber-Bildblatt fehlt (arbeit/wettbewerb/: Bild + wettbewerb.md mit 5–8 Betrieben),
 //  - marke/ geändert wurde, aber die Paketprüfung (arbeit/pruefung/paket.json) fehlt, alt oder unvollständig ist.
 // Vorbild: Abschluss-Sperre des Website-Bauers. Läuft nur einmal je Stopp (stop_hook_active).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import { zeichenInSzene } from "../scripts/zeichen_szene.mjs";
 
 const NIE = new Set(["node_modules", ".git", ".cache", "__pycache__"]);
 
@@ -107,7 +109,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
         const neuAntw = Math.max(...echt.map((k) => k.t));
         if (!e || statSync(ej).mtimeMs + 1000 < neuAntw) offen.push(`Blindtest nicht ausgewertet – python3 <Plugin>/scripts/blindtest.py auswerten ${rel(echt[0].p)}`);
         else {
-          const lebend = (e.treffer || []).filter((t) => !t.route || existsSync(join(arbeit, "routen", t.route, "logo")));
+          const lebend = (e.treffer || []).filter((t) => (t.schwere || "P0") === "P0" && (!t.route || existsSync(join(arbeit, "routen", t.route, "logo"))));
           if (lebend.length) offen.push(`Blindtest-Treffer (P0, kein Skriptergebnis hebt ihn auf): ${lebend.slice(0, 3).map((t) => `${t.zeichen}${t.route ? ` (Route ${t.route})` : ""} „${t.wort}“`).join(", ")} – Form ändern oder Route verwerfen`);
         }
       }
@@ -133,6 +135,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
       }
       for (const x of rj) {
         const eigen = (x.j.eigen || []).length + (x.j.fotos || []).filter((f) => f.eigen).length;   // Foto-Szenen mit "eigen": true zählen mit (0.3.0)
+        if (!zeichenInSzene(x.j, join(arbeit, "routen", x.r)).gezeigt) offen.push(`Route ${x.r}: das Bildzeichen kommt in keiner eigenen Szene vor (nur die Wortmarke) – mind. eine Szene zeigt das Zeichen selbst ({{logo:zeichen}}, Fläche "logo": "zeichen" oder "zeigt_zeichen": true)`);
         if (eigen < 2) offen.push(`Route ${x.r}: ${eigen} route-eigene Szene(n) (mind. 2 aus der Idee der Route, Feld „eigen“) – sonst Baukasten-Mockups`);
         if ((x.j.szenen || []).includes("fahrzeug")) offen.push(`Route ${x.r}: gezeichnetes Fahrzeug – nur auf Foto ohne fremde Beschriftung (Kastenwagen) oder weglassen`);
         for (const f of x.j.fotos || []) {

@@ -263,6 +263,36 @@ class Abschluss(unittest.TestCase):
                   open(os.path.join(self.a, "routen", "b", "route.json"), "w"))
         self.assertIsNone(self.stopp())
 
+    def test_bildzeichen_in_einer_szene(self):
+        # Kritik Runde 4: Route A verkaufte ein Treppen-H, das in keiner Szene vorkam (nur die Wortmarke)
+        self._stopp1_bereit()
+        open(os.path.join(self.a, "kritik", "k.md"), "w").write("Urteil: A nachbessern")
+        rd = os.path.join(self.a, "routen", "a")
+        os.makedirs(os.path.join(rd, "szenen"))
+        open(os.path.join(rd, "szenen", "s.html"), "w").write("<div>{{logo:quer}}</div>")
+        rj = {"bauweise": "Bildzeichen", "quelle": "Treppenbau", "logo": {"quer": "logo/logo-quer.svg", "zeichen": "logo/logo-zeichen.svg"},
+              "eigen": [{"name": "s", "html": "szenen/s.html"}],
+              "fotos": [{"name": "g", "eigen": True, "flaechen": [{"logo": "quer", "art": "gravur"}]}]}
+        json.dump(rj, open(os.path.join(rd, "route.json"), "w"))
+        self.assertIn("Bildzeichen kommt in keiner eigenen Szene", self.stopp()["reason"])
+        rj["fotos"][0]["flaechen"].append({"logo": "zeichen", "art": "brand"})
+        json.dump(rj, open(os.path.join(rd, "route.json"), "w"))
+        self.assertIsNone(self.stopp())
+        rj["fotos"][0]["flaechen"].pop()
+        open(os.path.join(rd, "szenen", "s.html"), "w").write("<div>{{logo:zeichen:#333}}</div>")
+        json.dump(rj, open(os.path.join(rd, "route.json"), "w"))
+        self.assertIsNone(self.stopp())
+        rj["logo"] = {"quer": "logo/logo-quer.svg"}          # reine Wortmarke: keine Pflicht
+        open(os.path.join(rd, "szenen", "s.html"), "w").write("<div>{{logo:quer}}</div>")
+        json.dump(rj, open(os.path.join(rd, "route.json"), "w"))
+        self.assertIsNone(self.stopp())
+
+    def test_blindtest_p1_blockt_den_hook_nicht(self):
+        self._stopp1_bereit()
+        open(os.path.join(self.a, "kritik", "k.md"), "w").write("Urteil: A nachbessern")
+        self.blindtest_und_wettbewerb(treffer=[{"zeichen": "zeichen-1", "route": "a", "wort": "hufeisen", "regel": "Hufeisen", "schwere": "P1"}])
+        self.assertIsNone(self.stopp())
+
     def test_paket_muss_vollstaendig_sein(self):
         self.bericht()
         marke = os.path.join(self.d, "ci", "x", "marke")

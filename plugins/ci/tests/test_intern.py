@@ -70,3 +70,31 @@ class Intern(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BlindtestStand(unittest.TestCase):
+    """0.5.0: handy_pruefen.mjs meldet fehlenden/ausstehenden Blindtest und P0 bei vorhandenen Routen (intern.mjs)."""
+
+    def stand(self, ergebnis=None):
+        import json
+        import time
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, "arbeit", "routen", "a", "logo"))
+        open(os.path.join(d, "arbeit", "routen", "a", "logo", "logo-zeichen.svg"), "w").write("<svg/>")
+        if ergebnis is not None:
+            os.makedirs(os.path.join(d, "arbeit", "blindtest"))
+            ergebnis.setdefault("zeit", time.time() + 2)
+            json.dump(ergebnis, open(os.path.join(d, "arbeit", "blindtest", "ergebnis.json"), "w"))
+        seite = os.path.join(d, "arbeit", "routen", "routen.html")
+        js = ("import {blindtestStand} from %s; console.log(JSON.stringify(blindtestStand(%s)));"
+              % (json.dumps("file://" + os.path.join(PLUGIN, "scripts", "intern.mjs")), json.dumps(seite)))
+        r = subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True)
+        return json.loads(r.stdout)
+
+    def test_stand(self):
+        self.assertIn("fehlt", self.stand()[0])
+        self.assertIn("ausstehend", self.stand({"ausstehend": True})[0])
+        self.assertIn("älter", self.stand({"zeit": 1, "treffer": []})[0])
+        self.assertEqual(self.stand({"treffer": [{"route": "a", "wort": "hufeisen", "schwere": "P1"}]}), [])
+        self.assertIn("Route a", self.stand({"treffer": [{"route": "a", "wort": "pfeil", "schwere": "P0"}]})[0])
+        self.assertEqual(self.stand({"treffer": [{"route": "c", "wort": "pfeil", "schwere": "P0"}]}), [])   # c verworfen

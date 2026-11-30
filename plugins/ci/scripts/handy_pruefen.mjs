@@ -10,7 +10,7 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { interneSaetze, sichtbarerText, wettbewerbBelegt } from "./intern.mjs";
+import { blindtestStand, interneSaetze, sichtbarerText, wettbewerbBelegt } from "./intern.mjs";
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -27,6 +27,7 @@ if (mb > 3) fehler.push(`Datei ${mb.toFixed(2)} MB (höchstens 3)`);
 if (/loading\s*=\s*["']lazy/i.test(html)) fehler.push('loading="lazy" – eingebettete Bilder laden in Vorschau und Bildschirmfoto nicht zuverlässig, weglassen');
 // Kundenseite ohne interne Sätze (Kritik c2: „Simon war nicht erreichbar“ im Kopf)
 for (const f of interneSaetze(sichtbarerText(html), { wettbewerb: wettbewerbBelegt(seite) })) fehler.push("interner Satz auf der Kundenseite – " + f);
+for (const f of blindtestStand(seite)) fehler.push(f);   // 0.5.0: Blindtest vor dem Seitenbau
 if (/(src|href)\s*=\s*["']https?:\/\//i.test(html)) fehler.push("lädt von fremden Servern (src/href mit http)");
 
 const browser = await pw.chromium.launch();

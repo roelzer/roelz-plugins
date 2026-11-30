@@ -96,3 +96,22 @@ Urteil des unabhängigen Kritikers: A nachbessern · B nachbessern (stärkste Id
 - Wettbewerber-Websites: Domain-Raten aus Verzeichnistreffern (schreinerei-<name>.de) und Playwright-Startseitenfoto ging schnell (7 von 7); Suchmaschinen-HTML lieferte nichts.
 
 **Beweis:** `scratchpad/ci-test/schreinerei/ci/holzmann/arbeit/routen/routen.html` (1,52 MB, Handy- und Intern-Prüfung grün, alle Logos ohne P0). Blindtest-Bilder in `arbeit/blindtest/bilder/`; Blindtest und unabhängige Kritik Runde 4 stehen aus (Unteragent ohne Agent-Werkzeug).
+
+## Kritik Runde 4 – Schreinerei Holzmann, 30.11.2026
+Urteil des unabhängigen Kritikers: A nachbessern · B nachbessern (knapp vor zeigen) · C verwerfen. Selbstprüfung bei C wieder eine Stufe zu mild – sie entstand vor dem Blindtest und wurde nach dem Treffer nicht nachgezogen.
+
+**Lehren**
+1. **Ein Prüfschritt, der nichts aufhält, ist keiner:** Der Blindtest meldete bei C „Pfeil/Play“ (`ok: false`), C stand trotzdem auf der Kundenseite, weil die Seite schon gebaut war. → Blindtest vor Farbe, Mockups und Seite; `einbetten.py` schreibt ohne gültiges Ergebnis keine Seite.
+2. **Wortsuche zu eng:** `blindtest.py` kannte nur Sperrlisten-Wörter; „Stufenfunktion, Signaldiagramm“ (A) und „Hufeisen, Ablage-Symbol“ (B) rutschten durch. → Tabelle „Blindtest-Wörter“ in `klischees.md` mit P0/P1.
+3. **Die Gegenfrage fehlte:** Niemand sagte bei B „Maß“ – das Zeichen war nicht falsch, es erzählte nur nichts. → `soll` je Route, fehlt jedes Stichwort = P1.
+4. **Wortmarken nicht getestet:** Das schräge H von A las sich als „Иolzmann“. → Wortmarken bei 24/48 px im Blindtest, Abweichung vom Namen = P0.
+5. **Idee nicht in der Anwendung:** A verkaufte ein Treppen-H, das in keiner Szene vorkam. → Regel „Bildzeichen in mind. einer eigenen Szene“ (Warnung + Sperre).
+6. **Fehlalarm erzeugt Unsinn:** Das P8-Stichwort „blatt“ (Aufmaßblatt) erzwang Zeilen „Klischee: Blatt – Wendung: Papier“. → Kontextregel für mehrdeutige Stichworte, Szenen-Zeilen und Dateinamen zählen nicht.
+
+**Beobachtungen beim Bau von Runde 5**
+- Treppen-H im Wort: Wange 0,75 × Stamm las tesseract als „Molzmann“, 0,6 × Stamm als „Holzmann“ – P11 lohnt sich auch für kleine Eingriffe. Damit drei Stufen bei 24 px sichtbar bleiben, braucht das H etwa 1,25 × Versalhöhe Breite.
+- Eine echte Treppe auf schräger Wange hat unter der ersten Stufe einen Keil (Wange dort am dicksten); das ist gebaut, nicht Zickzack.
+- Kleines Zeichen B: ein seitliches Höhenmaß am h-Stamm zeigt die Bemaßung deutlicher als die Schale darunter; Schrägstriche 4,5 × Linienstärke, damit sie bei 32 px stehen.
+- Küchenfront als Zeichen: hoher Schrank + drei Auszüge rückt nah an ein „E“; ungleiche Auszugshöhen gegen „Menü“. Der Blindtest muss entscheiden.
+
+**Stand:** Holzmann Runde 5 im Scratchpad bis vor die Mockups, Blindtest-Bilder bereit, Blindtest ausstehend.

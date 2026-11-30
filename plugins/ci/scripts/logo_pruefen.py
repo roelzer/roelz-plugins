@@ -71,6 +71,17 @@ KLISCHEES = {
     "ordner": "Ordner-Icon", "folder": "Ordner-Icon", "wolke": "Wolke", "cloud": "Wolke", "cursor": "Cursor",
     "warndreieck": "Warndreieck",
 }
+# Mehrdeutige Stichworte (Kritik Runde 4: „blatt“ erzwang Zeilen „Klischee: Blatt – Wendung: Papier“ für Aufmaßblätter).
+# Steht in derselben Zeile ein Wort aus dem Kontext, ist die andere Bedeutung gemeint → kein P8.
+MEHRDEUTIG = {
+    "blatt": r"papier|aufma(ß|ss)|zeichnung|zeichenblatt|skizze|formular|lieferschein|din|a4|a3|seite|notiz|druck|bogen|"
+             r"plan|schriftfeld|blätter|sägeblatt|tischblatt|türblatt|furnier",
+    "welle": r"wellpappe|welle des|antrieb|maschine",
+    "schild": r"ladenschild|wandschild|türschild|firmenschild|schild am|straßenschild|strassenschild",
+    "balken": r"holzbalken|dachbalken|deckenbalken|querbalken|maßlinie|masslinie",
+    "kreuz": r"kreuzung|überkreuz|ueberkreuz|kreuzverbindung|kreuzfuge|kreuzstoß|kreuzstoss",
+    "hand": r"handwerk|handlauf|handarbeit|hand gezeichnet|von hand|handschrift",
+}
 ERLAUBTE_FARBEN_IMMER = {"none", "transparent", "currentcolor", "inherit"}
 
 SVG = "{http://www.w3.org/2000/svg}"
@@ -379,10 +390,16 @@ def pruefe_klischee(pfad, text, beschreibung):
                 fund.add(KLISCHEES[wort])
     beschreibung = route_abschnitt(pfad, beschreibung)
     # nur Zeilen, die das Zeichen beschreiben („Ladenschild“ als Anwendung ist kein Klischee)
-    besch = "\n".join(z for z in (beschreibung or "").lower().splitlines() if re.search(r"zeichen|idee|symbol|motiv", z))
+    besch = "\n".join(z for z in (beschreibung or "").lower().splitlines() if re.search(r"zeichen|idee|symbol|motiv", z)
+                      and not re.match(r"\s*[-*]?\s*\**(szenen?|anwendung(en)?|mockups?|klischee)\b", z))   # Anwendungszeilen nicht
+    besch = re.sub(r"`[^`]*`|\S+\.(svg|png|jpe?g|html|json|md)\b", " ", besch)                      # Dateinamen/Code nicht
     for wort, name in KLISCHEES.items():
-        if len(wort) > 3 and re.search(r"\b%s\b" % re.escape(wort), besch):
-            fund.add(name)
+        if len(wort) <= 3:
+            continue
+        for zeile in besch.splitlines():
+            if re.search(r"\b%s\b" % re.escape(wort), zeile) and not (wort in MEHRDEUTIG and re.search(MEHRDEUTIG[wort], zeile)):
+                fund.add(name)   # mehrdeutig: Kontext in derselben Zeile zeigt die andere Bedeutung („Blatt Papier“) → nicht
+                break
     if not fund:
         return []
     begruendet = bool(re.search(r"klischee[^\n]{0,80}(begründung|wendung|bewusst)", (beschreibung or "").lower()))

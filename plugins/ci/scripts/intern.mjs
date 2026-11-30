@@ -73,6 +73,34 @@ export function wettbewerbBelegt(seitenPfad) {
   return false;
 }
 
+// Blindtest-Stand (0.5.0, Kritik Runde 4: C stand trotz ok:false mit „Pfeil/Play“ auf der Seite). Nur für Aufträge mit
+// arbeit/routen/<r>/logo/. Fehlt arbeit/blindtest/ergebnis.json, ist es „ausstehend“, älter als ein Logo oder hat eine
+// noch vorhandene Route einen P0-Treffer → Fehlermeldungen. (einbetten.py prüft genauer: welche Route auf der Seite steht.)
+export function blindtestStand(seitenPfad) {
+  let d = path.dirname(path.resolve(seitenPfad)), arbeit = null;
+  for (let i = 0; i < 6 && !arbeit; i++) {
+    if (path.basename(d) === "arbeit") arbeit = d;
+    else if (fs.existsSync(path.join(d, "arbeit", "routen"))) arbeit = path.join(d, "arbeit");
+    const hoch = path.dirname(d);
+    if (hoch === d) break;
+    d = hoch;
+  }
+  if (!arbeit) return [];
+  const rd = path.join(arbeit, "routen");
+  let routen = [];
+  try { routen = fs.readdirSync(rd).filter((r) => fs.existsSync(path.join(rd, r, "logo"))); } catch {}
+  if (!routen.length) return [];
+  let neuLogo = 0;
+  for (const r of routen) for (const n of fs.readdirSync(path.join(rd, r, "logo"))) if (n.endsWith(".svg")) neuLogo = Math.max(neuLogo, fs.statSync(path.join(rd, r, "logo", n)).mtimeMs);
+  const ej = path.join(arbeit, "blindtest", "ergebnis.json");
+  let e;
+  try { e = JSON.parse(fs.readFileSync(ej, "utf8")); } catch { return ["Blindtest fehlt (arbeit/blindtest/ergebnis.json) – vor dem Seitenbau"]; }
+  if (e.ausstehend) return ["Blindtest ausstehend – vor dem Seitenbau startet die Hauptsitzung ci-blindtest"];
+  if ((e.zeit || 0) * 1000 + 1000 < neuLogo) return ["Blindtest älter als die Logos – neu blindtesten"];
+  const p0 = (e.treffer || []).filter((t) => (t.schwere || "P0") === "P0" && (!t.route || routen.includes(t.route)));
+  return p0.length ? [`Blindtest-P0 bei Route ${[...new Set(p0.map((t) => t.route || "?"))].join(", ")} („${p0[0].wort}“) – Route ändern oder von der Seite nehmen`] : [];
+}
+
 export function interneSaetze(text, { wettbewerb = false } = {}) {
   const funde = [];
   for (const [re, name] of INTERN) {

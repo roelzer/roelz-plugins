@@ -34,6 +34,7 @@
 // Fotos nur frei lizenziert (Unsplash, Pexels, Openverse, eigenes Material) mit Eintrag in QUELLEN.md.
 // Ecken = Fläche im Foto (oben links, oben rechts, unten rechts, unten links) in Foto-Pixeln; das Logo wird
 // perspektivisch hineingesetzt (matrix3d). Platzhalter in eckigen Klammern bleiben sichtbar: nichts erfinden.
+import { zeichenInSzene } from "./zeichen_szene.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -347,6 +348,7 @@ const fertig = [];
 if (SZENEN.includes("fahrzeug")) console.warn("WARNUNG: gezeichnetes Fahrzeug ist ein Notbehelf – nur Foto eines passenden Wagens ohne fremde Beschriftung (\"fremde_beschriftung\": false) oder weglassen");
 const N_EIGEN = (R.eigen || []).length + (R.fotos || []).filter((f) => f.eigen).length;   // Foto-Szenen mit "eigen": true zählen mit
 if (N_EIGEN < 2) console.warn(`WARNUNG (P0 vor Stopp 1): ${N_EIGEN} route-eigene Szene(n) – mind. 2 aus der Idee dieser Route (Feld "eigen"), sonst Baukasten-Mockups`);
+if (!zeichenInSzene(R, basis).gezeigt) console.warn("WARNUNG (Sperre vor Stopp 1): das Bildzeichen kommt in keiner eigenen Szene vor – nur die Wortmarke. Mindestens eine Szene zeigt das Zeichen selbst ({{logo:zeichen}}, Fläche mit \"logo\": \"zeichen\" oder \"zeigt_zeichen\": true), sonst sieht der Kunde die Idee nie (Kritik Runde 4)");
 for (const f of R.fotos || []) if (/fahrzeug|auto|wagen|transporter|bus/i.test(`${f.name || ""} ${f.datei || ""}`) && f.fremde_beschriftung !== false) console.warn(`WARNUNG: Fahrzeug-Foto ${f.name || f.datei}: fremde Beschriftung geprüft? ("fremde_beschriftung": false) – sonst weglassen`);
 for (const e of R.eigen || []) {
   const html = eigeneSzene(e);

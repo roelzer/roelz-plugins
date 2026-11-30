@@ -10,11 +10,18 @@ Aufruf:  python3 einbetten.py <seite.html> <ziel.html> [--breite 1400] [--qualit
   ausschalten mit --ganze-schriften. Für die Lieferung (marke/schrift/) bleiben die vollen Dateien.
 - Ein Verweis auf http(s):// in src, href (Stylesheet), url() oder @import ist ein FEHLER (Lieferdateien sind
   eigenständig, die Sperre blockt das auch).
-Exit 0 = ok, 1 = zu groß oder fremde Server, 2 = Aufruf falsch.
+- **Blindtest-Sperre (0.5.0, Kritik Runde 4):** Liegt die Seite in einem Auftrag mit `arbeit/routen/<r>/logo/`
+  (Routen-Seite), bricht das Skript ab, wenn `arbeit/blindtest/ergebnis.json` fehlt, „ausstehend“ ist, älter als ein
+  Logo ist, Bilder unbeantwortet ließ, oder eine Route mit P0-Treffer noch auf der Seite steht (die Seite bindet eine
+  Datei aus `routen/<r>/` ein). P1-Treffer brauchen in `arbeit/routen.md` eine Zeile „Blindtest P1: <Wort> – …“.
+  Der Blindtest läuft vor dem Seitenbau, nicht danach (Runde 4: C stand mit „Pfeil/Play“ trotz ok:false auf der Seite).
+  `--ohne-blindtest` nur für Seiten ohne Routen (Farbblatt) – wird als HINWEIS gemeldet.
+Exit 0 = ok, 1 = zu groß, fremde Server oder Blindtest-Sperre, 2 = Aufruf falsch.
 """
 
 import argparse
 import base64
+import json
 import io
 import mimetypes
 import os
@@ -27,6 +34,81 @@ RASTER = (".png", ".jpg", ".jpeg", ".webp")
 
 
 ZEICHEN = None  # Zeichen der Seite, für Schrift-Teilmengen
+BENUTZT = []    # alle eingebundenen Dateien (für die Blindtest-Sperre: welche Routen stehen auf der Seite)
+
+
+def arbeit_ordner(seite):
+    """Nächster Ordner „arbeit“ über der Seite (ci/<name>/arbeit), sonst None."""
+    d = os.path.dirname(os.path.abspath(seite))
+    for _ in range(6):
+        if os.path.basename(d) == "arbeit":
+            return d
+        if os.path.isdir(os.path.join(d, "arbeit", "routen")):
+            return os.path.join(d, "arbeit")
+        neu = os.path.dirname(d)
+        if neu == d:
+            break
+        d = neu
+    return None
+
+
+def blindtest_sperre(seite, benutzt):
+    """→ (fehler, hinweise). Nur für Aufträge mit arbeit/routen/<r>/logo/ (Routen-Seite)."""
+    arbeit = arbeit_ordner(seite)
+    routen_dir = os.path.join(arbeit or "", "routen")
+    if not arbeit or not os.path.isdir(routen_dir):
+        return [], []
+    routen = [r for r in sorted(os.listdir(routen_dir)) if os.path.isdir(os.path.join(routen_dir, r, "logo"))]
+    if not routen:
+        return [], []
+    auf_seite = set()
+    for p in benutzt:
+        rel = os.path.relpath(p, routen_dir)
+        if not rel.startswith(".."):
+            teil = rel.split(os.sep)[0]
+            if teil in routen:
+                auf_seite.add(teil)
+    logos = [os.path.join(routen_dir, r, "logo", n) for r in routen for n in os.listdir(os.path.join(routen_dir, r, "logo"))
+             if n.endswith(".svg")]
+    neu_logo = max([os.path.getmtime(l) for l in logos] or [0])
+    ej = os.path.join(arbeit, "blindtest", "ergebnis.json")
+    befehl = "blindtest.py vorbereiten → Hauptsitzung startet ci-blindtest → blindtest.py auswerten, erst dann die Seite"
+    if not os.path.exists(ej):
+        return ["Blindtest fehlt (%s) – %s" % (os.path.relpath(ej, arbeit), befehl)], []
+    try:
+        e = json.load(open(ej, encoding="utf-8"))
+    except ValueError:
+        return ["Blindtest-Ergebnis unlesbar (%s)" % ej], []
+    if e.get("ausstehend"):
+        return ["Blindtest ausstehend – die Hauptsitzung startet ci-blindtest mit arbeit/blindtest/bilder/; vorher keine Seite"], []
+    zeit = max(e.get("zeit") or 0, 0) or os.path.getmtime(ej)
+    if zeit + 1 < neu_logo:
+        return ["Blindtest ist älter als die Logos – neu vorbereiten und ci-blindtest erneut starten (%s)" % befehl], []
+    fehler, hinweise = [], []
+    if e.get("fehler"):
+        fehler.append("Blindtest unvollständig: %s" % e["fehler"])
+    routen_md = ""
+    for kand in (os.path.join(arbeit, "routen.md"), os.path.join(routen_dir, "routen.md")):
+        if os.path.exists(kand):
+            routen_md = open(kand, encoding="utf-8").read()
+            break
+    for tr in e.get("treffer") or []:
+        r = tr.get("route")
+        if r and r not in auf_seite:
+            continue   # verworfene Route, nicht auf der Seite
+        if tr.get("schwere", "P0") == "P0":
+            fehler.append("Blindtest-P0 %s (Route %s): „%s“ – Route steht noch auf der Seite. Form ändern und neu "
+                          "blindtesten oder Route von der Seite nehmen" % (tr.get("zeichen"), r or "?", tr.get("wort")))
+        else:
+            antwort = re.search(r"Blindtest[ -]P1\b[^\n]*(%s|%s)" % (re.escape(tr.get("zeichen") or "~"),
+                                re.escape((tr.get("wort") or "~").split("/")[0])), routen_md, re.I)
+            if antwort:
+                hinweise.append("Blindtest-P1 %s (Route %s) „%s“ beantwortet in routen.md" % (tr.get("zeichen"), r, tr.get("wort")))
+            else:
+                fehler.append("Blindtest-P1 %s (Route %s): „%s“ (%s) – in routen.md „Blindtest P1: %s – <Entscheidung>“ "
+                              "schreiben oder Form ändern" % (tr.get("zeichen"), r or "?", tr.get("wort"), tr.get("regel"),
+                                                              (tr.get("wort") or "").split("/")[0]))
+    return fehler, hinweise
 
 
 def schrift_teilmenge(pfad):
@@ -91,6 +173,7 @@ def einbetten(html_pfad, breite=1400, qualitaet=78, teilmenge=True):
         import html as _h
         ZEICHEN = _h.unescape(re.sub(r"<(script|style)\b.*?</\1>|<[^>]+>", " ", text, flags=re.S | re.I))
     fehlt, fremd = [], []
+    BENUTZT.clear()
 
     def aufloesen(ref, relativ_zu):
         if re.match(r"^(data:|#|mailto:|tel:)", ref):
@@ -102,6 +185,7 @@ def einbetten(html_pfad, breite=1400, qualitaet=78, teilmenge=True):
         if not os.path.exists(p):
             fehlt.append(ref)
             return None
+        BENUTZT.append(os.path.abspath(p))
         return p
 
     def css_inline(css, relativ_zu):
@@ -154,8 +238,20 @@ def main(argv=None):
     ap.add_argument("--qualitaet", type=int, default=78)
     ap.add_argument("--max-mb", type=float, default=3.0)
     ap.add_argument("--ganze-schriften", action="store_true", help="Schriften nicht auf die Zeichen der Seite verkleinern")
+    ap.add_argument("--ohne-blindtest", action="store_true", help="Blindtest-Sperre aus (nur Seiten ohne Routen)")
     a = ap.parse_args(argv)
     text, fehlt, fremd = einbetten(a.seite, a.breite, a.qualitaet, not a.ganze_schriften)
+    if a.ohne_blindtest:
+        print("HINWEIS: Blindtest-Sperre ausgeschaltet (--ohne-blindtest) – nie für die Routen-Seite")
+    else:
+        sperre, hinweise = blindtest_sperre(a.seite, BENUTZT)
+        for h in hinweise:
+            print("HINWEIS:", h)
+        if sperre:
+            for f in sperre:
+                print("FEHLER:", f)
+            print("Abgebrochen – keine Seite geschrieben (Blindtest vor dem Seitenbau, Skill Abschnitt 4).")
+            return 1
     os.makedirs(os.path.dirname(os.path.abspath(a.ziel)), exist_ok=True)
     open(a.ziel, "w", encoding="utf-8").write(text)
     mb = os.path.getsize(a.ziel) / 1e6

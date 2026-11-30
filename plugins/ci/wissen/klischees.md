@@ -20,7 +20,7 @@ Laut den Quellen (Inkbot, DesignCrowd, crowdspring) liegt das Problem nicht im G
 - **Ei im O** (Omlet) und Biene mit Wabe: für Eier- und Honighöfe schon vergeben.
 
 ## Verwechslungsfallen und Allerweltstricks (Kritik c1/c2, 30.11.2026)
-Ob ein Zeichen in eine dieser Fallen läuft, prüft der **Blindtest** (Agent `ci-blindtest`, `scripts/blindtest.py`): ein Fremder ohne Kontext sieht 32/64 px; nennt er ein Wort dieser Liste oder der Sperrliste, ist das P0. Ein Skriptergebnis widerlegt nie eine Regel dieser Datei.
+Ob ein Zeichen in eine dieser Fallen läuft, prüft der **Blindtest** (Agent `ci-blindtest`, `scripts/blindtest.py`): ein Fremder ohne Kontext sieht 32/64 px; nennt er ein Wort der Sperrliste oder der Tabelle „Blindtest-Wörter“ unten, ist das ein Treffer (P0, bei schwächeren Fallen P1). Der Blindtest läuft vor Mockups und Seite. Ein Skriptergebnis widerlegt nie eine Regel dieser Datei.
 - **Dreieck im Quadrat** = Warndreieck/Gefahrstoff; Streifen + Dreieck = Sportmarken-Streifen. Das Schreinerdreieck braucht eine Form, die nicht auf der Spitze steht oder nicht im Quadrat sitzt. **Hart (Kritik Runde 2):** gilt auch mit Brettern, offenen Ecken oder Streifen; `logo_pruefen.py` meldet es als P8/P0, eine „Wendung“ in `routen.md` hebt es nicht auf. Auswege: Platte mit ungleichen Stirnseiten, liegendes Rechteck, Dreieck ohne Grund. Drei gestaffelte Balken als Pyramide = Sportmarke – vermeiden.
 - **Buchstabe als Zeichen-Block im Wortzeichen** (l als Zinkenblock, z als massiver Treppenblock) = „ho▮zmann“, „Hol■mann“: das Wort ist nicht mehr lesbar oder hat einen Fleck. Detail im Strich der Schrift oder als Element neben dem Wort (P11 prüft per OCR).
 - **Halb gefüllte Ziffer/Buchstabe** (8 mit vollem Unterbauch) = Schachbauer, Figur-Avatar, Schneemann.
@@ -32,6 +32,36 @@ Ob ein Zeichen in eine dieser Fallen läuft, prüft der **Blindtest** (Agent `ci
 - **Dreieck über Block oder Rahmen** (Giebel über Brettern, gefülltes Dreieck mit Sockel) = Haus mit Dach, Glocke, Warndreieck (Kritik Runde 3, Route C). Ein anderes Seitenverhältnis oder ungleiche Bretter heben das nicht auf, nur eine andere Form: Dreieck ohne Grund, nur zwei Schenkel, liegende Platte. Ob es weg ist, entscheidet der Blindtest, nicht `logo_pruefen.py`.
 - **Endmarken aus mehreren überlagerten Formen** (Balken + Hilfslinie + gedrehtes Quadrat) = Sternchen/Fußnote („✱holzmann“). Je Ende ein Schrägstrich in Linienstärke.
 - **Monogramm-Initiale mit einem Eingriff** (H mit Treppe, H mit Fuge): zwei davon sind eine Route, nicht zwei.
+- **Pfeil, Play-/Weiter-Symbol** (Winkel, der in eine Richtung zeigt, auch quer über Streifen) = Navigation, Medienspieler, Spedition (Kritik Runde 4, Route C „Anriss“). Gilt in jede Richtung, nicht nur „Pfeil nach oben“.
+- **Drei waagrechte Striche oder Balken** = Menü-Symbol („Hamburger“), bei 16 px erst recht.
+- **Treppe mit waagrechter Unterkante** (Zickzack-Band zwischen Pfosten) = Stufenfunktion, Pegel- oder Signaldiagramm (Kritik Runde 4, Route A). Gebaut ist eine Treppe mit schräger Wange, die Stufen sitzen darauf.
+- **Schale, Bogen oder Sockel unter einem Buchstaben** = Hufeisen, Magnet, Ablage-/Download-Symbol (Kritik Runde 4, kleines Zeichen von B). Schwächere Falle (P1): das Zeichen wird nicht falsch, aber es erzählt nichts.
+- **Diagonaler Steg im H** (von links unten nach rechts oben) = kyrillisches И („Иolzmann“, Kritik Runde 4). Wortmarken gehen darum mit in den Blindtest („Was steht da?“).
+
+## Blindtest-Wörter
+`scripts/blindtest.py auswerten` liest diese Tabelle: nennt der Blindtest-Agent ein Wort, das mit einem der Muster beginnt (klein, Regex, `|` trennt), ist das ein Treffer mit der Schwere der Zeile; die Regel ist das Suchwort für die wörtliche Zeile oben. Dazu kommen alle Begriffe der Sperrliste (P0). Verneinung direkt davor („kein Haus“) zählt nicht.
+**P0** = bekanntes Zeichen mit eigener Bedeutung, das Zeichen wird verwechselt (Route ändern oder verwerfen, vor dem Seitenbau). **P1** = schwächere Falle: eine Nebenlesart, die die Idee verdeckt, aber nichts Falsches sagt – in `routen.md` mit `Blindtest P1: <Wort> – <Entscheidung>` beantworten (Form ändern oder begründet behalten), sonst bricht `einbetten.py` ab.
+
+| Muster | Regel | Schwere |
+|---|---|---|
+| haus\|häus\|dach\|giebel\|hütte\|huette\|scheune\|zelt | Haus mit Dach | P0 |
+| warndreieck\|warnschild\|warnzeichen\|gefahr\|achtung\|vorfahrt\|verkehrszeichen\|verkehrsschild | Warndreieck | P0 |
+| pyramide | Pyramide | P0 |
+| sportmarke\|adidas\|drei streifen | Sportmarken | P0 |
+| länderkennzeichen\|laenderkennzeichen\|nationalitätszeichen\|autokennzeichen\|kennzeichen | Länderkennzeichen | P0 |
+| einfahrt\|durchfahrt verboten\|verbotsschild | Verbot der Einfahrt | P0 |
+| sprechblase\|chat\|schreibt gerade | Sprechblase | P0 |
+| minus\|gleichheitszeichen\|ist-gleich | Minus | P0 |
+| ordner\|datei-?icon\|dateisymbol\|karteireiter\|registerkarte | Ordner | P0 |
+| avatar\|profilbild\|schachfigur\|schneemann\|männchen | Figur-Avatar | P0 |
+| tetris\|balkendiagramm\|diagramm\|stufenfunktion\|treppenfunktion\|signal\|pegel\|wachstumskurve\|aktienkurs\|statistik | Stufenfunktion | P0 |
+| pfeil\|play\|abspiel\|vorspul\|weiter-\|weitersymbol\|vorwärts\|navigation | Pfeil, Play | P0 |
+| menü\|menu\|hamburger | Menü-Symbol | P0 |
+| badge\|plakette\|preisschild | Pill-Plakette | P0 |
+| hufeisen\|magnet | Hufeisen | P1 |
+| download\|herunterlad\|upload\|ablage\|posteingang\|inbox | Ablage-/Download | P1 |
+| glocke | Glocke | P1 |
+| kyrillisch\|spiegelverkehrt\|verdreht | Diagonaler Steg | P1 |
 
 ## KI-Merkmale (F1–F12 aus der Recherche)
 | Nr. | Merkmal | Gegenmittel |
