@@ -21,6 +21,7 @@ Wenn eine Website schon 3D-Szenen hat (three.js, je Szene ein Fortschritt `p` 0�
 - **Kantenglättung:** Ohne Grafikkarte doppelt so groß rendern und verkleinern (3840×2160 → 1920×1080). Gemessen: etwa 2,7 s je Bild, 75 s Film in rund 1¾ Stunden; einfach gerendert 0,8 s je Bild, aber treppige Kanten.
 - **3D-Beschriftungen der Website** (HTML über der Zeichenfläche) fehlen im Video; sie kommen als Bauchbinden oder werden im Video neu gesetzt.
 - **Look-Ausnahme:** Die Regel gegen dunkle Flächen mit Bloom in `handwerk.md` gilt nicht, wenn das Video den abgenommenen Look einer Website übernimmt.
+- **Lesezeit** (Simon, 30.11.2026: „das Probevideo hat zu wenig Zeit zum Mitlesen“): Jede Bauchbinde und jeder Untertitel steht mindestens 2,5 s plus 0,35 s je Wort (etwa 3 Wörter/s). Lieber Text kürzen und Fahrten verlangsamen als Bilder hetzen; zwischen Sätzen 0,6–1,0 s Luft. Zeitplan zuerst als Tabelle mit Lesezeit-Check.
 - **Text:** Untertitel und Bauchbinde nicht gleichzeitig groß; Bauchbinde kurz einblenden, Untertitel klein darunter.
 - **Stimme:** Eingebaute Stimmen von Pocket TTS haben keine dokumentierte Lizenz – nur für Entwürfe. Endfassung nach `stimmen.md` und Simons Gehör.
 - Diese Videos sind keine HyperFrames-Kompositionen: Stilprobe ist ein kurzer gerenderter Ausschnitt, geprüft wird mit `messen.py` ohne `--hf-check`.
