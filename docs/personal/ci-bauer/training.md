@@ -59,3 +59,21 @@ Urteil c1 Holzmann: A nachbessern · B verwerfen · C nachbessern. c2 halbacht: 
 **Beweis (Holzmann Runde 2):** `scratchpad/ci-test/schreinerei/ci/holzmann/arbeit/routen/routen.html` (0,77 MB, Handy-Prüfung grün, keine F8-Warnung, alle Logos ohne P0). A Wange: Treppe 17/10 auf ganzen Einheiten, Schibsted Grotesk mit Treppen-z, Schiefer/Kalk/Eiche-Akzent. B Zinken (neu): Wortzeichen holzmann mit gezeichnetem Zinken-l, Zeichen = Zinkung im Quadrat, Nachtgrün/Birke/Leimgelb. C Schreinerdreieck: 3 Bretter, geschlossene Spitze, Bleistift-Überstand unten, Archivo schmal mit überstehendem A-Querstrich, Grafit/Fichte/Signierblau. Fahrzeug weggelassen. Unabhängige Kritik der Runde 2 steht aus (Unteragent ohne Agent-Werkzeug) – die Sperre meldet das.
 
 **Noch schwach:** B-Zeichen liest sich als Kamm/Reißverschluss und stirbt bei 16 px; C liest sich als „A“, Warndreieck nicht ganz weg; Bildflächen sind beschriftete Platzhalter statt Fotos; Wangen-Szene schematisch; Geometrie-Hinweis meldet bei Schriftpfaden noch Kleinkram (Wortzeichen-Rauschen).
+
+## Kritik Runde 2 – Schreinerei Holzmann, 30.11.2026
+Urteil des unabhängigen Kritikers: A nachbessern · B verwerfen · C nachbessern, „noch nicht vorzeigbar“. Selbstprüfung lag wieder eine Stufe zu mild (B „nachbessern“).
+
+**Lehren**
+1. **Kundensprache:** Die Routen-Seite trug Prüfvokabeln („Markentausch-Test … bestanden“), Bau-Historie („drei statt vier Bretter“, „jetzt einfach genug“) und eine Arbeitsanweisung aus dem Skill selbst („am eigenen Rechner nachholen, etwa 10 Minuten“). → `intern.mjs` fängt das; Skill: Idee, Herkunft, Anwendung; die Skill-Zeile zur DPMA-Recherche neutral formuliert.
+2. **Eigene Regeln nicht wegreden:** „Dreieck im Quadrat“ stand in `klischees.md`, `routen.md` schrieb „kein Listensymbol“. → P8/P0-Heuristik, Kritiker zitiert die Regel.
+3. **Lesbarkeit:** Ein Buchstabe als Zeichen-Block („ho▮zmann“) zerstört das Wortzeichen. → P11 per tesseract. OCR ist nachsichtig: das zu fette z in A las es trotzdem → Stammbreite weiter von Auge vergleichen.
+4. **Mockups:** Vektor-Szenen mit Streifen-Holz und beschriftete Farbflecken sind Clipart; Schablonen in jeder Route sind Baukasten. → `szene_foto.mjs` (Foto + Gravur/Brand/Stempel/Karte), Grundanwendungen einmal.
+5. **Kalibrierung:** Selbstprüfung c1, c2, Runde 1, Runde 2 immer zu mild → im Zweifel eine Stufe strenger.
+
+**Beobachtungen beim Bau von Runde 3**
+- Openverse-API anonym: viele 429, mit 15–30 s Pause etwa jede zweite Suche ok; Wikimedia (API und upload) lieferte 429. Brauchbar waren Holz- und Sperrholz-Texturen, Packpapier; **keine** Innentreppe mit Wange, kein leeres Papier auf dem Tisch → Dokumente als HTML gesetzt, zu PNG gerendert und als „Karte“ (Papier mit Schatten und Struktur) aufs Holzfoto gelegt. Wirkt deutlich echter als die Vektor-Szenen.
+- Strich-Wortzeichen mit `pathops.Path.stroke`: runde Fugen erzeugen Kegelschnitte → `convertConicsToQuads()` vor dem Vereinigen.
+- C ohne Quadrat: gestaffelte Bretter mit Spitze in der Mitte lasen sich als Hausgiebel bzw. Pyramide → unregelmäßige Stirnseiten.
+- Zeit nach Umgebungsuhr gemessen (wirkt knapp).
+
+**Beweis:** `scratchpad/ci-test/schreinerei/ci/holzmann/arbeit/routen/routen.html` (1,45 MB, Handy- und Intern-Prüfung grün). Unabhängige Kritik Runde 3 steht aus.
