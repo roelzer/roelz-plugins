@@ -1,5 +1,10 @@
 # Änderungsprotokoll Website-Bauer
 
+## 0.8.0 – Bewegung nach Zweck
+- **Skill 2d:** Zweck vor dem Konzept festlegen. Normale Websites: ein bis zwei starke Momente, Rest normal scrollend; lange 3D-Geschichten als Erklärvideo (Video-Editor) einbetten. 2c gilt nur noch für Erlebnis- und Kampagnenseiten.
+- **Kritiker 5k:** „Zu viel für den Zweck?“
+- Grund: Firmenseite mit elf 3D-Kapiteln „super klasse, nur für den falschen Zweck … eher Video als Website“.
+
 ## 0.7.0 – Große Seiten in Etappen, Mappe, schärferer Kritiker
 - **Handy:** `mappe.mjs` läuft in der abgeschotteten Vorschau der Claude-App (Seitenwechsel per postMessage) und packt den Inhalt mit gzip; neues `scripts/leicht.py` verkleinert die Bilder einer Kopie (Firmenseite 8,0 → 3,4 MB).
 - **Skill 2c:** Ablauf für große Seiten nach angenommenem Konzept (Durchstich → laute Momente → Zwischenteile → Zusammenbau → Unterseiten → Vorlagen → Gesamtpaket), gemessene Zeiten, Vertraulichkeit bei Firmen-Aufträgen (neutralisieren, nichts mit echtem Branding von selbst veröffentlichen).

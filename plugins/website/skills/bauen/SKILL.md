@@ -90,8 +90,8 @@ Simon, 26.11.2026: „primär wollen wir mitnehmen, was wir von den guten Websit
 
 **Modelle:** Gestaltung, 3D und Bauen laufen auf Opus (Qualität entscheidet, und genau dort lag der Unterschied). Reine Routine (Prüfskripte laufen lassen, Dateien packen, Bilder fotografieren) darf ein kleineres Modell machen, wenn es Zeit oder Kontingent spart.
 
-## 2c. Große Seiten in Etappen (Firmenseite, 26.11.2026 – so traf es)
-Nach angenommenem Konzept (2a) nicht alles auf einmal bauen, sondern in dieser Reihenfolge, jeder Schritt als eigener Lauf mit eigenem Ordner unter `arbeit/` und eigener Datei für Simon:
+## 2c. Große Seiten in Etappen (Firmenseite, 26.11.2026)
+Gilt für Erlebnis- und Kampagnenseiten. Für normale Websites erst 2d lesen: Dort reichen ein bis zwei Momente, der Rest gehört eher in ein Erklärvideo. Nach angenommenem Konzept (2a) nicht alles auf einmal bauen, sondern in dieser Reihenfolge, jeder Schritt als eigener Lauf mit eigenem Ordner unter `arbeit/` und eigener Datei für Simon:
 1. **Durchstich eines Moments in voller Qualität** (meist der Einstieg), mit mindestens drei Verbesserungsrunden gegen die fotografierten Vorbild-Bildfolgen. Simons Ja zum Niveau abwarten, bevor mehr gebaut wird.
 2. **Die übrigen lauten Momente** einzeln oder zu zweit, parallel in getrennten Ordnern. Gemeinsame Modelle (Produkt, Glas-Shader) nur einmal im Code, mit Detailstufen.
 3. **Zwischenteile** (leisere Abschnitte) als eigene Seite zum Bewerten, bevor sie eingebaut werden.
@@ -102,6 +102,13 @@ Nach angenommenem Konzept (2a) nicht alles auf einmal bauen, sondern in dieser R
 **Immer am Handy anschaubar liefern** (Simon, 27.11.2026: „Bau das bitte immer, so dass ich’s am Handy anschauen kann“): Jede Lieferung ist eine einzelne HTML-Datei (vorschau.mjs bzw. mappe.mjs), die in der abgeschotteten Vorschau der Claude-App läuft: kein Zugriff von außen auf iframes, `history`-Aufrufe in try/catch, Seitenwechsel per `postMessage`. Vor dem Schicken einmal in einem `<iframe sandbox="allow-scripts">` im iPhone-Profil öffnen und einen Link klicken. Mit `display: render` schicken. Klein halten (Simon: „lädt ewig und kommt dann nur der Code“): vorher `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/leicht.py <site> <site>-leicht` (Bilder verkleinern), die Mappe packt ihren Inhalt mit gzip (Firmenseite 8,0 → 3,4 MB). Ziel unter 3 MB je Datei. Jeder fertige Schritt geht sofort an Simon (2b). Gemessene Zeiten (Firmenseite): Durchstich 95 min, weitere Kapitel 35–75 min, Zwischenteile 72 min, Zusammenbau 165 min, Unterseiten 45–120 min, Gesamtpaket 10 min.
 
 **Vertraulich bei Firmen-Aufträgen** (Arbeitgeber, Kunden): Alle Dateien liegen außerhalb des öffentlichen Plugin-Repos. Was ins Repo zurückfließt (Geschmack, Regeln, Zeiten), wird neutralisiert: keine Firmen-, Produkt-, Orts- oder Personennamen, stattdessen „Firmenseite“, „[Produkt A]“, „[Ort]“. Eine Seite mit echtem Logo und Texten wird nicht von selbst als Link veröffentlicht, auch nicht privat.
+
+## 2d. Bewegung nach Zweck dosieren (Simon, 30.11.2026)
+„Für eine normale Website ist es wahrscheinlich zu viel animiert … die Ergebnisse kann man super für ein Erklärvideo nutzen … eher Video als Website.“ (Firmenseite mit elf 3D-Kapiteln; im Gespräch mit anderen bestätigt.)
+- **Vor dem Konzept den Zweck festlegen:** Wofür kommt der Besucher? Eine normale Website (Firma, Produkt, Praxis, Verein) soll Informationen schnell finden lassen. Eine Kampagnen- oder Erlebnisseite (Produktstart, Event, Showroom) darf eine durchgehende Geschichte erzählen. Frag im Zweifel nach, statt zu raten.
+- **Normale Website:** ein starker Moment (meist der Einstieg), höchstens ein zweiter weiter unten. Alles andere ist ruhig und **normal scrollend**, mit leisen Bewegungen (Auftauchen, Zahlen, Parallaxe). „Ein Wisch = ein Schritt“ nur innerhalb einer Bühne, nie über die ganze Seite. Unterseiten wie in 2c Punkt 5.
+- **Lange Bewegungs-Geschichten** (mehrere 3D-Kapitel, Fahrt durchs Produkt, Aufbau, Explosion) gehören in ein **Erklärvideo** mit dem Video-Editor (`/video:machen`, Weg „Erklärvideo aus 3D-Szenen“). Auf der Website steht das Video dann als ein Abschnitt, startet erst auf Klick und hat Untertitel.
+- Im Konzept steht je Abschnitt: laut / leise / normal scrollend, und ein Satz, warum die Menge der Bewegung zum Zweck passt.
 
 ## 3. Bausteine zur Auswahl (Stopp 1)
 - **Die Bibliothek liefert Technik, nicht den Look** (Simon, 26.11.2026, nach dem Firmen-Katalog: „diese Webseite ist ja eigentlich eins zu eins die Honigseite, nur andere Infos … das schaffe ich von der Hand schneller, einfach die Farben ändern“). Aus `bibliothek/` nimmst du nur den Kern (`_kern/schritte.js`, `tune.js`) und bewährte Lösungen für Technikprobleme. Kein Baustein darf aussehen oder sich bewegen wie in einem früheren Auftrag. Jeder Auftrag wird von Grund auf neu gedacht, nach Abschnitt 2a.

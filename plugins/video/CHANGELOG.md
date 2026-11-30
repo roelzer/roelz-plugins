@@ -1,5 +1,9 @@
 # Änderungsprotokoll Video-Editor
 
+## 0.2.0 – Erklärvideo aus 3D-Szenen einer Website
+- Neuer Weg `wissen/aus-website.md`: vorhandene three.js-Szenen einer Website ohne Echtzeit Bild für Bild rendern (ersetzte Uhr, volle Qualität auch ohne Grafikkarte), Texte als Bauchbinden/Untertitel, lokale Stimme, Schnitt mit ffmpeg.
+- Grund: Simon, 30.11.2026, zur Firmenseite: „für eine normale Website zu viel animiert … super für ein kleines Erklärvideo … das hat mir extrem gut gefallen.“ Damit ist das „Wow“, das 0.1.1 fehlte, vorhanden (die animierten 3D-Szenen), und das Rendern braucht keine starke Hardware.
+
 ## 0.1.1 – Zurückgestellt bis bessere Hardware
 
 Simon an Stopp 2 (18.11.2026): „ansich alles ned schlecht, aber is ja jetz auch nichts besonderes … die gut aufgelösten oder geil animierten dinger sind ja die mit wow effekt“, danach: „video geht nur mit besserer hardware … wir widmen uns dem website bauer“.

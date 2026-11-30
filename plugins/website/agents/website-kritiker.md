@@ -71,6 +71,7 @@ Je Kriterium eine Note 1–10 mit einem Satz Begründung und einem Bildbeleg. Ge
 5h. **Licht und Effekte dosiert?** Brennt ein Scheinwerfer oder Bloom etwas aus, sodass Material nicht mehr lesbar ist? Dann ⚠️.
 5i. **Ruckelt etwas?** Lies die Frame-Zeiten (längster Frame je Wisch). Über 100 ms an einer Stelle ist ⚠️, über 300 ms ❌ – Simon merkt jeden Hänger („an manchen Stellen hat es gehangen, das ist natürlich schade“).
 5j. **Sprache:** Kein Gendern mit Doppelpunkt, Sternchen oder Binnen-I (Simon: „schaut echt scheiße aus“).
+5k. **Zu viel für den Zweck?** Ist es eine normale Website (Firma, Produkt, Praxis, Verein)? Dann höchstens ein bis zwei starke Momente, der Rest normal scrollend. Steuert die Seite das Scrollen über viele Kapitel, ist das ❌ mit dem Vorschlag, die Geschichte als Erklärvideo einzubetten (Simon, 30.11.2026: „für eine normale Website zu viel animiert … eher Video“).
 6. Steht irgendwo eine Aussage, die erfunden wirkt (Zahlen, Kunden, Versprechen, Lebenslauf)?
 7. Stimmen die Messwerte des Prüfskripts mit deinem Eindruck überein?
 8. Bei Verbesserung: Sind alle Inhalte und Funktionen aus der Inhaltsliste erhalten?

@@ -38,7 +38,7 @@ for (const n of namen) {
 
 // Jede Seite meldet Klicks auf Seiten-Links selbst an die Mappe (postMessage). Zugriff von außen auf das iframe
 // (contentDocument) und history.pushState sind in abgeschotteten Vorschauen (Claude-App am Handy) gesperrt.
-const fang = '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(/^mappe:|^(\\.\\/)?[\\w-]+\\.html/.test(h)){e.preventDefault();parent.postMessage({mappe:h},"*");}},true);<\/script>';
+const fang = '<script>addEventListener("error",function(e){try{parent.postMessage({fehler:String(e.message||e.type)+" "+(e.filename||"").slice(-30)+":"+(e.lineno||"")},"*")}catch(x){}});addEventListener("unhandledrejection",function(e){try{parent.postMessage({fehler:"Promise: "+String(e.reason&&e.reason.message||e.reason)},"*")}catch(x){}});addEventListener("load",function(){parent.postMessage({geladen:1},"*")});document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(/^mappe:|^(\\.\\/)?[\\w-]+\\.html/.test(h)){e.preventDefault();parent.postMessage({mappe:h},"*");}},true);<\/script>';
 for (const n of namen) seiten[n] = /<\/body>/i.test(seiten[n]) ? seiten[n].replace(/<\/body>(?![\s\S]*<\/body>)/i, fang + "</body>") : seiten[n] + fang;
 const teile = [], nr = new Map();
 const merk = (t) => { if (!nr.has(t)) { nr.set(t, teile.length); teile.push(t); } return `§§B${nr.get(t)}§§`; };
@@ -53,13 +53,15 @@ const html = `<!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c1f22"><title>Website-Entwurf</title>
 <style>html,body{margin:0;height:100%;background:#1c1f22;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}</style>
-</head><body><iframe id="f" title="Website"></iframe>
+</head><body><iframe id="f" title="Website"></iframe><div id="st" style="position:fixed;left:8px;bottom:8px;right:8px;z-index:9;font:13px system-ui;color:#ddd;background:rgba(0,0,0,.6);padding:6px 10px;border-radius:8px;white-space:pre-wrap">Lade …</div>
 <script>
 // Inhalt gzip-gepackt (Skripte schrumpfen auf ein Viertel), entpackt im Browser mit DecompressionStream.
 let SEITEN = {}, TEILE = [];
 const PAKET = "${zlib.gzipSync(Buffer.from(JSON.stringify({ seiten, teile })), { level: 9 }).toString("base64")}";
 const voll = (t) => t.replace(/\\u00a7\\u00a7B(\\d+)\\u00a7\\u00a7/g, (m, i) => TEILE[+i]);
-const f = document.getElementById("f");
+const f = document.getElementById("f"), st = document.getElementById("st");
+const meld = (t, weg) => { st.style.display = "block"; st.textContent = t; if (weg) setTimeout(() => { st.style.display = "none"; }, weg); };
+addEventListener("error", (e) => meld("Fehler Mappe: " + e.message));
 function ziel(roh) {
   const m = roh && roh.match(/^(?:mappe:|\\.\\/)?([\\w-]+)(?:\\.html)?(\\?[^#]*)?(#.*)?$/);
   if (!m || !SEITEN[m[1]] || (!/^mappe:/.test(roh) && !/\\.html/.test(roh))) return null;
@@ -74,14 +76,18 @@ function lade(seite, anker, neu) {
   const h = "#seite=" + seite + (anker ? "&a=" + anker.slice(1) : "");
   try { if (neu) history.pushState(null, "", h); else history.replaceState(null, "", h); } catch (e) {}
 }
-addEventListener("message", (e) => { const z = e.data && e.data.mappe && ziel(e.data.mappe); if (z) lade(z.seite, z.anker, true); });
+addEventListener("message", (e) => { if (e.data && e.data.fehler) meld("Fehler in der Seite: " + e.data.fehler); if (e.data && e.data.geladen) meld("Seite geladen", 1500); const z = e.data && e.data.mappe && ziel(e.data.mappe); if (z) lade(z.seite, z.anker, true); });
 function ausHash() { let p; try { p = new URLSearchParams(location.hash.slice(1)); } catch (e) { p = new URLSearchParams(); } lade(p.get("seite") || "index", p.get("a") ? "#" + p.get("a") : "", false); }
 addEventListener("popstate", ausHash);
 (async () => {
-  const roh = Uint8Array.from(atob(PAKET), (c) => c.charCodeAt(0));
+  try {
+  meld("Entpacke …");
+  const b = atob(PAKET), roh = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) roh[i] = b.charCodeAt(i);
   const text = await new Response(new Blob([roh]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
   ({ seiten: SEITEN, teile: TEILE } = JSON.parse(text));
+  meld("Öffne Seite …");
   ausHash();
+  } catch (e) { meld("Fehler beim Entpacken: " + e.message); }
 })();
 </script></body></html>`;
 fs.writeFileSync(ziel, html);
