@@ -13,6 +13,18 @@ Wenn eine Website schon 3D-Szenen hat (three.js, je Szene ein Fortschritt `p` 0�
 5. **Schnitt und Ton** nach `handwerk.md` und `ton.md` (ffmpeg): 30 fps, H.264, 1920×1080 und 1080×1920, Lautheit messen.
 6. **Prüfen**: `messen.py`, Kritiker, Vorschau an Simon (Stopp 2).
 
+## Gelernt bei der ersten Probe (Firmenseite, 30.11.2026)
+- **Nicht über das Scrollen steuern,** sondern direkt über den Szenen-Manager der Seite (Szene aktivieren, Zustand setzen). Die Website sollte dafür einen Schalter `?video` haben, der Ruckel-Bremse und Software-Stufe sicher abschaltet; ein bloßes „volle Qualität“ reicht nicht, weil die Bremse wegen der eigenen Bildzeit (33 ms je Bild) sonst anspringt.
+- **Zwischen Zustand und Kamera sitzt meist eine Feder:** den Zustand je Bild weich vorgeben und nur an Schnitten hart springen; vor einem Schnitt kurz auf dem Endwert halten.
+- **Erst rendern, wenn alle Szenen aufgewärmt sind** (Aufwärmen setzt Federn zurück).
+- **Bildzeit weiterschalten und Bild abholen im selben Aufruf**, sonst ist das Bild schwarz.
+- **Kantenglättung:** Ohne Grafikkarte doppelt so groß rendern und verkleinern (3840×2160 → 1920×1080). Gemessen: etwa 2,7 s je Bild, 75 s Film in rund 1¾ Stunden; einfach gerendert 0,8 s je Bild, aber treppige Kanten.
+- **3D-Beschriftungen der Website** (HTML über der Zeichenfläche) fehlen im Video; sie kommen als Bauchbinden oder werden im Video neu gesetzt.
+- **Look-Ausnahme:** Die Regel gegen dunkle Flächen mit Bloom in `handwerk.md` gilt nicht, wenn das Video den abgenommenen Look einer Website übernimmt.
+- **Text:** Untertitel und Bauchbinde nicht gleichzeitig groß; Bauchbinde kurz einblenden, Untertitel klein darunter.
+- **Stimme:** Eingebaute Stimmen von Pocket TTS haben keine dokumentierte Lizenz – nur für Entwürfe. Endfassung nach `stimmen.md` und Simons Gehör.
+- Diese Videos sind keine HyperFrames-Kompositionen: Stilprobe ist ein kurzer gerenderter Ausschnitt, geprüft wird mit `messen.py` ohne `--hf-check`.
+
 ## Grenzen
 - Firmen-Material (Arbeitgeber, Kunden) bleibt privat: nichts hochladen, keine fremden Dienste, nichts davon ins öffentliche Repo.
 - Echte Bauteile, Zahlen und Aussagen nur, wie sie auf der Website belegt sind; Annahmen bleiben in der Austauschliste.
