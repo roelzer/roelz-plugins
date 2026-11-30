@@ -87,6 +87,8 @@ Eine Reihenfolge, fünf Dateien in `arbeit/`. Erst wenn Simon zum Konzept Ja sag
 
 **Werkzeuge nur im eigenen Ordner:** Eigene Hilfsskripte liegen in `website/<name>/arbeit/werkzeug/`, nie in einem gemeinsamen Notizordner. Im Training haben sich zwei parallele Läufe dort gegenseitig das Skript überschrieben, mitten in den Aufnahmen.
 
+**Qualitätsbeweis zum Konzept** (Simon, 30.11.2026: „es ist ja alles so billig optisch gemacht, wird das dann noch hochwertiger?“): Die Konzeptseite selbst sieht aus wie die künftige Seite (Schrift, Farben, Licht), und dazu kommt der erste Bildschirm des starken Moments in voller Qualität. Nur Bildschirmfotos fremder Seiten reichen ihm nicht, um die Richtung zu beurteilen.
+
 ## 2b. Nicht warten, weiterbauen (Simon, 26.11.2026)
 „Wenn ich nicht antworte, dann bau einfach schon mal andere Teile weiter. Je mehr fertig ist, wozu ich Feedback geben kann, wenn ich wieder da bin, umso besser.“
 - Eine offene Frage hält nur den Teil an, den sie betrifft. Alles andere läuft weiter, mit der vernünftigsten Annahme, die im Bericht steht (z. B. Fotos statt Firmenvideo, bis die Freigabe da ist).
