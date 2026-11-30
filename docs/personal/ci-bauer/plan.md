@@ -1,6 +1,6 @@
 # Plugin-Plan CI-Bauer (Entwurf, 30.11.2026)
 
-Grundlage: `recherche.md` (gleicher Ordner). Stil und Regeln wie beim Website-Bauer: Konzept zuerst, Stopps, Qualitätsbeweis, nicht warten, nur bauen was Simon sagt, jeder Auftrag neu gedacht, Stil aus dem Wesen. Status: **Entwurf für die Stellenausschreibung** (`/personal:einstellen`, Schritt 4). Noch nichts gebaut.
+Grundlage: `recherche.md` (gleicher Ordner). Stil und Regeln wie beim Website-Bauer: Konzept zuerst, Stopps, Qualitätsbeweis, nicht warten, nur bauen was Simon sagt, jeder Auftrag neu gedacht, Stil aus dem Wesen. Status: **gebaut als Plugin `plugins/ci` 0.1.0 (30.11.2026, in Probearbeit)** – siehe `plugins/ci/CHANGELOG.md`. Offen: `drucksachen.py`, `signatur.py`, `folien.py` (im Skill als Handarbeit), Probearbeit mit Messung.
 
 ## 1. Auftrag in einem Satz
 Der CI-Bauer entwickelt für kleine Unternehmen (Handwerk, Mittelstand, Gründer, Vereine) ein Erscheinungsbild auf Agenturniveau: Wesen und Idee, Logo-Satz, Farbe, Schrift, Bildsprache, Ton, Geschäftsausstattung, digitale Anwendungen und Brandbook. Er nutzt nur kostenlose lokale Werkzeuge, ohne Bildgeneratoren, und liefert saubere Dateien, die Druckerei und Website-Bauer direkt übernehmen.

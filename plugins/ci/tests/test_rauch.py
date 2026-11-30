@@ -1,0 +1,93 @@
+"""Rauchtests: wortzeichen.py (Pfade statt Text), mockups.mjs (Szene und Foto-Mockup nicht schwarz, Logo nicht gestaucht),
+handy_pruefen.mjs (fängt loading="lazy"). Werden übersprungen, wenn uharfbuzz bzw. Node/Playwright fehlen."""
+
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from PIL import Image
+
+PLUGIN = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+SKRIPTE = os.path.join(PLUGIN, "scripts")
+BSP = os.path.join(os.path.dirname(__file__), "beispiele", "gut")
+sys.path.insert(0, SKRIPTE)
+
+
+def schrift():
+    for muster in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/**/*.ttf", "/Library/Fonts/*.ttf", "C:/Windows/Fonts/arial.ttf"):
+        treffer = glob.glob(muster, recursive=True)
+        if treffer:
+            return treffer[0]
+    return None
+
+
+def playwright_da():
+    if not shutil.which("node"):
+        return False
+    r = subprocess.run(["node", "-e", "const {createRequire}=require('module');const r=createRequire(process.argv[1]);"
+                        "try{r.resolve('playwright',{paths:[process.cwd(),process.argv[1]]})}catch(e){require.resolve('playwright')}",
+                        os.path.join(SKRIPTE, "x.mjs")], capture_output=True, text=True)
+    return r.returncode == 0
+
+
+class Wortzeichen(unittest.TestCase):
+    def test_pfade_statt_text(self):
+        try:
+            import uharfbuzz  # noqa: F401
+        except ImportError:
+            self.skipTest("uharfbuzz fehlt")
+        f = schrift()
+        if not f:
+            self.skipTest("keine TTF-Schrift gefunden")
+        import wortzeichen
+        import logo_pruefen
+        svg, info = wortzeichen.setzen(f, "HOLM", laufweite=40, paare={"OL": -20})
+        self.assertNotIn("<text", svg)
+        self.assertEqual(len(info["buchstaben"]), 4)
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "logo-quer.svg")
+        open(p, "w").write(svg)
+        e, _ = logo_pruefen.pruefe_datei(p)
+        self.assertEqual([b for b in e["befunde"] if b["schwere"] == "P0"], [])
+
+
+@unittest.skipUnless(playwright_da(), "Node/Playwright fehlt")
+class Mockups(unittest.TestCase):
+    def test_szene_und_foto(self):
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, "logo"))
+        shutil.copy(os.path.join(BSP, "g4-holm-wort-quer.svg"), os.path.join(d, "logo", "logo-quer.svg"))
+        shutil.copy(os.path.join(BSP, "g1-schwalbe-zeichen.svg"), os.path.join(d, "logo", "logo-zeichen.svg"))
+        Image.new("RGB", (1200, 800), (235, 235, 230)).save(os.path.join(d, "wand.jpg"))
+        json.dump({"firma": "Test", "farben": {"grund": "#2b2118"}, "logo": {"quer": "logo/logo-quer.svg", "zeichen": "logo/logo-zeichen.svg"},
+                   "szenen": ["visitenkarte"], "fotos": [{"datei": "wand.jpg", "ecken": [[200, 300], [1000, 300], [1000, 460], [200, 460]],
+                                                          "logo": "quer", "name": "wand"}]}, open(os.path.join(d, "route.json"), "w"))
+        r = subprocess.run(["node", os.path.join(SKRIPTE, "mockups.mjs"), os.path.join(d, "route.json"), os.path.join(d, "m")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        foto = Image.open(os.path.join(d, "m", "wand.png")).convert("L")
+        from PIL import ImageStat
+        self.assertGreater(ImageStat.Stat(foto).mean[0], 150)  # nicht schwarz (Fehler im Probelauf)
+        # Logo nicht gestaucht: dunkle Pixel im Zielfeld haben etwa das Seitenverhältnis des Logos (216 × 60)
+        f = foto.width / 1200
+        feld = foto.crop((int(200 * f), int(300 * f), int(1000 * f), int(460 * f))).point(lambda v: 255 if v < 128 else 0)
+        box = feld.getbbox()
+        self.assertIsNotNone(box)
+        verhaeltnis = (box[2] - box[0]) / (box[3] - box[1])
+        self.assertAlmostEqual(verhaeltnis, 216 / 60, delta=0.4)
+        self.assertTrue(os.path.exists(os.path.join(d, "m", "visitenkarte.png")))
+
+    def test_handy_pruefen_faengt_lazy(self):
+        d = tempfile.mkdtemp()
+        open(os.path.join(d, "s.html"), "w").write('<!doctype html><meta name=viewport content="width=device-width"><p>Routen-Seite mit genug Text für die Vorschau.</p><img loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="x">')
+        r = subprocess.run(["node", os.path.join(SKRIPTE, "handy_pruefen.mjs"), os.path.join(d, "s.html"), os.path.join(d, "p")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("lazy", r.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

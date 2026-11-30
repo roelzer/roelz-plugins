@@ -48,6 +48,8 @@ Bei „mach einfach“ oder „ohne Rückfragen“ entfallen Stopp 1 und 1b. Sto
 ## 1. Briefing: Annahmen statt Fragerunde
 Leg für alles Fehlende eine begründete Annahme fest: Zweck, Zielgruppe, was Besucher tun sollen, Inhalte, Ton. Frag nicht vorab, außer ohne Antwort entsteht nichts Sinnvolles. **Frag an Stopp 1 nach echtem Material** (Fotos, Logo oder Wappen, Objekte, Texte). Das ist der größte Hebel gegen den KI-Look.
 
+**Corporate Design vom CI-Bauer:** Gibt es `ci/<name>/marke/` (tokens.json, Logo-SVGs, Schriften, marke.md), ist das das Corporate Design des Auftraggebers – übernehmen statt neu erfinden. `tokens/tokens.css` einbinden, Schriften aus `schrift/` selbst hosten, Logo aus `logo/digital/`, Favicon aus `logo/favicon/`, Wesen, Ton und Bildsprache aus `marke.md` in `wesen.md` übernehmen statt neu herleiten.
+
 **Frag an Stopp 1 auch nach Betrieb**, weil es die Technik bestimmt:
 - Wo liegen Domain und E-Mail (z. B. IONOS)?
 - Gibt es Webspace mit Dateizugang (SFTP, PHP) oder nur einen Baukasten?

@@ -1,6 +1,6 @@
 {
   "name": "roelz-plugins",
-  "description": "Simons Claude-Code-Plugins: Dev-Team, Team-Tafel, Tool-Scout, Personaler, Video-Editor, Website-Bauer, Spiele-Bauer und Recherche. Ohne Firmen- oder Kundenwissen, auch auf Arbeitsrechnern nutzbar.",
+  "description": "Simons Claude-Code-Plugins: Dev-Team, Team-Tafel, Tool-Scout, Personaler, Video-Editor, Website-Bauer, CI-Bauer, Spiele-Bauer und Recherche. Ohne Firmen- oder Kundenwissen, auch auf Arbeitsrechnern nutzbar.",
   "owner": {
     "name": "Simon Rölz"
   },
@@ -39,6 +39,12 @@
       "name": "website",
       "source": "./plugins/website",
       "description": "Website-Bauer: Vereins-, Firmen-, Muster- und Projektseiten mit 3D auf Spitzenniveau – nur kostenlose Werkzeuge, kein KI-Look. Vorbilder und Idee zuerst, echte Bilder, Prüfskript ohne KI, unabhängiger Kritiker, Veröffentlichen nur auf Simons Ja.",
+      "category": "productivity"
+    },
+    {
+      "name": "ci",
+      "source": "./plugins/ci",
+      "description": "In Probearbeit. CI-Bauer: Erscheinungsbild für kleine Unternehmen, Handwerk, Gründer und Vereine – Wesen und Idee, drei Routen gleich in Anwendungen, Logo-Satz, Farbe, Schrift, Brandbook und Design-Tokens für den Website-Bauer. Nur kostenlose Werkzeuge, keine Bildgeneratoren, Logo-Prüfskript ohne KI, unabhängiger Kritiker, Markenvorrecherche ohne Rechtszusage.",
       "category": "productivity"
     },
     {

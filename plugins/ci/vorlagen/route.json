@@ -1,0 +1,14 @@
+{
+  "name": "Route A – <Name>",
+  "firma": "<Name genau, wie im Briefing>",
+  "zeile": "<Leistungen in einer Zeile>",
+  "farben": { "grund": "#1f2326", "text": "#1f2326", "akzent": "#b5703a", "papier": "#f3efe6", "tisch": "#d9d4ca" },
+  "schrift": { "titel": { "familie": "<OFL-Schrift>", "datei": "../../schrift/<Datei>.woff2" },
+               "text":  { "familie": "<OFL-Schrift>", "datei": "../../schrift/<Datei>.woff2" } },
+  "logo": { "quer": "logo/logo-quer.svg", "zeichen": "logo/logo-zeichen.svg" },
+  "kontakt": { "name": "[Vorname Nachname]", "rolle": "[Rolle]", "telefon": "[Telefon]", "mail": "[E-Mail]", "web": "[Web]",
+               "adresse": "[Straße Nr · PLZ Ort]", "pflicht": "[Pflichtangaben nach Rechtsform]" },
+  "satz": "<ein Satz im Ton der Route, ohne Versprechen>",
+  "szenen": ["visitenkarte", "briefbogen", "signatur", "social", "website", "schild", "stempel"],
+  "fotos": []
+}

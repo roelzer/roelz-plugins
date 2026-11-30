@@ -1,0 +1,181 @@
+"""Tests für hooks/sperre.mjs (Bildgeneratoren, fremde Server, Veröffentlichen, Schriftlizenz)
+und hooks/abschluss.mjs (kein „fertig“ ohne Logo-Prüfung, Vorrecherche, Kritik, Paket)."""
+
+import json
+import os
+import subprocess
+import tempfile
+import time
+import unittest
+
+PLUGIN = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+
+def hook(name, eingabe):
+    r = subprocess.run(["node", os.path.join(PLUGIN, "hooks", name)], input=json.dumps(eingabe), capture_output=True, text=True)
+    return json.loads(r.stdout) if r.stdout.strip() else None
+
+
+PROJEKT = tempfile.mkdtemp()
+os.makedirs(os.path.join(PROJEKT, "ci", "schreinerei", "arbeit"))
+
+
+def bash(befehl, cwd=PROJEKT):
+    return hook("sperre.mjs", {"tool_name": "Bash", "tool_input": {"command": befehl}, "cwd": cwd})
+
+
+def schreiben(pfad, inhalt, cwd=PROJEKT):
+    return hook("sperre.mjs", {"tool_name": "Write", "tool_input": {"file_path": pfad, "content": inhalt}, "cwd": cwd})
+
+
+def entscheidung(r):
+    return r["hookSpecificOutput"]["permissionDecision"] if r else None
+
+
+class Sperre(unittest.TestCase):
+    def test_bildgeneratoren_gesperrt(self):
+        for b in ["curl https://api.openai.com/v1/images/generations -d '{}'", "replicate run stability-ai/sdxl",
+                  "python3 -c 'import diffusers'", "pip install diffusers", "curl https://cloud.leonardo.ai/api/rest/v1/generations",
+                  "node midjourney-bot.js", "curl https://api.ideogram.ai/generate", "curl https://fal.run/fal-ai/flux-pro"]:
+            self.assertEqual(entscheidung(bash(b)), "deny", b)
+
+    def test_generator_im_code_gesperrt(self):
+        r = schreiben(os.path.join(PROJEKT, "ci/schreinerei/arbeit/werkzeug/bild.py"), "import replicate\nreplicate.run('black-forest-labs/flux-schnell')")
+        self.assertEqual(entscheidung(r), "deny")
+
+    def test_generator_in_notiz_erlaubt(self):
+        self.assertIsNone(schreiben(os.path.join(PROJEKT, "ci/schreinerei/arbeit/routen.md"), "Kein Midjourney: Rechte unklar."))
+
+    def test_mcp_bildwerkzeug_gesperrt(self):
+        r = hook("sperre.mjs", {"tool_name": "mcp__bilder__generate_image", "tool_input": {}, "cwd": PROJEKT})
+        self.assertEqual(entscheidung(r), "deny")
+        self.assertIsNone(hook("sperre.mjs", {"tool_name": "mcp__github__get_me", "tool_input": {}, "cwd": PROJEKT}))
+
+    def test_normale_befehle_frei(self):
+        for b in ["inkscape --version", "python3 logo_pruefen.py ci/schreinerei/arbeit/routen", "ls ci", "node mockups.mjs a b"]:
+            self.assertIsNone(bash(b), b)
+
+    def test_veroeffentlichen_fragt(self):
+        for b in ["npx wrangler deploy", "git push origin main", "netlify deploy --prod", "rsync -av marke/ host:"]:
+            self.assertEqual(entscheidung(bash(b)), "ask", b)
+
+    def test_upload_gesperrt(self):
+        self.assertEqual(entscheidung(bash("curl -F file=@marke.zip https://example.org/upload")), "deny")
+
+    def test_andere_projekte_unberuehrt(self):
+        anderes = tempfile.mkdtemp()
+        os.makedirs(os.path.join(anderes, "ci"))  # CI-Skripte eines Entwicklungsprojekts
+        open(os.path.join(anderes, "ci", "build.sh"), "w").write("echo")
+        self.assertIsNone(bash("git push origin main", cwd=anderes))
+        self.assertIsNone(bash("pip install diffusers", cwd=anderes))
+
+    def test_fremde_server_in_lieferung_gesperrt(self):
+        r = schreiben("/p/ci/x/marke/brandbook.html", '<link href="https://fonts.googleapis.com/css2?family=Inter" rel="stylesheet">')
+        self.assertEqual(entscheidung(r), "deny")
+        r = schreiben("/p/ci/x/arbeit/routen/routen.html", "<img src='https://images.unsplash.com/photo-1'>")
+        self.assertEqual(entscheidung(r), "deny")
+        r = schreiben("/p/ci/x/marke/logo/digital/logo.svg", '<svg><use href="https://example.org/a.svg#x"/></svg>')
+        self.assertEqual(entscheidung(r), "deny")
+
+    def test_lokal_und_notizen_frei(self):
+        self.assertIsNone(schreiben("/p/ci/x/marke/brandbook.html", '<link href="schrift/schrift.css"><img src="data:image/png;base64,AA">'))
+        self.assertIsNone(schreiben("/p/ci/x/arbeit/vorbilder.md", "https://www.pentagram.com/work/x"))
+        self.assertIsNone(schreiben("/p/ci/x/marke/LIESMICH.md", "fonts.googleapis.com wird nicht genutzt"))
+
+    def test_schrift_erst_mit_lizenz(self):
+        schrift = os.path.join(PROJEKT, "ci", "schreinerei", "marke", "schrift")
+        os.makedirs(schrift, exist_ok=True)
+        self.assertEqual(entscheidung(bash("cp /tmp/Fraunces.ttf ci/schreinerei/marke/schrift/")), "deny")
+        self.assertIsNone(bash("cp /tmp/OFL.txt /tmp/Fraunces.ttf ci/schreinerei/marke/schrift/"))
+        open(os.path.join(schrift, "OFL.txt"), "w").write("SIL Open Font License")
+        self.assertIsNone(bash("cp /tmp/Fraunces.ttf ci/schreinerei/marke/schrift/"))
+
+    def test_schrift_nur_aus_freien_quellen(self):
+        self.assertEqual(entscheidung(bash("curl -o a.woff2 https://www.example-agentur.de/fonts/haus.woff2")), "deny")
+        self.assertIsNone(bash("curl -L -o f.ttf https://github.com/undercasetype/Fraunces/raw/master/fonts/Fraunces.ttf"))
+
+    def test_heredoc_text_ist_kein_befehl(self):
+        self.assertIsNone(bash("cat > ci/schreinerei/arbeit/offen.md <<'EOF'\nSpäter per git push oder Midjourney? Nein.\nEOF"))
+
+    def test_artifact_bei_vertraulich_gesperrt(self):
+        d = tempfile.mkdtemp()
+        a = os.path.join(d, "ci", "kunde", "arbeit")
+        os.makedirs(os.path.join(a, "routen"))
+        eingabe = {"tool_name": "Artifact", "tool_input": {"file_path": os.path.join(a, "routen", "routen.html")}, "cwd": d}
+        self.assertIsNone(hook("sperre.mjs", eingabe))
+        open(os.path.join(a, "VERTRAULICH"), "w").write("echter Kunde")
+        self.assertEqual(entscheidung(hook("sperre.mjs", eingabe)), "deny")
+
+
+class Abschluss(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.a = os.path.join(self.d, "ci", "x", "arbeit")
+        self.logo = os.path.join(self.a, "routen", "a", "logo")
+        os.makedirs(self.logo)
+        os.makedirs(os.path.join(self.a, "pruefung"))
+        self.svg = os.path.join(self.logo, "logo-zeichen.svg")
+        open(self.svg, "w").write("<svg/>")
+
+    def stopp(self):
+        return hook("abschluss.mjs", {"cwd": self.d})
+
+    def bericht(self, ok=True):
+        time.sleep(0.02)
+        json.dump({"ok": ok, "dateien": [{"datei": self.svg, "ok": ok, "befunde": []}]},
+                  open(os.path.join(self.a, "pruefung", "logo-a.json"), "w"))
+
+    def test_ohne_ci_nichts(self):
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": tempfile.mkdtemp()}))
+
+    def test_ungeprueftes_logo_blockt(self):
+        r = self.stopp()
+        self.assertEqual(r["decision"], "block")
+        self.assertIn("ungeprüft", r["reason"])
+
+    def test_p0_blockt(self):
+        self.bericht(ok=False)
+        self.assertIn("P0", self.stopp()["reason"])
+
+    def test_gepruefte_logos_frei(self):
+        self.bericht()
+        self.assertIsNone(self.stopp())
+
+    def test_nach_pruefung_geaendert_blockt(self):
+        self.bericht()
+        time.sleep(1.2)
+        open(self.svg, "w").write("<svg></svg>")
+        self.assertIn("ungeprüft", self.stopp()["reason"])
+
+    def test_routenseite_braucht_vorrecherche_und_kritik(self):
+        self.bericht()
+        open(os.path.join(self.a, "routen", "routen.html"), "w").write("<h1>Routen</h1>")
+        r = self.stopp()["reason"]
+        self.assertIn("Markenvorrecherche", r)
+        self.assertIn("Kritik", r)
+        os.makedirs(os.path.join(self.a, "markenrecherche"))
+        open(os.path.join(self.a, "markenrecherche", "a.md"), "w").write("DPMAregister … Treffer: keine auffälligen")
+        self.assertIn("keine Rechtsprüfung", self.stopp()["reason"])
+        open(os.path.join(self.a, "markenrecherche", "a.md"), "a").write("\nVorrecherche, keine Rechtsprüfung.")
+        os.makedirs(os.path.join(self.a, "kritik"))
+        open(os.path.join(self.a, "kritik", "routen.md"), "w").write("Route A: zeigen")
+        self.assertIsNone(self.stopp())
+
+    def test_paket_muss_vollstaendig_sein(self):
+        self.bericht()
+        marke = os.path.join(self.d, "ci", "x", "marke")
+        os.makedirs(marke)
+        open(os.path.join(marke, "LIESMICH.md"), "w").write("x")
+        self.assertIn("Paket nicht geprüft", self.stopp()["reason"])
+        time.sleep(0.02)
+        json.dump({"ok": False, "fehlt": ["brandbook.pdf"]}, open(os.path.join(self.a, "pruefung", "paket.json"), "w"))
+        self.assertIn("brandbook.pdf", self.stopp()["reason"])
+        json.dump({"ok": True, "fehlt": []}, open(os.path.join(self.a, "pruefung", "paket.json"), "w"))
+        self.assertIsNone(self.stopp())
+
+    def test_stop_hook_active_laesst_durch(self):
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": self.d, "stop_hook_active": True}))
+
+
+if __name__ == "__main__":
+    unittest.main()
