@@ -91,7 +91,7 @@ Für Produkte eines Herstellers trägt dieser Einstieg: Das echte Produkt steht 
 - Linien am Handy mit `Line2`/`LineMaterial` in Pixelbreite, 1-px-Linien wirken dort zu dünn.
 - Atmosphäre nicht vergessen (Bodennebel, Lichtinsel hinter dem Objekt, Tiefenunschärfe am Laptop), sonst wirkt die Bühne leer.
 - Ohne Grafikkarte (SwiftShader) misst man nur Vergleichswerte; die Seite braucht eine eigene Software-Stufe (Pixeldichte 0,5, ohne Nachbearbeitung).
-- Nicht als Look kopieren (Skill 2a): Die Technik passt zu Herstellern mit echten Produkten, Bühne, Farben und Bewegung werden je Auftrag neu bestimmt.
+- Nicht als Look kopieren (Skill 2): Die Technik passt zu Herstellern mit echten Produkten, Bühne, Farben und Bewegung werden je Auftrag neu bestimmt.
 
 
 ## Ladezeit beim Öffnen (Simon, 26.11.2026: „am Anfang hat es bisschen geladen, weil das wohl schon auch viel Rechenleistung braucht“)

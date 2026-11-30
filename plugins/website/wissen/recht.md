@@ -56,10 +56,24 @@ Geprüfte Regeln mit Fundstellen. Primärquellen: gesetze-im-internet.de, Urteil
 - **Link zur EU-OS-Plattform entfernen.** Sie wurde am 20.07.2025 abgeschaltet, ein Link darauf kann als irreführend gelten.
 - Hinweis nach § 36 VSBG erst ab 11 Beschäftigten Pflicht.
 
+## 9. Heilberufe: Praxis, Therapie, Pflege (Praxis-Training, 30.11.2026)
+Allgemein bekannte Grundregeln, keine Rechtsberatung. Für Praxisseiten prüft der Betreiber (bzw. seine Kammer) Texte und Bilder vor dem Veröffentlichen.
+- **Heilmittelwerbegesetz (HWG):** Gilt, sobald die Seite für Behandlungen wirbt. Irreführende Werbung und Heilversprechen sind verboten (§ 3). § 11 verbietet gegenüber Laien u. a. bestimmte Werbung mit Äußerungen Dritter (Dank- und Empfehlungsschreiben), Vorher-Nachher-Bilder bei operativen plastisch-chirurgischen Eingriffen und Angst machende Aussagen. **Regel für uns:** keine Patientenstimmen und eingebundenen Bewertungen, keine Vorher-Nachher-Bilder, keine Versprechen („schmerzfrei“, „garantiert“), keine Angst.
+- **Berufsordnung** (§§ 27–28 MBO-Ä, verbindlich ist die Berufsordnung der zuständigen Landesärztekammer; für andere Heilberufe deren eigene): sachliche, berufsbezogene Information ist erlaubt, anpreisende, irreführende oder vergleichende Werbung nicht. Ton: sachlich und freundlich, keine Superlative.
+- **Impressum für reglementierte Berufe** (§ 5 DDG), zusätzlich zu Abschnitt 1:
+  - zuständige Kammer (z. B. Landesärztekammer),
+  - bei Kassenpraxen die zuständige Kassenärztliche bzw. Kassenzahnärztliche Vereinigung,
+  - gesetzliche Berufsbezeichnung und der Staat, in dem sie verliehen wurde,
+  - die berufsrechtlichen Regelungen und wo sie zugänglich sind (Link zur Berufsordnung).
+- **Gesundheitsdaten** sind besondere Daten (Art. 9 DSGVO). Kein Formular, das Beschwerden, Befunde oder Versicherungsdaten abfragt, ohne Rechtsgrundlage nach Art. 9 (in der Regel ausdrückliche Einwilligung) und sichere Übertragung. **Standard:** kein Formular, sondern Telefon und E-Mail-Link.
+- **Notfallnummern als Pflichtbaustein** jeder Praxisseite, gut sichtbar neben den Sprechzeiten: **112** bei Lebensgefahr, **116 117** für den ärztlichen Bereitschaftsdienst außerhalb der Sprechzeiten.
+- **Live-Anzeigen** („heute geöffnet bis …“) nur aus gepflegten Daten mit Feiertagen und Urlaub, sonst weglassen (`handwerk.md` 14).
+
 ## Was der Betreiber bzw. Simon bestätigt (Austauschliste)
 - Richtigkeit der Impressumsangaben: Vertretung, Register, USt-IdNr.
 - Elterneinwilligungen bei Kinderfotos.
 - Fotografen, Logo-Freigaben.
 - BFSG-Fragen: Buchung oder Verkauf an Verbraucher, Mitarbeiterzahl.
 - Ob die Seite rein privat ist.
+- Bei Heilberufen: Kammer, KV, Berufsbezeichnung mit Staat der Verleihung, Link zur Berufsordnung, Freigabe der Texte nach HWG und Berufsordnung.
 - Hosting und Speicherdauer der Server-Logs.

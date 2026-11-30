@@ -57,8 +57,9 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     const letzte = Math.max(0, ...pruefungen(join(wurzel, name, "arbeit")));
     if (geaendert > letzte + 1000) { offen.push(`${relative(cwd, site)} (ungeprüft)`); continue; }
     // Pflichtschritte, die im Probelauf übersprungen wurden: Vorbilder wirklich angesehen, Kritiker gerufen
-    const vorbilder = existsSync(join(wurzel, name, "arbeit", "vorbilder")) ? readdirSync(join(wurzel, name, "arbeit", "vorbilder")).filter((f) => /\.png$/i.test(f)).length : 0;
-    if (vorbilder < 3) offen.push(`${relative(cwd, site)} (weniger als 3 Vorbild-Bildschirmfotos in arbeit/vorbilder)`);
+    // foto.mjs --folge legt kleine JPEGs ab, auch in Unterordnern je Vorbild (Café/Praxis-Training 30.11.2026)
+    const vorbilder = finde(join(wurzel, name, "arbeit", "vorbilder"), (f) => /\.(png|jpe?g|webp)$/i.test(f)).length;
+    if (vorbilder < 3) offen.push(`${relative(cwd, site)} (weniger als 3 Vorbild-Bildschirmfotos in arbeit/vorbilder – node <Plugin>/scripts/foto.mjs <adresse> <ziel> --folge)`);
     const runden = join(wurzel, name, "arbeit", "runden");
     const kritik = existsSync(runden) && readdirSync(runden).some((r) => existsSync(join(runden, r, "kritik.md")));
     if (!kritik) offen.push(`${relative(cwd, site)} (keine Kritik in arbeit/runden/<n>/kritik.md – website-kritiker nicht gerufen?)`);
@@ -71,6 +72,8 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     const umbau = existsSync(join(wurzel, name, "arbeit", "inhaltsliste.md")) || existsSync(join(wurzel, name, "arbeit", "original"));
     if (umbau && !existsSync(join(wurzel, name, "arbeit", "wuensche.md"))) offen.push(`${relative(cwd, site)} (Umbau ohne arbeit/wuensche.md – frühere Wünsche des Auftraggebers erfassen und mitnehmen)`);
     // Probearbeit 20.11.2026: alle Seiten fehlerfrei, aber ohne Moment („haut mich jetz alles nicht so um“).
+    // Gilt auch für ruhige Websites (Skill 2d): ein starker Moment, der Rest normal scrollend. Wie viel Bewegung passt,
+    // prüft W20 im Prüfskript nach dem Zweck im Drehbuch – die Sperre verlangt keine lauten Drittel.
     // Neue Seiten brauchen eine Hauptidee und ein Merk-Urteil des Kritikers; bleibt es in allen Runden „langweilig“, ehrlich sagen.
     if (!umbau) {
       const arbeit = join(wurzel, name, "arbeit");

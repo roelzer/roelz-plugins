@@ -3,8 +3,8 @@
 Stand 18.11.2026. Jede Regel stammt aus dem Probelauf (Fehler W1–W9, `docs/personal/website-bauer/probelauf.md`) oder aus der Profi-Recherche (`docs/personal/website-bauer/recherche.md`, dort mit Quelle und Zitat). Maßstab sind Simons Vorbilder **landonorris.com** (Awwwards Site of the Year 2025) und **igloo.inc** (Site of the Year 2024).
 
 ## 1. Idee vor dem ersten Pixel (gegen W1)
-- Schreib in `arbeit/idee.md` **einen Satz**: Was ist die Idee der Seite, und aus welchem **echten Merkmal des Auftraggebers** kommt sie (Logo, Wappen, Material, Ort, Werkzeug, eine wahre Geschichte)? Vorbilder: Bei Lando kommt das Neon vom Helm. Bei einem Dorfverein wurde das neue Flutlicht, über das der Verein selbst geschrieben hatte, zum Einstieg.
-- **Markentausch-Test:** Würde die Seite genauso gut zu einem Konkurrenten derselben Branche passen? Dann ist die Idee zu schwach. Schreib die Antwort mit Begründung in `idee.md`.
+- Schreib in `arbeit/stil.md` **einen Satz**: Was ist die Idee der Seite, und aus welchem **echten Merkmal des Auftraggebers** kommt sie (Logo, Wappen, Material, Ort, Werkzeug, eine wahre Geschichte)? Vorbilder: Bei Lando kommt das Neon vom Helm. Bei einem Dorfverein wurde das neue Flutlicht, über das der Verein selbst geschrieben hatte, zum Einstieg.
+- **Markentausch-Test:** Würde die Seite genauso gut zu einem Konkurrenten derselben Branche passen? Dann ist die Idee zu schwach. Schreib die Antwort mit Begründung in `stil.md`.
 - **Plan vor Code:** 4–6 Farben mit Hex-Wert und Herkunft, Schriftrollen, eine grobe Skizze des Aufbaus. Dann prüfen: „Käme ich bei einem ähnlichen Auftrag genauso hierhin?“ Ausgeschlossen sind **die Standardseite der Branche und ihr vorhersehbares Gegenteil**. Beispiele: SaaS-Schwarzweiß mit Kacheln bzw. Dark Mode mit Neon (Sport), Creme mit Serife und Terrakotta (Handwerk, „edel“).
 - Keine Superlative im eigenen Plan („preisverdächtig“, „museumsreif“). Sie führen nachweislich zu Einheitsergebnissen. Beschreib stattdessen konkret, was zu sehen ist.
 
@@ -28,14 +28,16 @@ In der Probearbeit waren alle Seiten des Website-Bauers fehlerfrei und bestanden
   - Haus: Über dem Haus wird es Abend, und die Fenster gehen an.
 - **Der Moment steht ganz oben** oder spätestens nach dem ersten Scrollen. Wer ihn suchen muss, erlebt ihn nicht.
 
-## 1c. Das Wow zieht sich durch (Simon, 24.11.2026)
+## 1c. Das Wow zieht sich durch – bei Erlebnisseiten (Simon, 24.11.2026)
+**Gilt voll nur für `Zweck: erlebnis`** (Produktstart, Kampagne, Showroom). Für normale Websites (Firma, Praxis, Verein, Handwerk) gilt Skill 2d. Simon, 30.11.2026: „Für eine normale Website ist es wahrscheinlich zu viel animiert … eher Video als Website.“ Dort: ein bis zwei starke Momente, der Rest normal scrollend. Aus der Liste unten gelten dann nur Punkt 6 (Schluss antwortet), 8 (innerhalb der Bühne), 9 (für die lauten Momente), 10, 11 und „Mit Mühe“. Die Punkte 1, 2, 3 und 5 sind Erlebnis-Regeln.
+
 Simon nach der Schreinerei: „das obere ist immer noch am coolsten, nach unten hin z. B. der Meterstab war halt sehr einfach wieder gemacht, ohne Mühe. Das Wow soll nicht nur oben sein, sondern sich durchziehen.“ Eine kleine Bewegung je Abschnitt reicht also nicht. Die Vorbilder (Scale, Zoox, AirPods, Stripe Press, ikilledacactus, ausgewertet am 24.11.2026) machen es so:
 
 1. **Das Motiv verwandelt sich, statt ausgetauscht zu werden.** Das Objekt oder Bild aus dem Einstieg kommt in **mindestens drei** weiteren Abschnitten in neuer Rolle wieder. Bei Scale wird das Einstiegsvideo zur schwebenden 3D-Ebene. Beim Kaktus steht dieselbe Pflanze auf dem Podest, wird von oben gezeigt und liegt im Nebel. Bei Stripe fliegt das Buch erst und steht dann im Regal.
 2. **Jeder Abschnitt hat einen eigenen Übergang.** Kein Abschnitt kommt einfach von unten herein. Er schiebt sich als Karte darüber, zieht auf, deckt auf oder färbt um. Scale stapelt Karten und deckt die Fußzeile auf, bei Zoox zieht das Video zur vollen Breite auf.
-3. **Laut und leise wechseln sich ab.** Auf einen großen Moment folgt höchstens ein ruhiger Abschnitt, dann kommt der nächste Moment. **In jedem Drittel der Seite steht mindestens ein lauter Moment mit dem Aufwand des Einstiegs.** AirPods: Farbkapitel, dann weiße Erklärung, dann das nächste Farbkapitel.
+3. **Laut und leise wechseln sich ab** (Erlebnisseite). Auf einen großen Moment folgt höchstens ein ruhiger Abschnitt, dann kommt der nächste Moment. **In jedem Drittel der Seite steht mindestens ein lauter Moment mit dem Aufwand des Einstiegs.** AirPods: Farbkapitel, dann weiße Erklärung, dann das nächste Farbkapitel.
 4. **Farbe trägt das Kapitel.** Jedes Kapitel hat eine Grundfarbe aus dem Material des Auftraggebers, und der Farbwechsel ist selbst der Übergang (Scale: Schwarz, Grün, Hell, Braun).
-5. **Typografie bewegt sich.** In jedem Drittel macht mindestens einmal nur der Text die Bewegung: Wort für Wort aufhellen, ein wechselndes Wort, ein Echo („for hours / for hours“).
+5. **Typografie bewegt sich** (Erlebnisseite). In jedem Drittel macht mindestens einmal nur der Text die Bewegung: Wort für Wort aufhellen, ein wechselndes Wort, ein Echo („for hours / for hours“).
 6. **Der Schluss antwortet auf den Anfang.** Fußzeile oder letzter Abschnitt greifen Motiv oder Kernsatz vom Einstieg wieder auf (Scale: Kernsatz riesig in der Fußzeile, Zoox: das Fahrzeug fährt in der Fußzeile vor).
 7. **Ein Zeichen des Gewerks taucht immer wieder auf.** Ein kleines grafisches Zeichen aus dem Handwerk zieht sich als Faden durch, z. B. die Beschriftungs-Dreiecke bei Scale, eine Fuge beim Fliesenleger, eine Maßlinie beim Schreiner.
 8. **Die Bewegung hängt am Scrollen und läuft rückwärts mit** (ScrollTrigger mit `scrub`). Einmal abspielen und fertig wirkt billig.
@@ -47,17 +49,19 @@ Simon nach der Schreinerei: „das obere ist immer noch am coolsten, nach unten 
 
 **„Mit Mühe“ heißt:** Ein lauter Moment hat mindestens zwei zusammenspielende Ebenen (z. B. Objekt und Hintergrundfarbe, oder Bild und Text), dauert über mehr als eine Bildschirmhöhe Scrollweg und hat Bezug zum Motiv. Eine einzelne Eigenschaft an einem Element (ein Zollstock klappt auf, eine Linie zeichnet sich) zählt als **leise**, egal wie hübsch sie ist.
 
-**Das Drehbuch** `arbeit/drehbuch.md` legt das vor dem Bauen fest, eine Zeile je Abschnitt:
-`Abschnitt | laut/leise | Baustein (aus wissen/bausteine.md) | Übergang hinein | Rolle des Motivs | Grundfarbe | Text-Bewegung | Abgang (wie der Abschnitt geht)`
-Die Prüfung dazu: Jedes Drittel hat ein „laut“, das Motiv kommt mindestens dreimal vor, jeder Übergang ist verschieden von „von unten einblenden“, und die letzte Zeile greift die erste auf.
+**Das Drehbuch** `arbeit/drehbuch.md` legt das vor dem Bauen fest. Erste Zeile `Zweck: website` oder `Zweck: erlebnis`, dann eine Zeile je Abschnitt:
+`Abschnitt | laut/leise/normal scrollend | Baustein (aus wissen/bausteine.md) | Übergang hinein | Rolle des Motivs | Grundfarbe | Text-Bewegung | Abgang (wie der Abschnitt geht)`
+Die Prüfung dazu (Prüfskript W20):
+- **website** (auch wenn die Zeile fehlt): höchstens 2 laute Momente (sonst P0), mindestens einer (Hinweis). Leise und normal scrollende Abschnitte brauchen weder Motiv noch eigenen Übergang.
+- **erlebnis:** jedes Drittel hat ein „laut“ (sonst P0), das Motiv kommt mindestens dreimal vor, jeder Übergang ist verschieden von „von unten einblenden“, und die letzte Zeile greift die erste auf.
 
 Machart der kleinen Bewegungen: CSS oder SVG, keine zweite WebGL-Fläche, bei reduzierter Bewegung ohne. Nicht jeden Absatz von unten einblenden lassen, das ist Stangenware.
   Stolperstein: Ein Element, das bis zum Start auf null zugeschnitten ist (`clip-path: inset(0 0 100% 0)`, `scale(0)`), meldet der IntersectionObserver nie als sichtbar, also startet es nie. Beobachte den umgebenden Rahmen und schalte das Kind über ihn (Schreinerei: Teamfoto-Platzhalter blieb leer).
 
 ## 2. Vorbilder wirklich ansehen (gegen W3)
-- Öffne **mindestens 3 Vorbilder** und fotografiere sie (Playwright, 1440 px und 390 px) nach `arbeit/vorbilder/`. Simons Vorbilder (Lando, Igloo) sind immer dabei. Dazu 1–2 aus der Branche, z. B. von Awwwards (Kategorie und Jury-Note ansehen).
-- **Simons Vorbilder, wofür (24.11.2026, ausgewertet):** Lando und Igloo (Gesamteindruck), **Scale** (Simon: „echt krass“: das Einstiegsvideo verwandelt sich in eine 3D-Ebene, Kapitel mit eigener Farbe, Kartenstapel, Fußzeile wiederholt den Kernsatz), **Zoox** (Video zieht auf, Wortliste, das Fahrzeug fährt in der Fußzeile vor, flüssig ohne WebGL), **AirPods 5** (laut und leise im Wechsel, Farbkapitel, Videos erst bei Sicht), **Stripe Press** (ein Objekt trägt die Seite, fliegt und landet im Regal; aber 2 fps ohne Grafikkarte), **ikilledacactus** (eine Pflanze in vielen Rollen; aber 38 MB, nicht nachmachen). Je Auftrag mindestens zwei davon fotografieren, dazu 1–2 aus der Branche.
-- Leite daraus eine Tabelle in `arbeit/idee.md` ab: **Vorbild → übernommener Gestaltungswert** (Schriftgrößen-Verhältnis, Laufweite, Farbanzahl, Art und Dauer der Bewegung, wie Text auf Bild steht). Jeder Wert der Seite stammt aus dieser Tabelle oder aus dem Auftraggeber.
+- Öffne **mindestens 6 Vorbilder** und fotografiere sie als Bildfolge (`scripts/foto.mjs <adresse> <ziel> --folge`, 1440 px und 390 px) nach `arbeit/vorbilder/`. **Simons Vorbilder, wo sie zur Branche und zum Zweck passen**, dazu die besten Seiten der Branche und benachbarter Branchen, z. B. von Awwwards (Kategorie und Jury-Note ansehen). Praxis-Training (30.11.2026): Lando lieferte ein übertragbares Prinzip (Grundton-Verlauf), Igloo nicht (dunkles 3D). Ein Vorbild, das nur aus Pflicht dabei ist, kostet Zeit und bringt nichts.
+- **Simons Vorbilder, wofür (24.11.2026, ausgewertet):** Lando und Igloo (Gesamteindruck), **Scale** (Simon: „echt krass“: das Einstiegsvideo verwandelt sich in eine 3D-Ebene, Kapitel mit eigener Farbe, Kartenstapel, Fußzeile wiederholt den Kernsatz), **Zoox** (Video zieht auf, Wortliste, das Fahrzeug fährt in der Fußzeile vor, flüssig ohne WebGL), **AirPods 5** (laut und leise im Wechsel, Farbkapitel, Videos erst bei Sicht), **Stripe Press** (ein Objekt trägt die Seite, fliegt und landet im Regal; aber 2 fps ohne Grafikkarte), **ikilledacactus** (eine Pflanze in vielen Rollen; aber 38 MB, nicht nachmachen). Je Auftrag die fotografieren, deren Prinzip hier trägt.
+- Leite daraus eine Tabelle in `arbeit/vorbilder.md` ab: **Vorbild → übernommener Gestaltungswert** (Schriftgrößen-Verhältnis, Laufweite, Farbanzahl, Art und Dauer der Bewegung, wie Text auf Bild steht). Jeder Wert der Seite stammt aus dieser Tabelle oder aus dem Auftraggeber.
 - Nachgebaut wird nichts. Übernommen werden Maße und Prinzipien, keine Dateien (die Sperre blockt Downloads von Vorbild-Seiten).
 
 ## 3. KI-Merkmale: nicht verwenden (gegen W1)
@@ -160,3 +164,12 @@ Eine klebende Sprungleiste unter einem Kopf, der beim Runterscrollen ausblendet,
 
 ## 13. Sprache: kein Gendern mit Sonderzeichen (Simon, 26.11.2026: „:innen … schaut echt scheiße aus“)
 Keine Doppelpunkte, Sternchen oder Binnen-I. Grundform verwenden, in Stellenanzeigen „(m/w/d)“ hinter den Titel. Gendert der Auftraggeber selbst so, im Bericht nachfragen statt es still zu übernehmen. Prüfen: `grep -E '[A-Za-zäöüß]+[:*]in(nen)?\b'` über alle Seiten und Daten.
+
+## 14. Ältere Besucher und Service-Seiten (Praxis-Training, 30.11.2026)
+Wer eine Praxis, einen Handwerker oder ein Amt aufruft, will meist eine Nummer, eine Zeit oder einen Weg. Viele Besucher sind älter oder sehen schlecht. Deshalb gilt für Praxis, Handwerk und ähnliche Service-Seiten zusätzlich zu Abschnitt 6 und 8:
+- **Fließtext mindestens 18 px** am Handy und am Desktop. Eine gut lesbare Schrift wählen (offene Formen, klar unterscheidbare Ziffern, z. B. Atkinson Hyperlegible, OFL).
+- **Tippflächen mindestens 48 × 48 px** (Telefon, Menü, Termin), mit Abstand zueinander.
+- **200 % Zoom ohne Verlust:** Bei doppelter Schriftgröße bleibt alles lesbar und bedienbar, und feste Kopf- oder Fußleisten verdecken keinen Inhalt (bei großem Zoom nicht mehr fest stehen lassen). Prüfen: Browser auf 200 %, einmal durchscrollen.
+- **Telefon im ersten Bildschirm:** Am Handy ist die Nummer ohne Scrollen als Link (`tel:`) antippbar, Prüfung „Nummer in 5 Sekunden gefunden“. Das Prüfskript meldet W21, wenn es einen Telefon-Link gibt, aber nicht oben.
+- **Live-Anzeigen** („heute geöffnet bis 18 Uhr“, „jetzt geschlossen“) nur aus gepflegten Daten mit Feiertagen, Urlaub und Vertretung (CMS-Feld, das der Betrieb selbst pflegt). Gibt es das nicht, weglassen und nur die Tabelle der Sprechzeiten zeigen. Eine falsche Anzeige schickt einen Patienten vor eine verschlossene Tür.
+- **Bewegung zurückhaltend** (Skill 2d): ein Moment, keine Schritt-Steuerung, nichts, was beim Lesen wackelt.

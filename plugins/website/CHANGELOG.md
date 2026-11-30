@@ -1,5 +1,17 @@
 # Änderungsprotokoll Website-Bauer
 
+## 0.9.0 – Ruhige Websites, ein Konzept-Ablauf, Bildfolgen (Trainingsläufe Café und Praxis, 30.11.2026)
+- **Dosierung durchgezogen:** Das Drehbuch beginnt mit `Zweck: website` oder `Zweck: erlebnis`. W20 prüft bei `website` höchstens 2 laute Momente (P0 ab 3), bei `erlebnis` wie bisher jedes Drittel laut. Fehlt die Zeile, gilt `website` mit Hinweis. `handwerk.md` 1c, `bausteine.md` B0 und der Kritiker (5b nur bei Erlebnisseiten) sagen dasselbe. Grund: Simon, 30.11.: „für eine normale Website zu viel animiert“; die alten Regeln hätten eine ruhige Praxisseite blockiert.
+- **Skill 2 und 2a zusammengeführt:** eine Reihenfolge vor Simons Ja – Zweck, `wesen.md`, `stil.md` (ersetzt `idee.md`), `vorbilder.md` (mindestens 6), `hauptidee.md` als Kurzfassung, Konzeptseite. Simons Vorbilder nur, wo sie zur Branche passen.
+- **PowerPoint-Test in drei Stufen:** bestanden (laut) / knapp / bewusst leise. Nur laute Momente müssen bestehen.
+- **Ohne Material:** Wesen aus dem Berufsbild herleiten und als Annahme markieren.
+- **Konzeptseite:** eine HTML unter 3 MB, am Handy lesbar; erfundene Aufträge als privates Artifact, echtes Firmen-Branding nur als Datei.
+- **`foto.mjs --folge`:** Bildfolge mit Mausrad-Schritten (auch Lenis/GSAP), Cookie- und Werbefenster wegklicken (auch in iframes), Bot-Sperre und leere Seiten als GESPERRT/LEER melden, kleine JPEGs, Übersichtsblatt. Die Abschluss-Sperre zählt jetzt auch JPEGs in Unterordnern.
+- **`recht.md` 9 Heilberufe:** HWG (§ 3, § 11), Berufsordnung (§§ 27–28 MBO-Ä), Impressum mit Kammer, KV, Berufsbezeichnung und Staat der Verleihung, keine Formulare mit Gesundheitsdaten ohne Art.-9-Grundlage, Notfallnummern 112 / 116 117 als Pflichtbaustein.
+- **`handwerk.md` 14 Ältere Besucher:** Fließtext 18 px, Tippflächen 48 px, 200 % Zoom ohne verdeckende Leisten, Telefon im ersten Bildschirm (Prüfskript W21, Kritiker-Pflichtfrage 12), Live-Anzeigen nur aus gepflegten Daten.
+- **Werkzeuge nur im eigenen `arbeit/werkzeug/`:** Parallele Läufe haben sich im gemeinsamen Notizordner das Skript überschrieben.
+- **`wissen/zeiten.md`:** Kernzahlen für ehrliche Schätzungen im Plugin; die ausführliche Tabelle liegt im Repo unter `docs/`.
+
 ## 0.8.0 – Bewegung nach Zweck
 - **Skill 2d:** Zweck vor dem Konzept festlegen. Normale Websites: ein bis zwei starke Momente, Rest normal scrollend; lange 3D-Geschichten als Erklärvideo (Video-Editor) einbetten. 2c gilt nur noch für Erlebnis- und Kampagnenseiten.
 - **Kritiker 5k:** „Zu viel für den Zweck?“
