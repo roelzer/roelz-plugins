@@ -17,6 +17,10 @@ Was geprüft wird (je SVG):
   P4  (Hinweis, Schwere P2) Geometrie bei 800 %: Kanten kürzer als 1 % der Zeichenbreite (Kerben, Splitter)
       und Ecken, die fast, aber nicht ganz fluchten (Versatz unter 1 Einheit, z. B. H59.5 neben H60) – Training c1/c2.
   P8  Klischee-Stichwort in Dateiname, Titel, IDs oder Beschreibung → Begründung Pflicht.
+  P8  (P0, nicht begründbar) Verwechslungsfalle aus wissen/klischees.md, maschinell erkannt: Dreieck im Quadrat
+      (quadratische Silhouette mit dreieckiger Aussparung; Kritik Runde 2: „trotz eigener Regel im Quadrat“).
+  P11 Wort lesbar: Wortzeichen gerendert und per OCR (tesseract) gelesen; liest es den Namen nicht, P1
+      (Kritik Runde 2: „ho▮zmann“). Name aus --name, sonst aus route.json neben logo/ (wortzeichen, sonst firma).
 
 Ergebnis: JSON (ok = kein P0) und ein Prüfbild (16/32/64 px, vergrößert, einfarbig, negativ) für den Kritiker.
 Standardziel, wenn die Datei unter ci/<name>/ liegt: ci/<name>/arbeit/pruefung/logo-<kurz>.json und .png.
@@ -473,7 +477,184 @@ def pruefe_geometrie(text, groesse, art="zeichen"):
     return out
 
 
-def pruefe_datei(pfad, art="auto", palette=None, beschreibung=None):
+# ---------------------------------------------------------------- Verwechslungsfalle Dreieck im Quadrat (Kritik Runde 2)
+
+KLISCHEE_REGEL_DREIECK = ("wissen/klischees.md: „Dreieck im Quadrat = Warndreieck/Gefahrstoff … Das Schreinerdreieck braucht "
+                          "eine Form, die nicht auf der Spitze steht oder nicht im Quadrat sitzt.“")
+
+
+def _huelle(punkte):
+    """Konvexe Hülle (monotone chain) einer Punktliste [(x, y), …]."""
+    punkte = sorted(set(punkte))
+    if len(punkte) < 3:
+        return punkte
+    def kreuz(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    unten, oben = [], []
+    for q in punkte:
+        while len(unten) >= 2 and kreuz(unten[-2], unten[-1], q) <= 0:
+            unten.pop()
+        unten.append(q)
+    for q in reversed(punkte):
+        while len(oben) >= 2 and kreuz(oben[-2], oben[-1], q) <= 0:
+            oben.pop()
+        oben.append(q)
+    return unten[:-1] + oben[:-1]
+
+
+def _flaeche(poly):
+    return abs(sum(poly[i][0] * poly[i - 1][1] - poly[i - 1][0] * poly[i][1] for i in range(len(poly)))) / 2
+
+
+def dreieck_im_quadrat(svg_bytes, groesse):
+    """Heuristik: Silhouette fast quadratisch und voll, darin eine helle Aussparung, deren Hülle ein Dreieck ist.
+    Durchgehende Fugen (Spalten/Zeilen fast ganz hell) zählen nicht zur Aussparung. Gibt (treffer, werte) zurück."""
+    b, h = groesse
+    s = 160.0 / max(b, h)
+    W, H = max(1, int(round(b * s))), max(1, int(round(h * s)))
+    tinte = render(svg_bytes, W, H)[..., 3] > 127
+    ys, xs = np.nonzero(tinte)
+    if len(xs) < 50:
+        return False, {}
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    bw, bh = x1 - x0, y1 - y0
+    werte = {"seitenverhaeltnis": round(float(bw / bh), 2)}
+    if not 0.8 <= bw / bh <= 1.25:
+        return False, werte
+    t = tinte[y0:y1, x0:x1]
+    # gefüllte Silhouette = Zeilen-Spannweite ∩ Spalten-Spannweite
+    zeile = np.zeros_like(t)
+    spalte = np.zeros_like(t)
+    for i in range(bh):
+        r = np.nonzero(t[i])[0]
+        if len(r):
+            zeile[i, r[0]:r[-1] + 1] = True
+    for j in range(bw):
+        c = np.nonzero(t[:, j])[0]
+        if len(c):
+            spalte[c[0]:c[-1] + 1, j] = True
+    voll = zeile & spalte
+    werte["fuellung"] = round(float(voll.mean()), 2)
+    if voll.mean() < 0.8:
+        return False, werte
+    hell = voll & ~t
+    hell[:, hell.mean(0) > 0.85] = False   # Fugen von oben bis unten
+    hell[hell.mean(1) > 0.85, :] = False
+    if hell.sum() < 0.03 * bw * bh:
+        return False, werte
+    yy, xx = np.nonzero(hell)
+    huelle = _huelle(list(zip(xx.tolist(), yy.tolist())))
+    hf = _flaeche(huelle)
+    if hf < 0.15 * bw * bh:
+        return False, werte
+    if len(huelle) > 40:   # vereinfachen: jeden n-ten Punkt
+        huelle = huelle[:: max(1, len(huelle) // 40)]
+    best = 0.0
+    n = len(huelle)
+    for i in range(n):
+        for j in range(i + 1, n):
+            for k in range(j + 1, n):
+                best = max(best, _flaeche([huelle[i], huelle[j], huelle[k]]))
+    werte["dreieck_anteil"] = round(best / hf, 2)
+    return best / hf >= 0.8, werte
+
+
+def pruefe_dreieck_im_quadrat(svg_bytes, groesse, art):
+    if art != "zeichen":
+        return [], {}
+    treffer, werte = dreieck_im_quadrat(svg_bytes, groesse)
+    if not treffer:
+        return [], werte
+    return [befund("P8", "P0", "Verwechslungsfalle Dreieck im Quadrat (Warndreieck) – nicht begründbar, Form ändern "
+                   "(Dreieck aus dem Quadrat holen, gestaffelte Bretter, liegendes Rechteck). Regel: " + KLISCHEE_REGEL_DREIECK,
+                   begruendet=False)], werte
+
+
+# ---------------------------------------------------------------- Wort lesbar (OCR; Kritik Runde 2: „ho▮zmann“)
+
+_OCR_GLEICH = str.maketrans({"i": "l", "1": "l", "|": "l", "!": "l", "í": "l", "0": "o", "5": "s"})
+
+
+def _ocr_norm(text):
+    return re.sub(r"[^a-zäöüß]", "", text.lower().translate(_OCR_GLEICH))
+
+
+def name_aus_route(pfad):
+    """route.json neben logo/: Feld wortzeichen, sonst firma (alle Wörter ab 4 Buchstaben gelten als Kandidat)."""
+    ordner = os.path.dirname(os.path.abspath(pfad))
+    for kand in (os.path.join(ordner, "route.json"), os.path.join(os.path.dirname(ordner), "route.json")):
+        if os.path.exists(kand):
+            try:
+                r = json.load(open(kand, encoding="utf-8"))
+            except ValueError:
+                return None
+            return r.get("wortzeichen") or r.get("firma")
+    return None
+
+
+def ocr_lesen(svg_bytes, groesse, hoehe=140):
+    """Wortzeichen schwarz auf Weiß rendern und mit tesseract lesen. Gibt Liste gelesener Zeilen zurück
+    (ganzes Logo und jeder Teil rechts einer breiten Lücke, damit ein Bildzeichen links die Erkennung nicht stört)."""
+    tess = shutil.which("tesseract")
+    if not tess:
+        return None
+    b, h = groesse
+    s = hoehe / h
+    rgba = render(svg_bytes, max(1, int(b * s)), int(hoehe))
+    tinte = rgba[..., 3] > 127
+    spalten = tinte.any(0)
+    stuecke = [0]
+    leer = 0
+    for x, v in enumerate(spalten):
+        if not v:
+            leer += 1
+        else:
+            if leer > 0.12 * hoehe and x > 0:
+                stuecke.append(x)
+            leer = 0
+    gelesen = []
+    with tempfile.TemporaryDirectory() as d:
+        for x in stuecke:
+            t = tinte[:, x:]
+            ys = np.nonzero(t.any(1))[0]
+            if not len(ys):
+                continue
+            t = t[ys[0]:ys[-1] + 1]
+            bild = Image.fromarray(np.where(t, 0, 255).astype("uint8"))
+            rand = 40
+            leinwand = Image.new("L", (bild.width + 2 * rand, bild.height + 2 * rand), 255)
+            leinwand.paste(bild, (rand, rand))
+            ziel = os.path.join(d, "w%d.png" % x)
+            leinwand.save(ziel)
+            for psm in ("7", "8"):
+                r = subprocess.run([tess, ziel, "stdout", "--psm", psm, "-l", "eng"], capture_output=True, text=True)
+                if r.stdout.strip():
+                    gelesen.append(r.stdout.strip())
+    return gelesen
+
+
+def pruefe_wort_lesbar(pfad, svg_bytes, groesse, art, name=None):
+    if art != "wort":
+        return [], {}
+    name = name or name_aus_route(pfad)
+    if not name:
+        return [], {"wort_lesbar": "nicht geprüft (kein Name: --name oder route.json)"}
+    gelesen = ocr_lesen(svg_bytes, groesse)
+    if gelesen is None:
+        return [befund("P11", "P2", "Wort lesbar nicht geprüft – tesseract fehlt (apt-get install -y tesseract-ocr)")], \
+            {"wort_lesbar": "nicht geprüft"}
+    kandidaten = [w for w in re.split(r"[\s·,]+", name) if len(_ocr_norm(w)) >= 4] or [name]
+    norm = [_ocr_norm(g) for g in gelesen]
+    getroffen = [w for w in kandidaten if any(_ocr_norm(w) in g for g in norm)]
+    werte = {"wort_lesbar": bool(getroffen), "ocr": gelesen[:4]}
+    if getroffen:
+        return [], werte
+    return [befund("P11", "P1", "Wort nicht lesbar: OCR liest %s statt „%s“ – ein Buchstabe ist zum Zeichen geworden? "
+                   "Stammbreite und Form der Buchstaben erhalten" % (" / ".join("„%s“" % g for g in gelesen[:3]) or "nichts",
+                                                                  " / ".join(kandidaten)))], werte
+
+
+def pruefe_datei(pfad, art="auto", palette=None, beschreibung=None, name=None):
     text = open(pfad, encoding="utf-8", errors="replace").read()
     try:
         wurzel = ET.fromstring(text.encode("utf-8"))
@@ -489,6 +670,11 @@ def pruefe_datei(pfad, art="auto", palette=None, beschreibung=None):
     befunde += b2
     befunde += pruefe_geometrie(text, groesse, art)
     befunde += pruefe_klischee(pfad, text, beschreibung)
+    b3, w3 = pruefe_dreieck_im_quadrat(text.encode("utf-8"), groesse, art)
+    b4, w4 = pruefe_wort_lesbar(pfad, text.encode("utf-8"), groesse, art, name)
+    befunde += b3 + b4
+    werte.update(w3)
+    werte.update(w4)
     werte["art"] = art
     werte["farben"] = sorted(farben)
     ergebnis = {"datei": os.path.abspath(pfad), "art": art, "ok": not any(x["schwere"] == "P0" for x in befunde),
@@ -647,6 +833,7 @@ def main(argv=None):
     ap.add_argument("--json")
     ap.add_argument("--blatt")
     ap.add_argument("--paket", help="marke/-Ordner auf Vollständigkeit prüfen")
+    ap.add_argument("--name", help="Name, den das Wortzeichen zeigen muss (OCR-Prüfung P11); sonst aus route.json")
     a = ap.parse_args(argv)
 
     if a.paket:
@@ -678,7 +865,7 @@ def main(argv=None):
     beschreibung = open(a.beschreibung, encoding="utf-8").read() if a.beschreibung else None
     ergebnisse, fuer_blatt = [], []
     for d in dateien:
-        e, roh = pruefe_datei(d, a.art, palette, beschreibung)
+        e, roh = pruefe_datei(d, a.art, palette, beschreibung, a.name)
         ergebnisse.append(e)
         if roh:
             fuer_blatt.append((d, roh))

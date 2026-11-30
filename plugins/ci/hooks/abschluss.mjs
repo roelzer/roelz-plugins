@@ -104,7 +104,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
         }
       }
       for (const x of rj) {
-        const eigen = (x.j.eigen || []).length;
+        const eigen = (x.j.eigen || []).length + (x.j.fotos || []).filter((f) => f.eigen).length;   // Foto-Szenen mit "eigen": true zählen mit (0.3.0)
         if (eigen < 2) offen.push(`Route ${x.r}: ${eigen} route-eigene Szene(n) (mind. 2 aus der Idee der Route, Feld „eigen“) – sonst Baukasten-Mockups`);
         if ((x.j.szenen || []).includes("fahrzeug")) offen.push(`Route ${x.r}: gezeichnetes Fahrzeug – nur auf Foto ohne fremde Beschriftung (Kastenwagen) oder weglassen`);
         for (const f of x.j.fotos || []) {

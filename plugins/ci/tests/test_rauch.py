@@ -122,6 +122,55 @@ class Mockups(unittest.TestCase):
             bild = Image.open(os.path.join(d, "m", s + ".png")).convert("L")
             self.assertGreater(ImageStat.Stat(bild).stddev[0], 12, s)
 
+    def test_foto_szene_material(self):
+        # Kritik Runde 2: Szenen waren flache Clipart. szene_foto.mjs setzt das Logo mit Material ins Foto:
+        # Logo-Fläche dunkler als die Umgebung, Maserung bleibt darin sichtbar, Gravur ≠ Stempel; mehrere Flächen (Karten).
+        import numpy as np
+        from PIL import ImageStat
+        d = tempfile.mkdtemp()
+        rng = np.random.default_rng(1)
+        y = np.arange(600)[:, None]
+        x = np.arange(900)[None, :]
+        holz = 170 + 25 * np.sin(x / 9.0 + 3 * np.sin(y / 60.0)) + rng.normal(0, 6, (600, 900))
+        rgb = np.stack([holz, holz * 0.78, holz * 0.55], -1).clip(0, 255).astype("uint8")
+        Image.fromarray(rgb).save(os.path.join(d, "holz.jpg"), quality=92)
+        shutil.copy(os.path.join(BSP, "g1-schwalbe-zeichen.svg"), os.path.join(d, "zeichen.svg"))
+        ecken = [[300, 150], [600, 170], [590, 450], [310, 440]]
+        werte = {}
+        for art in ("gravur", "stempel"):
+            json.dump({"foto": "holz.jpg", "flaechen": [{"ecken": ecken, "logo": "zeichen.svg", "art": art, "rand": 0.05}]},
+                      open(os.path.join(d, art + ".json"), "w"))
+            ziel = os.path.join(d, art + ".png")
+            r = subprocess.run(["node", os.path.join(SKRIPTE, "szene_foto.mjs"), os.path.join(d, art + ".json"), ziel, "--breite", "900"],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            bild = np.asarray(Image.open(ziel).convert("RGB")).astype(float)
+            grund = np.asarray(Image.open(os.path.join(d, "holz.jpg")).convert("RGB")).astype(float)
+            diff = np.abs(bild - grund).sum(-1)
+            logo = diff > 40
+            self.assertGreater(logo.sum(), 2000, art)                                  # Logo ist da
+            self.assertLess(bild[logo].mean(), grund[logo].mean() - 25, art)          # dunkler als das Holz darunter
+            self.assertGreater(bild[logo].mean(-1).std(), 8, art)                     # nicht flach: Maserung/Fleckigkeit
+            ys, xs = np.nonzero(logo)
+            self.assertTrue(250 < xs.mean() < 650 and 120 < ys.mean() < 480, art)    # in der Zielfläche
+            werte[art] = (bild, logo)
+        beide = werte["gravur"][1] | werte["stempel"][1]
+        self.assertGreater(np.abs(werte["gravur"][0] - werte["stempel"][0])[beide].mean(), 15)
+        # mehrere Flächen über mockups.mjs: drei Karten auf einem Foto
+        os.makedirs(os.path.join(d, "logo"))
+        shutil.copy(os.path.join(BSP, "g4-holm-wort-quer.svg"), os.path.join(d, "logo", "logo-quer.svg"))
+        karten = [{"ecken": [[60 + i * 280, 200], [300 + i * 280, 210], [295 + i * 280, 360], [55 + i * 280, 350]],
+                   "logo": "quer", "art": "karte", "karte": "#f4f1ea"} for i in range(3)]
+        json.dump({"firma": "Test", "logo": {"quer": "logo/logo-quer.svg"}, "szenen": [], "eigen": [],
+                   "fotos": [{"datei": "holz.jpg", "name": "karten", "flaechen": karten}]}, open(os.path.join(d, "route.json"), "w"))
+        r = subprocess.run(["node", os.path.join(SKRIPTE, "mockups.mjs"), os.path.join(d, "route.json"), os.path.join(d, "m"), "--breite", "900"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        k = Image.open(os.path.join(d, "m", "karten.png")).convert("L")
+        for i in range(3):
+            feld = k.crop((100 + i * 280, 230, 250 + i * 280, 330))
+            self.assertGreater(ImageStat.Stat(feld).mean[0], 190, i)                  # helle Karte auf dunklerem Holz
+
     def test_handy_pruefen_faengt_lazy(self):
         d = tempfile.mkdtemp()
         open(os.path.join(d, "s.html"), "w").write('<!doctype html><meta name=viewport content="width=device-width"><p>Routen-Seite mit genug Text für die Vorschau.</p><img loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="x">')

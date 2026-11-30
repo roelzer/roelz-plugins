@@ -1,7 +1,15 @@
 // Interne Sätze auf Kundenseiten (Routen-Seite, Brandbook) finden. Kritik c2: „Simon war nicht erreichbar“ stand im
-// Kopf der Kundenseite. Was der Kunde sieht, nennt weder Training, Probelauf, Prüfskripte noch Simon als Abwesenden.
+// Kopf der Kundenseite. Kritik Runde 2 (Holzmann): Prüfvokabeln („Markentausch-Test … bestanden“), Bau-Historie
+// („drei statt vier Bretter“, „jetzt einfach genug“), Arbeitsanweisungen („am eigenen Rechner nachholen (etwa
+// 10 Minuten)“) und unbelegte Wettbewerbsbehauptungen („Wettbewerber tragen es nicht“). Die Kundenseite erklärt Idee,
+// Herkunft und Anwendung; Prüfergebnisse gehören nach arbeit/, höchstens ein neutraler Satz wie
+// „Geprüft: klein lesbar, einfarbig nutzbar“.
 // Aufruf als Modul (handy_pruefen.mjs) oder: node intern.mjs <seite.html>  → Exit 1 bei Treffern.
+// Wettbewerbsaussagen sind erlaubt, wenn neben der Seite ein Bildblatt liegt (arbeit/wettbewerb/ mit Dateien).
 import fs from "node:fs";
+import path from "node:path";
+
+const ZAHL = "(?:ein|eine|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|\\d+)";
 
 export const INTERN = [
   [/\bTraining\b|\bTrainingslauf/i, "„Training“"],
@@ -10,9 +18,27 @@ export const INTERN = [
   [/\bnicht erreichbar\b/i, "„nicht erreichbar“ (neutral: „Name ist ein Platzhalter-Vorschlag“)"],
   [/\bSimon\b/, "Simons Name (Kundenseite spricht den Kunden an, nicht Simon)"],
   [/\b(Claude|Agent|Unteragent|Skill|Prompt)\b/, "Werkzeug-Begriffe (Claude, Agent, Skill, Prompt)"],
-  [/\bci-kritiker\b|\bSelbstprüfung\b|\bKritik ausstehend\b/i, "interner Prüfstand (Kritiker/Selbstprüfung)"],
-  [/logo_pruefen|mockups\.mjs|handy_pruefen|einbetten\.py|\bP0\b|\bP1\b/, "Prüfskript-Begriffe (P0, logo_pruefen …)"],
+  [/\bci-kritiker\b|\bSelbstprüfung\b|\bKritik ausstehend\b|\bKritiker\b/i, "interner Prüfstand (Kritiker/Selbstprüfung)"],
+  [/logo_pruefen|mockups\.mjs|handy_pruefen|einbetten\.py|\bP\d{1,2}\b|Prüfskript|Prüfbild/, "Prüfskript-Begriffe (P0, P1, Prüfskript …)"],
   [/\bTODO\b|\bFIXME\b|\bLorem ipsum\b/i, "Bau-Reste (TODO, Lorem ipsum)"],
+  // Prüfvokabeln (Kritik Runde 2)
+  [/Markentausch|Merk-?Test|Verwechslungs?test|Was ein Fremder liest|PowerPoint-Test|Baukasten-Test/i, "Prüfvokabel (Markentausch-, Merk-, Verwechslungstest) – in Kundensprache: „Warum nur Holzmann“"],
+  [/\b(knapp |nicht )?bestanden\b|\bdurchgefallen\b/i, "Selbsturteil „bestanden“ – Prüfergebnisse gehören nach arbeit/"],
+  [/\b\d+[ -]?px[- ]?(Test|Probe|Prüfung)\b|\bbei \d+ ?px (gut |noch |nicht )?(lesbar|erkennbar)\b.{0,20}(Ergebnis|ok|✓)/i, "Prüfergebnis-Zeile (16-px-Test) – neutral: „Geprüft: klein lesbar, einfarbig nutzbar“"],
+  // Bau-Historie
+  [new RegExp(`\\b${ZAHL}\\s+statt\\s+${ZAHL}\\b`, "i"), "Bau-Historie („drei statt vier …“) – der Kunde sieht nur das Ergebnis"],
+  [/\b(jetzt|nun) (einfach|einfacher|sauber|sauberer|klarer|lesbar|besser) genug\b|\bjetzt einfach genug\b/i, "Bau-Historie („jetzt einfach genug“)"],
+  [/\bRunde \d\b|\b(erste|zweite|dritte|letzte|vorige)n? Runde\b|\bnachgebessert\b|\bnach (der )?Kritik\b|\bvorher war\b|\bfrüher(e)? Fassung\b/i, "Bau-Historie (Runde, nachgebessert, nach Kritik)"],
+  // Arbeitsanweisungen
+  [/\bnachholen\b|\bam eigenen Rechner\b|\bnoch zu erledigen\b/i, "Arbeitsanweisung („nachholen“, „am eigenen Rechner“) – neutral: „Markenrecherche folgt vor der Freigabe.“"],
+  [/\b(etwa|ca\.|rund) \d+ ?(min|Min\.|Minuten)\b/i, "Arbeitsanweisung mit Zeitangabe („etwa 10 Minuten“)"],
+];
+
+// Unbelegte Wettbewerbsbehauptungen: nur mit Bildblatt in arbeit/wettbewerb/ erlaubt
+export const WETTBEWERB = [
+  /\b(Wettbewerber|Mitbewerber|Konkurrenz|Konkurrenten|andere[nr]? (Schreinereien|Betriebe|Firmen)|Betriebe im Umkreis)\b[^.!?]{0,60}\b(nicht|kein|keine|keiner|nie|niemand|selten|unüblich)\b/i,
+  /\b(kein|keine|keiner|niemand)\b[^.!?]{0,30}\b(Wettbewerber|Mitbewerber|Konkurrent|andere Schreinerei|Schreinerei im Umkreis)\b/i,
+  /\b(einzigartig|als einzige[rs]?|unverwechselbar am Markt|gibt es sonst nirgends)\b/i,
 ];
 
 export function sichtbarerText(html) {
@@ -24,20 +50,43 @@ export function sichtbarerText(html) {
     .replace(/\s+/g, " ");
 }
 
-export function interneSaetze(text) {
+function auszug(text, m) {
+  const i = Math.max(0, m.index - 40);
+  return `„…${text.slice(i, m.index + m[0].length + 40).trim()}…“`;
+}
+
+// Liegt neben der Seite (in einem übergeordneten arbeit/) ein Wettbewerber-Bildblatt?
+export function wettbewerbBelegt(seitenPfad) {
+  let d = path.dirname(path.resolve(seitenPfad));
+  for (let i = 0; i < 6; i++) {
+    for (const k of [path.join(d, "wettbewerb"), path.join(d, "arbeit", "wettbewerb")]) {
+      try { if (fs.readdirSync(k).some((n) => !n.startsWith("."))) return true; } catch {}
+    }
+    const hoch = path.dirname(d);
+    if (hoch === d) break;
+    d = hoch;
+  }
+  return false;
+}
+
+export function interneSaetze(text, { wettbewerb = false } = {}) {
   const funde = [];
   for (const [re, name] of INTERN) {
     const m = text.match(re);
-    if (m) {
-      const i = Math.max(0, m.index - 40);
-      funde.push(`${name}: „…${text.slice(i, m.index + m[0].length + 40).trim()}…“`);
+    if (m) funde.push(`${name}: ${auszug(text, m)}`);
+  }
+  if (!wettbewerb) {
+    for (const re of WETTBEWERB) {
+      const m = text.match(re);
+      if (m) { funde.push(`unbelegte Wettbewerbsbehauptung (kein Bildblatt in arbeit/wettbewerb/): ${auszug(text, m)}`); break; }
     }
   }
   return funde;
 }
 
 if (process.argv[1]?.endsWith("intern.mjs")) {
-  const f = interneSaetze(sichtbarerText(fs.readFileSync(process.argv[2], "utf8")));
+  const seite = process.argv[2];
+  const f = interneSaetze(sichtbarerText(fs.readFileSync(seite, "utf8")), { wettbewerb: wettbewerbBelegt(seite) });
   for (const x of f) console.log("FEHLER: interner Satz auf der Kundenseite –", x);
   process.exit(f.length ? 1 : 0);
 }

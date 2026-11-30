@@ -22,7 +22,9 @@
 //   "held_bild": "bilder/held.jpg",   // optional: Bild im Website-Hero (sonst Bildfläche mit erstem Motiv)
 //   "papierart": "ungestrichen", "etikett": { "logo": "gestapelt", "honig": {"titel": "Honig", "zeilen": ["[Sorte]"]}, "strasse": {...} },
 //   "fotos": [ { "datei": "fotos/transporter.jpg", "ecken": [[x1,y1],[x2,y2],[x3,y3],[x4,y4]], "logo": "quer",
-//                "fassung": "weiss", "mischung": "normal", "name": "fahrzeug-foto" } ]
+//                "fassung": "weiss", "art": "folie", "name": "fahrzeug-foto" },
+//              { "datei": "fotos/wange.jpg", "name": "wange-gravur", "flaechen": [ { "ecken": [...], "logo": "zeichen",
+//                "fassung": "#3b2414", "art": "gravur", "tiefe": 5 } ], "eigen": true } ]   // eigen: zählt als route-eigene Szene   // art: gravur|brand|stempel|praegung|folie|druck|karte
 // }
 // Eigene Szenen (Feld "eigen"): HTML-Schnipsel (mit <style>) aus der Idee der Route. Platzhalter: {{logo:quer}},
 // {{logo:zeichen:weiss}}, {{logo:quer:#hex}}, {{firma}}, {{zeile}}, {{satz}}, {{kontakt.telefon}} …, {{bild:pfad}} (Bild als
@@ -35,6 +37,7 @@
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
+import { szeneHtml, rendere, seitenverhaeltnis } from "./szene_foto.mjs";
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -325,42 +328,16 @@ const SZENE = {
   },
 };
 
-// Perspektive: 4 Ecken → matrix3d (Homographie, wie bei Logo-auf-Foto-Mockups)
-function homographie(w, h, q) {
-  const [x0, y0, x1, y1, x2, y2, x3, y3] = q.flat();
-  const A = [], b = [];
-  const src = [[0, 0], [w, 0], [w, h], [0, h]], dst = [[x0, y0], [x1, y1], [x2, y2], [x3, y3]];
-  for (let i = 0; i < 4; i++) {
-    const [x, y] = src[i], [u, v] = dst[i];
-    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
-    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
-  }
-  for (let i = 0; i < 8; i++) { // Gauß-Elimination
-    let m = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r;
-    [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]];
-    for (let r = 0; r < 8; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let c = i; c < 8; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
-  }
-  const [a, bb, c, d, e, f, g, hh] = b.map((v, i) => v / A[i][i]);
-  return `matrix3d(${a},${d},0,${g},${bb},${e},0,${hh},0,0,1,0,${c},${f},0,1)`;
-}
+// Logo auf Foto mit Licht und Material (szene_foto.mjs): ein Foto-Eintrag mit "ecken" (eine Fläche) oder "flaechen"
+// (mehrere, z. B. drei Karten auf einem Tisch). "art": gravur | brand | stempel | praegung | folie | druck | karte.
 function fotoSzene(foto) {
-  const bild = lies(foto.datei);
-  const typ = /\.png$/i.test(foto.datei) ? "png" : "jpeg";
-  const quelle = `data:image/${typ};base64,${bild.toString("base64")}`;
-  // Logo-Fläche vor der Verzerrung im Seitenverhältnis der Zielfläche, sonst wird das Logo gestaucht
-  const [[ax, ay], [bx, by], [cx, cy], [dx, dy]] = foto.ecken;
-  const breiteZ = (Math.hypot(bx - ax, by - ay) + Math.hypot(cx - dx, cy - dy)) / 2;
-  const hoeheZ = (Math.hypot(dx - ax, dy - ay) + Math.hypot(cx - bx, cy - by)) / 2;
-  const L = 1000, H = Math.max(1, Math.round(1000 * hoeheZ / breiteZ));
-  // Logo-Größe aus der viewBox selbst ausrechnen (object-fit auf SVG ohne Breite/Höhe ist unzuverlässig)
-  const vb = (svgRoh[foto.logo || "quer"].match(/viewBox\s*=\s*["']([^"']+)/i) || [])[1]?.trim().split(/[\s,]+/).map(Number) || [0, 0, 4, 1];
-  const seitenv = vb[2] / vb[3], rand = foto.rand ?? 0.06;
-  let lw = L * (1 - 2 * rand), lh = lw / seitenv;
-  if (lh > H * (1 - 2 * rand)) { lh = H * (1 - 2 * rand); lw = lh * seitenv; }
-  return { breite: foto.breite, html: seite(`<div class="buehne"><img class="foto" src="${quelle}"><div class="flaeche"><img src="${logo(foto.logo || "quer", foto.fassung || "farbig")}" style="width:${lw.toFixed(1)}px;height:${lh.toFixed(1)}px"></div></div>`,
-    `body{background:#000}.buehne{position:absolute;left:0;top:0;transform-origin:0 0}.foto{display:block}
-     .flaeche{position:absolute;left:0;top:0;width:${L}px;height:${H}px;transform-origin:0 0;transform:${homographie(L, H, foto.ecken)};display:grid;place-items:center;mix-blend-mode:${foto.mischung || "multiply"};opacity:${foto.deckkraft ?? 0.92}}
-     .flaeche img{display:block}body::before,body::after{display:none}`) };
+  const liste = foto.flaechen || [{ ecken: foto.ecken, logo: foto.logo, fassung: foto.fassung, art: foto.art || (foto.mischung === "normal" ? "folie" : "druck"),
+    tiefe: foto.tiefe, rand: foto.rand, deckkraft: foto.deckkraft ?? 0.92, karte: foto.karte, mischung: foto.mischung }];
+  const flaechen = liste.map((f) => {
+    const art = svgRoh[f.logo || "quer"] ? f.logo || "quer" : "quer";
+    return { ...f, logoUrl: logo(art, f.fassung || "farbig"), seitenv: seitenverhaeltnis(svgRoh[art]) };
+  });
+  return { html: szeneHtml(bildUrl(foto.datei), flaechen) };
 }
 
 fs.mkdirSync(ziel, { recursive: true });
@@ -368,7 +345,8 @@ const browser = await pw.chromium.launch();
 const page = await browser.newPage({ viewport: { width: BREITE, height: Math.round(BREITE * 0.625) }, deviceScaleFactor: 1 });
 const fertig = [];
 if (SZENEN.includes("fahrzeug")) console.warn("WARNUNG: gezeichnetes Fahrzeug ist ein Notbehelf – nur Foto eines passenden Wagens ohne fremde Beschriftung (\"fremde_beschriftung\": false) oder weglassen");
-if ((R.eigen || []).length < 2) console.warn(`WARNUNG (P0 vor Stopp 1): ${(R.eigen || []).length} route-eigene Szene(n) – mind. 2 aus der Idee dieser Route (Feld "eigen"), sonst Baukasten-Mockups`);
+const N_EIGEN = (R.eigen || []).length + (R.fotos || []).filter((f) => f.eigen).length;   // Foto-Szenen mit "eigen": true zählen mit
+if (N_EIGEN < 2) console.warn(`WARNUNG (P0 vor Stopp 1): ${N_EIGEN} route-eigene Szene(n) – mind. 2 aus der Idee dieser Route (Feld "eigen"), sonst Baukasten-Mockups`);
 for (const f of R.fotos || []) if (/fahrzeug|auto|wagen|transporter|bus/i.test(`${f.name || ""} ${f.datei || ""}`) && f.fremde_beschriftung !== false) console.warn(`WARNUNG: Fahrzeug-Foto ${f.name || f.datei}: fremde Beschriftung geprüft? ("fremde_beschriftung": false) – sonst weglassen`);
 for (const e of R.eigen || []) {
   const html = eigeneSzene(e);
@@ -390,17 +368,14 @@ for (const s of SZENEN) {
 for (const [i, foto] of (R.fotos || []).entries()) {
   const { html } = fotoSzene(foto);
   if (args.includes("--html")) fs.writeFileSync(path.join(ziel, `${foto.name || "foto-" + (i + 1)}.html`), html);
-  await page.setContent(html, { waitUntil: "load" });
-  const g = await page.evaluate(() => { const i = document.querySelector(".foto"); return { w: i.naturalWidth, h: i.naturalHeight }; });
-  const fak = BREITE / g.w;
-  await page.setViewportSize({ width: BREITE, height: Math.round(g.h * fak) });
-  // Höhe fest setzen: mit height:auto schneidet body (overflow:hidden, position:relative) die Bühne auf 0 px ab
-  await page.evaluate(([f, h]) => { document.querySelector(".buehne").style.transform = `scale(${f})`; document.documentElement.style.height = document.body.style.height = h + "px"; }, [fak, Math.round(g.h * fak)]);
   const p = path.join(ziel, `${foto.name || "foto-" + (i + 1)}.png`);
-  await page.screenshot({ path: p });
+  await rendere(page, html, BREITE, p);
   await page.setViewportSize({ width: BREITE, height: Math.round(BREITE * 0.625) });
   fertig.push(p);
 }
+const GEMEINSAM = SZENEN.filter((s) => ["visitenkarte", "website", "social", "briefbogen", "signatur"].includes(s));
+if (GEMEINSAM.length) console.warn(`HINWEIS: gemeinsame Schablonen (${GEMEINSAM.join(", ")}) – auf der Routen-Seite nur einmal zeigen (Abschnitt „Grundanwendungen“) oder je Route eigen gestalten (Kritik Runde 2: Baukasten)`);
+if (!(R.fotos || []).length) console.warn("HINWEIS: keine Foto-Szene – eigene Szenen ohne Foto wirken schnell wie Clipart (Kritik Runde 2). Freies Foto + szene_foto.mjs (Gravur, Brand, Stempel, Prägung, Folie)");
 await browser.close();
 console.log(`${fertig.length} Mockups → ${ziel}`);
 for (const p of fertig) console.log("  " + p);
