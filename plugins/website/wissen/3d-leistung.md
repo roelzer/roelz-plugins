@@ -82,3 +82,29 @@ Der Haus-Rundgang in 3D lief in beiden Läufen in das Zeitlimit von 60 Minuten: 
 ## Messen
 - Das Prüfskript misst ohne Grafikkarte. Seine fps-Werte sind **nur ein Vergleich** (robust oder fragil), keine Abnahme.
 - **Die Abnahme macht Simons Laptop:** An Stopp 2 öffnet er die Seite lokal und scrollt durch. Zeigt die Seite ruckelt: Pixeldichte senken, Fläche verkleinern, auf Bildfolge oder Standbild ausweichen.
+
+
+## Rezept: Konstruktion wird Material (26.11.2026, Technik-Firma, von Simon angenommen: „schaut klasse aus“)
+Für Produkte eines Herstellers trägt dieser Einstieg: Das echte Produkt steht erst als leuchtende Konstruktionszeichnung (Kanten, gestrichelt verdeckte Linien, Bemaßung, Mittelachse, schwebende Messpunkte) auf dunkler Studio-Bühne. Eine glühende Scan-Front (Shader: Dissolve entlang der Höhe, schmaler Glührand in Markenfarbe) baut Schicht für Schicht das Material auf, Bauteile setzen sich mit Nachschwingen, ein Streiflicht zieht seitlich über die Kante, die Kamera fährt schwer in den Blickwinkel des Hersteller-Renderings. Text erst danach.
+- Modell prozedural nach dem Produkt-Rendering des Herstellers, so nah wie möglich, Bestandteile mit dem Auftraggeber abgleichen.
+- PMREM/RoomEnvironment, MeshPhysicalMaterial, gebürstete Normal-Map aus Canvas, Licht dreht mit der Kamera (sonst brennt eine Seitenansicht aus).
+- Linien am Handy mit `Line2`/`LineMaterial` in Pixelbreite, 1-px-Linien wirken dort zu dünn.
+- Atmosphäre nicht vergessen (Bodennebel, Lichtinsel hinter dem Objekt, Tiefenunschärfe am Laptop), sonst wirkt die Bühne leer.
+- Ohne Grafikkarte (SwiftShader) misst man nur Vergleichswerte; die Seite braucht eine eigene Software-Stufe (Pixeldichte 0,5, ohne Nachbearbeitung).
+- Nicht als Look kopieren (Skill 2): Die Technik passt zu Herstellern mit echten Produkten, Bühne, Farben und Bewegung werden je Auftrag neu bestimmt.
+
+
+## Ladezeit beim Öffnen (Simon, 26.11.2026: „am Anfang hat es bisschen geladen, weil das wohl schon auch viel Rechenleistung braucht“)
+- In den ersten ~100 ms steht schon der Startzustand der ersten Szene als leichtes SVG oder Standbild, deckungsgleich mit der 3D-Kamera. WebGL übernimmt dahinter ohne Sprung. Das Warten wird Teil des Moments.
+- Nur die Shader der ersten Bühne sofort übersetzen, alle weiteren gestaffelt im Leerlauf (`renderer.compileAsync`, `requestIdleCallback`), spätestens bevor der Besucher sie erreicht. Alles auf einmal vorab zu übersetzen verursacht das Warten am Anfang.
+- Schwere Geometrie erst bei Bedarf erzeugen, three.js gebündelt und minifiziert.
+- Messen: Zeit bis zum ersten Bild und bis zur ersten Bühne bedienbar, im iPhone-Profil mit 4× CPU-Drosselung.
+
+## Ruckeln messen, nicht nur fps (Simon, 26.11.2026: „das Rohr hängt bisschen, wenn es sich rollt“)
+Durchschnitts-fps verdecken einzelne Hänger. Für jede Bühne mit Verformung, Materialwechsel oder Farbwechsel die Frame-Zeiten über genau diesen Wisch aufzeichnen (CDP-Performance-Profil, iPhone-Profil, 4× Drosselung): Median, 95. Perzentil, längster Frame. Häufige Ursachen: neue Shader-Programme beim Umschalten (vorab `compileAsync`), zu viele Segmente in gebogener Geometrie, Schattenkarte jedes Bild neu, CSS-Übergang auf einer Fläche neben WebGL.
+- **Gefunden am Rohr (26.11.2026):** Beim Wischen am iPhone feuert `resize` (Adressleiste fährt ein/aus), und die Ruckel-Bremse ändert mitten in der Bewegung die Auflösung. Setzt der Code dabei Federn/Kamera auf das Ziel, springt die Szene sichtbar (gemessen 60 % eines Wischs in einem Bild). Größenänderung darf nur Renderer und Seitenverhältnis anpassen, nie den Animationszustand.
+- `discard` im Fragment-Shader über große Flächen verhindert das frühe Verwerfen verdeckter Pixel und ist am iPhone teuer. Schichten lieber im Vertex-Shader abschneiden, `discard` nur wo nötig.
+- Materialvarianten, zwischen denen mitten im Wisch gewechselt wird, beim Laden einmal wirklich zeichnen (nicht nur `compile`), sonst gibt es einen langen Frame beim ersten Wechsel.
+
+## Produkte ausleuchten (Simon, 27.11.2026: „der Schein ist cool, aber die Produkte stehen immer noch im Dunkeln“)
+Ein sichtbarer Lichtkegel ist Stimmung, keine Ausleuchtung. Jedes gezeigte Produkt bekommt Studio-Dreipunktlicht (Führungslicht schräg vorn, weiches Fülllicht, Kantenlicht von hinten) und genug Umgebungsreflex (envMapIntensity), damit Material und Details lesbar sind. Zu hell war vorher der Kegel, nicht das Produkt: Kegel dezent, Produkt hell genug. Prüfen: Bildfolge ansehen und fragen, ob man jedes Detail des Produkts erkennt.

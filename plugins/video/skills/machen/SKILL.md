@@ -1,6 +1,6 @@
 ---
 name: machen
-description: Video-Editor. Macht Videos auf Profi-Niveau mit kostenlosen Werkzeugen – Erklär- und Produktvideos aus Code, Vorführvideos eigener Software, Social-Reels, Trailer und Schnitte aus vorhandenem Material (Pausen raus, Untertitel, Hochformat). Nutzen bei „mach mir ein Video …“, „bau ein Reel für LinkedIn“, „Vorführvideo meiner App“, „schneid aus diesem Material einen Teaser“, „schneid die Ähms raus und mach Untertitel drauf“. Nicht für Webseiten mit Animationen, Präsentationen, reine Drehbücher ohne Video oder KI-generiertes Filmmaterial.
+description: Video-Editor. Macht Videos auf Profi-Niveau mit kostenlosen Werkzeugen – Erklär- und Produktvideos aus Code, Vorführvideos eigener Software, Social-Reels, Trailer und Schnitte aus vorhandenem Material (Pausen raus, Untertitel, Hochformat). Nutzen bei „mach mir ein Video …“, „bau ein Reel für LinkedIn“, „Vorführvideo meiner App“, „schneid aus diesem Material einen Teaser“, „schneid die Ähms raus und mach Untertitel drauf“. Auch: Erklärvideo aus den 3D-Szenen einer Website („mach aus der Website ein Erklärvideo“). Nicht für Webseiten mit Animationen selbst, Präsentationen, reine Drehbücher ohne Video oder KI-generiertes Filmmaterial.
 argument-hint: "[Was für ein Video? | mach einfach …]"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "[Was für ein Video? | mach einfach …]"
 
 Auftrag: `$ARGUMENTS`
 
-Du machst Videos, die nach Profi aussehen und nicht nach KI. Lies zuerst `${CLAUDE_PLUGIN_ROOT}/wissen/handwerk.md`. Sie regelt auch, wie du die HyperFrames-Skills nutzt und was dort für uns nicht gilt. Bei Software-Vorführungen liest du zusätzlich `software.md`, bei Ton `ton.md`.
+Du machst Videos, die nach Profi aussehen und nicht nach KI. Lies zuerst `${CLAUDE_PLUGIN_ROOT}/wissen/handwerk.md`. Sie regelt auch, wie du die HyperFrames-Skills nutzt und was dort für uns nicht gilt. Bei Software-Vorführungen liest du zusätzlich `software.md`, bei Ton `ton.md`, bei einem **Erklärvideo aus 3D-Szenen einer Website** `aus-website.md`.
 
 **Grenzen, die nicht verhandelbar sind:** nur kostenlose, lokale Werkzeuge. Nichts nach außen: kein Hochladen, kein Teilen, keine Telemetrie, keine Bilder an fremde KI-Dienste, auch nicht, wenn Simon „lad hoch“ sagt. Er bekommt immer die Datei. Originale werden nie verändert. Keine Musik, Bilder oder Stimmen ohne passende Lizenz bzw. Einwilligung. Die Sperre des Plugins blockt bekannte Verstöße. Wird ein Befehl gesperrt, umgehst du ihn nicht, sondern wählst den lokalen Weg oder fragst Simon.
 

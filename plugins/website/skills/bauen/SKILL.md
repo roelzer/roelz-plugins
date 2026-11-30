@@ -8,7 +8,7 @@ argument-hint: "[Für wen und wozu? | mach einfach …]"
 
 Auftrag: `$ARGUMENTS`
 
-Du baust Seiten, die nach den Besten aussehen und nicht nach KI. Simons Maßstab: **landonorris.com** und **igloo.inc** (Site of the Year 2025 und 2024). Lies zuerst `${CLAUDE_PLUGIN_ROOT}/wissen/handwerk.md`. Bei 3D oder Kamerafahrt liest du zusätzlich `3d-leistung.md`, für Bilder, Modelle und Schriften `bilder.md`, für Impressum, Datenschutz, Bildrechte und Cookies `recht.md`. **Immer** liest du `sicherheit.md`: Die Seite soll nicht angreifbar sein und keine Daten preisgeben.
+Du baust Seiten, die nach den Besten aussehen und nicht nach KI. Simons Maßstab: **landonorris.com** und **igloo.inc** (Site of the Year 2025 und 2024). Lies zuerst `${CLAUDE_PLUGIN_ROOT}/wissen/handwerk.md`. Bei 3D oder Kamerafahrt liest du zusätzlich `3d-leistung.md`, für Bilder, Modelle und Schriften `bilder.md`, für Impressum, Datenschutz, Bildrechte, Cookies und Heilberufe `recht.md`. **Immer** liest du `sicherheit.md`: Die Seite soll nicht angreifbar sein und keine Daten preisgeben.
 
 **Grenzen, die nicht verhandelbar sind:**
 - Nur kostenlose Werkzeuge.
@@ -34,7 +34,7 @@ Sprich Deutsch, kurz, ohne Fachchinesisch. Simon hat **drei Stopps**:
 
 Bei „mach einfach“ oder „ohne Rückfragen“ entfallen Stopp 1 und 1b. Stopp 2 bleibt vor jeder Veröffentlichung.
 
-**Fehlerfrei ist die Pflicht, der Moment ist die Kür.** In der Probearbeit (20.11.2026) bestanden alle Seiten jede Prüfung und sahen trotzdem gleich aus: große Überschrift, zwei Knöpfe, ein Bild daneben. Simon: „haut mich jetz alles nicht so um“. Jede neue Seite bekommt deshalb **eine Hauptidee**, also einen Moment, den man sich merkt (`handwerk.md` Abschnitt 1b), und das Wow zieht sich bis zum Schluss durch (Abschnitt 1c).
+**Fehlerfrei ist die Pflicht, der Moment ist die Kür.** In der Probearbeit (20.11.2026) bestanden alle Seiten jede Prüfung und sahen trotzdem gleich aus: große Überschrift, zwei Knöpfe, ein Bild daneben. Simon: „haut mich jetz alles nicht so um“. Jede neue Seite bekommt deshalb **eine Hauptidee**, also einen Moment, den man sich merkt (`handwerk.md` Abschnitt 1b). Wie viel Bewegung dazukommt, richtet sich nach dem Zweck (2d): Eine normale Website hat ein bis zwei starke Momente und scrollt sonst ruhig, nur bei Erlebnisseiten zieht sich das Wow bis zum Schluss durch (Abschnitt 1c).
 
 ## 0. Einrichten
 - Arbeitsordner `website/<kurzer-name>/` im Projekt mit `site/` (nur die Lieferung) und `arbeit/` (Vorbilder, Rohfassungen, Prüfungen, Quellen zum Bauen).
@@ -54,22 +54,73 @@ Leg für alles Fehlende eine begründete Annahme fest: Zweck, Zielgruppe, was Be
 - Wer pflegt die Seite danach, und kann diese Person programmieren?
 Im SFH-Test kam das erst am Ende auf: Domain und Mail bei IONOS, die Seite lief im privaten Cloudflare-Konto.
 
-## 2. Vorbilder, Idee, Plan
-- **Mindestens 3 Vorbilder öffnen und fotografieren:** Lando, Igloo und 1–2 aus der Branche, mit `node ${CLAUDE_PLUGIN_ROOT}/scripts/foto.mjs <adresse> website/<name>/arbeit/vorbilder/<kurz>`. Sieh die Bilder an.
-- `arbeit/idee.md` nach `handwerk.md` Abschnitt 1–2:
-  - Idee in einem Satz aus einem **benannten** echten Merkmal des Auftraggebers
-  - Markentausch-Test mit Antwort
-  - Tabelle „Vorbild → übernommener Gestaltungswert“
-  - Plan mit 4–6 Farben (Hex und Herkunft), Schriftrollen, Aufbau-Skizze
-  - Prüfung gegen die Branchen-Standardseite **und** ihr Gegenteil
-- **`arbeit/hauptidee.md`** nach `handwerk.md` Abschnitt 1b:
-  - drei Kandidaten für den Moment, je mit Merk-Test,
-  - die Wahl mit Begründung,
-  - was man sieht, was passiert, Bauweise und wie der erste Durchstich läuft.
-  - Der Standard-Einstieg (Überschrift, zwei Knöpfe, Bild daneben) ist keine Hauptidee.
-- Bei 3D: Bauweise nach `3d-leistung.md` wählen und in `idee.md` begründen. **Umfang klein planen** (Abschnitt „Umfang klein planen“): ein Objekt oder eine Szene, eine Bewegung.
+## 2. Wesen, Stil, Vorbilder, Konzept (vor Simons Ja, vor jedem Katalog)
+Simon, 26.11.2026: „primär wollen wir mitnehmen, was wir von den guten Websites lernen“ – „der die Seite analysiert und das Wesen einer Firma und dann einfach klar sagen kann: okay, welcher Stil passt hierzu, wie animieren wir was“ – „Ich will die größten Sachen der coolsten Websites“ – „wie schlecht das animiert ist, krieg ich in PowerPoint in 5 Minuten besser hin“.
+
+Eine Reihenfolge, fünf Dateien in `arbeit/`. Erst wenn Simon zum Konzept Ja sagt, wird der Katalog gebaut (früher Abschnitt 2 und 2a getrennt, mit `idee.md`; die Trainingsläufe Café und Praxis, 30.11.2026, fanden beides doppelt).
+
+1. **Zweck festlegen** (2d): `website` (Firma, Praxis, Verein, Handwerk: Informationen schnell finden) oder `erlebnis` (Produktstart, Kampagne, Showroom). Der Zweck bestimmt die Menge der Bewegung und steht später als erste Zeile im Drehbuch (`Zweck: website`).
+2. **`wesen.md`:** Was ist die Firma in drei Wörtern (z. B. Ingenieurskunst, Wärme, Verlässlichkeit), wer kauft dort, was ist ihr Stolz, wie spricht sie? Aus Inhalt, Fotos und Auftritt belegt, nicht geraten.
+   - **Ohne Material** (Musterseite, erfundener Auftrag): Wesen aus dem Berufsbild herleiten (was Kunden dieser Branche brauchen, wovor sie Sorge haben, wie gute Betriebe sprechen) und jede Aussage als **Annahme** markieren. Simon bestätigt sie mit dem Konzept.
+3. **`stil.md`:** Stil benennen: Bildsprache (Foto, 3D, Zeichnung, Typo), Tempo, Ton, Dichte. Ein verspielter, gezeichneter Stil passt zu Honig, nicht zu einem Industrieunternehmen. Zwei Stile, die ausscheiden, mit Grund. Dazu nach `handwerk.md` Abschnitt 1:
+   - Idee in einem Satz aus einem **benannten** echten Merkmal des Auftraggebers, Markentausch-Test mit Antwort,
+   - Plan mit 4–6 Farben (Hex und Herkunft), Schriftrollen, Aufbau-Skizze,
+   - Prüfung gegen die Branchen-Standardseite **und** ihr Gegenteil,
+   - bei 3D die Bauweise nach `3d-leistung.md`, **Umfang klein** (ein Objekt oder eine Szene, eine Bewegung).
+4. **`vorbilder.md`: mindestens 6 Seiten der Spitzenklasse** öffnen und als Bildfolge fotografieren: Simons Vorbilder aus `handwerk.md` Abschnitt 2, wo sie zur Branche und zum Zweck passen, Awwwards-Sieger, die besten Seiten der Branche und benachbarter Branchen.
+   - Fotografieren: `node ${CLAUDE_PLUGIN_ROOT}/scripts/foto.mjs <adresse> website/<name>/arbeit/vorbilder/<kurz>/v --folge`. Es scrollt mit Mausrad-Schritten (auch Lenis/GSAP), klickt Cookie- und Werbefenster weg, legt kleine JPEGs für Laptop und Handy ab und ein Übersichtsblatt `v_uebersicht.jpg`. Sieh das Blatt an.
+   - Meldet es **GESPERRT** oder **LEER** (Bot-Sperre, WebGL ohne Grafikkarte): in `vorbilder.md` als „nicht gesehen“ vermerken und Ersatz suchen. Nichts aus dem Gedächtnis beschreiben, als hätte man es gesehen. Im Café-Training waren 4 von 14 Seiten gesperrt.
+   - Je Seite: **welche Technik genau** (z. B. Video wird zur 3D-Ebene, Objekt zerlegt sich beim Scrollen, Text maskiert Video), warum sie wirkt, **wie wir sie für diesen Auftraggeber verwandeln**, der übernommene Gestaltungswert (Schriftgrößen-Verhältnis, Farbanzahl, Dauer der Bewegung) und die Stufe im PowerPoint-Test (Punkt 6). Daraus entstehen die Bausteine, nicht aus der Bibliothek.
+5. **Kein Wiederholen:** die letzten drei Aufträge (`wissen/geschmack.md`) danebenlegen. Gleicht ein Baustein in Bildsprache oder Bewegung einem früheren, fliegt er raus. Ein zweiter Kunde, der dieselbe Seite bekommt, wäre zu Recht sauer.
+6. **PowerPoint-Test in drei Stufen.** Eine Bewegung, die man in PowerPoint in 5 Minuten nachbauen könnte (Linie läuft, Kasten färbt sich, Element fährt herein), ist kein lauter Moment. Laut heißt: Tiefe (3D, Parallaxe in mehreren Ebenen, Licht), echtes Material, Kamera, Timing mit Nachschwingen, mehrere Ebenen zusammen. Jede Technik bekommt eine Stufe:
+   - **bestanden (laut):** trägt einen lauten Moment.
+   - **knapp:** nur mit mehr Ebenen, Material oder Timing laut. Entweder nachbessern oder ehrlich als leise führen.
+   - **bewusst leise:** trägt Ordnung, nicht Wirkung (Auftauchen, Zahlen, ruhige Parallaxe). Muss den Test nicht bestehen, nur sauber und schnell sein.
+   Nur was als laut angekündigt ist, muss bestehen. Eine ruhige Seite mit vielen leisen Techniken ist kein Fehler (Praxis-Training: bei einer Service-Seite bestehen die meisten Techniken absichtlich nicht).
+7. **`hauptidee.md` (Kurzfassung des starken Moments)** nach `handwerk.md` 1b: drei Kandidaten mit Merk-Test, die Wahl mit Begründung, was man sieht, was passiert, Bauweise, erster Durchstich. Bei `website` ein Moment, höchstens ein zweiter. Der Standard-Einstieg (Überschrift, zwei Knöpfe, Bild daneben) ist keine Hauptidee. Der Kritiker bekommt diese Datei nicht.
+8. **Konzeptseite** `arbeit/konzept/konzept.html`, in etwa 30–40 Minuten (Firmenseite mit 14 Vorbildern: 38 min; gesperrte Vorbilder kosten extra):
+   - **Inhalt:** Zweck, Wesen (Annahmen markiert), Stil, Hauptidee, 6–8 Techniken aus den Vorbildern mit Bild und je einem Satz, wie sie hier aussehen, und **je Abschnitt laut / leise / normal scrollend** mit einem Satz, warum die Menge der Bewegung zum Zweck passt (2d). Ohne Technikwörter (kein „clip-path“, „sticky“): Simon liest es als Gestalter.
+   - **Format:** eine HTML-Datei mit verkleinerten, eingebetteten Bildern, **unter 3 MB**, am Handy lesbar. Vor dem Schicken einmal im iPhone-Profil und in einem `<iframe sandbox="allow-scripts">` öffnen (Praxis-Training: 332 KB, lief in beiden).
+   - **Liefern:** Bei erfundenen Aufträgen und Musterseiten als **privates Artifact**, Simon bekommt den Link. Bei echtem Firmen-Branding (Logo, Texte, Fotos eines echten Betriebs) nur als **Datei**, kein Link, auch nicht privat (siehe „Vertraulich“ in 2c).
+
+**Zeit sichtbar machen:** Die Zeit geht in Recherche, Bewegungsqualität und Selbstkritik, nicht ins schnelle Zusammenstecken. Vor der Lieferung jeden lauten Baustein gegen die fotografierten Vorbilder halten: Würde er neben ihnen bestehen? Wenn nein, weiterbauen oder weglassen.
+
+**Werkzeuge nur im eigenen Ordner:** Eigene Hilfsskripte liegen in `website/<name>/arbeit/werkzeug/`, nie in einem gemeinsamen Notizordner. Im Training haben sich zwei parallele Läufe dort gegenseitig das Skript überschrieben, mitten in den Aufnahmen.
+
+## 2b. Nicht warten, weiterbauen (Simon, 26.11.2026)
+„Wenn ich nicht antworte, dann bau einfach schon mal andere Teile weiter. Je mehr fertig ist, wozu ich Feedback geben kann, wenn ich wieder da bin, umso besser.“
+- Eine offene Frage hält nur den Teil an, den sie betrifft. Alles andere läuft weiter, mit der vernünftigsten Annahme, die im Bericht steht (z. B. Fotos statt Firmenvideo, bis die Freigabe da ist).
+- Unabhängige Teile parallel bauen (je ein Lauf, eigener Ordner). Jeder fertige Teil geht sofort mit Bilderblatt an Simon, **und ohne auf seine Antwort zu warten geht es mit dem nächsten Baustein weiter** (Simon: „gern teilen, wenn was fertig ist, dann kann ich gleich bewerten, aber trotzdem weiterbauen mit dem nächsten Stein – falls ich den Auftrag geb und ins Bett geh, kann ich in der Früh gleich alle Bausteine bewerten“).
+- Vor dem Start legst du dir die Reihenfolge der Bausteine fest (aus Konzept/Drehbuch) und arbeitest sie ab, bis alles steht oder Kontingent bzw. Zeitrahmen aufgebraucht sind. Ist der Plan durch, kommen der Zusammenbau und dann die Unterseiten. Kommt zwischendurch Feedback, wird es vor dem nächsten Baustein eingearbeitet.
+- Jeder Baustein bleibt einzeln ansehbar (eigene Datei + Bilderblatt), damit Simon morgens alles der Reihe nach bewerten kann. Am Ende eine Übersicht: was fertig ist, was offen, welche Annahmen getroffen wurden.
+- Grenzen bleiben: nichts veröffentlichen, nichts in fremde Repos, nichts Unumkehrbares ohne sein Wort.
+
+**Modelle:** Gestaltung, 3D und Bauen laufen auf Opus (Qualität entscheidet, und genau dort lag der Unterschied). Reine Routine (Prüfskripte laufen lassen, Dateien packen, Bilder fotografieren) darf ein kleineres Modell machen, wenn es Zeit oder Kontingent spart.
+
+## 2c. Große Seiten in Etappen (Firmenseite, 26.11.2026)
+Gilt für Erlebnis- und Kampagnenseiten. Für normale Websites erst 2d lesen: Dort reichen ein bis zwei Momente, der Rest gehört eher in ein Erklärvideo. Nach angenommenem Konzept (2) nicht alles auf einmal bauen, sondern in dieser Reihenfolge, jeder Schritt als eigener Lauf mit eigenem Ordner unter `arbeit/` und eigener Datei für Simon:
+1. **Durchstich eines Moments in voller Qualität** (meist der Einstieg), mit mindestens drei Verbesserungsrunden gegen die fotografierten Vorbild-Bildfolgen. Simons Ja zum Niveau abwarten, bevor mehr gebaut wird.
+2. **Die übrigen lauten Momente** einzeln oder zu zweit, parallel in getrennten Ordnern. Gemeinsame Modelle (Produkt, Glas-Shader) nur einmal im Code, mit Detailstufen.
+3. **Zwischenteile** (leisere Abschnitte) als eigene Seite zum Bewerten, bevor sie eingebaut werden.
+4. **Zusammenbau**: ein Renderer, Szenen bauen bei Annäherung und freigeben bei Abstand, Übergänge zwischen den Kapiteln gestalten, Frame-Zeiten aller Wische messen.
+5. **Unterseiten**: ein ruhiger Moment oben, darunter Datenblatt-Typografie, normal scrollend (keine Schritt-Steuerung), alle Inhalte der alten Seite, technische Daten als Text-Tabelle statt Bild, Lighthouse am Handy 95+. Kopf, Fuß und Menü einmal bauen und von allen Unterseiten übernehmen.
+6. **Vorlagen** für wiederkehrende Seiten (Projektbericht, News, Stelle) mit Daten als JSON, damit ein Export aus dem alten CMS alle füllt.
+7. **Gesamtpaket**: alle Seiten in einem Ordner, Linkprüfung 0 Fehler, Konsole 0 auf allen Seiten, Zip, `offene-punkte.md` (liefern / klären / Annahmen / technisch offen) und die **Mappe**: `node ${CLAUDE_PLUGIN_ROOT}/scripts/mappe.mjs <ordner> <ziel>.html` – eine Datei mit allen Seiten, die Links zwischen den Seiten funktionieren (Simon will eine Datei antippen, nicht entpacken).
+**Immer am Handy anschaubar liefern** (Simon, 27.11.2026: „Bau das bitte immer, so dass ich’s am Handy anschauen kann“): Jede Lieferung ist eine einzelne HTML-Datei (vorschau.mjs bzw. mappe.mjs), die in der abgeschotteten Vorschau der Claude-App läuft: kein Zugriff von außen auf iframes, `history`-Aufrufe in try/catch, Seitenwechsel per `postMessage`. Vor dem Schicken einmal in einem `<iframe sandbox="allow-scripts">` im iPhone-Profil öffnen und einen Link klicken. Mit `display: render` schicken. Klein halten (Simon: „lädt ewig und kommt dann nur der Code“): vorher `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/leicht.py <site> <site>-leicht` (Bilder verkleinern), die Mappe packt ihren Inhalt mit gzip (Firmenseite 8,0 → 3,4 MB). Ziel unter 3 MB je Datei. Jeder fertige Schritt geht sofort an Simon (2b). Gemessene Zeiten (Firmenseite): Durchstich 95 min, weitere Kapitel 35–75 min, Zwischenteile 72 min, Zusammenbau 165 min, Unterseiten 45–120 min, Gesamtpaket 10 min.
+
+**Vertraulich bei Firmen-Aufträgen** (Arbeitgeber, Kunden): Alle Dateien liegen außerhalb des öffentlichen Plugin-Repos. Was ins Repo zurückfließt (Geschmack, Regeln, Zeiten), wird neutralisiert: keine Firmen-, Produkt-, Orts- oder Personennamen, stattdessen „Firmenseite“, „[Produkt A]“, „[Ort]“. Eine Seite mit echtem Logo und Texten wird nicht von selbst als Link veröffentlicht, auch nicht privat.
+
+## 2d. Bewegung nach Zweck dosieren (Simon, 30.11.2026)
+„Für eine normale Website ist es wahrscheinlich zu viel animiert … die Ergebnisse kann man super für ein Erklärvideo nutzen … eher Video als Website.“ (Firmenseite mit elf 3D-Kapiteln; im Gespräch mit anderen bestätigt.)
+- **Vor dem Konzept den Zweck festlegen:** Wofür kommt der Besucher? Eine normale Website (Firma, Produkt, Praxis, Verein) soll Informationen schnell finden lassen. Eine Kampagnen- oder Erlebnisseite (Produktstart, Event, Showroom) darf eine durchgehende Geschichte erzählen. Frag im Zweifel nach, statt zu raten.
+- **Normale Website:** ein starker Moment (meist der Einstieg), höchstens ein zweiter weiter unten. Alles andere ist ruhig und **normal scrollend**, mit leisen Bewegungen (Auftauchen, Zahlen, Parallaxe). „Ein Wisch = ein Schritt“ nur innerhalb einer Bühne, nie über die ganze Seite. Unterseiten wie in 2c Punkt 5.
+- **Lange Bewegungs-Geschichten** (mehrere 3D-Kapitel, Fahrt durchs Produkt, Aufbau, Explosion) gehören in ein **Erklärvideo** mit dem Video-Editor (`/video:machen`, Weg „Erklärvideo aus 3D-Szenen“). Auf der Website steht das Video dann als ein Abschnitt, startet erst auf Klick und hat Untertitel.
+- Im Konzept steht je Abschnitt: laut / leise / normal scrollend, und ein Satz, warum die Menge der Bewegung zum Zweck passt.
+- **Service-Seiten** (Praxis, Handwerk, Amt, Verein mit Terminen): höchstens ein starker Moment, keine Schritt-Steuerung. Dazu gelten `handwerk.md` 14 (ältere Besucher: Schrift, Tippflächen, Zoom, Telefon im ersten Bildschirm, Live-Anzeigen) und bei Heilberufen `recht.md` 9 (Werberecht, Impressum, Notfallnummern).
 
 ## 3. Bausteine zur Auswahl (Stopp 1)
+- **Die Bibliothek liefert Technik, nicht den Look** (Simon, 26.11.2026, nach dem Firmen-Katalog: „diese Webseite ist ja eigentlich eins zu eins die Honigseite, nur andere Infos … das schaffe ich von der Hand schneller, einfach die Farben ändern“). Aus `bibliothek/` nimmst du nur den Kern (`_kern/schritte.js`, `tune.js`) und bewährte Lösungen für Technikprobleme. Kein Baustein darf aussehen oder sich bewegen wie in einem früheren Auftrag. Jeder Auftrag wird von Grund auf neu gedacht, nach Abschnitt 2.
+- **Grundgerüst für Bühnen:** `bibliothek/_kern/schritte.js` (ein Wisch = eine Animation, Haltepunkte über `data-schritte`/`data-tempi`) und `bibliothek/_kern/tune.js` (Schieberegler mit `?tune`) nach `site/js/` kopieren und einbinden. Nicht neu erfinden. Bei Erlebnisseiten trägt es die ganze Seite, bei normalen Websites nur die Bühne des starken Moments; der Rest scrollt normal (2d).
 Simon, 24.11.2026: „Vorschläge für Bausteine liefern, ich wähl aus und dann zusammenbauen.“
 - **Zuerst `wissen/geschmack.md` lesen.** Belegte Muster sind Regeln für Katalog und Empfehlung. Vermutungen bestimmen nur die Reihenfolge, z. B. was er öfter gewählt hat, kommt zuerst. Nichts wird deshalb weggelassen.
 - **Katalog bauen:** `arbeit/bausteine/katalog.html`, je Abschnitt (Einstieg, Leistungen, Ablauf, Referenzen, Text-Moment, Schluss) **2–3 Bausteine** aus `wissen/bausteine.md`, schon mit dem Motiv und dem Gewerk-Zeichen des Auftraggebers gefüllt. Jeder Baustein ist eine kleine **laufende** Szene, grob und ohne Feinschliff, mit eigener Scrollstrecke. Darüber stehen Kennung („Einstieg B“), ein Satz, was passiert, und laut oder leise. Die Einstieg-Bausteine sind die 2–3 Hauptideen aus `hauptidee.md`.
@@ -83,12 +134,12 @@ Simon, 24.11.2026: „Vorschläge für Bausteine liefern, ich wähl aus und dann
 - Simon antwortet mit seiner Auswahl, auch gemischt oder mit Änderungswünschen. **In `site/` entsteht vor seiner Wahl nichts.**
 - **Nur bauen, was Simon gesagt hat** (Simon, 25.11.2026: „Bitte auch aufnehmen, was ich sag, und nicht einfach irgendwas erfinden“). Seine Punkte kommen zuerst und vollständig. Eigene Verbesserungen (z. B. Kritiker-Punkte) schlägst du im Bericht vor, baust sie aber nicht ungefragt, und was er „so lassen“ will, fasst du nicht an.
 - **Wahl festhalten, damit das Plugin lernt:** Sofort nach Simons Antwort schreibst du einen Eintrag nach dem Muster in `wissen/geschmack.md` (Empfohlen, Gewählt, Abweichungen, Wörtlich) nach `arbeit/auswahl.md`. Ist das Plugin-Repo `roelz-plugins` erreichbar, trägst du ihn auch dort in `plugins/website/wissen/geschmack.md` ein und prüfst die Muster: neue Vermutung, Vermutung wird belegt, oder Widerspruch. Sonst steht im Bericht: „Geschmack-Eintrag in arbeit/auswahl.md, bitte mit /personal:nachschulen übernehmen.“ Dasselbe gilt für seine Rückmeldungen an Stopp 2.
-- **Aus der Auswahl wird das Drehbuch** `arbeit/drehbuch.md` (`handwerk.md` 1c): jede Zeile mit laut/leise, Baustein, Übergang, Rolle des Motivs, Farbe und Text-Bewegung. Passt die Auswahl nicht zu den Regeln (z. B. ein Drittel ohne lauten Moment), sag es mit einem Gegenvorschlag, statt still umzubauen.
+- **Aus der Auswahl wird das Drehbuch** `arbeit/drehbuch.md` (`handwerk.md` 1c): erste Zeile `Zweck: website` oder `Zweck: erlebnis`, dann jede Zeile mit laut/leise/normal scrollend, Baustein, Übergang, Rolle des Motivs, Farbe und Text-Bewegung. Das Prüfskript (W20) misst danach: bei `website` höchstens 2 laute Momente, bei `erlebnis` in jedem Drittel einer. Passt die Auswahl nicht dazu, sag es mit einem Gegenvorschlag, statt still umzubauen.
 - Bei „mach einfach“: Du wählst selbst nach dem Drehbuch und nennst die Auswahl im Bericht.
 
 ## 3a. Timing-Modell vor dem Feinbau (Simon, 25.11.2026)
 „Vielleicht sollten wir bei so was in Zukunft erst nur modellieren, mit Timing und so, und dann alles wasserdicht bauen.“
-- Nach der Auswahl legst du die **Schritte und Zeiten** fest, bevor ein Baustein fein gebaut wird. Dafür entsteht eine grobe, laufende Fassung mit einfachen Formen, aber echten Haltepunkten (ein Wisch = ein Schritt) und echten Dauern, als Tabelle oben in `js/seite.js` (`TEMPO`, `SCHRITTE`, `TEMPO_SCHRITT`).
+- Nach der Auswahl legst du die **Schritte und Zeiten** fest, bevor ein Baustein fein gebaut wird. Dafür entsteht eine grobe, laufende Fassung mit einfachen Formen, aber echten Haltepunkten in den Bühnen (ein Wisch = ein Schritt) und echten Dauern, als Tabelle oben in `js/seite.js` (`TEMPO`, `SCHRITTE`, `TEMPO_SCHRITT`).
 - Mit `?tune` in der Adresse zeigt die Seite Schieberegler für jede Dauer. Simon stellt am Handy ein und schickt die Werte, die du übernimmst.
 - Erst wenn Simon das Timing abgenickt hat (oder bei „mach einfach“ die Erlebnis-Prüfung ohne Befund ist), kommt der Feinbau: Zeichnung, Material, Abgänge. Das Timing fasst du danach nur noch an, wenn er es sagt.
 
@@ -129,8 +180,8 @@ Simon, 24.11.2026: „Vorschläge für Bausteine liefern, ich wähl aus und dann
 - Agent `website-kritiker` rufen. Er bekommt die Pfade:
   - `site/`
   - `arbeit/pruefung/pruefung.json` und die Bildschirmfotos
-  - `arbeit/vorbilder/`
-  - `arbeit/idee.md`
+  - `arbeit/vorbilder/` und `arbeit/vorbilder.md`
+  - `arbeit/wesen.md` und `arbeit/stil.md` (mit dem Zweck)
   - `${CLAUDE_PLUGIN_ROOT}/wissen/handwerk.md`
   - bei Verbesserungen zusätzlich `arbeit/inhaltsliste.md`
 
@@ -138,7 +189,7 @@ Simon, 24.11.2026: „Vorschläge für Bausteine liefern, ich wähl aus und dann
 
   Er bekommt **nicht** deine Begründungen und **nicht** `hauptidee.md`. Er soll selbst sagen, ob er einen Moment sieht.
 - Der Kritiker schreibt als erste Zeile ein **Merk-Urteil**: „merkt man sich“ oder „langweilig“. Bei „langweilig“ arbeitest du in der nächsten Runde am Moment, nicht an Details. Die Abschluss-Sperre verlangt das Merk-Urteil bei jeder neuen Seite.
-- Korrigieren und neu prüfen, **höchstens 3 Runden**. Jede Runde sicherst du nach `arbeit/runden/<n>/`, die Antwort des Kritikers wörtlich als `arbeit/runden/<n>/kritik.md`. Die Abschluss-Sperre prüft das und die 3 Vorbild-Fotos. **Am Ende gilt die Fassung mit der besten Note**, nicht automatisch die letzte. Ausnahme: Liegen die Noten höchstens 0,4 auseinander (Streuung des Kritikers), nimmst du die spätere Fassung, wenn sie Fehler behebt, die der Kritiker selbst benannt hat. Die andere Fassung bleibt in `arbeit/runden/<n>/site`, und du sagst Simon beides.
+- Korrigieren und neu prüfen, **höchstens 3 Runden**. Jede Runde sicherst du nach `arbeit/runden/<n>/`, die Antwort des Kritikers wörtlich als `arbeit/runden/<n>/kritik.md`. Die Abschluss-Sperre prüft das und mindestens 3 Vorbild-Fotos. **Am Ende gilt die Fassung mit der besten Note**, nicht automatisch die letzte. Ausnahme: Liegen die Noten höchstens 0,4 auseinander (Streuung des Kritikers), nimmst du die spätere Fassung, wenn sie Fehler behebt, die der Kritiker selbst benannt hat. Die andere Fassung bleibt in `arbeit/runden/<n>/site`, und du sagst Simon beides.
 - **Nach der letzten Kritiker-Runde** nur noch kleine, benannte Korrekturen. Danach laufen `pruefen.mjs` und `vorschau.mjs --pruefen` erneut, und du sagst Simon, was der Kritiker nicht mehr gesehen hat. Im Schreinerei-Test hat genau so eine Korrektur den Team-Abschnitt leer gemacht.
 
 ## 6. Vorschau (Stopp 2)
@@ -156,6 +207,8 @@ Es braucht `esbuild` und `playwright` (`npm i -D esbuild playwright` in `arbeit/
 - was das Prüfskript und der Kritiker noch bemängeln,
 - was niemand geprüft hat: mindestens wie flüssig es auf seinem Laptop läuft und wie es in Safari bzw. am iPhone aussieht. Bitte ihn, einmal durchzuscrollen. **„Fertig“ meldest du erst nach seinem Test**, ohne Grafikkarte misst du die Leistung nicht.
 - die Austauschliste (was er liefern muss).
+
+Bei **mehreren Seiten** zusätzlich die Mappe (`scripts/mappe.mjs`, siehe 2c), damit Simon alle Seiten in einer Datei durchklicken kann.
 
 Seine Rückmeldung setzt du um und prüfst neu (Schritt 5).
 
@@ -176,6 +229,7 @@ Seine Rückmeldung setzt du um und prüfst neu (Schritt 5).
 - Hat Simon etwas beanstandet, das wieder passieren könnte, schlägst du `/personal:nachschulen` vor.
 
 ## Lange Läufe in der Cloud
+- **Zeiten ehrlich ansagen** (Simon, 25.11.2026: „lädt seit 34 Minuten, du hast 20–30 gesagt“): Schätzungen aus den gemessenen Zeiten in `${CLAUDE_PLUGIN_ROOT}/wissen/zeiten.md`, als Spanne, Prüfungen eingerechnet (`erlebnis.mjs` etwa 8–10 min, `pruefen.mjs` etwa 5–8 min). Wird die obere Grenze überschritten, sagst du es von selbst, mit Grund und neuer Schätzung. Nach jedem Lauf trägst du die echte Dauer dort ein (ins Plugin, wenn das Repo `roelz-plugins` erreichbar ist, sonst über `/personal:nachschulen`). Die ausführliche Trainingstabelle liegt im Repo unter `docs/personal/website-bauer/training.md`, nicht im Plugin. **Uhrzeiten nur in Simons Zeit** (Deutschland): Die Arbeitsumgebung läuft in UTC; `TZ=Europe/Berlin date +%H:%M` liefert seine Uhr. Lieber Dauer („in 30–45 Minuten“) als Uhrzeit nennen.
 Im Honig-Auftrag (25.11.2026) brach ein Hintergrund-Lauf zweimal ab, weil die Umgebung neu gestartet wurde. Danach war eine halbe Runde verloren, und Simon sah eine alte Fassung. Deshalb:
 - Nach jedem fertigen Teilschritt den Stand sichern (`site/` kopieren oder committen) und in `arbeit/stand.md` eine Zeile schreiben, was fertig ist und was noch fehlt.
 - Vor dem Weitermachen nach einem Neustart zuerst `arbeit/stand.md` lesen und mit `diff` gegen den letzten Stand prüfen, was der abgebrochene Lauf schon geändert hat. Nichts davon ungeprüft übernehmen.

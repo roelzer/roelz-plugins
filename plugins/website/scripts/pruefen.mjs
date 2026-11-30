@@ -185,7 +185,7 @@ else {
   if (/\bmarkers\s*:\s*(true|\{)/.test(eigenJs)) befund("P0", "W19", "GSAP ScrollTrigger mit markers: true im eigenen Code – Prüfhilfe vor der Lieferung entfernen", "gsap-skills");
 }
 
-// ---------- W20 Drehbuch: das Wow zieht sich durch (handwerk.md 1c, Simon 24.11.2026) ----------
+// ---------- W20 Drehbuch: Bewegung nach Zweck (Skill 2d), bei Erlebnisseiten zieht sich das Wow durch (handwerk.md 1c) ----------
 {
   let dt = null;
   try { dt = fs.readFileSync(path.join(site, "..", "arbeit", "drehbuch.md"), "utf8"); } catch {}
@@ -258,7 +258,7 @@ const kontrastFehler = new Map();
 const leereFlaechen = new Map();
 const ueberlappungen = [];
 let stilInfo = null;
-let ruhe = null, fokus = null;
+let ruhe = null, fokus = null, telefon = null;
 const textBestaende = {};
 
 for (const [name, breite, hoehe] of GERAETE) {
@@ -276,6 +276,12 @@ for (const [name, breite, hoehe] of GERAETE) {
   await page.addStyleTag({ content: "html,body{scroll-behavior:auto!important}" }).catch(() => {});
   await page.waitForTimeout(2500);
   const seitenhoehe = await page.evaluate(() => document.documentElement.scrollHeight).catch(() => hoehe);
+  // W21 Telefon im ersten Bildschirm am Handy (Praxis-Training 30.11.2026: ältere Besucher suchen zuerst die Nummer)
+  if (name === "handy") telefon = await page.evaluate(() => {
+    const alle = [...document.querySelectorAll("a[href^='tel:']")];
+    const oben = alle.some((a) => { const r = a.getBoundingClientRect(), st = getComputedStyle(a); return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && st.visibility !== "hidden" && parseFloat(st.opacity) > 0.5; });
+    return { links: alle.length, oben };
+  }).catch(() => null);
   // Scrollstellen dicht genug, dass jede Bildschirmhöhe mindestens einmal ganz zu sehen ist
   const stellen = Math.min(schnell ? 14 : 30, Math.max(schnell ? 4 : 6, Math.ceil((seitenhoehe - hoehe) / (hoehe * (schnell ? 1.2 : 0.8)))));
   const langsam = [];
@@ -821,10 +827,11 @@ if (textBestaende.desktop && textBestaende.handy) for (const [t, n] of Object.en
   handyFehlt += fehlt * t.split(" ").length; if (handyBeispiele.length < 3) handyBeispiele.push(`„${t.slice(0, 30)}“`);
 }
 if (handyFehlt >= 40) befund("Hinweis", "W17", `${handyFehlt} Wörter sind am Desktop sichtbar, am Handy nicht – Handy-Besucher brauchen denselben Inhalt`, handyBeispiele.join(", ") + " · Hallmark F25");
+if (telefon?.links && !telefon.oben) befund("Hinweis", "W21", "Telefon-Link nicht im ersten Bildschirm am Handy – bei Praxis und Handwerk muss die Nummer ohne Scrollen antippbar sein", "handwerk.md 14 · Praxis-Training 30.11.2026");
 
 const kontrastListe = Object.fromEntries(kontrastFehler);
 const ergebnis = { kontrast: kontrastListe, site, zeit: new Date().toISOString(), groesse_kb: groesseKB, p0: befunde.filter((b) => b.schwere === "P0").length, befunde, geraete, stil: stilInfo,
-  zugang: { ruhe, ruhe_reduziert: ruheReduziert, fokus, breiten, handy_fehlende_woerter: handyFehlt }, bilder: aus };
+  zugang: { ruhe, ruhe_reduziert: ruheReduziert, telefon, fokus, breiten, handy_fehlende_woerter: handyFehlt }, bilder: aus };
 fs.mkdirSync(path.dirname(jsonDatei), { recursive: true });
 fs.writeFileSync(jsonDatei, JSON.stringify(ergebnis, null, 2));
 for (const b of befunde) console.log(`${b.schwere.padEnd(7)} ${b.fehler.padEnd(9)} ${b.text}${b.beleg ? "  [" + b.beleg + "]" : ""}`);
