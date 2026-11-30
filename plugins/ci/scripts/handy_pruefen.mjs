@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Handy-Prüfung einer Lieferdatei (Routen-Seite, Brandbook): iPhone-Profil (ganze Seite) und abgeschottete Vorschau
 // (<iframe sandbox="allow-scripts" srcdoc>, wie in der Claude-App). Meldet Skriptfehler, waagrechtes Scrollen,
-// Bilder, die nicht laden, und die Dateigröße.
+// Bilder, die nicht laden, die Dateigröße und interne Sätze (Training, Simon, Prüfskripte; scripts/intern.mjs).
 //
 // Aufruf:  node handy_pruefen.mjs <seite.html> <zielordner>
 // Ergebnis: <ziel>/handy-voll.png, handy-01…png (Bildschirme), iframe.png; Exit 1 bei FEHLER.
@@ -10,6 +10,7 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { interneSaetze, sichtbarerText } from "./intern.mjs";
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -24,6 +25,8 @@ const fehler = [], hinweise = [];
 const mb = fs.statSync(seite).size / 1e6;
 if (mb > 3) fehler.push(`Datei ${mb.toFixed(2)} MB (höchstens 3)`);
 if (/loading\s*=\s*["']lazy/i.test(html)) fehler.push('loading="lazy" – eingebettete Bilder laden in Vorschau und Bildschirmfoto nicht zuverlässig, weglassen');
+// Kundenseite ohne interne Sätze (Kritik c2: „Simon war nicht erreichbar“ im Kopf)
+for (const f of interneSaetze(sichtbarerText(html))) fehler.push("interner Satz auf der Kundenseite – " + f);
 if (/(src|href)\s*=\s*["']https?:\/\//i.test(html)) fehler.push("lädt von fremden Servern (src/href mit http)");
 
 const browser = await pw.chromium.launch();

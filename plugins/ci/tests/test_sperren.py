@@ -161,6 +161,61 @@ class Abschluss(unittest.TestCase):
         open(os.path.join(self.a, "kritik", "routen.md"), "w").write("Route A: zeigen")
         self.assertIsNone(self.stopp())
 
+    def _stopp1_bereit(self):
+        self.bericht()
+        open(os.path.join(self.a, "routen", "routen.html"), "w").write("<h1>Routen</h1>")
+        os.makedirs(os.path.join(self.a, "markenrecherche"))
+        open(os.path.join(self.a, "markenrecherche", "a.md"), "w").write("Vorrecherche, keine Rechtsprüfung.")
+        os.makedirs(os.path.join(self.a, "kritik"))
+
+    def test_selbstpruefung_ist_keine_kritik(self):
+        self._stopp1_bereit()
+        k = os.path.join(self.a, "kritik", "routen-1.md")
+        open(k, "w").write("Kritik ausstehend – Selbstprüfung, nicht der unabhängige Kritiker\nUrteil: A nachbessern")
+        self.assertIn("unabhängige Kritik ausstehend", self.stopp()["reason"])
+        open(k, "w").write("Selbstprüfung, nicht der unabhängige Kritiker\nUrteil: A zeigen")
+        self.assertIn("höchstens „nachbessern“", self.stopp()["reason"])
+        open(os.path.join(self.a, "kritik", "kritik-unabhaengig.md"), "w").write(
+            "Urteil: A nachbessern\n**Unabhängiger Kritiker** (eigener Agent)\n\nDie Selbstprüfung gab A „zeigen“ – zu milde.")
+        open(k, "w").write("Selbstprüfung\nUrteil: A nachbessern")
+        self.assertIsNone(self.stopp())
+        time.sleep(1.2)
+        open(self.svg, "w").write("<svg></svg>")
+        self.bericht()
+        self.assertIn("älter als die Logos", self.stopp()["reason"])
+
+    def test_routen_verschieden_und_eigene_szenen(self):
+        self._stopp1_bereit()
+        open(os.path.join(self.a, "kritik", "k.md"), "w").write("Urteil: A nachbessern")
+        b = os.path.join(self.a, "routen", "b", "logo")
+        os.makedirs(b)
+        svg_b = os.path.join(b, "logo-zeichen.svg")
+        open(svg_b, "w").write("<svg/>")
+        time.sleep(0.02)
+        json.dump({"ok": True, "dateien": [{"datei": self.svg, "ok": True}, {"datei": svg_b, "ok": True}]},
+                  open(os.path.join(self.a, "pruefung", "logo-a.json"), "w"))
+        open(os.path.join(self.a, "markenrecherche", "b.md"), "w").write("keine Rechtsprüfung")
+        gleich = {"bauweise": "Monogramm H mit Eingriff", "quelle": "Treppenbau", "eigen": [{"name": "x"}]}
+        for r in ("a", "b"):
+            json.dump(gleich, open(os.path.join(self.a, "routen", r, "route.json"), "w"))
+        r = self.stopp()["reason"]
+        self.assertIn("dieselbe Bauweise", r)
+        self.assertIn("route-eigene Szene", r)
+        json.dump({"bauweise": "Bildzeichen", "quelle": "Treppenbau", "eigen": [{}, {}], "szenen": ["fahrzeug"]},
+                  open(os.path.join(self.a, "routen", "a", "route.json"), "w"))
+        json.dump({"bauweise": "Wortzeichen", "quelle": "Werkstoff Holz", "eigen": [{}, {}],
+                   "fotos": [{"name": "fahrzeug-foto", "datei": "fotos/bus.jpg"}]},
+                  open(os.path.join(self.a, "routen", "b", "route.json"), "w"))
+        r = self.stopp()["reason"]
+        self.assertIn("gezeichnetes Fahrzeug", r)
+        self.assertIn("fremde_beschriftung", r)
+        json.dump({"bauweise": "Bildzeichen", "quelle": "Treppenbau", "eigen": [{}, {}]},
+                  open(os.path.join(self.a, "routen", "a", "route.json"), "w"))
+        json.dump({"bauweise": "Wortzeichen", "quelle": "Werkstoff Holz", "eigen": [{}, {}],
+                   "fotos": [{"name": "fahrzeug-foto", "datei": "fotos/kastenwagen.jpg", "fremde_beschriftung": False}]},
+                  open(os.path.join(self.a, "routen", "b", "route.json"), "w"))
+        self.assertIsNone(self.stopp())
+
     def test_paket_muss_vollstaendig_sein(self):
         self.bericht()
         marke = os.path.join(self.d, "ci", "x", "marke")

@@ -43,6 +43,27 @@ class Farben(unittest.TestCase):
         self.assertIn("NÄHERUNG", p[0]["cmyk_quelle"])
         self.assertEqual(len(p[0]["cmyk"]), 4)
 
+    def test_f8_ki_palette_warnt(self):
+        # Paletten, die der unabhängige Kritiker in c1 (Holzmann A) und c2 (halbacht A) als F8 erkannte
+        for satz in (["Nussbaum=#34271e", "Ahorn=#efe6d6", "Kirsche=#a4472a"],
+                     ["Aktenschrank=#1f2e29", "Kartei-Rosa=#f3dccf", "Reiter-Rot=#d8452b"]):
+            w = farben.ki_palette(farben.palette(satz))
+            self.assertEqual(len(w), 1, satz)
+            self.assertIn("F8", w[0])
+        # eigenständige Paletten aus denselben Läufen: keine Warnung
+        for satz in (["Graphit=#25282a", "Kreide=#f3f2ee", "Petrol=#1f5a63"],
+                     ["Grafit=#1f2124", "Kraft=#d8c3a0", "Signalrot=#b3261e"],
+                     ["Nachtschwarz=#1c1a17", "Kittelweiss=#f4f1e9", "Morgengelb=#f1c232"]):
+            self.assertEqual(farben.ki_palette(farben.palette(satz)), [], satz)
+
+    def test_f8_in_json_und_ausgabe(self):
+        d = tempfile.mkdtemp()
+        r = subprocess.run([sys.executable, os.path.join(PLUGIN, "scripts", "farben.py"), "--farbe", "Nussbaum=#34271e",
+                            "--farbe", "Ahorn=#efe6d6", "--farbe", "Kirsche=#a4472a", "--ziel", d], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("WARNUNG: F8", r.stdout)
+        self.assertTrue(json.load(open(os.path.join(d, "farben.json")))["warnungen"])
+
     def test_dateien(self):
         d = tempfile.mkdtemp()
         r = subprocess.run([sys.executable, os.path.join(PLUGIN, "scripts", "farben.py"), "--farbe", "Eiche=#8a5a2b:Holz",

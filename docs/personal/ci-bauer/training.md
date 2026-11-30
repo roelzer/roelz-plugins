@@ -43,3 +43,19 @@ Ablauf bis Stopp 1 nach `skills/bauen/SKILL.md`, Annahmen statt Fragen, Name „
 - Fallstudien über BP&O liefen sauber mit `foto.mjs --folge` (7 von 7).
 - Kein Agent-Werkzeug → Selbstprüfung (A nachbessern, B zeigen, C nachbessern).
 - Nicht geliefert als Artifact (Trainingslauf als Unteragent; Datei liegt bereit).
+
+## Kritik c1/c2 – unabhängiger Kritiker über beide Probeläufe, 30.11.2026
+Urteil c1 Holzmann: A nachbessern · B verwerfen · C nachbessern. c2 halbacht: A verwerfen · B nachbessern · C verwerfen. Die Selbstprüfungen lagen 1–2 Stufen zu milde (je zweimal „zeigen“).
+
+**Lehren**
+1. **Baukasten:** Alle sechs Routen steckten in denselben Mockup-Schablonen (Visitenkarte, Wandschild, Farbbalken-Feed, leerer Verlaufs-Hero) – Simon erkennt das beim zweiten Auftrag sofort. → je Route mind. 2 Szenen aus ihrer Idee (`eigen` in route.json), gemeinsame Szenen nur als Rest und je Route verschieden; Social mit Bildraster, Hero mit Bildfläche.
+2. **Fahrzeug:** Ein freies Foto eines fremd beschrifteten Linienbusses ist schlechter als kein Fahrzeug. → nur passender Typ ohne fremde Schrift, sonst weglassen; Sperre prüft `fremde_beschriftung: false`.
+3. **Selbstprüfung ist kein Urteil.** → nie „zeigen“; Hauptsitzung startet ci-kritiker; Unteragent schreibt „Kritik ausstehend“; Sperre erkennt es und auch eine Kritik, die älter ist als die Logos.
+4. **Routen verschieden:** zwei H-Monogramme mit anderem Eingriff, zwei Routen aus „halb acht“ – effektiv eine Route. → Tabelle Route × Bauweise × Quelle vor dem Zeichnen; Rückfallroute ohne Namensbezug darf nicht die schwächste sein und nicht aus der Branchen-Ikonografie (Ordner) kommen.
+5. **Handwerk:** getippte Gegenwartsschriften (Fraunces, Bricolage), gefüllte Zähler statt gezeichneter Formen, Kerbe am Pfosten, 0,5er-Versätze, Pixel-Treppe. → Formdetails als Kontur, 800 %, Geometrie-Hinweis im Prüfskript; Treppe aus echtem Maß.
+6. **Farbe:** „Ahorn/Kirsche/Nussbaum“ und „Kartei-Rosa/Reiter-Rot/Aktenschrank“ sind F8 trotz Materialnamen. → harter Check in `farben.py`.
+7. **Kundenseite:** „Probelauf“ und „Simon war nicht erreichbar“ standen im Kopf. → `intern.mjs` in der Handy-Prüfung.
+
+**Beweis (Holzmann Runde 2):** `scratchpad/ci-test/schreinerei/ci/holzmann/arbeit/routen/routen.html` (0,77 MB, Handy-Prüfung grün, keine F8-Warnung, alle Logos ohne P0). A Wange: Treppe 17/10 auf ganzen Einheiten, Schibsted Grotesk mit Treppen-z, Schiefer/Kalk/Eiche-Akzent. B Zinken (neu): Wortzeichen holzmann mit gezeichnetem Zinken-l, Zeichen = Zinkung im Quadrat, Nachtgrün/Birke/Leimgelb. C Schreinerdreieck: 3 Bretter, geschlossene Spitze, Bleistift-Überstand unten, Archivo schmal mit überstehendem A-Querstrich, Grafit/Fichte/Signierblau. Fahrzeug weggelassen. Unabhängige Kritik der Runde 2 steht aus (Unteragent ohne Agent-Werkzeug) – die Sperre meldet das.
+
+**Noch schwach:** B-Zeichen liest sich als Kamm/Reißverschluss und stirbt bei 16 px; C liest sich als „A“, Warndreieck nicht ganz weg; Bildflächen sind beschriftete Platzhalter statt Fotos; Wangen-Szene schematisch; Geometrie-Hinweis meldet bei Schriftpfaden noch Kleinkram (Wortzeichen-Rauschen).

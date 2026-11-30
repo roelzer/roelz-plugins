@@ -16,10 +16,19 @@
 //   "szenen": ["visitenkarte", "briefbogen", "signatur", "social", "website", "fahrzeug", "schild", "stempel",
 //              "etikett-glas", "banderole", "sack", "strassenschild",   // Lebensmittel/Hofladen
 //              "aufkleber"],   // Geräteaufkleber (IT, Wartung)
+//   "bauweise": "Bildzeichen aus Werkstattzeichen", "quelle": "Schreinerdreieck",   // Tabelle Route × Bauweise × Quelle
+//   "eigen": [ { "name": "stempel-lieferschein", "html": "szenen/stempel.html" }, … ],  // mind. 2 Szenen NUR dieser Route
+//   "bildsprache": [ { "motiv": "Werkbank im Seitenlicht", "bild": "bilder/werkbank.jpg" }, … ],  // Social-Raster, Website-Hero
+//   "held_bild": "bilder/held.jpg",   // optional: Bild im Website-Hero (sonst Bildfläche mit erstem Motiv)
 //   "papierart": "ungestrichen", "etikett": { "logo": "gestapelt", "honig": {"titel": "Honig", "zeilen": ["[Sorte]"]}, "strasse": {...} },
 //   "fotos": [ { "datei": "fotos/transporter.jpg", "ecken": [[x1,y1],[x2,y2],[x3,y3],[x4,y4]], "logo": "quer",
 //                "fassung": "weiss", "mischung": "normal", "name": "fahrzeug-foto" } ]
 // }
+// Eigene Szenen (Feld "eigen"): HTML-Schnipsel (mit <style>) aus der Idee der Route. Platzhalter: {{logo:quer}},
+// {{logo:zeichen:weiss}}, {{logo:quer:#hex}}, {{firma}}, {{zeile}}, {{satz}}, {{kontakt.telefon}} …, {{bild:pfad}} (Bild als
+// data-URL); CSS-Variablen --grund --text --akzent --papier --tisch --titel --text-schrift --korn; Klasse .papier.
+// Kritik c1/c2: alle Routen in denselben Schablonen = Baukasten. Gleiche Szenen-Komposition in allen Routen ist P0.
+// Fahrzeug nur als Foto ohne fremde Beschriftung ("fremde_beschriftung": false im Foto-Eintrag), passender Typ.
 // Fotos nur frei lizenziert (Unsplash, Pexels, Openverse, eigenes Material) mit Eintrag in QUELLEN.md.
 // Ecken = Fläche im Foto (oben links, oben rechts, unten rechts, unten links) in Foto-Pixeln; das Logo wird
 // perspektivisch hineingesetzt (matrix3d). Platzhalter in eckigen Klammern bleiben sichtbar: nichts erfinden.
@@ -104,6 +113,28 @@ const ET = {
 const ELOGO = E.logo || (svgRoh.gestapelt ? "gestapelt" : "quer");
 const zeilenHtml = (z) => z.map((t) => `<div>${esc(t)}</div>`).join("");
 
+// Bildsprache: Flächen mit Motiv-Beschriftung (oder echtes freies Bild). Ersetzt den Farbbalken-„Feed“ (Kritik c1/c2).
+const BS = (R.bildsprache || []).map((b) => (typeof b === "string" ? { motiv: b } : b));
+const bildUrl = (rel) => { const typ = /\.png$/i.test(rel) ? "png" : /\.svg$/i.test(rel) ? "svg+xml" : "jpeg"; return `data:image/${typ};base64,${lies(rel).toString("base64")}`; };
+const bildFlaeche = (b, i = 0, klasse = "bf") => {
+  if (b?.bild) return `<div class="${klasse}" style="background:center/cover url(${bildUrl(b.bild)})"></div>`;
+  const toene = [F.grund, F.akzent, F.text, F.papier];
+  const a = toene[i % toene.length], c = toene[(i + 1) % toene.length];
+  return `<div class="${klasse} platzbild" style="background:radial-gradient(120% 90% at ${20 + (i * 23) % 60}% ${15 + (i * 37) % 50}%,${a}cc,${c} 75%)"><span>Bild: ${esc(b?.motiv || "[Motiv nach Bildsprache]")}</span></div>`;
+};
+const BILD_CSS = `.platzbild{position:relative;overflow:hidden}.platzbild::after{content:"";position:absolute;inset:0;background:${KORN};opacity:.35;mix-blend-mode:overlay}
+  .platzbild span{position:absolute;left:8px;bottom:7px;right:8px;font:600 10px/1.25 system-ui;color:#fff;text-shadow:0 1px 2px #0009;z-index:1}
+  .platzbild::before{content:"";position:absolute;inset:10px;border:1px dashed #ffffff66;z-index:1}.hb.platzbild span{font-size:16px;left:26px;bottom:24px}`;
+function eigeneSzene(e) {
+  let h = lies(e.html).toString("utf8");
+  h = h.replace(/\{\{logo:(\w+)(?::([#\w]+))?\}\}/g, (_, art, f) => logo(svgRoh[art] ? art : "quer", f || "farbig"));
+  h = h.replace(/\{\{bild:([^}]+)\}\}/g, (_, rel) => bildUrl(rel.trim()));
+  h = h.replace(/\{\{kontakt\.(\w+)\}\}/g, (_, k) => esc(K[k] ?? `[${k}]`));
+  h = h.replace(/\{\{(firma|zeile|satz|name)\}\}/g, (_, k) => esc(R[k] ?? ""));
+  const vars = `:root{--grund:${F.grund};--text:${F.text};--akzent:${F.akzent};--papier:${F.papier};--tisch:${F.tisch};--titel:${titel};--text-schrift:${text};--korn:${KORN}}`;
+  return seite(h, vars + BILD_CSS);
+}
+
 const SZENE = {
   visitenkarte: () => seite(`
     <div class="karte papier vorne" style="background:${F.grund}"><img src="${logo("quer", "weiss")}"></div>
@@ -147,32 +178,40 @@ const SZENE = {
      .mail{padding:28px;font:15px/1.6 system-ui;color:#222}.grau{height:9px;background:#e6e6e6;border-radius:3px;margin:12px 0}.kurz{width:55%}
      .sig{margin-top:22px;border-collapse:collapse}.sig td{vertical-align:top;font-family:${text};color:${F.text}}.l{padding-right:18px;border-right:2px solid ${F.akzent}}.l img{height:64px}
      .sig td+td{padding-left:18px}.n{font-size:18px}.r{font-size:13px;opacity:.8}.k{font-size:13px;margin-top:8px}.p{font-size:10px;opacity:.65;margin-top:8px;line-height:1.4}`),
-  social: () => seite(`
+  social: () => {
+    if (!BS.length) console.warn("HINWEIS: social ohne \"bildsprache\" in route.json – Raster zeigt beschriftete Bildflächen-Platzhalter");
+    const posts = Array.from({ length: 9 }, (_, i) => {
+      if (i === 4) return `<div class="post typo" style="background:${F.grund};color:${F.papier}"><span class="titel">${esc(R.satz || R.zeile || "")}</span></div>`;
+      return bildFlaeche(BS[i % Math.max(1, BS.length)], i, "post");
+    }).join("");
+    return seite(`
     <div class="handy"><div class="schirm">
-      <div class="banner"><img src="${logo("zeichen", "weiss")}"></div>
-      <div class="avatar"><img src="${logo("zeichen")}"></div>
+      <div class="kopf"><div class="avatar"><img src="${logo("zeichen")}"></div>
+        <div class="zahlen"><b>[ ]</b><small>Beiträge</small></div><div class="zahlen"><b>[ ]</b><small>Follower</small></div></div>
       <div class="name titel">${esc(R.firma || "")}</div><div class="bio">${esc(R.zeile || "")}</div>
-      <div class="knopf">Folgen</div><div class="raster">${Array.from({ length: 6 }, (_, i) => `<i style="background:${[F.grund, F.papier, F.akzent][i % 3]}"></i>`).join("")}</div>
+      <div class="knopf">Folgen</div><div class="raster">${posts}</div>
     </div></div>`,
-    `body{background:linear-gradient(140deg,${F.tisch},#a9a49b)}.handy{position:absolute;left:50%;top:40px;transform:translateX(-50%) rotate(-4deg);width:400px;height:${Math.round(BREITE * 0.625) - 40}px;border-radius:56px;background:#111;padding:14px;box-shadow:0 40px 80px -24px #000a,inset 0 0 0 2px #333}
+    `${BILD_CSS}body{background:linear-gradient(140deg,${F.tisch},#a9a49b)}.handy{position:absolute;left:50%;top:40px;transform:translateX(-50%) rotate(-4deg);width:400px;height:${Math.round(BREITE * 0.625) - 40}px;border-radius:56px;background:#111;padding:14px;box-shadow:0 40px 80px -24px #000a,inset 0 0 0 2px #333}
      .schirm{width:100%;height:100%;border-radius:44px;background:#fff;overflow:hidden;position:relative;font-family:system-ui}
-     .banner{height:150px;background:${F.grund};display:grid;place-items:center;overflow:hidden}.banner img{height:260px;opacity:.16;transform:translate(90px,20px)}
-     .avatar{position:absolute;left:22px;top:104px;width:96px;height:96px;border-radius:50%;background:${F.papier};border:4px solid #fff;display:grid;place-items:center;overflow:hidden}.avatar img{width:64%}
-     .name{margin:62px 22px 0;font-size:22px;color:#111}.bio{margin:4px 22px;font-size:14px;color:#555}.knopf{margin:14px 22px;background:#111;color:#fff;border-radius:20px;padding:8px 0;text-align:center;font-size:14px}
-     .raster{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:10px}.raster i{aspect-ratio:1;opacity:.9}`),
+     .kopf{display:flex;align-items:center;gap:26px;padding:58px 22px 0}.avatar{width:86px;height:86px;border-radius:50%;background:${F.papier};display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1px #0001}.avatar img{width:62%}
+     .zahlen{display:flex;flex-direction:column;align-items:center;font-size:15px;color:#111}.zahlen small{font-size:12px;color:#666}
+     .name{margin:14px 22px 0;font-size:19px;color:#111}.bio{margin:2px 22px;font-size:13px;color:#555}.knopf{margin:12px 22px;background:#111;color:#fff;border-radius:10px;padding:7px 0;text-align:center;font-size:13px}
+     .raster{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:8px}.post{aspect-ratio:1}
+     .typo{display:grid;place-items:center;padding:10px;text-align:center}.typo span{font-size:13px;line-height:1.15}`);
+  },
   website: () => seite(`
     <div class="browser"><div class="leiste"><i></i><i></i><i></i><span>${esc(K.web)}</span></div>
       <div class="kopf"><img src="${logo("quer")}"><nav>${(R.nav || ["Leistungen", "Arbeiten", "Werkstatt", "Kontakt"]).map(esc).join("&nbsp;&nbsp; ")}</nav></div>
-      <div class="held"><h1 class="titel">${esc(R.satz || R.zeile || "")}</h1><div class="cta">${esc(K.telefon)}</div></div></div>
-    <div class="handy"><div class="schirm"><div class="hk"><img src="${logo("quer")}"><b>☰</b></div><h2 class="titel">${esc(R.satz || R.zeile || "")}</h2><div class="cta">Anrufen</div></div></div>`,
+      <div class="held"><div class="ht"><h1 class="titel">${esc(R.satz || R.zeile || "")}</h1><div class="cta">${esc(K.telefon)}</div></div>${R.held_bild ? bildFlaeche({ bild: R.held_bild }, 0, "hb") : bildFlaeche(BS[0], 0, "hb")}</div></div>
+    <div class="handy"><div class="schirm"><div class="hk"><img src="${logo("quer")}"><b>☰</b></div>${R.held_bild ? bildFlaeche({ bild: R.held_bild }, 1, "mb") : bildFlaeche(BS[0], 1, "mb")}<h2 class="titel">${esc(R.satz || R.zeile || "")}</h2><div class="cta">Anrufen</div></div></div>`,
     `body{background:linear-gradient(150deg,${F.tisch},#b1aca3)}.browser{position:absolute;left:90px;top:70px;width:1060px;height:660px;background:${F.papier};border-radius:10px;overflow:hidden;box-shadow:0 30px 80px -20px #0008}
      .leiste{height:38px;background:#e9e7e2;display:flex;gap:8px;align-items:center;padding:0 14px}.leiste i{width:11px;height:11px;border-radius:50%;background:#cfccc6}.leiste span{margin-left:14px;font:12px system-ui;color:#777;background:#fff;padding:4px 14px;border-radius:12px}
      .kopf{display:flex;justify-content:space-between;align-items:center;padding:26px 48px}.kopf img{height:40px;max-width:45%;object-fit:contain;object-position:left}.kopf nav{font-size:15px}
-     .held{padding:90px 48px;background:${F.grund};color:${F.papier};height:100%}.held h1{font-size:58px;line-height:1.05;max-width:760px;font-weight:500}
+     ${BILD_CSS}.held{display:grid;grid-template-columns:1fr 1fr;background:${F.grund};color:${F.papier};height:100%}.ht{padding:70px 40px 0 48px}.held h1{font-size:46px;line-height:1.05;font-weight:500}.hb{height:100%;min-height:520px}.mb{height:220px}
      .cta{display:inline-block;margin-top:34px;background:${F.akzent};color:${F.papier};padding:14px 26px;border-radius:4px;font-size:16px}
      .handy{position:absolute;right:120px;top:150px;width:300px;height:620px;border-radius:44px;background:#111;padding:11px;box-shadow:0 40px 70px -20px #000a}
      .schirm{height:100%;border-radius:34px;overflow:hidden;background:${F.grund};color:${F.papier}}.hk{background:${F.papier};display:flex;justify-content:space-between;align-items:center;padding:42px 20px 16px}.hk img{height:26px;max-width:72%;object-fit:contain;object-position:left}.hk b{color:${F.text}}
-     .schirm h2{font-size:32px;line-height:1.1;padding:36px 20px 0;font-weight:500}.schirm .cta{margin:26px 20px}`),
+     .schirm h2{font-size:26px;line-height:1.1;padding:22px 20px 0;font-weight:500}.schirm .cta{margin:26px 20px}`),
   // Geräteaufkleber (IT-Dienstleister, Wartung, Technik): Etikett auf einem betreuten Gerät. Text aus route.json
   // "aufkleber": {"titel": "Betreut von …", "zeilen": ["[Telefon]", "Gerät [Nr.]"]}; Grund: Training c2 (IT für Arztpraxen) –
   // die Branchen-Anwendung fehlte unter den Szenen.
@@ -328,6 +367,18 @@ fs.mkdirSync(ziel, { recursive: true });
 const browser = await pw.chromium.launch();
 const page = await browser.newPage({ viewport: { width: BREITE, height: Math.round(BREITE * 0.625) }, deviceScaleFactor: 1 });
 const fertig = [];
+if (SZENEN.includes("fahrzeug")) console.warn("WARNUNG: gezeichnetes Fahrzeug ist ein Notbehelf – nur Foto eines passenden Wagens ohne fremde Beschriftung (\"fremde_beschriftung\": false) oder weglassen");
+if ((R.eigen || []).length < 2) console.warn(`WARNUNG (P0 vor Stopp 1): ${(R.eigen || []).length} route-eigene Szene(n) – mind. 2 aus der Idee dieser Route (Feld "eigen"), sonst Baukasten-Mockups`);
+for (const f of R.fotos || []) if (/fahrzeug|auto|wagen|transporter|bus/i.test(`${f.name || ""} ${f.datei || ""}`) && f.fremde_beschriftung !== false) console.warn(`WARNUNG: Fahrzeug-Foto ${f.name || f.datei}: fremde Beschriftung geprüft? ("fremde_beschriftung": false) – sonst weglassen`);
+for (const e of R.eigen || []) {
+  const html = eigeneSzene(e);
+  if (args.includes("--html")) fs.writeFileSync(path.join(ziel, `${e.name}.html`), html);
+  await page.setContent(html, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  const p = path.join(ziel, `${e.name}.png`);
+  await page.screenshot({ path: p });
+  fertig.push(p);
+}
 for (const s of SZENEN) {
   if (!SZENE[s]) { console.warn("unbekannte Szene:", s, "– bekannt:", Object.keys(SZENE).join(", ")); continue; }
   await page.setContent(SZENE[s](), { waitUntil: "load" });

@@ -4,6 +4,10 @@
 //    (logo_pruefen.py schreibt arbeit/pruefung/logo-*.json),
 //  - die Routen-Seite fehlt Markenvorrecherche je Route mit „keine Rechtsprüfung“ (P11), ist über 3 MB oder
 //    ohne Kritik (arbeit/kritik/*.md),
+//  - die Kritik nur eine Selbstprüfung ist („Kritik ausstehend“) oder eine Selbstprüfung „zeigen“ urteilt (Kritik c1/c2:
+//    Selbstprüfung 1–2 Stufen zu milde),
+//  - Routen in route.json dieselbe Bauweise oder Quelle haben, weniger als 2 eigene Szenen zeigen oder ein Fahrzeug
+//    gezeichnet bzw. ohne geprüftes Foto (keine fremde Beschriftung) zeigen,
 //  - marke/ geändert wurde, aber die Paketprüfung (arbeit/pruefung/paket.json) fehlt, alt oder unvollständig ist.
 // Vorbild: Abschluss-Sperre des Website-Bauers. Läuft nur einmal je Stopp (stop_hook_active).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -73,6 +77,41 @@ export function pruefe(eingabe, jetzt = Date.now()) {
       }
       const kritik = dateien(join(arbeit, "kritik"), (n) => /\.md$/.test(n));
       if (!kritik.length) offen.push(`keine Kritik in ${rel(join(arbeit, "kritik"))}/ – Agent ci-kritiker rufen und seine Antwort dort sichern`);
+      else {
+        const texte = kritik.map((k) => ({ ...k, text: readFileSync(k.p, "utf8") }));
+        // Selbstprüfung erkennt man am Kopf (erste Zeilen), nicht daran, dass der Kritiker die Selbstprüfung erwähnt
+        const selbst = (t) => { const kopf = t.slice(0, 400); return !/unabh(ä|ae)ngiger Kritiker\b(?!, )|\(eigener Agent/i.test(kopf) && /Kritik ausstehend|Selbstpr(ü|ue)fung/i.test(kopf); };
+        const unabh = texte.filter((k) => !selbst(k.text));
+        const neuLogo = Math.max(0, ...logos.map((l) => l.t));
+        if (unabh.length && Math.max(...unabh.map((k) => k.t)) + 1000 < neuLogo) offen.push("unabhängige Kritik ist älter als die Logos (neue Runde) – ci-kritiker erneut starten");
+        if (texte.every((k) => selbst(k.text))) offen.push("unabhängige Kritik ausstehend (nur Selbstprüfung) – die Hauptsitzung startet den Agenten ci-kritiker; bis dahin Simon „Kritik ausstehend“ sagen");
+        for (const k of texte) {
+          const urteil = (k.text.match(/^Urteil:.*$/m) || [""])[0];
+          if (selbst(k.text) && /\bzeigen\b/i.test(urteil)) offen.push(`${rel(k.p)}: Selbstprüfung urteilt „zeigen“ – ohne unabhängigen Kritiker höchstens „nachbessern“`);
+        }
+      }
+      // Routen wirklich verschieden, route-eigene Szenen, Fahrzeug nur sauber (route.json)
+      const rj = routen.map((r) => { try { return { r, j: JSON.parse(readFileSync(join(arbeit, "routen", r, "route.json"), "utf8")) }; } catch { return null; } }).filter(Boolean);
+      for (const feld of ["bauweise", "quelle"]) {
+        const fehlt = rj.filter((x) => !String(x.j[feld] || "").trim());
+        if (fehlt.length) offen.push(`route.json ohne „${feld}“ (Route ${fehlt.map((x) => x.r).join(", ")}) – Tabelle Route × Bauweise × Quelle vor dem Zeichnen`);
+        const gesehen = new Map();
+        for (const x of rj) {
+          const w = String(x.j[feld] || "").trim().toLowerCase();
+          if (!w) continue;
+          if (gesehen.has(w)) offen.push(`Route ${gesehen.get(w)} und ${x.r} haben dieselbe ${feld === "bauweise" ? "Bauweise" : "Quelle"} („${w}“) – zählt nicht als eigene Route`);
+          else gesehen.set(w, x.r);
+        }
+      }
+      for (const x of rj) {
+        const eigen = (x.j.eigen || []).length;
+        if (eigen < 2) offen.push(`Route ${x.r}: ${eigen} route-eigene Szene(n) (mind. 2 aus der Idee der Route, Feld „eigen“) – sonst Baukasten-Mockups`);
+        if ((x.j.szenen || []).includes("fahrzeug")) offen.push(`Route ${x.r}: gezeichnetes Fahrzeug – nur auf Foto ohne fremde Beschriftung (Kastenwagen) oder weglassen`);
+        for (const f of x.j.fotos || []) {
+          if (/fahrzeug|auto|wagen|transporter|bus/i.test(`${f.name || ""} ${f.datei || ""}`) && f.fremde_beschriftung !== false)
+            offen.push(`Route ${x.r}: Fahrzeug-Foto ${f.name || f.datei} ohne Vermerk "fremde_beschriftung": false – Foto ohne fremde Schrift, passender Typ, sonst weglassen`);
+        }
+      }
     }
     // 3. Paket vollständig (P5, P7)
     const markeDateien = alle.filter((d) => d.p.startsWith(marke + "/") || d.p.startsWith(marke + "\\"));

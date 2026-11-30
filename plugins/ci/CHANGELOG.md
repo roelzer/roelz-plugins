@@ -1,5 +1,18 @@
 # Änderungsprotokoll CI-Bauer
 
+## 0.2.0 – Nach unabhängiger Kritik c1/c2 (30.11.2026, in Probearbeit)
+Anlass: Der unabhängige Kritiker verwarf in beiden Probeläufen je eine Route und fand Baukasten-Mockups, ein fremdes Fahrzeug, eine 1–2 Stufen zu milde Selbstprüfung, zu ähnliche Routen und getippte Wortzeichen.
+- **Skill:** Tabelle Route × Bauweise × Quelle vor dem Zeichnen (gleiche Quelle oder Bauweise ≠ eigene Route), Rückfallroute bei Namensrouten ohne Branchen-Ikonografie; Formdetails als eigene Kontur (pathops), 800 %-Prüfung, Verwechslungstest bei 32 px; je Route mind. 2 eigene Szenen (gleiche Komposition in allen Routen = P0), Social mit Bildraster, Website-Hero mit Bildfläche, Fahrzeug nur auf Foto ohne fremde Beschriftung oder weglassen; Kritik immer unabhängig – Unteragent ohne Agent-Werkzeug schreibt „Kritik ausstehend“ und urteilt höchstens „nachbessern“; Kundenseite ohne interne Sätze.
+- **Agent `ci-kritiker`:** Baukasten-Test, Verwechslungstest, Schrift-/Zeichen-Einheit, F8 mit Materialnamen, 800 %-Geometrie, Fahrzeug, Bauweise/Quelle doppelt, interne Sätze; Abschnitt „Befunde mit Fix“.
+- **`logo_pruefen.py`:** P2-Hinweis Geometrie – gerade Kanten unter 1 % der Breite (Kerben) und Ecken mit Versatz unter 1 Einheit; Klischee-Stichworte Ordner, Wolke, Cursor, Warndreieck.
+- **`farben.py`:** F8-Check Creme/Rosa + Terrakotta + Dunkelbraun/-grün (OKLCH-Bereiche, geeicht an c1/c2) → WARNUNG und `warnungen` in `farben.json`.
+- **`mockups.mjs`:** eigene Szenen je Route (`eigen`: HTML-Schnipsel mit Platzhaltern), `bildsprache`-Raster statt Farbbalken im Social-Mockup, Website-Hero mit Bildfläche (`held_bild`), Warnungen bei < 2 eigenen Szenen und Fahrzeug.
+- **`intern.mjs` + `handy_pruefen.mjs`:** interne Sätze auf Kundenseiten (Training, Probelauf, Simon, „nicht erreichbar“, Prüfskript-Begriffe) = FEHLER.
+- **Abschluss-Sperre:** nur Selbstprüfung / „Kritik ausstehend“, Selbstprüfung mit „zeigen“, unabhängige Kritik älter als die Logos, gleiche `bauweise`/`quelle` in route.json, < 2 eigene Szenen, gezeichnetes oder ungeprüftes Fahrzeug.
+- **Wissen:** klischees (IT-Symbole, Verwechslungsfallen und Allerweltstricks, Mockup-Klischees), schrift (Gegenwartsschriften nur mit Detail, Zeichen und Wortzeichen teilen Strich), handwerk (Treppen-Handwerk, Formdetails als Kontur, keine Schablonen), farbe (F8-Check, Holzton als Akzent, Gelb + Schwarz). `vorlagen/route.json` mit `bauweise`, `quelle`, `eigen`, `bildsprache`.
+- **Tests:** F8, Geometrie, Pfad-Parser, interne Sätze, eigene Szenen/Social/Website, Kritik- und Routen-Sperren (53 grün).
+- **Beweis:** Schreinerei Holzmann nach neuem Skill nachgebessert (Scratchpad, nicht im Repo): B durch „Zinken“ ersetzt, A und C nach Kritik, je 2 eigene Szenen, Fahrzeug weg, Routen-Seite 0,77 MB.
+
 ## 0.1.0 – Erster Bau nach Plan (30.11.2026, in Probearbeit)
 Grundlage: `docs/personal/ci-bauer/plan.md` und `recherche.md`.
 - **Skill `ci:bauen`:** Briefing mit Annahmen → Wesen und Branchenstandard → ≥ 6 Vorbild-Fallstudien → drei wirklich verschiedene Routen (erst schwarz-weiß, Markentausch-Test, Prüfskript grün, Markenvorrecherche je Route, 4–6 Mockups) → Kritik → **Stopp 1** Routen-Seite (eine Datei unter 3 MB bzw. privates Artifact) → Ausarbeitung → **Stopp 2** Brandbook-Entwurf → Abgabe mit Paket, LIESMICH und offenen Punkten. „Mach einfach“ überspringt Stopp 1.

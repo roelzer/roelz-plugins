@@ -9,6 +9,7 @@ Laut den Quellen (Inkbot, DesignCrowd, crowdspring) liegt das Problem nicht im G
 | Handwerk, Bau | Haus mit Dach, Hammer und Schraubenschlüssel gekreuzt, Hobel plus Haus, Säge, Baum | jeder zweite Betrieb im Umkreis |
 | Energie, Umwelt | Blatt, Sonne, Blitz, Welle, Tropfen, Windrad | Branchenuniform |
 | Gesundheit, IT für Praxen | Kreuz, Herz, Puls-Linie, Schaltkreis, Schutzschild, Zahn | Kreuz ist zudem rechtlich heikel (Rotes Kreuz) |
+| IT allgemein (Kritik c2) | Ordner/Datei-Icon, Karteireiter, Wolke, Schloss, Monitor, Cursor/Mauszeiger, Klammern `{ }`, Binärzahlen, Netzwerk-Knoten, WLAN-Bogen | Betriebssystem-Ikonen: das IT-Pendant zum Zahnrad, passt zu jedem DMS-, Cloud- und Praxissoftware-Anbieter |
 | Gastronomie, Hofladen | Kochmütze, Gabel und Messer, Ähre, Weizen, Huhn als Strichzeichnung | Kitsch-Gefahr |
 | Verein | Wappen mit 12 Details, Ball mit Bewegungslinien | unlesbar klein |
 
@@ -17,6 +18,16 @@ Laut den Quellen (Inkbot, DesignCrowd, crowdspring) liegt das Problem nicht im G
 - **Kreis mit waagrechtem Balken** = Verkehrszeichen „Verbot der Einfahrt“, an der Straße doppelt heikel. Ein Münzschlitz im O wurde darum senkrecht.
 - **Drei Punkte im Rahmen** = „schreibt gerade“-Sprechblase. **Ring mit kurzem Strich** = Minus. Beim Rendern fragen: Was liest jemand, der den Betrieb nicht kennt?
 - **Ei im O** (Omlet) und Biene mit Wabe: für Eier- und Honighöfe schon vergeben.
+
+## Verwechslungsfallen und Allerweltstricks (Kritik c1/c2, 30.11.2026)
+- **Dreieck im Quadrat** = Warndreieck/Gefahrstoff; Streifen + Dreieck = Sportmarken-Streifen. Das Schreinerdreieck braucht eine Form, die nicht auf der Spitze steht oder nicht im Quadrat sitzt.
+- **Halb gefüllte Ziffer/Buchstabe** (8 mit vollem Unterbauch) = Schachbauer, Figur-Avatar, Schneemann.
+- **Horizontal „geschnittene“ Versalien** (Linie durch alle Buchstaben, H mit Fuge) = Fitness, Tech, Möbelhandel; die Fuge stirbt bei 16 px.
+- **Pill-Plakette mit Schraubpunkten** = Badge, Preisschild, Kennzeichen – Vorlagen-Look.
+- **Uhrzeit oder Ziffernfolge als Zeichen** („7.30“) = Bäckerei, Buslinie, Parkuhr; bei 16 px Brei. Taugt als Typo-Element im System, nicht als Zeichen.
+- **Punkt/Kreis als Trenner im Namen** („HALB·ACHT“ mit Schraubenkopf) liest sich als „=“ oder Minus.
+- **Treppe aus Pixel-Klötzchen** = Tetris/Diagramm statt gebauter Treppe.
+- **Monogramm-Initiale mit einem Eingriff** (H mit Treppe, H mit Fuge): zwei davon sind eine Route, nicht zwei.
 
 ## KI-Merkmale (F1–F12 aus der Recherche)
 | Nr. | Merkmal | Gegenmittel |
@@ -38,3 +49,8 @@ Laut den Quellen (Inkbot, DesignCrowd, crowdspring) liegt das Problem nicht im G
 - Gezeichnetes Auto als flache Silhouette mit Logo drauf: nur Notbehelf. Besser ein freies Foto (Unsplash, Pexels) mit perspektivisch gesetztem Logo (`mockups.mjs`, Feld `fotos`).
 - Visitenkarten frontal, ohne Licht und Schatten, auf reinem Weiß.
 - Dieselbe Szene in jedem Auftrag: Tisch, Farben und Anordnung je Marke anpassen.
+- **Baukasten (Kritik c1/c2):** alle Routen in denselben Schablonen – gleiche Visitenkarten-Anordnung, gleiches Wandschild mit gleichen Schrauben, gleicher beiger Verlaufstisch, nur Logo und Farbe getauscht. Je Route mind. 2 Szenen aus ihrer Idee.
+- **Farbbalken-„Feed“** im Social-Mockup: sieht unfertig aus. Raster aus Bildsprache-Flächen (freie Fotos oder beschriftete Bildflächen).
+- **Website mit leerem dunklem Verlaufs-Hero** ohne Bild.
+- **Fremdes Fahrzeug:** Linienbus, Pkw oder Wagen mit fremder Beschriftung; Logo flach ohne Folienglanz über die Türfuge geklebt. Lieber kein Fahrzeug.
+- **Stempel als scharfe flache Grafik** auf Packpapier ohne Farbauftrag, Abriss, Drehung.

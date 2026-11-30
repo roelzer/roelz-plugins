@@ -1,6 +1,8 @@
 {
   "name": "Route A – <Name>",
   "firma": "<Name genau, wie im Briefing>",
+  "bauweise": "<Bildzeichen | Wortzeichen | Emblem/Stempel | Monogramm … – je Route eine andere>",
+  "quelle": "<benanntes Merkmal, aus dem die Idee kommt – je Route eine andere>",
   "zeile": "<Leistungen in einer Zeile>",
   "farben": { "grund": "#1f2326", "text": "#1f2326", "akzent": "#b5703a", "papier": "#f3efe6", "tisch": "#d9d4ca" },
   "schrift": { "titel": { "familie": "<OFL-Schrift>", "datei": "../../schrift/<Datei>.woff2" },
@@ -13,6 +15,9 @@
   "etikett": { "logo": "quer", "deckel": "#hex", "sack": "#hex",
                "honig": { "titel": "Honig", "zeilen": ["[Sorte]", "[Füllmenge] g · MHD [TT.MM.JJJJ]"] },
                "strasse": { "logo": "quer", "grund": "#hex", "fassung": "weiss", "zeilen": ["[Sortiment]", "[Öffnungszeiten]"] } },
-  "szenen": ["visitenkarte", "briefbogen", "signatur", "social", "website", "schild", "stempel"],
+  "bildsprache": [ { "motiv": "<Motiv 1 nach Bildsprache-Regel>" }, { "motiv": "<Motiv 2>", "bild": "<freies Foto, optional>" } ],
+  "eigen": [ { "name": "<szene-nur-fuer-diese-route>", "html": "szenen/<datei>.html" },
+             { "name": "<zweite eigene szene>", "html": "szenen/<datei>.html" } ],
+  "szenen": ["visitenkarte", "social", "website"],
   "fotos": []
 }

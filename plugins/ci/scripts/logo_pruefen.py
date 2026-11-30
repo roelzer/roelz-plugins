@@ -14,6 +14,8 @@ Was geprüft wird (je SVG):
       weiße Flächen als Ersatz für Aussparungen verschwinden im Negativ.
   P4  SVG sauber: viewBox, kein <image>/<text>/<filter>/<foreignObject>/<script>, keine fremden Server,
       kein Verlauf im Zeichen, keine Haarlinien, Farben aus der Palette, Dateigröße.
+  P4  (Hinweis, Schwere P2) Geometrie bei 800 %: Kanten kürzer als 1 % der Zeichenbreite (Kerben, Splitter)
+      und Ecken, die fast, aber nicht ganz fluchten (Versatz unter 1 Einheit, z. B. H59.5 neben H60) – Training c1/c2.
   P8  Klischee-Stichwort in Dateiname, Titel, IDs oder Beschreibung → Begründung Pflicht.
 
 Ergebnis: JSON (ok = kein P0) und ein Prüfbild (16/32/64 px, vergrößert, einfarbig, negativ) für den Kritiker.
@@ -25,6 +27,7 @@ Exit 0 = kein P0, 1 = P0 gefunden, 2 = Aufruf falsch oder Werkzeug fehlt.
 import argparse
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -61,6 +64,8 @@ KLISCHEES = {
     "unendlich": "Unendlich", "hobel": "Hobel", "saege": "Säge", "säge": "Säge", "baum": "Baum", "tree": "Baum",
     "welle": "Welle", "wave": "Welle", "sonne": "Sonne", "sun": "Sonne", "flamme": "Flamme", "flame": "Flamme",
     "tropfen": "Tropfen", "drop": "Tropfen", "zahn": "Zahn", "tooth": "Zahn", "monogramm-kreis": "Initialen im Kreis",
+    "ordner": "Ordner-Icon", "folder": "Ordner-Icon", "wolke": "Wolke", "cloud": "Wolke", "cursor": "Cursor",
+    "warndreieck": "Warndreieck",
 }
 ERLAUBTE_FARBEN_IMMER = {"none", "transparent", "currentcolor", "inherit"}
 
@@ -382,6 +387,92 @@ def pruefe_klischee(pfad, text, beschreibung):
                    " – in routen.md begründen (Zeile „Klischee: … Wendung: …“) oder Idee wechseln"), begruendet=begruendet)]
 
 
+# ---------------------------------------------------------------- Geometrie (Kerben, Versätze; Kritik c1/c2)
+
+_PFAD_TOKEN = re.compile(r"[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?")
+_ANZAHL = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
+
+
+def pfad_teile(d):
+    """SVG-Pfad → Liste von Teilpfaden, je Teilpfad Liste der Knoten (x, y, gerade_davor)."""
+    teile, akt, x, y, sx, sy, cmd = [], [], 0.0, 0.0, 0.0, 0.0, None
+    tok = _PFAD_TOKEN.findall(d or "")
+    i = 0
+    while i < len(tok):
+        t = tok[i]
+        if t.isalpha():
+            cmd = t
+            i += 1
+            if cmd in "Zz":
+                if akt:
+                    akt.append((sx, sy, True))
+                    teile.append(akt)
+                akt, x, y = [], sx, sy
+                continue
+        if cmd is None:
+            break
+        n = _ANZAHL[cmd.upper()]
+        werte = [float(v) for v in tok[i:i + n]]
+        if len(werte) < n:
+            break
+        i += n
+        rel = cmd.islower()
+        c = cmd.upper()
+        if c == "M":
+            if akt:
+                teile.append(akt)
+            x, y = (x + werte[0], y + werte[1]) if rel else (werte[0], werte[1])
+            sx, sy, akt = x, y, [(x, y, True)]
+            cmd = "l" if rel else "L"
+            continue
+        if c == "H":
+            x = x + werte[0] if rel else werte[0]
+        elif c == "V":
+            y = y + werte[0] if rel else werte[0]
+        else:
+            x, y = (x + werte[-2], y + werte[-1]) if rel else (werte[-2], werte[-1])
+        akt.append((x, y, c in "LHV"))
+    if akt:
+        teile.append(akt)
+    return teile
+
+
+def pruefe_geometrie(text, groesse, art="zeichen"):
+    """Hinweise (P2) auf Kerben und Fast-Fluchten. Nur gerade Kanten zählen (Kurvenpunkte einer Schrift fluchten nie).
+    Maßstab: beim Bildzeichen die Breite, beim Wortzeichen die Höhe (sonst wäre 1 % eines breiten Schriftzugs riesig)."""
+    if not groesse:
+        return []
+    breite = groesse[1] if art == "wort" else max(groesse)
+    kurz_grenze, kurz_min = 0.01 * breite, 0.0005 * breite
+    vers_hoch, vers_tief = min(1.0, 0.015 * breite), max(0.1, 0.0015 * breite)
+    kerben, ecken = [], []
+    for d in re.findall(r'\sd\s*=\s*["\']([^"\']+)', text):
+        for teil in pfad_teile(d):
+            for (x0, y0, _), (x1, y1, gerade) in zip(teil, teil[1:]):
+                laenge = math.hypot(x1 - x0, y1 - y0)
+                if gerade and kurz_min < laenge < kurz_grenze:
+                    kerben.append((round(x0, 2), round(y0, 2), round(laenge, 2)))
+            n = len(teil)
+            for k in range(1, n):
+                # Ecke = Knoten zwischen zwei geraden Kanten
+                if teil[k][2] and (k + 1 < n and teil[k + 1][2] or k + 1 == n):
+                    ecken.append((teil[k][0], teil[k][1]))
+    versatz = []
+    for achse, name in ((0, "x"), (1, "y")):
+        werte = sorted({round(e[achse], 3) for e in ecken})
+        for a, b in zip(werte, werte[1:]):
+            if vers_tief <= b - a < vers_hoch:
+                versatz.append("%s %g/%g" % (name, a, b))
+    out = []
+    if kerben:
+        out.append(befund("P4", "P2", "%d Kante(n) kürzer als 1 %% der Zeichenbreite (Kerbe, Splitter), z. B. bei %s – bei 800 %% ansehen, "
+                          "mit pathops vereinigen" % (len(kerben), ", ".join("(%g, %g) Länge %g" % k for k in kerben[:3])), kerben=len(kerben)))
+    if versatz:
+        out.append(befund("P4", "P2", "%d Ecke(n) fluchten fast, aber nicht ganz (Versatz unter 1 Einheit): %s – auf eine Kante legen "
+                          "oder deutlich absetzen" % (len(versatz), ", ".join(versatz[:4])), versatz=len(versatz)))
+    return out
+
+
 def pruefe_datei(pfad, art="auto", palette=None, beschreibung=None):
     text = open(pfad, encoding="utf-8", errors="replace").read()
     try:
@@ -396,6 +487,7 @@ def pruefe_datei(pfad, art="auto", palette=None, beschreibung=None):
     befunde, farben, _ = pruefe_svg_text(pfad, text, wurzel, art, palette)
     b2, werte, bilder = pruefe_bild(text.encode("utf-8"), art, groesse, farben_im_svg(text, verlauf=False))
     befunde += b2
+    befunde += pruefe_geometrie(text, groesse, art)
     befunde += pruefe_klischee(pfad, text, beschreibung)
     werte["art"] = art
     werte["farben"] = sorted(farben)

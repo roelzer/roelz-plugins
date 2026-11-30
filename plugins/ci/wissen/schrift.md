@@ -14,11 +14,15 @@
 ## Schrift aus dem Wesen
 - Erst das Wesen, dann die Schrift: Was ist der Betrieb (präzise, warm, robust, alt eingesessen, technisch)? Welche Schriftbauweise trägt das (Grotesk, Antiqua, Slab, Mono, Schreibschrift)?
 - Keine Standard-Sans ohne Grund (Inter, Montserrat, Poppins, Open Sans, Roboto, Lato): Sie stehen auf jeder zweiten KI-Seite.
+- **Vielgenutzte Gegenwartsschriften nur mit eigenem Detail** (Kritik c1/c2): Fraunces, Bricolage Grotesque, Space Grotesk, DM Serif, Syne, Archivo breit, Zilla Slab fett gesperrt (Stempel-Voreinstellung). Ohne gezeichnetes Detail wirken sie getippt.
+- **Lesbarkeits- und Kostümschriften** nicht als Wortzeichen bzw. Fließtext: Atkinson Hyperlegible ist eine Textschrift; Courier/Schreibmaschine als Fließtext ist Kostüm und schlecht lesbar.
+- **Zeichen und Wortzeichen teilen Strichstärke und Formsprache.** Eine weiche, schwingende Antiqua neben einem harten Pixel-Zeichen spricht zwei Sprachen (c1 Route A). Das Detail des Zeichens kehrt im Wortzeichen wieder (abgetrepptes l, dreieckige A-Spitze).
 - Höchstens zwei Familien. Rollen festlegen: **Titel** (Wortzeichen, Überschriften), **Text** (Fließtext, Briefbogen), optional **Auszeichnung** (Zahlen, Tabellen).
 - Variable Schriften bevorzugt (eine Datei, alle Stärken), wenn die Druckerei TTF/OTF bekommt.
 
 ## Wortzeichen setzen
 Siehe `handwerk.md` 3: Laufweite, Kerning, ein eigenes Detail, in Pfade umwandeln, optisch korrigieren.
+Ein Detail wird als **eigene Kontur gezeichnet** und mit skia-pathops verrechnet, nie durch Füllen eines Zählers (c2: gefülltes b mit schiefer Füllkante und Knick am Stamm). Laufweite paarweise prüfen (lb/ba/ht, al/ac). Versal-Wortzeichen mit Fuge durch alle Buchstaben braucht optische Anpassung je Buchstabe (O, Z, M, A).
 Rohsatz als Pfade: `scripts/wortzeichen.py` (HarfBuzz-Kerning, Achsen, Laufweite, Paare von Hand; schreibt die Lage jedes Buchstabens als JSON) – dann sind die Pfade frei bearbeitbar.
 
 ## Office-Ersatzschrift

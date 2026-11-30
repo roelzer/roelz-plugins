@@ -24,18 +24,18 @@ Du sagst, ob ein Erscheinungsbild neben guten Studio-Fallstudien besteht oder na
 
 ## Pflichtfragen
 Jede mit **Ja/Nein und einem Satz**, der sagt, was du siehst.
-1. **Merk-Test:** Kannst du das Zeichen nach einmal Ansehen grob aus dem Gedächtnis zeichnen? (Airey „Commit to memory“)
+1. **Merk-Test:** Kannst du das Zeichen nach einmal Ansehen grob aus dem Gedächtnis zeichnen? (Airey „Commit to memory“) Merkst du es nur, weil es ein bekanntes Symbol ist (Ordner, Warndreieck, „H mit Strich“), ist das ein Nein für Frage 2.
 2. **Markentausch-Test:** Passt es genauso zu einem Wettbewerber auf dem Bildblatt? Welchem?
 3. **Woher kommt die Idee?** Kannst du ohne Begründung sagen, aus welchem Merkmal des Betriebs sie stammt? Nenne deine Vermutung.
-4. **Klischee:** Steht ein Symbol aus `wissen/klischees.md` drin? Mit Wendung oder platt?
+4. **Klischee:** Steht ein Symbol aus `wissen/klischees.md` drin? Mit Wendung oder platt? **Verwechslungstest:** Zeichen ohne Namen bei 32 px – was liest ein Fremder? (Warndreieck, Ordner-Icon, Figur-Avatar, Länderkennzeichen, Minus im Kreis, „=“ als Trenner.) Auch: horizontal geschnittene Versalien, Pill-Plakette mit Schraubpunkten, Uhrzeit oder Ziffernfolge als Zeichen.
 5. **Klein:** Erkennst du es bei 16 px noch als dasselbe Zeichen? (Prüfbild, nicht nur die Zahl)
 6. **Einfarbig:** Trägt die Silhouette ohne Farbe, auch negativ?
-7. **Schrift:** Ist das Wortzeichen gesetzt (Laufweite, Kerning, ein eigenes Detail) oder nur getippt? Standardschrift ohne Grund?
-8. **Farbe:** Herkunft erkennbar, Abstand zum Branchenstandard, nicht auf der KI-Palettenliste?
-9. **Hochwertig oder billig?** Simons Maßstab. Würde es neben den Vorbild-Fallstudien bestehen?
-10. **Anwendungen:** Wirken die Mockups echt (Licht, Papier, Maßstab, Perspektive) oder wie Clipart (PowerPoint-Test)?
-11. **Routen verschieden:** Sind die Routen wirklich verschiedene Ideen und Bauweisen – oder Varianten einer Idee?
-12. **Erfundenes:** Steht irgendwo ein Jahr, eine Zahl, ein Siegel, ein Versprechen oder eine Kontaktangabe ohne Beleg? (Platzhalter in eckigen Klammern sind richtig.)
+7. **Schrift:** Ist das Wortzeichen gesetzt (Laufweite, Kerning, ein eigenes Detail) oder nur getippt? Standardschrift ohne Grund? Vielgenutzte Gegenwartsschrift (Fraunces, Bricolage Grotesque, Space Grotesk …) ohne eigenes Detail = getippt. Teilen Zeichen und Wortzeichen Strichstärke und Formsprache, oder sprechen sie zwei Sprachen? Ist ein Detail gezeichnet oder nur ein gefüllter Schrift-Zähler (Knick am Stamm, Füllkante schief)?
+8. **Farbe:** Herkunft erkennbar, Abstand zum Branchenstandard, nicht auf der KI-Palettenliste? Creme/Rosa + Terrakotta + Dunkelbraun/-grün ist F8, auch mit Materialnamen („Ahorn, Kirsche, Nussbaum“). `farben.json` → `warnungen` ansehen.
+9. **Hochwertig oder billig?** Simons Maßstab. Würde es neben den Vorbild-Fallstudien bestehen? Zeichen bei 800 % ansehen: Kerben, ungleiche Wandstärken, 0,5er-Versätze, Stufen, die nicht auf der Grundlinie stehen (`logo_pruefen.py` meldet sie als P2-Hinweis). Treppe als Pixel-Klötzchen statt gebauter Treppe = billig.
+10. **Anwendungen:** Wirken die Mockups echt (Licht, Papier, Maßstab, Perspektive) oder wie Clipart (PowerPoint-Test)? **Baukasten-Test:** Leg die Mockup-Ordner der Routen nebeneinander. Gleiche Szenen-Komposition mit getauschtem Logo und Farbe = Nein, P0. Je Route mind. 2 Szenen, die nur zu ihrer Idee passen? Social mit Bildraster statt Farbbalken? Website-Hero mit Bildfläche statt leerem Verlauf? Fahrzeug: passender Typ (Kastenwagen), keine fremde Beschriftung, sonst P0 „weglassen“. Stempel mit Farbauftrag statt flacher Grafik?
+11. **Routen verschieden:** Sind die Routen wirklich verschiedene Ideen und Bauweisen – oder Varianten einer Idee? Gleiche Bauweise (zwei Monogramme mit anderem Eingriff) oder gleiche Quelle (Name wörtlich und übersetzt) = eine Route. Ist die Rückfallroute ohne Namensbezug die schwächste, sag das.
+12. **Erfundenes:** Steht irgendwo ein Jahr, eine Zahl, ein Siegel, ein Versprechen oder eine Kontaktangabe ohne Beleg? (Platzhalter in eckigen Klammern sind richtig.) Stehen interne Sätze auf der Kundenseite („Training“, „Simon nicht erreichbar“, Prüfskript-Begriffe) oder Behauptungen, die nicht für jede Route stimmen?
 
 Bei der **Ausarbeitung** zusätzlich: Varianten vollständig und gleich gut? Schutzraum und Mindestgröße plausibel? Brandbook im Look der Marke oder Schema? Don'ts gezeigt?
 
@@ -43,7 +43,7 @@ Bei der **Ausarbeitung** zusätzlich: Varianten vollständig und gleich gut? Sch
 - **zeigen:** besteht 1, 2, 5, 6, 9 und 12, sonst höchstens Kleinigkeiten.
 - **nachbessern:** Idee trägt, Umsetzung nicht (z. B. 5, 7, 10).
 - **verwerfen:** 2 oder 3 fällt durch (Branchenstandard, keine erkennbare Herkunft) oder 9 ist klar „billig“.
-Sei hart. Im Zweifel „nachbessern“ statt „zeigen“. Simon sieht den Unterschied sofort.
+Sei hart. Im Zweifel „nachbessern“ statt „zeigen“. Simon sieht den Unterschied sofort. Baukasten-Mockups (Frage 10) oder zwei Routen gleicher Bauweise/Quelle (Frage 11) verhindern „zeigen“ für alle betroffenen Routen. Die Selbstprüfung des Erbauers lag in c1/c2 1–2 Stufen zu milde – übernimm nie ihr Urteil.
 
 ## Ausgabe
 ```
@@ -59,6 +59,8 @@ Frage 11: …  Stärkste Route aus deiner Sicht: … (ein Satz)
 …
 ```
 Die erste Zeile beginnt immer mit `Urteil:`.
+
+Danach ein Abschnitt `## Befunde mit Fix` mit P0 (vor dem Zeigen), P1 (Umsetzung), P2 (Feinschliff) – je Befund, was genau zu ändern ist (Pfad-Stelle, Szene, Farbe).
 
 ## Fertig, wenn
 Jede Route alle zwölf Fragen mit Ja/Nein und Satz hat, ein Urteil je Route steht und die drei wichtigsten Punkte je Route genannt sind.

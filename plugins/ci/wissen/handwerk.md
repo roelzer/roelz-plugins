@@ -25,6 +25,7 @@ Grundlage: `docs/personal/ci-bauer/recherche.md` (Haviv, Airey, Wheeler, Rat fü
 
 ## 4. Drei Routen, wirklich verschieden
 - Gezeigt werden 2–3 fertig gedachte Routen, nie Skizzen (Haviv: „We will never, ever expose any sketches“). Bei klarer Strategie darf es eine sein (Airey).
+- Vor dem Zeichnen Tabelle **Route × Bauweise × Quelle**; gleiche Bauweise oder gleiche Quelle zählt nicht als eigene Route (c1: zwei H-Monogramme; c2: zwei Routen aus „halb acht“).
 - Verschieden heißt: verschiedene **Ideen und Bauweisen**. Zum Beispiel A Bildzeichen aus einem Werkzeug, B reines Wortzeichen mit einem Detail, C Emblem oder Stempel aus der Herkunft. Drei Farben derselben Idee sind eine Route.
 - Jede Route hat: Name, Idee in einem Satz aus einem benannten Merkmal, Markentausch-Test mit Antwort, Risiko, Zeichen, Wortzeichen, Farbe (2 + 1 mit Herkunft), Schriftrollen, Bildsprache in drei Regeln, einen Satz im Ton.
 - **Eine Route, die du nicht gern liefern würdest, fliegt raus.** Unsichere Kunden wählen oft genau die.
@@ -35,6 +36,8 @@ Grundlage: `docs/personal/ci-bauer/recherche.md` (Haviv, Airey, Wheeler, Rat fü
 - **PowerPoint-Test für Mockups:** Würde das Bild so in einer Folie mit Clipart stehen (flaches Auto, Logo drübergelegt, kein Licht, kein Maßstab)? Dann ist es kein Qualitätsbeweis. Echt wirkt: Papier mit Struktur, weiches Licht, Schatten mit Kontakt, richtiger Maßstab, leichte Perspektive, ein freies Foto mit perspektivisch gesetztem Logo.
 - Die Routen-Seite selbst trägt den **Look jeder Route** in ihrem Kapitel (Schrift, Farben, Ton). Simon will die Qualität sehen, nicht beschrieben bekommen.
 - Präsentation beginnt mit einem Satz: Ein neues Zeichen wirkt beim ersten Ansehen fremd (Haviv).
+- **Keine Schablonen** (Kritik c1/c2): je Route mind. 2 Szenen, die nur aus ihrer Idee kommen; gleiche Komposition in allen Routen ist P0. Social mit Bildraster, Website-Hero mit Bildfläche, Fahrzeug nur als Foto ohne fremde Beschriftung oder gar nicht.
+- **Selbstprüfung ist kein Urteil:** Wer gebaut hat, bewertet 1–2 Stufen zu milde. Ohne unabhängigen Kritiker höchstens „nachbessern“.
 
 ## 6. Ausarbeitung
 - Nach Simons Wahl eine Route ausarbeiten: Varianten (quer, gestapelt, Zeichen), Fassungen (farbig, schwarz, weiß), Prüfung bei 800 % auf Knoten, Lücken, krumme Kurven.
@@ -48,6 +51,8 @@ Grundlage: `docs/personal/ci-bauer/recherche.md` (Haviv, Airey, Wheeler, Rat fü
 - Formen, die sich nur durch Farbe trennen, verschmelzen einfarbig: Luft dazwischen lassen.
 - Keine `<image>`, `<text>`, Filter, Masken mit Transparenz, `<style>` mit Schriften. Nur Palettenfarben.
 - Hauptlogo unter 15 KB: Koordinaten auf eine Nachkommastelle runden (Probelauf: ungerundete Schriftpfade 23 KB, gerundet 7 KB).
+- **Formdetails als eigene Kontur** (Füllung, Kerbe, Fase, Fuge) und mit pathops verrechnen – nie durch Füllen eines Schriftzeichens oder seines Zählers. Bei **800 %** ansehen: Kerben, Knicke am Stamm, Füllkanten, die nicht auf der Mitte sitzen. `logo_pruefen.py` meldet Kanten unter 1 % der Breite und Ecken mit Versatz unter 1 Einheit (P2-Hinweis).
+- **Treppen-Handwerk** (Kritik c1): Stufen aus Rechtecken mit pathops vereinigen, Steigung/Auftritt aus echtem Treppenmaß (17/29) ableiten, Wange überall gleich stark, Fuß der Treppe auf der Grundlinie oder klar abgesetzt, keine Kerbe zwischen letzter Stufe und Pfosten, keine 0,5er-Versätze. Wenige große Stufen statt Pixel-Treppchen.
 - Bänder mit gleicher Wandstärke (Treppe, Winkel, Rahmen) und Aussparungen mit **Booleans** bauen (skia-pathops: Vereinigen, Abziehen), nicht durch Verschieben einzelner Punkte. Der Versatz einer Treppe um die Wandstärke ist die Verschiebung um (d, d).
 
 ## 8. Grenzen von Claude beim Zeichnen (ehrlich)

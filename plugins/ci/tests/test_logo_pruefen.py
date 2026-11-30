@@ -86,6 +86,27 @@ class Eichung(unittest.TestCase):
         self.assertTrue(json.load(open(os.path.join(pruefung, j)))["ok"])
         self.assertTrue(any(n.endswith(".png") for n in namen))
 
+    def test_geometrie_kerbe_und_versatz(self):
+        # Kerbe 0,5 breit und Ecken bei 59.5 neben 60 (halbacht A, Kritik c2) → P2-Hinweise, kein P0
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+               '<path d="M10 10H60V30H59.5V37.5H90V90H10Z"/></svg>')
+        h = lp.pruefe_geometrie(svg, (100, 100))
+        texte = " ".join(b["text"] for b in h)
+        self.assertTrue(all(b["schwere"] == "P2" for b in h))
+        self.assertIn("kürzer als 1 %", texte)
+        self.assertIn("x 59.5/60", texte)
+        # saubere Treppe aus ganzen Stufen: nichts
+        sauber = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+                  '<path d="M10 90V70H30V50H50V30H70V10H90V90Z"/></svg>')
+        self.assertEqual(lp.pruefe_geometrie(sauber, (100, 100)), [])
+        for n in sorted(os.listdir(os.path.join(BSP, "gut"))):
+            e, _ = lp.pruefe_datei(os.path.join(BSP, "gut", n))
+            self.assertFalse([b for b in e["befunde"] if b["schwere"] == "P2"], n)
+
+    def test_pfad_relativ(self):
+        teile = lp.pfad_teile("m10 10h20v5l-5 5z")
+        self.assertEqual([(x, y) for x, y, _ in teile[0]], [(10, 10), (30, 10), (30, 15), (25, 20), (10, 10)])
+
     def test_paket_meldet_luecken(self):
         d = tempfile.mkdtemp()
         marke = os.path.join(d, "ci", "x", "marke")

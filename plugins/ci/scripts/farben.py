@@ -134,6 +134,32 @@ def cmyk_profil(rgbs, icc):
     return [tuple(int(round(v / 2.55)) for v in px) for px in aus.getdata()]
 
 
+# ---------------------------------------------------------------- KI-Paletten (klischees.md F8)
+
+# OKLCH-Bereiche (L 0–1, C, H in Grad). Geeicht an den Paletten, die der unabhängige Kritiker in c1/c2 als F8
+# „Creme + Terrakotta“ erkannte (Ahorn/Kirsche/Nussbaum, Kartei-Rosa/Reiter-Rot/Aktenschrank).
+F8_BEREICHE = {
+    "Creme/Rosa": lambda L, C, H: L >= 0.86 and 0.012 <= C <= 0.07 and 20 <= H <= 100,
+    "Terrakotta/Ziegelrot": lambda L, C, H: 0.45 <= L <= 0.72 and 0.08 <= C <= 0.20 and 20 <= H <= 55,
+    "Dunkelbraun/-grün": lambda L, C, H: L <= 0.40 and 0.012 <= C <= 0.10 and (30 <= H <= 90 or 120 <= H <= 200),
+}
+
+
+def ki_palette(farben):
+    """Warnungen, wenn die Palette auf einer KI-Standardpalette liegt (F8). farben: Liste mit 'oklch_werte'."""
+    treffer = {}
+    for f in farben:
+        L, C, H = f["oklch_werte"]
+        for name, test in F8_BEREICHE.items():
+            if test(L, C, H):
+                treffer.setdefault(name, []).append(f["name"])
+    if len(treffer) == len(F8_BEREICHE):
+        return ["F8 KI-Palette „Creme + Terrakotta + Dunkelbraun/-grün“ (%s) – das ist der Einheitslook aus Logo-Generatoren "
+                "und Holz-/Praxis-Branchenstandard. Eine der drei Farben aus einem anderen Material oder Ort nehmen "
+                "(farbe.md, klischees.md F8)." % "; ".join("%s: %s" % (k, ", ".join(v)) for k, v in treffer.items())]
+    return []
+
+
 # ---------------------------------------------------------------- Aufbau
 
 def palette(eintraege, icc=None):
@@ -231,7 +257,8 @@ def main(argv=None):
         return 2
     mat = matrix(farben)
     os.makedirs(a.ziel, exist_ok=True)
-    daten = {"farben": farben, "kontrast": mat,
+    warnungen = ki_palette(farben)
+    daten = {"farben": farben, "kontrast": mat, "warnungen": warnungen,
              "hinweis": "CMYK ohne Profil ist eine Näherung; Pantone/RAL am Fächer bestimmen."}
     json.dump(daten, open(os.path.join(a.ziel, "farben.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     open(os.path.join(a.ziel, "farben.html"), "w", encoding="utf-8").write(seite(farben, mat))
@@ -239,6 +266,8 @@ def main(argv=None):
         print("%-12s %s  %s  CMYK %s%s" % (f["name"], f["hex"], f["oklch"], f["cmyk"], "" if a.icc else " (Näherung)"))
         if not f["herkunft"]:
             print("   HINWEIS: Herkunft fehlt (Name=#hex:Herkunft)")
+    for w in warnungen:
+        print("WARNUNG:", w)
     text_ok = [m for m in mat if m["taugt"] in ("Text", "AAA") and m["hinter"] in ("Weiß",)]
     print("Als Text auf Weiß tauglich:", ", ".join(m["vorder"] for m in text_ok) or "keine")
     print("→", os.path.join(a.ziel, "farben.json"), "und farben.html")

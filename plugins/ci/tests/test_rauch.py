@@ -99,6 +99,29 @@ class Mockups(unittest.TestCase):
             bild = Image.open(os.path.join(d, "m", s + ".png")).convert("L")
             self.assertGreater(ImageStat.Stat(bild).stddev[0], 12, s)  # nicht leer/einfarbig
 
+    def test_eigene_szenen_social_website(self):
+        # Kritik c1/c2: Baukasten-Mockups → route-eigene Szenen, Social mit Bildraster, Website-Hero mit Bildfläche
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, "logo"))
+        os.makedirs(os.path.join(d, "szenen"))
+        shutil.copy(os.path.join(BSP, "g4-holm-wort-quer.svg"), os.path.join(d, "logo", "logo-quer.svg"))
+        shutil.copy(os.path.join(BSP, "g1-schwalbe-zeichen.svg"), os.path.join(d, "logo", "logo-zeichen.svg"))
+        open(os.path.join(d, "szenen", "brett.html"), "w").write(
+            '<style>.b{position:absolute;left:200px;top:300px;width:1000px;height:200px;background:var(--akzent)}'
+            '.b img{height:120px;margin:40px}</style><div class="b papier"><img src="{{logo:zeichen:#222222}}"><b>{{firma}}</b></div>')
+        json.dump({"firma": "Test", "farben": {"grund": "#2b2118", "akzent": "#c9a227"},
+                   "logo": {"quer": "logo/logo-quer.svg", "zeichen": "logo/logo-zeichen.svg"},
+                   "bildsprache": [{"motiv": "Hände am Werkstück"}, "Werkbank im Seitenlicht"],
+                   "eigen": [{"name": "brett", "html": "szenen/brett.html"}], "szenen": ["social", "website"]},
+                  open(os.path.join(d, "route.json"), "w"))
+        r = subprocess.run(["node", os.path.join(SKRIPTE, "mockups.mjs"), os.path.join(d, "route.json"), os.path.join(d, "m")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("route-eigene Szene", r.stderr)  # nur 1 eigene Szene → Warnung
+        from PIL import ImageStat
+        for s in ("brett", "social", "website"):
+            bild = Image.open(os.path.join(d, "m", s + ".png")).convert("L")
+            self.assertGreater(ImageStat.Stat(bild).stddev[0], 12, s)
+
     def test_handy_pruefen_faengt_lazy(self):
         d = tempfile.mkdtemp()
         open(os.path.join(d, "s.html"), "w").write('<!doctype html><meta name=viewport content="width=device-width"><p>Routen-Seite mit genug Text für die Vorschau.</p><img loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="x">')
