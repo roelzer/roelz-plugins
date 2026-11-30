@@ -36,7 +36,8 @@ class Sperre(unittest.TestCase):
     def test_veroeffentlichen_fragt_simon(self):
         for b in ["npx wrangler deploy", "npm run deploy", "wrangler pages deploy site", "npx gh-pages -d site", "netlify deploy --prod",
                   "npx wrangler@4 deploy", "npx wrangler -c wrangler.jsonc deploy", "wrangler versions upload", "git push origin main",
-                  "rsync -av site/ server:/var/www", "scp -r site host:"]:
+                  "rsync -av site/ server:/var/www", "scp -r site host:",
+                  "node scripts/veroeffentlichen.mjs website/x/site x"]:
             self.assertEqual(entscheidung(bash(b)), "ask", b)
 
     def test_normale_befehle_frei(self):

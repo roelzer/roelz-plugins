@@ -1,5 +1,10 @@
 # Änderungsprotokoll Website-Bauer
 
+## 0.10.0 – Veröffentlichen per Push
+- **`scripts/veroeffentlichen.mjs`:** kopiert `site/` nach `sites/<name>/` im Websites-Repo und pusht; eine GitHub-Action (`vorlagen/websites-repo/`) lädt mit wrangler zu Cloudflare. Ersetzt als Standard den zerbrechlichen Connector-Weg (Connector nötig in jeder Sitzung, fünf Schritte, kurzlebiger Upload-Schlüssel). Zugangsdaten nur als GitHub-Secrets.
+- Sperre: gleiche Freigabe wie bei wrangler (Auftrag oder Simons Ja). Vertrauliche Seiten mit `arbeit/VERTRAULICH` werden nie veröffentlicht.
+- Konzept mit Qualitätsbeweis (Skill 2).
+
 ## 0.9.0 – Ruhige Websites, ein Konzept-Ablauf, Bildfolgen (Trainingsläufe Café und Praxis, 30.11.2026)
 - **Dosierung durchgezogen:** Das Drehbuch beginnt mit `Zweck: website` oder `Zweck: erlebnis`. W20 prüft bei `website` höchstens 2 laute Momente (P0 ab 3), bei `erlebnis` wie bisher jedes Drittel laut. Fehlt die Zeile, gilt `website` mit Hinweis. `handwerk.md` 1c, `bausteine.md` B0 und der Kritiker (5b nur bei Erlebnisseiten) sagen dasselbe. Grund: Simon, 30.11.: „für eine normale Website zu viel animiert“; die alten Regeln hätten eine ruhige Praxisseite blockiert.
 - **Skill 2 und 2a zusammengeführt:** eine Reihenfolge vor Simons Ja – Zweck, `wesen.md`, `stil.md` (ersetzt `idee.md`), `vorbilder.md` (mindestens 6), `hauptidee.md` als Kurzfassung, Konzeptseite. Simons Vorbilder nur, wo sie zur Branche passen.
