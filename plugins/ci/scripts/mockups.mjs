@@ -332,7 +332,7 @@ const SZENE = {
 // (mehrere, z. B. drei Karten auf einem Tisch). "art": gravur | brand | stempel | praegung | folie | druck | karte.
 function fotoSzene(foto) {
   const liste = foto.flaechen || [{ ecken: foto.ecken, logo: foto.logo, fassung: foto.fassung, art: foto.art || (foto.mischung === "normal" ? "folie" : "druck"),
-    tiefe: foto.tiefe, rand: foto.rand, deckkraft: foto.deckkraft ?? 0.92, karte: foto.karte, mischung: foto.mischung }];
+    tiefe: foto.tiefe, rand: foto.rand, deckkraft: foto.deckkraft ?? 0.92, karte: foto.karte, mischung: foto.mischung, maske: foto.maske }];
   const flaechen = liste.map((f) => {
     const art = svgRoh[f.logo || "quer"] ? f.logo || "quer" : "quer";
     return { ...f, logoUrl: logo(art, f.fassung || "farbig"), seitenv: seitenverhaeltnis(svgRoh[art]) };

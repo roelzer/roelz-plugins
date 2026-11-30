@@ -125,6 +125,18 @@ class Abschluss(unittest.TestCase):
         json.dump({"ok": ok, "dateien": [{"datei": self.svg, "ok": ok, "befunde": []}]},
                   open(os.path.join(self.a, "pruefung", "logo-a.json"), "w"))
 
+    def blindtest_und_wettbewerb(self, treffer=None):
+        """Stopp-1-Pflichten seit 0.4.0: Blindtest (neuer als die Logos, ausgewertet) und Wettbewerber-Bildblatt."""
+        bt = os.path.join(self.a, "blindtest")
+        os.makedirs(bt, exist_ok=True)
+        time.sleep(0.02)
+        open(os.path.join(bt, "antworten-1.md"), "w").write("## zeichen-1\nWas ist das: eine Treppe\n")
+        json.dump({"ok": not treffer, "treffer": treffer or []}, open(os.path.join(bt, "ergebnis.json"), "w"))
+        wb = os.path.join(self.a, "wettbewerb")
+        os.makedirs(wb, exist_ok=True)
+        open(os.path.join(wb, "blatt.png"), "wb").write(b"x")
+        open(os.path.join(wb, "wettbewerb.md"), "w").write("".join("- Schreinerei %d, Ort, Hobel, Braun\n" % i for i in range(6)))
+
     def test_ohne_ci_nichts(self):
         self.assertIsNone(hook("abschluss.mjs", {"cwd": tempfile.mkdtemp()}))
 
@@ -159,6 +171,10 @@ class Abschluss(unittest.TestCase):
         open(os.path.join(self.a, "markenrecherche", "a.md"), "a").write("\nVorrecherche, keine Rechtsprüfung.")
         os.makedirs(os.path.join(self.a, "kritik"))
         open(os.path.join(self.a, "kritik", "routen.md"), "w").write("Route A: zeigen")
+        r = self.stopp()["reason"]
+        self.assertIn("kein Blindtest", r)
+        self.assertIn("Wettbewerber-Bildblatt fehlt", r)
+        self.blindtest_und_wettbewerb()
         self.assertIsNone(self.stopp())
 
     def _stopp1_bereit(self):
@@ -167,6 +183,37 @@ class Abschluss(unittest.TestCase):
         os.makedirs(os.path.join(self.a, "markenrecherche"))
         open(os.path.join(self.a, "markenrecherche", "a.md"), "w").write("Vorrecherche, keine Rechtsprüfung.")
         os.makedirs(os.path.join(self.a, "kritik"))
+        self.blindtest_und_wettbewerb()
+
+    def test_blindtest_pflicht(self):
+        # Kritik Runde 3: C las sich bei 32 px als Haus, das Prüfskript meldete nichts → Blindtest vor Stopp 1
+        self._stopp1_bereit()
+        open(os.path.join(self.a, "kritik", "k.md"), "w").write("Urteil: A nachbessern")
+        self.assertIsNone(self.stopp())
+        bt = os.path.join(self.a, "blindtest")
+        open(os.path.join(bt, "antworten-1.md"), "w").write("Blindtest ausstehend – Unteragent ohne Agent-Werkzeug\n")
+        self.assertIn("Blindtest ausstehend", self.stopp()["reason"])
+        self.blindtest_und_wettbewerb(treffer=[{"zeichen": "zeichen-1", "route": "a", "wort": "haus", "regel": "Haus mit Dach"}])
+        r = self.stopp()["reason"]
+        self.assertIn("Blindtest-Treffer", r)
+        self.assertIn("haus", r)
+        self.blindtest_und_wettbewerb()
+        time.sleep(1.2)
+        open(os.path.join(bt, "antworten-1.md"), "a").write("neu\n")
+        self.assertIn("nicht ausgewertet", self.stopp()["reason"])
+        time.sleep(0.02)
+        json.dump({"ok": True, "treffer": []}, open(os.path.join(bt, "ergebnis.json"), "w"))
+        open(self.svg, "w").write("<svg></svg>")
+        self.bericht()
+        os.utime(os.path.join(bt, "antworten-1.md"), (time.time() - 5, time.time() - 5))
+        os.utime(os.path.join(bt, "ergebnis.json"), (time.time() - 5, time.time() - 5))
+        self.assertIn("Blindtest ist älter als die Logos", self.stopp()["reason"])
+
+    def test_wettbewerb_braucht_fuenf_betriebe(self):
+        self._stopp1_bereit()
+        open(os.path.join(self.a, "kritik", "k.md"), "w").write("Urteil: A nachbessern")
+        open(os.path.join(self.a, "wettbewerb", "wettbewerb.md"), "w").write("- Schreinerei A\n- Schreinerei B\n")
+        self.assertIn("nennt 2 Betriebe", self.stopp()["reason"])
 
     def test_selbstpruefung_ist_keine_kritik(self):
         self._stopp1_bereit()

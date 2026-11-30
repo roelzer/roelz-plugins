@@ -20,6 +20,7 @@ Laut den Quellen (Inkbot, DesignCrowd, crowdspring) liegt das Problem nicht im G
 - **Ei im O** (Omlet) und Biene mit Wabe: für Eier- und Honighöfe schon vergeben.
 
 ## Verwechslungsfallen und Allerweltstricks (Kritik c1/c2, 30.11.2026)
+Ob ein Zeichen in eine dieser Fallen läuft, prüft der **Blindtest** (Agent `ci-blindtest`, `scripts/blindtest.py`): ein Fremder ohne Kontext sieht 32/64 px; nennt er ein Wort dieser Liste oder der Sperrliste, ist das P0. Ein Skriptergebnis widerlegt nie eine Regel dieser Datei.
 - **Dreieck im Quadrat** = Warndreieck/Gefahrstoff; Streifen + Dreieck = Sportmarken-Streifen. Das Schreinerdreieck braucht eine Form, die nicht auf der Spitze steht oder nicht im Quadrat sitzt. **Hart (Kritik Runde 2):** gilt auch mit Brettern, offenen Ecken oder Streifen; `logo_pruefen.py` meldet es als P8/P0, eine „Wendung“ in `routen.md` hebt es nicht auf. Auswege: Platte mit ungleichen Stirnseiten, liegendes Rechteck, Dreieck ohne Grund. Drei gestaffelte Balken als Pyramide = Sportmarke – vermeiden.
 - **Buchstabe als Zeichen-Block im Wortzeichen** (l als Zinkenblock, z als massiver Treppenblock) = „ho▮zmann“, „Hol■mann“: das Wort ist nicht mehr lesbar oder hat einen Fleck. Detail im Strich der Schrift oder als Element neben dem Wort (P11 prüft per OCR).
 - **Halb gefüllte Ziffer/Buchstabe** (8 mit vollem Unterbauch) = Schachbauer, Figur-Avatar, Schneemann.
@@ -28,6 +29,8 @@ Laut den Quellen (Inkbot, DesignCrowd, crowdspring) liegt das Problem nicht im G
 - **Uhrzeit oder Ziffernfolge als Zeichen** („7.30“) = Bäckerei, Buslinie, Parkuhr; bei 16 px Brei. Taugt als Typo-Element im System, nicht als Zeichen.
 - **Punkt/Kreis als Trenner im Namen** („HALB·ACHT“ mit Schraubenkopf) liest sich als „=“ oder Minus.
 - **Treppe aus Pixel-Klötzchen** = Tetris/Diagramm statt gebauter Treppe.
+- **Dreieck über Block oder Rahmen** (Giebel über Brettern, gefülltes Dreieck mit Sockel) = Haus mit Dach, Glocke, Warndreieck (Kritik Runde 3, Route C). Ein anderes Seitenverhältnis oder ungleiche Bretter heben das nicht auf, nur eine andere Form: Dreieck ohne Grund, nur zwei Schenkel, liegende Platte. Ob es weg ist, entscheidet der Blindtest, nicht `logo_pruefen.py`.
+- **Endmarken aus mehreren überlagerten Formen** (Balken + Hilfslinie + gedrehtes Quadrat) = Sternchen/Fußnote („✱holzmann“). Je Ende ein Schrägstrich in Linienstärke.
 - **Monogramm-Initiale mit einem Eingriff** (H mit Treppe, H mit Fuge): zwei davon sind eine Route, nicht zwei.
 
 ## KI-Merkmale (F1–F12 aus der Recherche)
@@ -57,4 +60,5 @@ Laut den Quellen (Inkbot, DesignCrowd, crowdspring) liegt das Problem nicht im G
 - **Stempel als scharfe flache Grafik** auf Packpapier ohne Farbauftrag, Abriss, Drehung.
 - **Vektor-Illustration statt Foto (Kritik Runde 2):** Holz als regelmäßiges Streifenraster, Äste als braune Ellipsen, Brandzeichen als schwebende Karte, Gravur, die neben der Wange an der Wand schwebt. Freies Foto + `szene_foto.mjs` (Gravur, Brand, Stempel, Prägung, Folie).
 - **Beschriftete Farbflecken** („Bild: Hobelbank, Späne“) als Website-Hero oder Social-Raster: ehrlich, aber unfertig. Freie Fotos oder die Fläche weglassen.
+- **Physik verletzt (Kritik Runde 3):** Brandzeichen als gleichmäßig dunkle Vollfläche scharf über Brettfugen, Stempel über die Papierkante aufs Packpapier, sichtbar gekachelte Parkett-Textur, Treppe im Aufmaß 1 : 1 statt 17 : 29, „Eiche“ in Mahagonirot. Checkliste Szenen-Physik im Skill, `szene_foto.mjs` Option `maske`.
 - **Schablonen in jeder Route:** Website, Visitenkarte, Social nur einmal auf der Seite (Abschnitt „Grundanwendungen“).

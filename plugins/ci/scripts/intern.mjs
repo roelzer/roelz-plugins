@@ -2,8 +2,9 @@
 // Kopf der Kundenseite. Kritik Runde 2 (Holzmann): Prüfvokabeln („Markentausch-Test … bestanden“), Bau-Historie
 // („drei statt vier Bretter“, „jetzt einfach genug“), Arbeitsanweisungen („am eigenen Rechner nachholen (etwa
 // 10 Minuten)“) und unbelegte Wettbewerbsbehauptungen („Wettbewerber tragen es nicht“). Die Kundenseite erklärt Idee,
-// Herkunft und Anwendung; Prüfergebnisse gehören nach arbeit/, höchstens ein neutraler Satz wie
-// „Geprüft: klein lesbar, einfarbig nutzbar“.
+// Herkunft und Anwendung; Prüfergebnisse gehören nach arbeit/. Kritik Runde 3: auch „Geprüft: klein lesbar, einfarbig
+// nutzbar“ ist ein Selbsturteil – die Kundenseite urteilt nie über sich selbst; sachlich: „16, 32 und 64 Pixel,
+// einfarbig und negativ“.
 // Aufruf als Modul (handy_pruefen.mjs) oder: node intern.mjs <seite.html>  → Exit 1 bei Treffern.
 // Wettbewerbsaussagen sind erlaubt, wenn neben der Seite ein Bildblatt liegt (arbeit/wettbewerb/ mit Dateien).
 import fs from "node:fs";
@@ -24,7 +25,10 @@ export const INTERN = [
   // Prüfvokabeln (Kritik Runde 2)
   [/Markentausch|Merk-?Test|Verwechslungs?test|Was ein Fremder liest|PowerPoint-Test|Baukasten-Test/i, "Prüfvokabel (Markentausch-, Merk-, Verwechslungstest) – in Kundensprache: „Warum nur Holzmann“"],
   [/\b(knapp |nicht )?bestanden\b|\bdurchgefallen\b/i, "Selbsturteil „bestanden“ – Prüfergebnisse gehören nach arbeit/"],
-  [/\b\d+[ -]?px[- ]?(Test|Probe|Prüfung)\b|\bbei \d+ ?px (gut |noch |nicht )?(lesbar|erkennbar)\b.{0,20}(Ergebnis|ok|✓)/i, "Prüfergebnis-Zeile (16-px-Test) – neutral: „Geprüft: klein lesbar, einfarbig nutzbar“"],
+  [/\b\d+[ -]?px[- ]?(Test|Probe|Prüfung)\b|\bbei \d+ ?px (gut |noch |nicht )?(lesbar|erkennbar)\b.{0,20}(Ergebnis|ok|✓)/i, "Prüfergebnis-Zeile (16-px-Test) – neutral: „16, 32 und 64 Pixel“"],
+  // Selbsturteile (Kritik Runde 3): die Seite beschreibt, was zu sehen ist, und bewertet es nicht
+  [/\b(Geprüft|Getestet|Überprüft|Erprobt)\s*:|\b(geprüft|getestet) und (für )?(gut|tauglich|lesbar|nutzbar|in Ordnung)\b/i, "Selbsturteil „Geprüft: …“ – sachlich beschreiben: „16, 32 und 64 Pixel, einfarbig und negativ“"],
+  [/\b(klein|gut|sicher|einwandfrei|problemlos|bestens|sauber|auch klein|noch) (lesbar|nutzbar|erkennbar|einsetzbar|tauglich)\b|\b(funktioniert|trägt|besteht|hält) (auch |noch |sicher |problemlos )?(klein|einfarbig|bei \d+ ?(px|Pixel|mm))\b|\b(stick|druck|gravur)tauglich\b|\b(lesbar|nutzbar|erkennbar) (ab|bis|bei) \d+ ?(px|Pixel|mm)\b/i, "Selbsturteil („klein lesbar“, „funktioniert einfarbig“) – zeigen statt behaupten; das Urteil fällt der Kunde"],
   // Bau-Historie
   [new RegExp(`\\b${ZAHL}\\s+statt\\s+${ZAHL}\\b`, "i"), "Bau-Historie („drei statt vier …“) – der Kunde sieht nur das Ergebnis"],
   [/\b(jetzt|nun) (einfach|einfacher|sauber|sauberer|klarer|lesbar|besser) genug\b|\bjetzt einfach genug\b/i, "Bau-Historie („jetzt einfach genug“)"],

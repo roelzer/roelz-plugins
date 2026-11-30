@@ -8,6 +8,9 @@
 //    Selbstprüfung 1–2 Stufen zu milde),
 //  - Routen in route.json dieselbe Bauweise oder Quelle haben, weniger als 2 eigene Szenen zeigen oder ein Fahrzeug
 //    gezeichnet bzw. ohne geprüftes Foto (keine fremde Beschriftung) zeigen,
+//  - vor Stopp 1 der Blindtest fehlt, nur „Blindtest ausstehend“ sagt, älter als die Logos ist oder Treffer aus
+//    Sperrliste/Verwechslungsfallen hat (arbeit/blindtest/, scripts/blindtest.py; Kritik Runde 3: C las sich als Haus),
+//  - vor Stopp 1 das Wettbewerber-Bildblatt fehlt (arbeit/wettbewerb/: Bild + wettbewerb.md mit 5–8 Betrieben),
 //  - marke/ geändert wurde, aber die Paketprüfung (arbeit/pruefung/paket.json) fehlt, alt oder unvollständig ist.
 // Vorbild: Abschluss-Sperre des Website-Bauers. Läuft nur einmal je Stopp (stop_hook_active).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -90,6 +93,31 @@ export function pruefe(eingabe, jetzt = Date.now()) {
           if (selbst(k.text) && /\bzeigen\b/i.test(urteil)) offen.push(`${rel(k.p)}: Selbstprüfung urteilt „zeigen“ – ohne unabhängigen Kritiker höchstens „nachbessern“`);
         }
       }
+      // Blindtest (0.4.0): ein Fremder ohne Kontext sieht 32/64 px – neuer als die Logos, keine Treffer
+      const neuLogoB = Math.max(0, ...logos.map((l) => l.t));
+      const bt = join(arbeit, "blindtest");
+      const antw = dateien(bt, (n) => /^antworten.*\.md$/i.test(n)).map((k) => ({ ...k, text: readFileSync(k.p, "utf8") }));
+      const echt = antw.filter((k) => !/^\s*Blindtest ausstehend/i.test(k.text));
+      if (!antw.length) offen.push(`kein Blindtest in ${rel(bt)}/ – python3 <Plugin>/scripts/blindtest.py vorbereiten, dann startet die Hauptsitzung den Agenten ci-blindtest (nur Bilder, kein Kontext)`);
+      else if (!echt.length) offen.push("Blindtest ausstehend – die Hauptsitzung startet den Agenten ci-blindtest mit arbeit/blindtest/bilder/; bis dahin Simon „Blindtest ausstehend“ sagen");
+      else if (Math.max(...echt.map((k) => k.t)) + 1000 < neuLogoB) offen.push("Blindtest ist älter als die Logos – blindtest.py vorbereiten und ci-blindtest erneut starten");
+      else {
+        const ej = join(bt, "ergebnis.json");
+        let e = null; try { e = JSON.parse(readFileSync(ej, "utf8")); } catch {}
+        const neuAntw = Math.max(...echt.map((k) => k.t));
+        if (!e || statSync(ej).mtimeMs + 1000 < neuAntw) offen.push(`Blindtest nicht ausgewertet – python3 <Plugin>/scripts/blindtest.py auswerten ${rel(echt[0].p)}`);
+        else {
+          const lebend = (e.treffer || []).filter((t) => !t.route || existsSync(join(arbeit, "routen", t.route, "logo")));
+          if (lebend.length) offen.push(`Blindtest-Treffer (P0, kein Skriptergebnis hebt ihn auf): ${lebend.slice(0, 3).map((t) => `${t.zeichen}${t.route ? ` (Route ${t.route})` : ""} „${t.wort}“`).join(", ")} – Form ändern oder Route verwerfen`);
+        }
+      }
+      // Wettbewerber-Bildblatt (0.4.0): Pflicht vor Stopp 1
+      const wb = join(arbeit, "wettbewerb");
+      const wbBilder = dateien(wb, (n) => /\.(png|jpe?g|webp)$/i.test(n));
+      const wbMd = dateien(wb, (n) => /\.md$/i.test(n)).map((k) => readFileSync(k.p, "utf8")).join("\n");
+      const eintraege = (wbMd.match(/^\s*(?:[-*]|\d+\.|\|(?!\s*-)(?!\s*(?:Betrieb|Name|Nr)\b))\s*\S/gim) || []).length;
+      if (!wbBilder.length) offen.push(`Wettbewerber-Bildblatt fehlt (${rel(wb)}/ mit Bildschirmfotos der 5–8 nächsten Wettbewerber) – Skill Abschnitt 2`);
+      else if (eintraege < 5) offen.push(`${rel(wb)}/wettbewerb.md nennt ${eintraege} Betriebe (mind. 5: Name, Ort, Adresse, Symbol, Farbe, Schrift)`);
       // Routen wirklich verschieden, route-eigene Szenen, Fahrzeug nur sauber (route.json)
       const rj = routen.map((r) => { try { return { r, j: JSON.parse(readFileSync(join(arbeit, "routen", r, "route.json"), "utf8")) }; } catch { return null; } }).filter(Boolean);
       for (const feld of ["bauweise", "quelle"]) {
@@ -127,7 +155,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
   }
   if (!offen.length) return null;
   return `CI-Abschluss: ${offen.slice(0, 5).join("; ")}. Vor „fertig“ bzw. vor Stopp 1/2: Logos prüfen (P0 beheben), ` +
-    "je gezeigter Route ein Markenvorrecherche-Protokoll, Routen-Seite unter 3 MB, ci-kritiker rufen und sichern, " +
+    "je gezeigter Route ein Markenvorrecherche-Protokoll, Wettbewerber-Bildblatt, Blindtest ohne Treffer, Routen-Seite unter 3 MB, ci-kritiker rufen und sichern, " +
     "bei der Abgabe das Paket prüfen. Kann etwas davon nicht laufen, sag ehrlich, was und warum.";
 }
 

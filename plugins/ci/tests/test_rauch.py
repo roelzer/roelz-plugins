@@ -171,6 +171,26 @@ class Mockups(unittest.TestCase):
             feld = k.crop((100 + i * 280, 230, 250 + i * 280, 330))
             self.assertGreater(ImageStat.Stat(feld).mean[0], 190, i)                  # helle Karte auf dunklerem Holz
 
+    def test_foto_szene_maske_bricht_an_fuge(self):
+        # Kritik Runde 3: Brandzeichen lief scharf über Brettfugen. Mit "maske" (je Brett ein Polygon) bleibt die Fuge frei,
+        # das Material wirkt weiter (dunkler als das Holz), außerhalb der Maske bleibt das Foto unverändert.
+        import numpy as np
+        d = tempfile.mkdtemp()
+        holz = np.full((400, 600, 3), (200, 160, 110), "uint8")
+        Image.fromarray(holz).save(os.path.join(d, "holz.png"))
+        open(os.path.join(d, "block.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#222"/></svg>')
+        maske = [[[0, 0], [290, 0], [290, 400], [0, 400]], [[310, 0], [600, 0], [600, 400], [310, 400]]]
+        json.dump({"foto": "holz.png", "flaechen": [{"ecken": [[150, 50], [450, 50], [450, 350], [150, 350]], "logo": "block.svg",
+                                                     "art": "brand", "rand": 0.0, "maske": maske}]}, open(os.path.join(d, "s.json"), "w"))
+        ziel = os.path.join(d, "s.png")
+        r = subprocess.run(["node", os.path.join(SKRIPTE, "szene_foto.mjs"), os.path.join(d, "s.json"), ziel, "--breite", "600"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        b = np.asarray(Image.open(ziel).convert("L")).astype(float)
+        self.assertLess(b[150:250, 200:260].mean(), 120)                  # Brand links der Fuge
+        self.assertLess(b[150:250, 340:400].mean(), 120)                  # und rechts davon
+        self.assertGreater(b[150:250, 294:306].mean(), 150)               # Fuge bleibt Holz
+
     def test_handy_pruefen_faengt_lazy(self):
         d = tempfile.mkdtemp()
         open(os.path.join(d, "s.html"), "w").write('<!doctype html><meta name=viewport content="width=device-width"><p>Routen-Seite mit genug Text für die Vorschau.</p><img loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="x">')

@@ -77,3 +77,22 @@ Urteil des unabhängigen Kritikers: A nachbessern · B verwerfen · C nachbesser
 - Zeit nach Umgebungsuhr gemessen (wirkt knapp).
 
 **Beweis:** `scratchpad/ci-test/schreinerei/ci/holzmann/arbeit/routen/routen.html` (1,45 MB, Handy- und Intern-Prüfung grün). Unabhängige Kritik Runde 3 steht aus.
+
+## Kritik Runde 3 – Schreinerei Holzmann, 30.11.2026
+Urteil des unabhängigen Kritikers: A nachbessern · B nachbessern (stärkste Idee) · C verwerfen. Selbstprüfung lag bei C wieder genau eine Stufe zu mild („nachbessern“).
+
+**Lehren**
+1. **Verwechslung nur geometrisch geprüft:** C las sich bei 32 px als Haus mit Dach/Warndreieck. `logo_pruefen.py` schwieg, weil Seitenverhältnis und Füllung so gewählt waren, dass die Heuristik nicht anschlägt – die Lesart wurde dadurch sogar stärker. → Blindtest (Agent `ci-blindtest` + `blindtest.py`), Treffer = P0; Regel: ein Skriptergebnis widerlegt nie eine Klischee-Regel oder einen Blindtest-Treffer.
+2. **Selbsturteil auf der Kundenseite:** „Geprüft: klein lesbar, einfarbig nutzbar.“ stand dreimal da – und stimmte für B nicht. → `intern.mjs` fängt Selbsturteile; sachliche Bildunterschrift.
+3. **Wettbewerb ohne Beleg:** drei Runden ohne `arbeit/wettbewerb/`. → Pflicht vor Stopp 1 in der Sperre, Anleitung im Skill. In Runde 4 zeigte das Bildblatt prompt ein Haus/Dach-Logo (Tremmel) – genau die Lesart, die C hatte.
+4. **Szenen-Physik:** Brand über Fugen, Stempel über die Papierkante, gekachelte Parkett-Textur, Treppe 1 : 1 statt 17 : 29, „Eiche“ in Mahagonirot. → Checkliste, `maske` in `szene_foto.mjs`, Brand ungleich tief.
+5. **Handwerk an B:** Endmarken aus vier überlagerten Formen lesen sich als Sternchen. Je Ende ein Schrägstrich in Linienstärke; Hilfslinien bündig.
+
+**Beobachtungen beim Bau von Runde 4**
+- Ein h oben bemaßt ergibt mit den zwei Hilfslinien ein zweites H („ħ“, „h mit Hut“) → unten bemaßt; die 16-px-Fassung ohne Schrägstriche und ohne Überstand liest sich als h über einer Klammer (Rest-Risiko „I-Träger“).
+- Dreiecke sind fast immer belegt: Spitze oben = Haus/Zelt, unten = Vorfahrt, seitlich = Play/Pfeil. C „Anriss“ (zwei Striche auf liegender Platte) entkommt Haus und Warndreieck, läuft aber Gefahr, als Pfeil/Menü gelesen zu werden – der Blindtest muss entscheiden.
+- Stufe im H-Steg der Wortmarke funktioniert nicht (H zu schmal, Steg zu dick, es entsteht eine Kerbe); ein schräger Steg im Treppenwinkel („Wange“) trägt bei Wortgröße.
+- Fotosuche: Openverse anonym für fast eine Stunde gedrosselt, Wikimedia-API 429 → vorhandene Fotos farblich korrigiert und Unterschriften ehrlich gemacht (Gravur „in Eiche“ statt „in der Wange“).
+- Wettbewerber-Websites: Domain-Raten aus Verzeichnistreffern (schreinerei-<name>.de) und Playwright-Startseitenfoto ging schnell (7 von 7); Suchmaschinen-HTML lieferte nichts.
+
+**Beweis:** `scratchpad/ci-test/schreinerei/ci/holzmann/arbeit/routen/routen.html` (1,52 MB, Handy- und Intern-Prüfung grün, alle Logos ohne P0). Blindtest-Bilder in `arbeit/blindtest/bilder/`; Blindtest und unabhängige Kritik Runde 4 stehen aus (Unteragent ohne Agent-Werkzeug).

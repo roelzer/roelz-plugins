@@ -40,6 +40,19 @@ class Intern(unittest.TestCase):
             r = pruefe("<main><p>%s</p></main>" % satz)
             self.assertEqual(r.returncode, 1, satz)
 
+    def test_selbsturteile_kritik_runde3(self):
+        # Kritik Runde 3: „Geprüft: klein lesbar, einfarbig nutzbar.“ stand dreimal auf der Kundenseite – Selbsturteil
+        for satz in ("Geprüft: klein lesbar, einfarbig nutzbar.", "Getestet: funktioniert auch einfarbig.",
+                     "Das Zeichen ist klein lesbar und sicher erkennbar.", "Das Zeichen trägt bei 16 px.",
+                     "Funktioniert einfarbig und als Stempel.", "Lesbar ab 24 px.", "Voll stick­tauglich und drucktauglich.",
+                     "Geprüft und gut lesbar."):
+            r = pruefe("<main><p>%s</p></main>" % satz)
+            self.assertEqual(r.returncode, 1, satz)
+            self.assertIn("Selbsturteil", r.stdout, satz)
+        frei = pruefe("<main><p>Das Wort soll auch auf dem Lieferschein lesbar sein. Wer es liest, erkennt die Werkzeichnung.</p>"
+                      "<p>So sieht es bei 16, 32 und 64 Pixeln aus, einfarbig und negativ.</p></main>")
+        self.assertEqual(frei.returncode, 0, frei.stdout)
+
     def test_wettbewerb_nur_mit_bildblatt(self):
         satz = "<main><p>Ein Werkstattzeichen, das Wettbewerber nicht tragen.</p></main>"
         r = pruefe(satz)
@@ -50,7 +63,7 @@ class Intern(unittest.TestCase):
     def test_kundensaetze_frei(self):
         r = pruefe("<style>.Training{}</style><main><h1>Drei Wege für die Schreinerei</h1>"
                    "<p>Der Name ist ein Platzhalter-Vorschlag. Die Agentur zeigt drei Routen.</p>"
-                   "<p>Geprüft: klein lesbar, einfarbig nutzbar. Markenrecherche folgt vor der Freigabe.</p>"
+                   "<p>16, 32 und 64 Pixel, einfarbig und negativ. Markenrecherche folgt vor der Freigabe.</p>"
                    "<p>Massivholz statt Furnier, gebaut für dieses Haus. Worauf achten: Laien kennen das Zeichen nicht.</p></main>")
         self.assertEqual(r.returncode, 0, r.stdout)
 
