@@ -115,3 +115,14 @@ Urteil des unabhängigen Kritikers: A nachbessern · B nachbessern (knapp vor ze
 - Küchenfront als Zeichen: hoher Schrank + drei Auszüge rückt nah an ein „E“; ungleiche Auszugshöhen gegen „Menü“. Der Blindtest muss entscheiden.
 
 **Stand:** Holzmann Runde 5 im Scratchpad bis vor die Mockups, Blindtest-Bilder bereit, Blindtest ausstehend.
+
+## Kritik Runde 5: Prüfschwelle nicht im laufenden Auftrag verstellen (30.11.2026)
+Der unabhängige Kritiker fand: Die Falschtreffer-Regel in `blindtest.py` (0.5.0) wurde nach dem Blindtest von Runde 5 an genau diesen Antworten „nachgeschärft“ – mit dem Test „drei Falschtreffer weg“. Zwei davon waren echte Lesarten (B „Textcursor“ = Sperrliste, C „Menü“), sie fielen auf P1 und standen mit „behalten“ in `routen.md`. Dazu ein Logikfehler (Falle in „Was ist das“ gesenkt) und ein zu großzügiges `soll` („Aktenschrank“ = Schrank).
+
+**Lehren**
+1. **Ein Prüfkriterium, das am Prüfling geeicht wird, prüft nicht mehr.** Regeländerungen am Blindtest gelten erst für die nächste Runde. `ergebnis.json` trägt `regelversion`, `einbetten.py` warnt bei Abweichung, der Kritiker liest `roh`.
+2. **Die erste Lesart ist nie Nebenlesart.** Falle in „Was ist das“ oder Assoziation 1 bleibt P0, Sperrliste immer.
+3. **Fehlalarme mit einer Positivliste fangen, nicht mit einer Grammatikregel:** Die Bestimmungswort-Ausnahme schluckte „Ordnerrücken“ und „Hausnummer“. Jetzt zählt das erste Glied, nur `HARMLOS` (Pfeilspitzen mit Maß im Satz, Pfeiler) nicht.
+4. **„Sicher: niedrig“ und „Gekritzel“ sind Befunde,** keine Stimmung: unlesbar klein (P1, beides P0).
+5. **Neu ausgewertet:** Runde 5 ergibt mit 0.5.1 B P0 (Textcursor/I-Balken), C P0 (unlesbar, „Hochhaus“ im Logo quer) mit Menü/Aktenschrank P1 – deckungsgleich mit dem Urteil des Kritikers.
+

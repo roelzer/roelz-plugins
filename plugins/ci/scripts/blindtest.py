@@ -16,10 +16,24 @@ Der Blindtest läuft VOR Farbe, Mockups und Seite; einbetten.py bricht ohne gül
         Diagramm/Stufenfunktion, Menü …); Wortmarke liest sich anders als der Name („Иolzmann“ statt „Holzmann“).
       - P1: schwächere Falle (Hufeisen/Magnet, Ablage/Download, Glocke …); kein `soll`-Stichwort genannt
         („Idee kommt nicht an“). P1 wird in routen.md mit „Blindtest P1: <Wort> – <Entscheidung>“ beantwortet.
-      Falschtreffer-Regel (Runde 5): Fallen zählen nur als eigenes Ding – ein Wort, das mit dem Stamm beginnt und nur eine
-      Endung trägt („Pfeil“, „Play-Symbol“), oder das Grundwort eines Kompositums („Textcursor“); als Bestimmungswort
-      („Pfeilspitzen“ einer Maßlinie) zählen sie nicht. Nur in „Bei 64 px anders“/„Auffällig“ → P1. Nennt der Agent ein
-      `soll`-Stichwort in „Was ist das“ oder Assoziation 1, sind Fallen außerhalb von Assoziation 1 Nebenlesarten (P1).
+      Falschtreffer-Regel (0.5.1, nach Kritik Runde 5 – die Fassung 0.5.0 war an den Antworten geeicht, die sie
+      bewerten sollte, und senkte echte Lesarten):
+      - Ein Fallen-Stamm zählt als erstes Glied („Ordnerrücken“, „Hausnummer“), als Grundwort („Textcursor“,
+        „Hochhaus“) und mitten im Wort ab 5 Buchstaben („Aktenordnerrücken“). Ausnahme nur die kurze Liste HARMLOS
+        („Pfeilspitzen“ nur, wenn im selben Satz Maß/Bemaßung steht; „Pfeiler“).
+      - Senkung P0 → P1 nur für eine Falle in Assoziation 2/3 oder „Bei 64 px anders“/„Auffällig“, und nur wenn das
+        `soll` in „Was ist das“ oder Assoziation 1 als ganzes Wort getroffen ist. Eine Falle in „Was ist das“ oder
+        Assoziation 1 wird nie gesenkt, ein Wort der Sperrliste nirgends.
+      - Soll-Treffer: ganzes Wort (mit Endung) oder Kompositum mit dem Soll als letztem Glied („Küchenschrank“), nicht
+        als Bestimmungswort („Maßband“ ≠ „Maß“) und nicht, wenn das Kompositum selbst eine Falle ist oder in
+        SOLL_AUSSCHLUSS steht („Aktenschrank“ ist die Büro-Lesart, kein „Schrank“).
+      - Unlesbar klein: „Sicher: niedrig“ oder Wörter wie „Gekritzel“, „kaum erkennbar“, „Klötze“, „Fleck“ → P1;
+        beides zusammen → P0.
+      ergebnis.json enthält `roh` (alle Treffer ohne Senkung) und `regelversion` (Hash dieses Skripts und der
+      Abschnitte „Sperrliste Symbole“ und „Blindtest-Wörter“ aus klischees.md). Regeländerungen während eines Auftrags
+      gelten erst für die nächste Runde; einbetten.py warnt bei abweichender Regelversion.
+  python3 blindtest.py regelversion [--klischees wissen/klischees.md]
+      Gibt die aktuelle Regelversion aus.
       Kein Skriptergebnis (logo_pruefen.py) und keine „Wendung“ in routen.md hebt einen P0 auf.
       Beginnt die Datei mit „Blindtest ausstehend“ (Unteragent ohne Agent-Werkzeug), wird nichts ausgewertet.
 
@@ -27,6 +41,7 @@ Exit: 0 = kein P0 (P1 werden gemeldet), 1 = P0, ausstehend oder nichts gelesen, 
 """
 
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -47,13 +62,14 @@ FALLEN = [
     (r"einfahrt|durchfahrt verboten|verbotsschild", "Verbot der Einfahrt", "P0"),
     (r"sprechblase|chat|schreibt gerade", "Sprechblase", "P0"),
     (r"minus|minuszeichen|gleichheitszeichen|ist-gleich", "Minus", "P0"),
-    (r"ordner|datei-?icon|dateisymbol|karteireiter|registerkarte", "Ordner", "P0"),
+    (r"ordner|datei-?icon|dateisymbol|karteireiter|karteikarte|registerkarte", "Ordner", "P0"),
     (r"avatar|profilbild|schachfigur|schneemann|männchen", "Figur-Avatar", "P0"),
-    (r"tetris|balkendiagramm|diagramm|stufenfunktion|treppenfunktion|signal|pegel|wachstumskurve|aktienkurs|statistik",
+    (r"tetris|balkendiagramm|diagramm|stufenfunktion|treppenfunktion|signal|pegel|wachstumskurve|aktienkurs|statistik|zickzack",
      "Stufenfunktion", "P0"),
     (r"pfeil|play|abspiel|vorspul|weiter-|weitersymbol|vorwärts|navigation", "Pfeil, Play", "P0"),
     (r"menü|menu|hamburger", "Menü-Symbol", "P0"),
     (r"badge|plakette|preisschild", "Pill-Plakette", "P0"),
+    (r"aktenschrank|aktenschränk|büroschrank|karteischrank|registratur|server-?rack|serverschrank", "Aktenschrank", "P1"),
     (r"hufeisen|magnet", "Hufeisen", "P1"),
     (r"download|herunterlad|upload|ablage|posteingang|inbox", "Ablage-/Download", "P1"),
     (r"glocke", "Glocke", "P1"),
@@ -63,7 +79,7 @@ SPERRLISTE = [
     (r"glühbirne|gluehbirne|zahnrad|weltkugel|globus|swoosh|häkchen|haekchen|puzzle|handschlag|strichmännchen|"
      r"unendlich|hammer|schraubenschlüssel|hobel|säge|saege|baum|tanne", "Sperrliste", "P0"),
     (r"blatt|sonne|blitz|welle|tropfen|windrad|kreuz|herz|puls|schaltkreis|schutzschild|wolke|schloss|monitor|"
-     r"cursor|mauszeiger|kochmütze|ähre|wappen", "Sperrliste", "P0"),
+     r"cursor|mauszeiger|i-balken|kochmütze|ähre|wappen", "Sperrliste", "P0"),
 ]
 
 
@@ -152,9 +168,28 @@ def soll_liste(wert):
 
 
 FELD = r"^\s*(Was ist das|Was steht da|Erinnert an|Bei \d+ px anders|Auffällig)\??\s*:?\s*(.*)$"
-# Endungen, mit denen ein Fallen-Stamm noch „das Ding selbst“ ist („Pfeil“, „Pfeile“, „Play-Symbol“, „Hauszeichen“) –
-# anders als ein Bestimmungswort in einem Kompositum („Pfeilspitzen“ einer Maßlinie, „Dachlatte“).
+# Endungen, mit denen ein Grundwort noch „das Ding selbst“ ist („Warndreieck“, „Textcursor-Symbol“)
 ENDUNG = r"(?:e|en|er|es|n|s|chen|symbol|zeichen|icon|ikone|form|artig|ähnlich|aehnlich)?"
+# Gepflegte Liste echter Fehlalarme: Fallen-Stamm als erstes Glied, der hier etwas anderes meint. (Wortmuster, Kontext
+# im selben Satz oder None). Kurz halten – jeder Eintrag braucht einen belegten Fall. Kritik Runde 5: „Ordnerrücken“,
+# „Hausnummer“ sind echte Treffer und gehören NICHT hierher.
+HARMLOS = [
+    (r"pfeilspitzen?", r"maß|mass|bemaß|bemass"),   # Runde 5, B: „rote Maßlinie mit Pfeilspitzen“
+    (r"pfeiler\w*", None),                          # Stütze/Pfosten, kein Pfeil
+]
+# Komposita mit einem Soll-Wort als letztem Glied, die eine fremde Gattung nennen – kein Soll-Treffer (Kritik Runde 5:
+# „Aktenschrank“ ist die Büro-/Ordner-Lesart, nicht „Schrank“ im Sinn einer Küchenfront). Dazu zählt jedes Kompositum,
+# das selbst ein Fallen- oder Sperrlisten-Wort ist.
+SOLL_AUSSCHLUSS = {"aktenschrank", "büroschrank", "karteischrank", "serverschrank", "schaltschrank", "sicherungsschrank",
+                   "giftschrank", "waffenschrank", "panzerschrank", "stahlschrank", "aktenschublade", "karteischublade",
+                   "stufenfunktion", "treppenfunktion"}
+SOLL_ENDUNG = r"(?:e|en|er|ern|es|n|s|t|ung|ungen|ungs)?"
+# Unlesbar klein (Kritik Runde 5: „bei 32 px nur Gekritzel“, „kaum erkennbar, eher dunkle Klötze“, „Sicher: niedrig“)
+UNLESBAR = (r"gekritzel|kritzel(?:ei)?|kaum (?:zu )?erkennbar|nicht (?:zu )?erkennbar|schwer (?:zu )?erkennen|"
+            r"unkenntlich|unleserlich|klötze|matschig|kein erkennbares motiv|kein motiv|fleck|flecken|brei|matsch|verschwommen")
+SICHER_NIEDRIG = r"^\s*Sicher(?:heit)?\s*:?\s*(niedrig|gering|unsicher|sehr niedrig)"
+ZITAT_ALIAS = {"i-balken": "Cursor", "textcursor": "Cursor"}   # Sperrlisten-Stamm → Suchwort der Regelzeile
+WORT = r"[\wäöüß]+(?:-[\wäöüß]+)*"
 
 
 def felder_lesen(block):
@@ -173,29 +208,58 @@ def felder_lesen(block):
     return f
 
 
-def fallen_finden(muster, felder):
-    """Fallen-Treffer als (ort, wort). Zählt, wenn ein Wort (auch Teil mit Bindestrich) mit dem Stamm beginnt und nur
-    eine Endung folgt, oder mit ihm endet (Grundwort: „Textcursor“, „Warndreieck“). Ein Stamm als Bestimmungswort
-    („Pfeilspitzen“, „Dachrinne“) zählt nicht. Verneinung direkt davor („kein Haus“) zählt nicht."""
-    stämme = [x for x in muster.split("|") if x]
-    orte = [("was", felder["was"])] + [("assoz1" if i == 0 else "assoz", a) for i, a in enumerate(felder["assoz"])] + \
+def _orte(felder):
+    return [("was", felder["was"])] + [("assoz1" if i == 0 else "assoz", a) for i, a in enumerate(felder["assoz"])] + \
            [("neben", felder["neben"])]
+
+
+def _verneint(klein, start):
+    return bool(re.search(r"\b(kein|keine|keinen|nicht|ohne)\s+$", klein[max(0, start - 12):start]))
+
+
+def _satz(klein, start, ende):
+    a = max(klein.rfind(z, 0, start) for z in ".;!?\n") + 1
+    b = min([i for i in (klein.find(z, ende) for z in ".;!?\n") if i >= 0] or [len(klein)])
+    return klein[a:b]
+
+
+def _stamm_in(st, teil):
+    """Stamm als erstes Glied (beliebig weiter), als Grundwort (mit Endung) oder mitten im Wort (ab 5 Buchstaben)."""
+    if re.match(r"(?:%s)" % st, teil):
+        return True
+    if re.fullmatch(r"[\wäöüß]{3,}(?:%s)%s" % (st, ENDUNG), teil):
+        return True
+    m = re.search(r"(?<=[\wäöüß]{3})(?:%s)" % st, teil)
+    return bool(m and len(m.group(0)) >= 5)
+
+
+def _harmlos(wort, satz):
+    for muster, kontext in HARMLOS:
+        if re.fullmatch(muster, wort) and (kontext is None or re.search(kontext, satz)):
+            return True
+    return False
+
+
+def fallen_finden(muster, felder):
+    """Fallen-Treffer als (ort, wort, stamm). Verneinung direkt davor („kein Haus“) zählt nicht, HARMLOS auch nicht."""
+    stämme = [x for x in muster.split("|") if x]
     out = []
-    for ort, text in orte:
+    for ort, text in _orte(felder):
         klein = text.lower()
-        for m in re.finditer(r"[\wäöüß]+(?:-[\wäöüß]+)*", klein):
-            vor = klein[max(0, m.start() - 12):m.start()]
-            if re.search(r"\b(kein|keine|keinen|nicht|ohne)\s+$", vor):
+        for m in re.finditer(WORT, klein):
+            if _verneint(klein, m.start()):
                 continue
             wort = m.group(0)
-            for teil in wort.split("-"):
-                if any(re.fullmatch(r"(?:%s)%s" % (st, ENDUNG), teil) or
-                       (len(teil) > len(st) + 2 and re.fullmatch(r"[\wäöüß]+(?:%s)%s" % (st, ENDUNG), teil))
-                       for st in stämme if " " not in st):
-                    st_ = next(st for st in stämme if " " not in st and (re.fullmatch(r"(?:%s)%s" % (st, ENDUNG), teil) or
-                               (len(teil) > len(st) + 2 and re.fullmatch(r"[\wäöüß]+(?:%s)%s" % (st, ENDUNG), teil))))
-                    out.append((ort, wort, st_.replace("\\", "")))
+            kandidaten = [wort] + (wort.split("-") if "-" in wort else [])
+            treffer = None
+            for teil in kandidaten:
+                if not teil or _harmlos(teil, _satz(klein, m.start(), m.end())):
+                    continue
+                treffer = next((st for st in stämme if " " not in st and _stamm_in(st, teil)), None)
+                if treffer:
                     break
+            if treffer:
+                out.append((ort, wort, treffer.replace("\\", "")))
         for st in stämme:   # Muster aus mehreren Wörtern („drei streifen“) als Folge
             if " " in st:
                 for m in re.finditer(r"(?<![a-zäöüß])%s" % st, klein):
@@ -203,11 +267,57 @@ def fallen_finden(muster, felder):
     return out
 
 
+def ist_falle(muster, wort):
+    return any(_stamm_in(st, wort) for re_, _r, _s in muster for st in re_.split("|") if st and " " not in st)
+
+
+def soll_treffer(soll, text, muster=()):
+    """Soll-Stichwort als ganzes Wort (mit Endung) oder als letztes Glied eines Kompositums – nicht als Bestimmungswort,
+    nicht in SOLL_AUSSCHLUSS, nicht wenn das Kompositum selbst eine Falle ist. → gefundenes Wort oder None."""
+    klein = _klein(text)
+    for m in re.finditer(WORT, klein):
+        wort = m.group(0)
+        for teil in [wort] + (wort.split("-") if "-" in wort else []):
+            for s in soll:
+                s_ = re.escape(_klein(s))
+                if re.fullmatch(r"%s%s" % (s_, SOLL_ENDUNG), teil):
+                    return teil
+                if re.fullmatch(r"[\wäöüß]{3,}%s%s" % (s_, SOLL_ENDUNG), teil):
+                    if teil in SOLL_AUSSCHLUSS or (muster and ist_falle(muster, teil)):
+                        continue
+                    return teil
+    return None
+
+
+def unlesbar(block):
+    """→ (Wörter, sicher_niedrig)"""
+    klein = block.lower()
+    woerter = []
+    for m in re.finditer(r"(?<![\wäöüß])(?:%s)(?![\wäöüß])" % UNLESBAR, klein):
+        if m.group(0).split()[0] not in ("kaum", "nicht", "kein", "schwer") and _verneint(klein, m.start()):
+            continue
+        if m.group(0) not in woerter:
+            woerter.append(m.group(0))
+    return woerter, bool(re.search(SICHER_NIEDRIG, block, re.M | re.I))
+
+
+def regelversion(klischees_pfad=None):
+    """Hash von blindtest.py und den Abschnitten „Sperrliste Symbole“ und „Blindtest-Wörter“ aus klischees.md."""
+    klischees_pfad = klischees_pfad or os.path.join(PLUGIN, "wissen", "klischees.md")
+    h = hashlib.sha256(open(os.path.abspath(__file__), "rb").read())
+    text = open(klischees_pfad, encoding="utf-8").read() if os.path.exists(klischees_pfad) else ""
+    for titel in ("Sperrliste Symbole", "Blindtest-Wörter"):
+        teil = text.split("## " + titel, 1)[1].split("\n## ", 1)[0] if "## " + titel in text else ""
+        h.update(("\0" + titel + "\0" + teil.strip()).encode("utf-8"))
+    return h.hexdigest()[:16]
+
+
 def auswerten(antworten_pfad, klischees_pfad):
     text = open(antworten_pfad, encoding="utf-8").read()
     ordner = os.path.dirname(os.path.abspath(antworten_pfad))
+    version = regelversion(klischees_pfad)
     if re.match(r"\s*Blindtest ausstehend", text):
-        return {"ausstehend": True, "ok": False, "treffer": []}
+        return {"ausstehend": True, "ok": False, "treffer": [], "roh": [], "regelversion": version}
     zuordnung = {}
     zj = os.path.join(ordner, "zuordnung.json")
     if os.path.exists(zj):
@@ -216,10 +326,11 @@ def auswerten(antworten_pfad, klischees_pfad):
     treffer = []
     gelesen = bloecke(text)
 
-    def neu(kennung, wort, regel, schwere, z=None, text_=None):
+    def neu(kennung, wort, regel, schwere, text_=None, ort=None):
         z = zuordnung.get(kennung, {})
         treffer.append({"zeichen": kennung, "route": z.get("route"), "datei": z.get("datei"), "wort": wort, "regel": regel,
-                        "zitat": text_ or zitat(zeilen, regel if regel != "Sperrliste" else wort) or regel, "schwere": schwere})
+                        "zitat": text_ or zitat(zeilen, regel if regel != "Sperrliste" else wort) or regel,
+                        "schwere": schwere, "schwere_roh": schwere, "ort": ort})
 
     for kennung, block in gelesen.items():
         z = zuordnung.get(kennung, {})
@@ -227,24 +338,30 @@ def auswerten(antworten_pfad, klischees_pfad):
         inhalt = " ".join([felder["was"]] + felder["assoz"] + [felder["neben"]])
         soll = soll_liste(z.get("soll")) or [x for y in zuordnung.values() if y.get("route") == z.get("route")
                                              for x in soll_liste(y.get("soll"))]   # Wortmarke: Soll der Route
-        # Soll vorn getroffen („Was ist das“ oder Assoziation 1) → Fallen weiter hinten sind Nebenlesarten (P1)
-        primaer = _klein(felder["was"] + " " + (felder["assoz"][0] if felder["assoz"] else ""))
-        soll_vorn = any(_klein(x) in primaer for x in soll)
+        # Soll vorn getroffen („Was ist das“ oder Assoziation 1, ganzes Wort) → Fallen in Assoziation 2/3 oder bei 64 px
+        # sind Nebenlesarten (P1). Fallen in „Was ist das“/Assoziation 1 und Sperrliste werden nie gesenkt.
+        vorn = soll_treffer(soll, felder["was"] + " . " + (felder["assoz"][0] if felder["assoz"] else ""), muster)
+        sperr = [m_ for m_ in muster if m_[1] == "Sperrliste"]
         gesehen = set()
         for re_, regel, schwere in muster:
             for ort, wort, stamm in fallen_finden(re_, felder):
                 if wort in gesehen:   # ein Wort nur einmal (Falle vor Sperrliste)
                     continue
                 gesehen.add(wort)
-                s_ = schwere
-                notiz = None
-                if s_ == "P0" and ort == "neben":
-                    s_, notiz = "P1", "nur in „Bei 64 px anders“/„Auffällig“"
-                elif s_ == "P0" and soll_vorn and ort != "assoz1":
-                    s_, notiz = "P1", "Soll vorn getroffen, Falle als Nebenlesart – prüfen"
-                neu(kennung, wort, regel, s_, text_=zitat(zeilen, regel if regel != "Sperrliste" else stamm) or None)
-                if notiz:
-                    treffer[-1]["herabgestuft"] = notiz
+                such = regel if regel != "Sperrliste" else ZITAT_ALIAS.get(stamm, stamm)
+                neu(kennung, wort, regel, schwere, text_=zitat(zeilen, such) or None, ort=ort)
+                gesperrt = regel == "Sperrliste" or any(ist_falle([m_], t_) for m_ in sperr
+                                                        for t_ in [wort] + wort.split("-"))
+                if schwere == "P0" and vorn and not gesperrt and ort in ("assoz", "neben"):
+                    treffer[-1]["schwere"] = "P1"
+                    treffer[-1]["herabgestuft"] = ("Soll „%s“ vorn getroffen, Falle nur in %s – Nebenlesart, prüfen"
+                                                   % (vorn, "Assoziation 2/3" if ort == "assoz" else "„Bei 64 px anders“"))
+        woerter, niedrig = unlesbar(block)
+        if woerter or niedrig:
+            anzeige = ", ".join(woerter + (["Sicher: niedrig"] if niedrig else []))
+            neu(kennung, anzeige, "Unlesbar klein", "P0" if woerter and niedrig else "P1",
+                text_="Unlesbar klein: %s – das Zeichen versagt klein (Kritik Runde 5: „bei 32 px nur Gekritzel“, "
+                      "„kaum erkennbar, eher dunkle Klötze“, „Sicher: niedrig“). Beides zusammen = P0." % anzeige)
         if kennung.startswith("wort-"):
             name = z.get("name")
             lesung = _gelesen(block)
@@ -256,18 +373,21 @@ def auswerten(antworten_pfad, klischees_pfad):
                 neu(kennung, "?", "Wortmarke", "P1", text_="Antwort ohne „Was steht da:“ – Wortmarke nicht geprüft")
         else:
             soll = soll_liste(z.get("soll"))
-            if soll and not any(_klein(x) in _klein(inhalt) for x in soll):
+            if soll and not soll_treffer(soll, inhalt, muster):
                 neu(kennung, "/".join(soll), "Idee kommt nicht an", "P1",
-                    text_="Keins der Soll-Stichworte (%s) genannt – die beabsichtigte Idee kommt ohne Erklärung nicht an "
-                          "(Kritik Runde 4: im kleinen Zeichen von B sah niemand das Maß)" % ", ".join(soll))
+                    text_="Keins der Soll-Stichworte (%s) als eigenes Wort genannt – die beabsichtigte Idee kommt ohne "
+                          "Erklärung nicht an (Kritik Runde 4: im kleinen Zeichen von B sah niemand das Maß)" % ", ".join(soll))
+    roh = [dict({k: v for k, v in t.items() if k not in ("herabgestuft", "schwere_roh")}, schwere=t["schwere_roh"])
+           for t in treffer]
     if not gelesen:
         # Nichts gelesen ist kein Bestehen (Fehler aus Runde 4: falsches Format → „keine Treffer“)
-        return {"ausstehend": False, "ok": False, "treffer": [], "zeichen": [],
+        return {"ausstehend": False, "ok": False, "treffer": [], "roh": [], "zeichen": [], "regelversion": version,
                 "fehler": "keine Antworten erkannt (Format: ## zeichen-<n> / ## wort-<n> oder zeichen-<n>: …)"}
     fehlt = sorted(k for k in zuordnung if k not in gelesen)
     p0 = [t for t in treffer if t["schwere"] == "P0"]
-    e = {"ausstehend": False, "ok": not p0 and not fehlt, "treffer": treffer, "zeichen": sorted(gelesen),
-         "p0": len(p0), "p1": len(treffer) - len(p0)}
+    e = {"ausstehend": False, "ok": not p0 and not fehlt, "treffer": treffer, "roh": roh, "zeichen": sorted(gelesen),
+         "p0": len(p0), "p1": len(treffer) - len(p0), "p0_roh": sum(1 for t in roh if t["schwere"] == "P0"),
+         "regelversion": version}
     if fehlt:
         e["fehler"] = "keine Antwort zu %s" % ", ".join(fehlt)
     return e
@@ -355,6 +475,8 @@ def main():
     v.add_argument("--ohne-wort", action="store_true", help="Wortmarken nicht blindtesten (nur mit Grund)")
     v.add_argument("--auch-quer", action="store_true", help=argparse.SUPPRESS)   # alt: Wortmarken sind jetzt Standard
     v.add_argument("--seed", type=int)
+    rv = sub.add_parser("regelversion")
+    rv.add_argument("--klischees", default=os.path.join(PLUGIN, "wissen", "klischees.md"))
     a = sub.add_parser("auswerten")
     a.add_argument("antworten")
     a.add_argument("--klischees", default=os.path.join(PLUGIN, "wissen", "klischees.md"))
@@ -366,6 +488,9 @@ def main():
         print("%d Zeichen und %d Wortmarken → %s/bilder (Zuordnung in zuordnung.md)" % (nz, len(z) - nz, arg.ziel))
         for r in sorted({x["route"] for x in z if x["art"] == "zeichen" and not x["soll"]}):
             print("HINWEIS: Route %s ohne „soll“ in route.json – ob die Idee ankommt, wird nicht geprüft" % r)
+        return 0
+    if arg.cmd == "regelversion":
+        print(regelversion(arg.klischees))
         return 0
     e = auswerten(arg.antworten, arg.klischees)
     e["zeit"] = time.time()
@@ -379,9 +504,12 @@ def main():
         print("FEHLER Blindtest: " + e["fehler"])
         return 1
     for t in e["treffer"]:
-        print("%s Blindtest %s (Route %s): „%s“ – %s" % (t["schwere"], t["zeichen"], t["route"] or "?", t["wort"], t["zitat"]))
+        print("%s Blindtest %s (Route %s): „%s“ – %s%s" % (t["schwere"], t["zeichen"], t["route"] or "?", t["wort"], t["zitat"],
+                                                       " [roh %s: %s]" % (t["schwere_roh"], t["herabgestuft"])
+                                                       if t.get("herabgestuft") else ""))
     if e.get("fehler"):
         print("FEHLER Blindtest: " + e["fehler"])
+    print("Regelversion %s (Änderungen an blindtest.py/klischees.md gelten erst ab der nächsten Runde)." % e["regelversion"])
     if not e["treffer"]:
         print("Blindtest: keine Treffer (%d Bilder)." % len(e["zeichen"]))
     elif not e.get("p0"):

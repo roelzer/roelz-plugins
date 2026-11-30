@@ -68,6 +68,22 @@ class BlindtestSperre(unittest.TestCase):
             os.remove(self.ziel)
         return subprocess.run([sys.executable, SKRIPT, self.seite, self.ziel], capture_output=True, text=True)
 
+    def test_regelversion_abweichend_warnt(self):
+        """0.5.1 (Kritik Runde 5): Ergebnis mit alter Regelversion wird nicht still übernommen."""
+        sys.path.insert(0, os.path.dirname(SKRIPT))
+        import importlib
+        bt = importlib.import_module("blindtest")
+        self.ergebnis(regelversion="alt0000000000000")
+        r = self.lauf()
+        self.assertIn("WARNUNG: Blindtest-Regelversion alt0000000000000", r.stdout)
+        self.assertIn("Neu-Auswertung nötig", r.stdout)
+        self.ergebnis(regelversion=bt.regelversion())
+        r = self.lauf()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn("Regelversion", r.stdout)
+        self.ergebnis()                                    # altes Ergebnis ohne Regelversion
+        self.assertIn("Regelversion fehlt", self.lauf().stdout)
+
     def test_ohne_blindtest_keine_seite(self):
         r = self.lauf()
         self.assertEqual(r.returncode, 1)

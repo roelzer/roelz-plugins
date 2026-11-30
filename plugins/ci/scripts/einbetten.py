@@ -15,6 +15,10 @@ Aufruf:  python3 einbetten.py <seite.html> <ziel.html> [--breite 1400] [--qualit
   Logo ist, Bilder unbeantwortet ließ, oder eine Route mit P0-Treffer noch auf der Seite steht (die Seite bindet eine
   Datei aus `routen/<r>/` ein). P1-Treffer brauchen in `arbeit/routen.md` eine Zeile „Blindtest P1: <Wort> – …“.
   Der Blindtest läuft vor dem Seitenbau, nicht danach (Runde 4: C stand mit „Pfeil/Play“ trotz ok:false auf der Seite).
+  **Regelversion (0.5.1, Kritik Runde 5):** Weicht `regelversion` im Ergebnis von der aktuellen (blindtest.py +
+  klischees.md) ab oder fehlt sie, meldet das Skript WARNUNG „Neu-Auswertung nötig“ – nie still durchlassen.
+  Regeländerungen während eines Auftrags gelten erst für die nächste Runde; senkt die neue Auswertung etwas, das die
+  alte gemeldet hat, gilt in dieser Runde die alte.
   `--ohne-blindtest` nur für Seiten ohne Routen (Farbblatt) – wird als HINWEIS gemeldet.
 Exit 0 = ok, 1 = zu groß, fremde Server oder Blindtest-Sperre, 2 = Aufruf falsch.
 """
@@ -52,6 +56,30 @@ def arbeit_ordner(seite):
     return None
 
 
+def aktuelle_regelversion():
+    """Regelversion aus blindtest.py (gleicher Ordner) – None, wenn nicht ladbar."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("_blindtest", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                                               "blindtest.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m.regelversion()
+    except Exception:   # noqa: BLE001 – Warnung ist Zusatz, darf die Sperre nicht kippen
+        return None
+
+
+def regel_warnung(e):
+    """→ Warnsatz oder None. Ergebnis mit anderer oder fehlender Regelversion = Neu-Auswertung nötig."""
+    jetzt = aktuelle_regelversion()
+    alt = e.get("regelversion")
+    if not jetzt or alt == jetzt:
+        return None
+    return ("Blindtest-Regelversion %s ≠ aktuelle %s – blindtest.py oder klischees.md wurden nach der Auswertung "
+            "geändert. Neu-Auswertung nötig (blindtest.py auswerten), Ergebnis nicht still übernehmen; was nur die neue "
+            "Regel senkt, gilt erst ab der nächsten Runde (`roh` vergleichen)" % (alt or "fehlt", jetzt))
+
+
 def blindtest_sperre(seite, benutzt):
     """→ (fehler, hinweise). Nur für Aufträge mit arbeit/routen/<r>/logo/ (Routen-Seite)."""
     arbeit = arbeit_ordner(seite)
@@ -85,6 +113,9 @@ def blindtest_sperre(seite, benutzt):
     if zeit + 1 < neu_logo:
         return ["Blindtest ist älter als die Logos – neu vorbereiten und ci-blindtest erneut starten (%s)" % befehl], []
     fehler, hinweise = [], []
+    w = regel_warnung(e)
+    if w:
+        hinweise.append("WARNUNG " + w)
     if e.get("fehler"):
         fehler.append("Blindtest unvollständig: %s" % e["fehler"])
     routen_md = ""
@@ -246,7 +277,7 @@ def main(argv=None):
     else:
         sperre, hinweise = blindtest_sperre(a.seite, BENUTZT)
         for h in hinweise:
-            print("HINWEIS:", h)
+            print(h.replace("WARNUNG ", "WARNUNG: ", 1) if h.startswith("WARNUNG ") else "HINWEIS: " + h)
         if sperre:
             for f in sperre:
                 print("FEHLER:", f)

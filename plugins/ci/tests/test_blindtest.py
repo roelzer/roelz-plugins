@@ -165,18 +165,117 @@ def _auswerten(runde, tmp_path):
     return _bt().auswerten(str(tmp_path / "antworten-1.md"), os.path.join(PLUGIN, "wissen", "klischees.md"))
 
 
-def test_runde5_falschtreffer_sind_keine_p0(tmp_path):
-    """Echte Antworten Runde 5: B beschreibt die Bemaßung („Maßlinie mit Pfeilspitzen“, „Dach mit Endstrichen“),
-    C nennt „Menü/Stapel-Symbol“ erst nach „Schubladen-Schrank“ – Soll vorn getroffen → höchstens P1."""
+def test_runde5_echte_lesarten_bleiben_sichtbar(tmp_path):
+    """Echte Antworten Runde 5, ausgewertet mit der Regel 0.5.1 (Kritik Runde 5: die Regel 0.5.0 war an genau diesen
+    Antworten geeicht und senkte „Textcursor“ und „Menü“). B: Textcursor/I-Balken = Sperrliste → P0, „Gekritzel“ →
+    unlesbar. C: Menü/Karteikarten nur in Assoziation 2 → P1, Aktenschrank P1, unlesbar (Wörter + „Sicher: niedrig“) → P0.
+    Echte Falschtreffer bleiben draußen bzw. gesenkt: „Pfeilspitzen“ einer Maßlinie, „Dach“ nur bei 64 px."""
     e = _auswerten("r5", tmp_path)
-    assert e["ok"] and e["p0"] == 0, e["treffer"]
+    assert not e["ok"] and e["p0"] > 0
     w = {(t["zeichen"], t["wort"]): t["schwere"] for t in e["treffer"]}
-    assert ("zeichen-1", "pfeilspitzen") not in w          # Bestimmungswort im Kompositum zählt nicht
-    assert ("zeichen-1", "klammern") not in w              # Sperrliste meint geschweifte Klammern { }
-    assert w.get(("zeichen-1", "dach")) == "P1"            # nur in „Bei 64 px anders“
-    assert w.get(("zeichen-1", "textcursor")) == "P1"      # Grundwort zählt, aber Soll vorn → Nebenlesart
-    assert w.get(("zeichen-3", "menü")) == "P1"
+    assert w.get(("zeichen-1", "textcursor")) == "P0"
+    assert w.get(("zeichen-1", "i-balken")) == "P0"
+    assert ("zeichen-1", "pfeilspitzen") not in w           # HARMLOS: Maßlinie im selben Satz
+    assert ("zeichen-1", "klammern") not in w               # Sperrliste meint geschweifte Klammern { }
+    assert w.get(("zeichen-1", "dach")) == "P1"             # nur bei 64 px, Soll vorn als ganzes Wort („Bemaßungs-“)
+    unl = {t["zeichen"]: t["schwere"] for t in e["treffer"] if t["regel"] == "Unlesbar klein"}
+    assert unl.get("zeichen-1") == "P1"                     # „Gekritzel“, Sicher: mittel
+    assert unl.get("zeichen-3") == "P0"                     # „kaum erkennbar, Klötze“ + „Sicher: niedrig“
+    assert w.get(("zeichen-3", "menü")) in ("P0", "P1")
+    assert w.get(("zeichen-3", "aktenschrank")) in ("P0", "P1")
+    assert w.get(("zeichen-3", "karteikarten")) in ("P0", "P1")
+    assert w.get(("zeichen-2", "zickzack")) == "P1"         # A: nur bei 64 px, Soll „Treppe“ vorn
+    # roh: alle Treffer ohne Senkung – Menü und Dach dort P0
+    roh = {(t["zeichen"], t["wort"]): t["schwere"] for t in e["roh"]}
+    assert roh[("zeichen-3", "menü")] == "P0" and roh[("zeichen-1", "dach")] == "P0"
+    assert e["p0_roh"] > e["p0"]
+    assert len(e["regelversion"]) == 16
     assert not [t for t in e["treffer"] if t["regel"] in ("Wortmarke", "Idee kommt nicht an")]
+
+
+def _text(tmp_path, block, soll, art="zeichen"):
+    (tmp_path / "zuordnung.json").write_text(json.dumps([{"zeichen": "%s-1" % art, "art": art, "route": "a", "soll": soll,
+                                                          "name": "Holm"}]), encoding="utf-8")
+    (tmp_path / "antworten-1.md").write_text("## %s-1\n%s\n" % (art, block), encoding="utf-8")
+    return _bt().auswerten(str(tmp_path / "antworten-1.md"), os.path.join(PLUGIN, "wissen", "klischees.md"))
+
+
+def test_falle_in_was_ist_das_nie_gesenkt(tmp_path):
+    """Lücken-Test des Kritikers (k5/bt): „Was ist das: Ein Warndreieck“ + „1. Treppe“ ergab 0.5.0 nur P1."""
+    e = _text(tmp_path, "Was ist das: Ein Warndreieck.\nErinnert an: 1. Treppe 2. Verkehrszeichen 3. Pyramide\nSicher: hoch",
+              ["Treppe", "Stufe"])
+    w = {t["wort"]: t["schwere"] for t in e["treffer"]}
+    assert w["warndreieck"] == "P0" and not e["ok"]
+    assert w["verkehrszeichen"] == "P1"                     # Assoziation 2, Soll in Assoziation 1 → Nebenlesart
+    e = _text(tmp_path, "Was ist das: Ein Ordner-Icon, vielleicht ein Schrank\nErinnert an: 1. Schrank 2. Kiste 3. Box",
+              ["Schrank"])
+    assert {t["wort"]: t["schwere"] for t in e["treffer"]}["ordner-icon"] == "P0"
+
+
+def test_falle_in_assoziation1_nie_gesenkt_und_neben_nur_mit_soll(tmp_path):
+    e = _text(tmp_path, "Was ist das: eine Treppe\nErinnert an: 1. Pfeil 2. Stufe 3. Leiter", ["Treppe"])
+    assert {t["wort"]: t["schwere"] for t in e["treffer"]}["pfeil"] == "P0"
+    e = _text(tmp_path, "Was ist das: ein Buchstabe H\nErinnert an: 1. Zaun 2. Leiter 3. Tor\nBei 64 px anders: ein Dach",
+              ["Treppe"])                                    # Soll nicht vorn → auch bei 64 px keine Senkung
+    assert {t["wort"]: t["schwere"] for t in e["treffer"]}["dach"] == "P0"
+
+
+def test_soll_als_ganzes_wort_oder_grundwort(tmp_path):
+    bt = _bt()
+    m, _ = bt.regeln(os.path.join(PLUGIN, "wissen", "klischees.md"))
+    assert bt.soll_treffer(["Schrank"], "ein Schubladenschrank", m)
+    assert bt.soll_treffer(["Schrank"], "Schubladen-Schrank", m)
+    assert not bt.soll_treffer(["Schrank"], "ein Aktenschrank", m)        # Falle/Ausschluss, Büro-Lesart
+    assert not bt.soll_treffer(["Schrank"], "Schaltschrank", m)
+    assert not bt.soll_treffer(["Maß"], "ein Maßband", m)                 # Bestimmungswort
+    assert not bt.soll_treffer(["Treppe"], "Treppenfunktion", m)
+    assert bt.soll_treffer(["Maß", "Bemaßung"], "rote Bemaßungs- oder Zirkelklammer", m)
+    # Aktenschrank vorn hebt nichts: Menü in Assoziation 2 bleibt P0, Idee kommt nicht an
+    e = _text(tmp_path, "Was ist das: ein Aktenschrank\nErinnert an: 1. Büro 2. Menü 3. Regal", ["Schrank", "Küche"])
+    w = {t["wort"]: t["schwere"] for t in e["treffer"]}
+    assert w["menü"] == "P0" and w["aktenschrank"] == "P1"
+    assert "Idee kommt nicht an" in {t["regel"] for t in e["treffer"]}
+
+
+def test_erstes_glied_zaehlt_ausser_harmlos(tmp_path):
+    bt = _bt()
+    m, _ = bt.regeln(os.path.join(PLUGIN, "wissen", "klischees.md"))
+
+    def fund(text):
+        return {w for r, _r, _s in m for (_o, w, _st) in bt.fallen_finden(r, {"was": text, "assoz": [], "neben": ""})}
+    assert "ordnerrücken" in fund("ein Ordnerrücken")
+    assert "aktenordnerrücken" in fund("ein Aktenordnerrücken")
+    assert "hausnummer" in fund("eine Hausnummer")
+    assert "zickzack" in fund("ein H mit Zickzack")
+    assert "karteikarten" in fund("gestapelte Karteikarten")
+    assert "i-balken" in fund("ein I-Balken")
+    assert "pfeilspitzen" in fund("drei Pfeilspitzen nach rechts")      # ohne Maß im Satz: Treffer
+    assert not fund("eine Maßlinie mit Pfeilspitzen oben und unten")      # HARMLOS nur mit Maß/Bemaßung im Satz
+    assert not fund("ein Gehäuse im Schatten")                            # Stamm mitten im Wort erst ab 5 Buchstaben
+
+
+def test_unlesbar_klein(tmp_path):
+    e = _text(tmp_path, "Was ist das: eine Treppe\nErinnert an: 1. Stufe 2. Leiter 3. Regal\nSicher: niedrig", ["Treppe"])
+    assert [(t["regel"], t["schwere"]) for t in e["treffer"]] == [("Unlesbar klein", "P1")] and e["ok"]
+    e = _text(tmp_path, "Was ist das: eine Treppe, bei 32 px nur Gekritzel\nErinnert an: 1. Stufe\nSicher: niedrig",
+              ["Treppe"])
+    assert [(t["regel"], t["schwere"]) for t in e["treffer"]] == [("Unlesbar klein", "P0")] and not e["ok"]
+    e = _text(tmp_path, "Was ist das: eine Treppe, kein Gekritzel\nErinnert an: 1. Stufe\nSicher: hoch", ["Treppe"])
+    assert not e["treffer"]
+
+
+def test_regelversion_haengt_an_skript_und_klischees(tmp_path):
+    bt = _bt()
+    kl = os.path.join(PLUGIN, "wissen", "klischees.md")
+    v = bt.regelversion(kl)
+    kopie = tmp_path / "klischees.md"
+    text = open(kl, encoding="utf-8").read()
+    kopie.write_text(text.replace("## KI-Merkmale", "## KI-Merkmale\nNeue Zeile außerhalb.\n"), encoding="utf-8")
+    assert bt.regelversion(str(kopie)) == v                  # andere Abschnitte ändern nichts
+    kopie.write_text(text.replace("| glocke | Glocke | P1 |", "| glocke | Glocke | P0 |"), encoding="utf-8")
+    assert bt.regelversion(str(kopie)) != v
+    r = lauf("regelversion")
+    assert r.stdout.strip() == v
 
 
 def test_runde4_echte_treffer_bleiben_p0(tmp_path):

@@ -9,7 +9,7 @@ Laut den Quellen (Inkbot, DesignCrowd, crowdspring) liegt das Problem nicht im G
 | Handwerk, Bau | Haus mit Dach, Hammer und Schraubenschlüssel gekreuzt, Hobel plus Haus, Säge, Baum | jeder zweite Betrieb im Umkreis |
 | Energie, Umwelt | Blatt, Sonne, Blitz, Welle, Tropfen, Windrad | Branchenuniform |
 | Gesundheit, IT für Praxen | Kreuz, Herz, Puls-Linie, Schaltkreis, Schutzschild, Zahn | Kreuz ist zudem rechtlich heikel (Rotes Kreuz) |
-| IT allgemein (Kritik c2) | Ordner/Datei-Icon, Karteireiter, Wolke, Schloss, Monitor, Cursor/Mauszeiger, geschweifte Klammern `{ }`, Binärzahlen, Netzwerk-Knoten, WLAN-Bogen | Betriebssystem-Ikonen: das IT-Pendant zum Zahnrad, passt zu jedem DMS-, Cloud- und Praxissoftware-Anbieter |
+| IT allgemein (Kritik c2) | Ordner/Datei-Icon, Karteireiter, Wolke, Schloss, Monitor, Cursor/Mauszeiger (auch Textcursor, I-Balken), geschweifte Klammern `{ }`, Binärzahlen, Netzwerk-Knoten, WLAN-Bogen | Betriebssystem-Ikonen: das IT-Pendant zum Zahnrad, passt zu jedem DMS-, Cloud- und Praxissoftware-Anbieter |
 | Gastronomie, Hofladen | Kochmütze, Gabel und Messer, Ähre, Weizen, Huhn als Strichzeichnung | Kitsch-Gefahr |
 | Verein | Wappen mit 12 Details, Ball mit Bewegungslinien | unlesbar klein |
 
@@ -36,10 +36,18 @@ Ob ein Zeichen in eine dieser Fallen läuft, prüft der **Blindtest** (Agent `ci
 - **Drei waagrechte Striche oder Balken** = Menü-Symbol („Hamburger“), bei 16 px erst recht.
 - **Treppe mit waagrechter Unterkante** (Zickzack-Band zwischen Pfosten) = Stufenfunktion, Pegel- oder Signaldiagramm (Kritik Runde 4, Route A). Gebaut ist eine Treppe mit schräger Wange, die Stufen sitzen darauf.
 - **Schale, Bogen oder Sockel unter einem Buchstaben** = Hufeisen, Magnet, Ablage-/Download-Symbol (Kritik Runde 4, kleines Zeichen von B). Schwächere Falle (P1): das Zeichen wird nicht falsch, aber es erzählt nichts.
+- **Schrank- oder Schubladen-Piktogramm** (Hochschrank + gestapelte Auszüge in Frontansicht) = Aktenschrank, Karteikasten, Server-Rack – Büro statt Küche, dazu Menü-Lesart der Auszüge und Möbel-Piktogramme der Wettbewerber (Kritik Runde 5, Route C „Front“). Schwächere Falle (P1), solange niemand „Ordner“ oder „Menü“ vorn nennt.
+- **Senkrechter Strich mit Querstrichen neben einem Buchstaben** (Höhenmaß am h) = Textcursor/I-Balken (Sperrliste Cursor, Kritik Runde 5, kleines Zeichen B). Hilfslinien deutlich länger oder Maß waagrecht.
 - **Diagonaler Steg im H** (von links unten nach rechts oben) = kyrillisches И („Иolzmann“, Kritik Runde 4). Wortmarken gehen darum mit in den Blindtest („Was steht da?“).
 
 ## Blindtest-Wörter
-`scripts/blindtest.py auswerten` liest diese Tabelle: nennt der Blindtest-Agent ein Wort, das mit einem der Muster beginnt (klein, Regex, `|` trennt), ist das ein Treffer mit der Schwere der Zeile; die Regel ist das Suchwort für die wörtliche Zeile oben. Dazu kommen alle Begriffe der Sperrliste (P0). Verneinung direkt davor („kein Haus“) zählt nicht. Ein Muster zählt nur als eigenes Ding: Wortanfang mit Endung („Pfeil“, „Play-Symbol“) oder Grundwort („Textcursor“), nicht als Bestimmungswort („Pfeilspitzen“ einer Maßlinie). Steht es nur unter „Bei 64 px anders“/„Auffällig“, oder nennt der Agent vorn (Was ist das, Assoziation 1) die beabsichtigte Idee (`soll`) und die Falle erst danach, wird P0 zu P1 (Nebenlesart prüfen; Kritik Runde 5: „rote Maßlinie mit Pfeilspitzen“).
+`scripts/blindtest.py auswerten` liest diese Tabelle: nennt der Blindtest-Agent ein Wort, das mit einem der Muster beginnt (klein, Regex, `|` trennt), ist das ein Treffer mit der Schwere der Zeile; die Regel ist das Suchwort für die wörtliche Zeile oben. Dazu kommen alle Begriffe der Sperrliste (P0). Verneinung direkt davor („kein Haus“) zählt nicht.
+**Falschtreffer-Regel (0.5.1, Kritik Runde 5 – die Fassung 0.5.0 war an den Antworten geeicht, die sie bewerten sollte):**
+- Ein Muster zählt als erstes Glied („Ordnerrücken“, „Hausnummer“), als Grundwort („Textcursor“, „Hochhaus“) und mitten im Wort ab 5 Buchstaben („Aktenordnerrücken“). Ausnahme nur die kurze Liste `HARMLOS` in `blindtest.py`: „Pfeilspitzen“, wenn im selben Satz Maß/Bemaßung steht; „Pfeiler“. Neue Einträge nur mit belegtem Fall.
+- Gesenkt (P0 → P1) wird nur eine Falle in Assoziation 2/3 oder „Bei 64 px anders“/„Auffällig“, und nur wenn das `soll` in „Was ist das“ oder Assoziation 1 als ganzes Wort steht. **Eine Falle in „Was ist das“ oder Assoziation 1 bleibt immer P0, ein Sperrlisten-Wort (Cursor, I-Balken …) überall.**
+- `soll` zählt als ganzes Wort oder als letztes Glied („Küchenschrank“), nicht als Bestimmungswort („Maßband“ ≠ Maß) und nicht, wenn das Kompositum selbst eine Falle ist oder in `SOLL_AUSSCHLUSS` steht („Aktenschrank“, „Schaltschrank“ = fremde Gattung).
+- **Unlesbar klein:** „Sicher: niedrig“ oder „Gekritzel“, „kaum erkennbar“, „Klötze“, „Fleck“, „matschig“ … → P1; beides zusammen → P0.
+- `ergebnis.json` hält `roh` (alle Treffer ohne Senkung, für den Kritiker) und `regelversion` (Hash von `blindtest.py` und den Abschnitten „Sperrliste Symbole“ und „Blindtest-Wörter“). **Änderungen an diesen Regeln während eines Auftrags gelten erst für die nächste Runde** – nie an den Antworten, die sie bewerten; `einbetten.py` warnt bei abweichender Regelversion.
 **P0** = bekanntes Zeichen mit eigener Bedeutung, das Zeichen wird verwechselt (Route ändern oder verwerfen, vor dem Seitenbau). **P1** = schwächere Falle: eine Nebenlesart, die die Idee verdeckt, aber nichts Falsches sagt – in `routen.md` mit `Blindtest P1: <Wort> – <Entscheidung>` beantworten (Form ändern oder begründet behalten), sonst bricht `einbetten.py` ab.
 
 | Muster | Regel | Schwere |
@@ -52,12 +60,13 @@ Ob ein Zeichen in eine dieser Fallen läuft, prüft der **Blindtest** (Agent `ci
 | einfahrt\|durchfahrt verboten\|verbotsschild | Verbot der Einfahrt | P0 |
 | sprechblase\|chat\|schreibt gerade | Sprechblase | P0 |
 | minus\|gleichheitszeichen\|ist-gleich | Minus | P0 |
-| ordner\|datei-?icon\|dateisymbol\|karteireiter\|registerkarte | Ordner | P0 |
+| ordner\|datei-?icon\|dateisymbol\|karteireiter\|karteikarte\|registerkarte | Ordner | P0 |
 | avatar\|profilbild\|schachfigur\|schneemann\|männchen | Figur-Avatar | P0 |
-| tetris\|balkendiagramm\|diagramm\|stufenfunktion\|treppenfunktion\|signal\|pegel\|wachstumskurve\|aktienkurs\|statistik | Stufenfunktion | P0 |
+| tetris\|balkendiagramm\|diagramm\|stufenfunktion\|treppenfunktion\|signal\|pegel\|wachstumskurve\|aktienkurs\|statistik\|zickzack | Stufenfunktion | P0 |
 | pfeil\|play\|abspiel\|vorspul\|weiter-\|weitersymbol\|vorwärts\|navigation | Pfeil, Play | P0 |
 | menü\|menu\|hamburger | Menü-Symbol | P0 |
 | badge\|plakette\|preisschild | Pill-Plakette | P0 |
+| aktenschrank\|aktenschränk\|büroschrank\|karteischrank\|registratur\|server-?rack\|serverschrank | Aktenschrank | P1 |
 | hufeisen\|magnet | Hufeisen | P1 |
 | download\|herunterlad\|upload\|ablage\|posteingang\|inbox | Ablage-/Download | P1 |
 | glocke | Glocke | P1 |
