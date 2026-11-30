@@ -149,3 +149,38 @@ def test_einzeilen_format_und_leer_ist_kein_bestehen(tmp_path):
     b.write_text("Irgendwas ohne Zeichen-Kennung\n", encoding="utf-8")
     e = bt.auswerten(str(b), kl)
     assert not e["ok"] and e.get("fehler")
+
+
+def _bt():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("bt", os.path.join(PLUGIN, "scripts", "blindtest.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def _auswerten(runde, tmp_path):
+    for n in ("antworten-1.md", "zuordnung.json"):
+        shutil.copy(os.path.join(BSP, "blindtest", runde, n), tmp_path / n)
+    return _bt().auswerten(str(tmp_path / "antworten-1.md"), os.path.join(PLUGIN, "wissen", "klischees.md"))
+
+
+def test_runde5_falschtreffer_sind_keine_p0(tmp_path):
+    """Echte Antworten Runde 5: B beschreibt die Bemaßung („Maßlinie mit Pfeilspitzen“, „Dach mit Endstrichen“),
+    C nennt „Menü/Stapel-Symbol“ erst nach „Schubladen-Schrank“ – Soll vorn getroffen → höchstens P1."""
+    e = _auswerten("r5", tmp_path)
+    assert e["ok"] and e["p0"] == 0, e["treffer"]
+    w = {(t["zeichen"], t["wort"]): t["schwere"] for t in e["treffer"]}
+    assert ("zeichen-1", "pfeilspitzen") not in w          # Bestimmungswort im Kompositum zählt nicht
+    assert ("zeichen-1", "klammern") not in w              # Sperrliste meint geschweifte Klammern { }
+    assert w.get(("zeichen-1", "dach")) == "P1"            # nur in „Bei 64 px anders“
+    assert w.get(("zeichen-1", "textcursor")) == "P1"      # Grundwort zählt, aber Soll vorn → Nebenlesart
+    assert w.get(("zeichen-3", "menü")) == "P1"
+    assert not [t for t in e["treffer"] if t["regel"] in ("Wortmarke", "Idee kommt nicht an")]
+
+
+def test_runde4_echte_treffer_bleiben_p0(tmp_path):
+    e = _auswerten("r4", tmp_path)
+    p0 = {t["route"] for t in e["treffer"] if t["schwere"] == "P0"}
+    assert p0 == {"a", "c"}, e["treffer"]                 # A Stufenfunktion (Assoziation), C Pfeil (Was ist das)
+    assert {t["schwere"] for t in e["treffer"] if t["route"] == "b"} == {"P1"}   # Hufeisen/Ablage

@@ -16,6 +16,10 @@ Der Blindtest läuft VOR Farbe, Mockups und Seite; einbetten.py bricht ohne gül
         Diagramm/Stufenfunktion, Menü …); Wortmarke liest sich anders als der Name („Иolzmann“ statt „Holzmann“).
       - P1: schwächere Falle (Hufeisen/Magnet, Ablage/Download, Glocke …); kein `soll`-Stichwort genannt
         („Idee kommt nicht an“). P1 wird in routen.md mit „Blindtest P1: <Wort> – <Entscheidung>“ beantwortet.
+      Falschtreffer-Regel (Runde 5): Fallen zählen nur als eigenes Ding – ein Wort, das mit dem Stamm beginnt und nur eine
+      Endung trägt („Pfeil“, „Play-Symbol“), oder das Grundwort eines Kompositums („Textcursor“); als Bestimmungswort
+      („Pfeilspitzen“ einer Maßlinie) zählen sie nicht. Nur in „Bei 64 px anders“/„Auffällig“ → P1. Nennt der Agent ein
+      `soll`-Stichwort in „Was ist das“ oder Assoziation 1, sind Fallen außerhalb von Assoziation 1 Nebenlesarten (P1).
       Kein Skriptergebnis (logo_pruefen.py) und keine „Wendung“ in routen.md hebt einen P0 auf.
       Beginnt die Datei mit „Blindtest ausstehend“ (Unteragent ohne Agent-Werkzeug), wird nichts ausgewertet.
 
@@ -147,6 +151,58 @@ def soll_liste(wert):
     return [w.strip() for w in wert if w and w.strip()]
 
 
+FELD = r"^\s*(Was ist das|Was steht da|Erinnert an|Bei \d+ px anders|Auffällig)\??\s*:?\s*(.*)$"
+# Endungen, mit denen ein Fallen-Stamm noch „das Ding selbst“ ist („Pfeil“, „Pfeile“, „Play-Symbol“, „Hauszeichen“) –
+# anders als ein Bestimmungswort in einem Kompositum („Pfeilspitzen“ einer Maßlinie, „Dachlatte“).
+ENDUNG = r"(?:e|en|er|es|n|s|chen|symbol|zeichen|icon|ikone|form|artig|ähnlich|aehnlich)?"
+
+
+def felder_lesen(block):
+    """→ {"was": Text, "assoz": [1., 2., 3.], "neben": „Bei 64 px anders“ + „Auffällig“}"""
+    f = {"was": "", "assoz": [], "neben": ""}
+    for name, wert in re.findall(FELD, block, re.M):
+        if name.startswith("Was"):
+            f["was"] += " " + wert
+        elif name == "Erinnert an":
+            teile = [x.strip() for x in re.split(r"(?:^|\s)\d\.\s*", wert) if x.strip()]
+            f["assoz"] += teile or [wert]
+        else:
+            f["neben"] += " " + wert
+    if not any(f.values()):
+        f["was"] = block
+    return f
+
+
+def fallen_finden(muster, felder):
+    """Fallen-Treffer als (ort, wort). Zählt, wenn ein Wort (auch Teil mit Bindestrich) mit dem Stamm beginnt und nur
+    eine Endung folgt, oder mit ihm endet (Grundwort: „Textcursor“, „Warndreieck“). Ein Stamm als Bestimmungswort
+    („Pfeilspitzen“, „Dachrinne“) zählt nicht. Verneinung direkt davor („kein Haus“) zählt nicht."""
+    stämme = [x for x in muster.split("|") if x]
+    orte = [("was", felder["was"])] + [("assoz1" if i == 0 else "assoz", a) for i, a in enumerate(felder["assoz"])] + \
+           [("neben", felder["neben"])]
+    out = []
+    for ort, text in orte:
+        klein = text.lower()
+        for m in re.finditer(r"[\wäöüß]+(?:-[\wäöüß]+)*", klein):
+            vor = klein[max(0, m.start() - 12):m.start()]
+            if re.search(r"\b(kein|keine|keinen|nicht|ohne)\s+$", vor):
+                continue
+            wort = m.group(0)
+            for teil in wort.split("-"):
+                if any(re.fullmatch(r"(?:%s)%s" % (st, ENDUNG), teil) or
+                       (len(teil) > len(st) + 2 and re.fullmatch(r"[\wäöüß]+(?:%s)%s" % (st, ENDUNG), teil))
+                       for st in stämme if " " not in st):
+                    st_ = next(st for st in stämme if " " not in st and (re.fullmatch(r"(?:%s)%s" % (st, ENDUNG), teil) or
+                               (len(teil) > len(st) + 2 and re.fullmatch(r"[\wäöüß]+(?:%s)%s" % (st, ENDUNG), teil))))
+                    out.append((ort, wort, st_.replace("\\", "")))
+                    break
+        for st in stämme:   # Muster aus mehreren Wörtern („drei streifen“) als Folge
+            if " " in st:
+                for m in re.finditer(r"(?<![a-zäöüß])%s" % st, klein):
+                    out.append((ort, m.group(0), st))
+    return out
+
+
 def auswerten(antworten_pfad, klischees_pfad):
     text = open(antworten_pfad, encoding="utf-8").read()
     ordner = os.path.dirname(os.path.abspath(antworten_pfad))
@@ -167,22 +223,28 @@ def auswerten(antworten_pfad, klischees_pfad):
 
     for kennung, block in gelesen.items():
         z = zuordnung.get(kennung, {})
-        # Nur die Antwortzeilen, nicht „Sicher:“/„Kontext“
-        inhalt = " ".join(re.findall(r"^\s*(?:Was ist das|Was steht da|Erinnert an|Bei \d+ px anders|Auffällig)\??\s*:?\s*(.*)$",
-                                     block, re.M)) or block
-        klein = inhalt.lower()
+        felder = felder_lesen(block)
+        inhalt = " ".join([felder["was"]] + felder["assoz"] + [felder["neben"]])
+        soll = soll_liste(z.get("soll")) or [x for y in zuordnung.values() if y.get("route") == z.get("route")
+                                             for x in soll_liste(y.get("soll"))]   # Wortmarke: Soll der Route
+        # Soll vorn getroffen („Was ist das“ oder Assoziation 1) → Fallen weiter hinten sind Nebenlesarten (P1)
+        primaer = _klein(felder["was"] + " " + (felder["assoz"][0] if felder["assoz"] else ""))
+        soll_vorn = any(_klein(x) in primaer for x in soll)
         gesehen = set()
         for re_, regel, schwere in muster:
-            for m in re.finditer(r"(?<![a-zäöüß])(?:%s)" % re_, klein):
-                # Verneinung direkt davor („kein Haus“) zählt nicht
-                vor = klein[max(0, m.start() - 12):m.start()]
-                if re.search(r"\b(kein|keine|keinen|nicht|ohne)\s+$", vor):
-                    continue
-                wort = re.match(r"[\wäöüß-]+", klein[m.start():]).group(0)
+            for ort, wort, stamm in fallen_finden(re_, felder):
                 if wort in gesehen:   # ein Wort nur einmal (Falle vor Sperrliste)
                     continue
                 gesehen.add(wort)
-                neu(kennung, wort, regel, schwere)
+                s_ = schwere
+                notiz = None
+                if s_ == "P0" and ort == "neben":
+                    s_, notiz = "P1", "nur in „Bei 64 px anders“/„Auffällig“"
+                elif s_ == "P0" and soll_vorn and ort != "assoz1":
+                    s_, notiz = "P1", "Soll vorn getroffen, Falle als Nebenlesart – prüfen"
+                neu(kennung, wort, regel, s_, text_=zitat(zeilen, regel if regel != "Sperrliste" else stamm) or None)
+                if notiz:
+                    treffer[-1]["herabgestuft"] = notiz
         if kennung.startswith("wort-"):
             name = z.get("name")
             lesung = _gelesen(block)
@@ -194,7 +256,7 @@ def auswerten(antworten_pfad, klischees_pfad):
                 neu(kennung, "?", "Wortmarke", "P1", text_="Antwort ohne „Was steht da:“ – Wortmarke nicht geprüft")
         else:
             soll = soll_liste(z.get("soll"))
-            if soll and not any(_klein(s) in _klein(inhalt) for s in soll):
+            if soll and not any(_klein(x) in _klein(inhalt) for x in soll):
                 neu(kennung, "/".join(soll), "Idee kommt nicht an", "P1",
                     text_="Keins der Soll-Stichworte (%s) genannt – die beabsichtigte Idee kommt ohne Erklärung nicht an "
                           "(Kritik Runde 4: im kleinen Zeichen von B sah niemand das Maß)" % ", ".join(soll))
@@ -270,7 +332,7 @@ def vorbereiten(routen, ziel, mit_wort=True, seed=None, auch_quer=False):
         for px in (24, 48):
             _rendern(roh, px).save(os.path.join(bilder, "wort-%d-%d.png" % (i, px)))
         zuordnung.append({"zeichen": "wort-%d" % i, "art": "wort", "route": info["route"],
-                          "datei": os.path.relpath(svg, ziel), "name": info["name"]})
+                          "datei": os.path.relpath(svg, ziel), "name": info["name"], "soll": info["soll"]})
     json.dump(zuordnung, open(os.path.join(ziel, "zuordnung.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     with open(os.path.join(ziel, "zuordnung.md"), "w", encoding="utf-8") as f:
         f.write("# Zuordnung Blindtest (nicht an den Agenten geben)\n\n| Bild | Route | Datei | Soll / Name |\n|---|---|---|---|\n")

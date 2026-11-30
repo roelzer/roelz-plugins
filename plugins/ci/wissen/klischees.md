@@ -9,7 +9,7 @@ Laut den Quellen (Inkbot, DesignCrowd, crowdspring) liegt das Problem nicht im G
 | Handwerk, Bau | Haus mit Dach, Hammer und Schraubenschlüssel gekreuzt, Hobel plus Haus, Säge, Baum | jeder zweite Betrieb im Umkreis |
 | Energie, Umwelt | Blatt, Sonne, Blitz, Welle, Tropfen, Windrad | Branchenuniform |
 | Gesundheit, IT für Praxen | Kreuz, Herz, Puls-Linie, Schaltkreis, Schutzschild, Zahn | Kreuz ist zudem rechtlich heikel (Rotes Kreuz) |
-| IT allgemein (Kritik c2) | Ordner/Datei-Icon, Karteireiter, Wolke, Schloss, Monitor, Cursor/Mauszeiger, Klammern `{ }`, Binärzahlen, Netzwerk-Knoten, WLAN-Bogen | Betriebssystem-Ikonen: das IT-Pendant zum Zahnrad, passt zu jedem DMS-, Cloud- und Praxissoftware-Anbieter |
+| IT allgemein (Kritik c2) | Ordner/Datei-Icon, Karteireiter, Wolke, Schloss, Monitor, Cursor/Mauszeiger, geschweifte Klammern `{ }`, Binärzahlen, Netzwerk-Knoten, WLAN-Bogen | Betriebssystem-Ikonen: das IT-Pendant zum Zahnrad, passt zu jedem DMS-, Cloud- und Praxissoftware-Anbieter |
 | Gastronomie, Hofladen | Kochmütze, Gabel und Messer, Ähre, Weizen, Huhn als Strichzeichnung | Kitsch-Gefahr |
 | Verein | Wappen mit 12 Details, Ball mit Bewegungslinien | unlesbar klein |
 
@@ -39,7 +39,7 @@ Ob ein Zeichen in eine dieser Fallen läuft, prüft der **Blindtest** (Agent `ci
 - **Diagonaler Steg im H** (von links unten nach rechts oben) = kyrillisches И („Иolzmann“, Kritik Runde 4). Wortmarken gehen darum mit in den Blindtest („Was steht da?“).
 
 ## Blindtest-Wörter
-`scripts/blindtest.py auswerten` liest diese Tabelle: nennt der Blindtest-Agent ein Wort, das mit einem der Muster beginnt (klein, Regex, `|` trennt), ist das ein Treffer mit der Schwere der Zeile; die Regel ist das Suchwort für die wörtliche Zeile oben. Dazu kommen alle Begriffe der Sperrliste (P0). Verneinung direkt davor („kein Haus“) zählt nicht.
+`scripts/blindtest.py auswerten` liest diese Tabelle: nennt der Blindtest-Agent ein Wort, das mit einem der Muster beginnt (klein, Regex, `|` trennt), ist das ein Treffer mit der Schwere der Zeile; die Regel ist das Suchwort für die wörtliche Zeile oben. Dazu kommen alle Begriffe der Sperrliste (P0). Verneinung direkt davor („kein Haus“) zählt nicht. Ein Muster zählt nur als eigenes Ding: Wortanfang mit Endung („Pfeil“, „Play-Symbol“) oder Grundwort („Textcursor“), nicht als Bestimmungswort („Pfeilspitzen“ einer Maßlinie). Steht es nur unter „Bei 64 px anders“/„Auffällig“, oder nennt der Agent vorn (Was ist das, Assoziation 1) die beabsichtigte Idee (`soll`) und die Falle erst danach, wird P0 zu P1 (Nebenlesart prüfen; Kritik Runde 5: „rote Maßlinie mit Pfeilspitzen“).
 **P0** = bekanntes Zeichen mit eigener Bedeutung, das Zeichen wird verwechselt (Route ändern oder verwerfen, vor dem Seitenbau). **P1** = schwächere Falle: eine Nebenlesart, die die Idee verdeckt, aber nichts Falsches sagt – in `routen.md` mit `Blindtest P1: <Wort> – <Entscheidung>` beantworten (Form ändern oder begründet behalten), sonst bricht `einbetten.py` ab.
 
 | Muster | Regel | Schwere |
