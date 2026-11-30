@@ -84,7 +84,7 @@ Urteil des unabhängigen Kritikers: A nachbessern · B nachbessern (stärkste Id
 **Lehren**
 1. **Verwechslung nur geometrisch geprüft:** C las sich bei 32 px als Haus mit Dach/Warndreieck. `logo_pruefen.py` schwieg, weil Seitenverhältnis und Füllung so gewählt waren, dass die Heuristik nicht anschlägt – die Lesart wurde dadurch sogar stärker. → Blindtest (Agent `ci-blindtest` + `blindtest.py`), Treffer = P0; Regel: ein Skriptergebnis widerlegt nie eine Klischee-Regel oder einen Blindtest-Treffer.
 2. **Selbsturteil auf der Kundenseite:** „Geprüft: klein lesbar, einfarbig nutzbar.“ stand dreimal da – und stimmte für B nicht. → `intern.mjs` fängt Selbsturteile; sachliche Bildunterschrift.
-3. **Wettbewerb ohne Beleg:** drei Runden ohne `arbeit/wettbewerb/`. → Pflicht vor Stopp 1 in der Sperre, Anleitung im Skill. In Runde 4 zeigte das Bildblatt prompt ein Haus/Dach-Logo (Tremmel) – genau die Lesart, die C hatte.
+3. **Wettbewerb ohne Beleg:** drei Runden ohne `arbeit/wettbewerb/`. → Pflicht vor Stopp 1 in der Sperre, Anleitung im Skill. In Runde 4 zeigte das Bildblatt prompt bei einem Wettbewerber ein Haus/Dach-Logo – genau die Lesart, die C hatte.
 4. **Szenen-Physik:** Brand über Fugen, Stempel über die Papierkante, gekachelte Parkett-Textur, Treppe 1 : 1 statt 17 : 29, „Eiche“ in Mahagonirot. → Checkliste, `maske` in `szene_foto.mjs`, Brand ungleich tief.
 5. **Handwerk an B:** Endmarken aus vier überlagerten Formen lesen sich als Sternchen. Je Ende ein Schrägstrich in Linienstärke; Hilfslinien bündig.
 
