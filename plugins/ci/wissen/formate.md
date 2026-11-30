@@ -40,6 +40,8 @@ Ordner nach **Verwendung** (druck, digital, office), nicht nach Format: Der Kund
 - **E-Mail-Signatur:** HTML mit Tabellen, Logo als PNG@2x (zweifache Pixelgröße der Anzeige), Breite höchstens 600 px, keine Webfonts (Ersatzschrift Arial/Georgia), Text als Text, nicht als Bild.
 - **Social:** Profilbild rund beschnitten → Zeichen braucht Luft (mind. 15 % Rand); Titelbild 1500 × 500 (X) bzw. 1584 × 396 (LinkedIn), wichtige Inhalte mittig.
 - **Favicon:** SVG plus ICO (16/32/48), Apple 180 × 180 deckend, Android 192/512.
+- **Straßenschild:** Lesbarkeit aus der Entfernung prüfen (`mockups.mjs` Szene `strassenschild`, Fernprobe 25/50/100 m, Näherung 1 px ≈ 1 Bogenminute bei Sehschärfe 1,0). Tafelmaß, Standort und Tempo vom Kunden bzw. Werbetechniker; danach die Schriftgröße festlegen.
+- **Etikett auf Naturpapier:** keine Linien unter 0,3 mm, kein heller Text, Kraftpapier nur dunkel bedrucken; Mockup mit `"papierart": "ungestrichen"`.
 - **Fahrzeug/Schild:** Vektor-PDF, Farben als Folien-/RAL-Näherung, Maße vom Werbetechniker; im Mockup nur Proportion zeigen.
 
 ## Routen-Seite (Stopp 1)

@@ -12,6 +12,12 @@ Laut den Quellen (Inkbot, DesignCrowd, crowdspring) liegt das Problem nicht im G
 | Gastronomie, Hofladen | Kochmütze, Gabel und Messer, Ähre, Weizen, Huhn als Strichzeichnung | Kitsch-Gefahr |
 | Verein | Wappen mit 12 Details, Ball mit Bewegungslinien | unlesbar klein |
 
+## Verwechslungsfallen (Training Hofladen, 30.11.2026)
+- **Oval mit Buchstaben oder kurzem Wort** = internationales Länderkennzeichen am Auto („L“ = Luxemburg). Ein Stempel-Oval mit Initiale fiel deshalb im Hofladen-Lauf raus.
+- **Kreis mit waagrechtem Balken** = Verkehrszeichen „Verbot der Einfahrt“, an der Straße doppelt heikel. Ein Münzschlitz im O wurde darum senkrecht.
+- **Drei Punkte im Rahmen** = „schreibt gerade“-Sprechblase. **Ring mit kurzem Strich** = Minus. Beim Rendern fragen: Was liest jemand, der den Betrieb nicht kennt?
+- **Ei im O** (Omlet) und Biene mit Wabe: für Eier- und Honighöfe schon vergeben.
+
 ## KI-Merkmale (F1–F12 aus der Recherche)
 | Nr. | Merkmal | Gegenmittel |
 |---|---|---|

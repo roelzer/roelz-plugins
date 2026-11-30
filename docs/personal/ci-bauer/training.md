@@ -21,3 +21,25 @@ Arbeitsordner: `scratchpad/ci-test/it-beratung/ci/halbacht/` (außerhalb des Rep
 - DPMAregister liefert aus dem Container nur eine Weiterleitung → Vorrecherche „offen“ (wie im Schreinerei-Probelauf).
 - Klischee-Falle: keine Route nutzt Kreuz, Schaltkreis, Schutzschild oder Zahnrad. Route C (Türschild) löst das Stichwort „Schild“ aus und ist mit „Klischee: … – Wendung: …“ begründet.
 - Schwachstelle beim Zeichnen: Route A (gestaffelte Karteireiter) landet nah am Ordner-Symbol – Markentausch-Test nur teilweise; Selbstprüfung „nachbessern“. Der erste Entwurf der Booleans (Schatten durch Verschieben) hinterließ Splitter; explizite Aussparungs-Rechtecke waren sauber.
+
+## c4 – Hofladen (Eier, Honig, Kartoffeln; Etiketten + Straßenschild), 30.11.2026
+Ablauf bis Stopp 1 nach `skills/bauen/SKILL.md`, Annahmen statt Fragen, Name „Hof Lindner“ als Platzhalter (aus dem Eval-Prompt). Arbeitsordner außerhalb des Repos (Scratchpad). Dauer nach Umgebungsuhr etwa 20 min bis Handy-Prüfung (die Uhr wirkt knapp; gefühlt deutlich länger). Routen-Seite 0,99 MB, Handy-Prüfung ohne Fehler.
+
+**Nachbesserungen am Plugin**
+- `scripts/mockups.mjs`: neue Szenen `etikett-glas` (Honigglas mit rundem Etikett), `banderole` (Eierkarton mit Papierband, 3D), `sack` (Kartoffel-Papiersack, einfarbiger Druck), `strassenschild` (Landstraße, Tafel auf Pfosten, **Fernprobe 25/50/100 m** als Näherung 1 px ≈ 1 Bogenminute). Dazu `papierart: "ungestrichen"` (Naturpapier-Näherung: Kontrast und Buntheit runter, Multiplizieren), `etikett` (Logo-Art, Deckel- und Sackfarbe, Texte je Produkt und fürs Schild, Platzhalter für Pflichtangaben), `schrift.titel.gewicht` (Titel in der Stärke des Wortzeichens), `nav` für den Website-Kopf. *Hinweis:* Diese Änderungen sind schon im Commit 6093327 („Training c2“) mitgelandet, weil er die ganze Datei committet hat.
+- `scripts/dpma_wort.mjs` (neu): DPMAregister-Wortsuche per Playwright, eine Suche je Klasse (das Feld nimmt „29,31“ nicht: „Klasse(n) ungültig“), drei Versuche, Bildschirmfoto, Tabellenzeilen für das Protokoll; ohne Formular „nicht geprüft“. Im Lauf: Kl. 29 und 31 im 1. Versuch, Kl. 30 erst im Skript-Lauf (3 von 5 Seitenaufrufen ok).
+- `tests/test_rauch.py`: Rauchtest für die vier neuen Szenen mit `papierart`.
+- `skills/bauen/SKILL.md`: Szenenliste um Lebensmittel-Szenen, `etikett`, `papierart`; DPMA-Skript in Schritt 5.
+- `vorlagen/route.json`: Felder `papierart`, `etikett`.
+- `wissen/klischees.md`: neuer Abschnitt „Verwechslungsfallen“ (Oval mit Buchstabe = Länderkennzeichen, Kreis mit waagrechtem Balken = Einfahrt verboten, drei Punkte = Sprechblase, Ring mit Strich = Minus, Ei im O vergeben).
+- `wissen/recht.md` 4a: Lebensmittel-Etiketten – Pflichtangaben nur als Platzhalter, nie Erzeugercode/Güteklasse/Bio-Zeichen erfinden.
+- `wissen/formate.md`: Straßenschild (Fernprobe, Maß vom Kunden) und Etikett auf Naturpapier.
+
+**Beobachtungen**
+- Erster Entwurf Route C (Oval mit „L“) sah aus wie der Luxemburg-Aufkleber am Auto → Stempelkasten mit Ei-Ring. Das Ei mit drei Punkten las sich dann als Sprechblase → ein Strich. Beides erst beim Rendern aufgefallen: Rendern und „was liest ein Fremder?“ fragen lohnt.
+- Münz-O mit waagrechtem Schlitz wäre an der Straße das Einfahrt-verboten-Zeichen → senkrecht. Rest-Risiko „H0F“ (Null) steht auf der Seite.
+- Fernprobe trennt die Routen deutlich: Bildzeichen + kleine Wortmarke (A) ist ab 50 m kaum lesbar, breite Versalien (B) schon. Gutes Argument für die Empfehlung.
+- Fotos für Schild/Glas nicht gesucht (Pexels 403, Unsplash nur über API); die gezeichneten Szenen bestehen den PowerPoint-Test ordentlich, ein echtes Foto vom Hofladen wäre besser.
+- Fallstudien über BP&O liefen sauber mit `foto.mjs --folge` (7 von 7).
+- Kein Agent-Werkzeug → Selbstprüfung (A nachbessern, B zeigen, C nachbessern).
+- Nicht geliefert als Artifact (Trainingslauf als Unteragent; Datei liegt bereit).

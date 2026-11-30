@@ -31,5 +31,8 @@ Haviv macht sie vor der Präsentation, damit der Lieblingsentwurf nicht später 
 - Gilt genauso für **E-Mails** im Geschäftsverkehr.
 - Unbekannte Angaben bleiben **Platzhalter in eckigen Klammern** und stehen in `offene-punkte.md` (P10). Nichts erfinden.
 
+## 4a. Lebensmittel-Etiketten
+Honig, Eier und andere Lebensmittel haben eigene Kennzeichnungspflichten (Honigverordnung, Vermarktungsnormen für Eier, Lebensmittelinformations-Verordnung). Im Mockup stehen sie nur als Platzhalter in eckigen Klammern (`[Füllmenge] g`, `MHD [TT.MM.JJJJ]`, `[Erzeugercode]`). Nie einen Erzeugercode, eine Güteklasse oder ein Bio-Zeichen erfinden; was genau draufmuss, klärt der Kunde (Imkerverband, Lebensmittelüberwachung) – Platz dafür im Etikett-Raster einplanen.
+
 ## 5. Vertraulich
 Echte Kunden: Alles liegt außerhalb des öffentlichen Plugin-Repos. `arbeit/VERTRAULICH` anlegen – dann blockt die Sperre das Artifact-Werkzeug, Simon bekommt die Routen-Seite nur als Datei. Was ins Repo zurückfließt (Geschmack, Regeln, Zeiten), wird neutralisiert („Schreinerei“, „[Ort]“).

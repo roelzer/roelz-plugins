@@ -81,6 +81,24 @@ class Mockups(unittest.TestCase):
         self.assertAlmostEqual(verhaeltnis, 216 / 60, delta=0.4)
         self.assertTrue(os.path.exists(os.path.join(d, "m", "visitenkarte.png")))
 
+    def test_etikett_und_strassenschild(self):
+        # Training c4 (Hofladen): Etikett-, Banderole-, Sack- und Straßenschild-Szene rendern, Logo sichtbar, Naturpapier an
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, "logo"))
+        shutil.copy(os.path.join(BSP, "g4-holm-wort-quer.svg"), os.path.join(d, "logo", "logo-quer.svg"))
+        shutil.copy(os.path.join(BSP, "g1-schwalbe-zeichen.svg"), os.path.join(d, "logo", "logo-zeichen.svg"))
+        szenen = ["etikett-glas", "banderole", "sack", "strassenschild"]
+        json.dump({"firma": "Test", "farben": {"grund": "#2b2118", "text": "#2b2118", "papier": "#efeae0"}, "papierart": "ungestrichen",
+                   "logo": {"quer": "logo/logo-quer.svg", "zeichen": "logo/logo-zeichen.svg"},
+                   "etikett": {"honig": {"titel": "Honig"}}, "szenen": szenen}, open(os.path.join(d, "route.json"), "w"))
+        r = subprocess.run(["node", os.path.join(SKRIPTE, "mockups.mjs"), os.path.join(d, "route.json"), os.path.join(d, "m")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("unbekannte Szene", r.stderr + r.stdout)
+        from PIL import ImageStat
+        for s in szenen:
+            bild = Image.open(os.path.join(d, "m", s + ".png")).convert("L")
+            self.assertGreater(ImageStat.Stat(bild).stddev[0], 12, s)  # nicht leer/einfarbig
+
     def test_handy_pruefen_faengt_lazy(self):
         d = tempfile.mkdtemp()
         open(os.path.join(d, "s.html"), "w").write('<!doctype html><meta name=viewport content="width=device-width"><p>Routen-Seite mit genug Text für die Vorschau.</p><img loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="x">')

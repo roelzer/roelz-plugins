@@ -9,6 +9,10 @@
   "kontakt": { "name": "[Vorname Nachname]", "rolle": "[Rolle]", "telefon": "[Telefon]", "mail": "[E-Mail]", "web": "[Web]",
                "adresse": "[Straße Nr · PLZ Ort]", "pflicht": "[Pflichtangaben nach Rechtsform]" },
   "satz": "<ein Satz im Ton der Route, ohne Versprechen>",
+  "papierart": "<ungestrichen bei Naturpapier/Kraft-Etiketten, sonst Zeile weglassen>",
+  "etikett": { "logo": "quer", "deckel": "#hex", "sack": "#hex",
+               "honig": { "titel": "Honig", "zeilen": ["[Sorte]", "[Füllmenge] g · MHD [TT.MM.JJJJ]"] },
+               "strasse": { "logo": "quer", "grund": "#hex", "fassung": "weiss", "zeilen": ["[Sortiment]", "[Öffnungszeiten]"] } },
   "szenen": ["visitenkarte", "briefbogen", "signatur", "social", "website", "schild", "stempel"],
   "fotos": []
 }
