@@ -344,6 +344,21 @@ def pruefe_bild(svg_bytes, art, groesse, farben):
     return out, werte, bilder
 
 
+def route_abschnitt(pfad, beschreibung):
+    """Liegt das Logo unter routen/<r>/ und hat routen.md Abschnitte „## Route <R> …“, zählt nur der eigene
+    Abschnitt. Grund: Training c2 (30.11.2026) – „Schutzschild“ im Branchenstandard-Absatz und in Route C
+    wurde allen drei Routen als Klischee angekreidet."""
+    m = re.search(r"routen[\\/]([a-z])[\\/]", pfad.replace(os.sep, "/") + "/", re.I)
+    if not m or not beschreibung:
+        return beschreibung
+    teile = re.split(r"(?m)^(?=##\s+Route\s+[A-Za-z]\b)", beschreibung)
+    for t in teile:
+        k = re.match(r"##\s+Route\s+([A-Za-z])\b", t)
+        if k and k.group(1).lower() == m.group(1).lower():
+            return t
+    return beschreibung
+
+
 def pruefe_klischee(pfad, text, beschreibung):
     quellen = [os.path.basename(pfad).lower()]
     quellen += [t.lower() for t in re.findall(r"<title>([^<]*)</title>|<desc>([^<]*)</desc>", text) for t in t if t]
@@ -353,6 +368,7 @@ def pruefe_klischee(pfad, text, beschreibung):
         for wort in re.split(r"[^a-zäöüß]+", q):
             if wort in KLISCHEES:
                 fund.add(KLISCHEES[wort])
+    beschreibung = route_abschnitt(pfad, beschreibung)
     # nur Zeilen, die das Zeichen beschreiben („Ladenschild“ als Anwendung ist kein Klischee)
     besch = "\n".join(z for z in (beschreibung or "").lower().splitlines() if re.search(r"zeichen|idee|symbol|motiv", z))
     for wort, name in KLISCHEES.items():

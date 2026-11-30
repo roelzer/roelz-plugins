@@ -55,6 +55,12 @@ class Eichung(unittest.TestCase):
         e, _ = lp.pruefe_datei(p)
         self.assertEqual(p0(e), [])
 
+    def test_klischee_nur_im_eigenen_routen_abschnitt(self):
+        besch = ("Standard: Kreuz, Schutzschild.\n## Route A – Kartei\n- Idee: Karteikarten mit Reitern\n"
+                 "## Route C – Schild\n- Idee: Symbol Schild an der Tür\n")
+        self.assertEqual(lp.pruefe_klischee("ci/x/arbeit/routen/a/logo/logo-zeichen.svg", "", besch), [])
+        self.assertTrue(lp.pruefe_klischee("ci/x/arbeit/routen/c/logo/logo-zeichen.svg", "", besch))
+
     def test_klischee_braucht_begruendung(self):
         d = tempfile.mkdtemp()
         p = os.path.join(d, "zahnrad-zeichen.svg")
