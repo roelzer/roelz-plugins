@@ -76,6 +76,9 @@ def bloecke(text):
     out = {}
     for m in re.finditer(r"^##\s*(zeichen-\d+)\s*$(.*?)(?=^##\s|\Z)", text, re.M | re.S):
         out[m.group(1)] = m.group(2)
+    # Auch Einzeilen-Form: „zeichen-1: Was ist das? … | Erinnert an: …“
+    for m in re.finditer(r"^\s*(zeichen-\d+)\s*:\s*(.+)$", text, re.M):
+        out.setdefault(m.group(1), m.group(2).replace("|", "\n"))
     return out
 
 
@@ -110,7 +113,11 @@ def auswerten(antworten_pfad, klischees_pfad):
                 treffer.append({"zeichen": zeichen, "route": z.get("route"), "datei": z.get("datei"), "wort": wort,
                                 "regel": regel, "zitat": zitat(zeilen, regel if regel != "Sperrliste" else wort) or regel,
                                 "schwere": "P0"})
-    return {"ausstehend": False, "ok": not treffer, "treffer": treffer, "zeichen": sorted(bloecke(text))}
+    gelesen = sorted(bloecke(text))
+    if not gelesen:
+        # Nichts gelesen ist kein Bestehen (Fehler aus Runde 4: falsches Format → „keine Treffer“)
+        return {"ausstehend": False, "ok": False, "treffer": [], "zeichen": [], "fehler": "keine Antworten erkannt (Format: ## zeichen-<n> oder zeichen-<n>: …)"}
+    return {"ausstehend": False, "ok": not treffer, "treffer": treffer, "zeichen": gelesen}
 
 
 def vorbereiten(routen, ziel, auch_quer=False, seed=None):
@@ -176,6 +183,9 @@ def main():
     json.dump(e, open(ziel, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if e["ausstehend"]:
         print("Blindtest ausstehend – die Hauptsitzung startet den Agenten ci-blindtest mit dem Ordner bilder/.")
+        return 1
+    if e.get("fehler"):
+        print("FEHLER Blindtest: " + e["fehler"])
         return 1
     for t in e["treffer"]:
         print("P0 Blindtest %s (Route %s): „%s“ – %s" % (t["zeichen"], t["route"] or "?", t["wort"], t["zitat"]))

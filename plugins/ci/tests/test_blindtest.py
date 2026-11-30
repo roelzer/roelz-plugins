@@ -71,3 +71,18 @@ class Blindtest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_einzeilen_format_und_leer_ist_kein_bestehen(tmp_path):
+    import importlib.util, os
+    spec = importlib.util.spec_from_file_location("bt", os.path.join(os.path.dirname(__file__), "..", "scripts", "blindtest.py"))
+    bt = importlib.util.module_from_spec(spec); spec.loader.exec_module(bt)
+    kl = os.path.join(os.path.dirname(__file__), "..", "wissen", "klischees.md")
+    a = tmp_path / "a.md"
+    a.write_text("zeichen-1: Was ist das? Ein Pfeil auf Schienen | Erinnert an: Pfeil nach rechts, Play-Symbol\n", encoding="utf-8")
+    e = bt.auswerten(str(a), kl)
+    assert e["zeichen"] == ["zeichen-1"] and not e["ok"] and e["treffer"]
+    b = tmp_path / "b.md"
+    b.write_text("Irgendwas ohne Zeichen-Kennung\n", encoding="utf-8")
+    e = bt.auswerten(str(b), kl)
+    assert not e["ok"] and e.get("fehler")
