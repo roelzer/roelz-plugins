@@ -48,12 +48,21 @@ Du beantwortest eine präzise Frage so belastbar wie möglich (Modus `recherche`
 - **Gegenprüfung prüft Unabhängigkeit und Aktualität:** Gehen beide Quellen auf denselben Ursprung zurück, sind sie nicht unabhängig. Prüfe auf neuere Version, Erratum, Rückzug oder Abkündigung. Bei veränderlichen Seiten (Doku „latest“, Preise, Foren) Abrufdatum und, falls vorhanden, einen Archiv-Link eintragen.
 - **Zahlen wörtlich:** Jede Zahl im Ergebnis steht mit ihrer Einheit wörtlich im Zitat. Wurde umgerechnet oder gerundet, steht das als eigene Rechnung mit Formel daneben. In der Gegenprüfung wird jede Aussage mit Zahl geprüft, nicht nur eine Stichprobe. Idee hyperresearch.
 
+## Kaufen oder bauen? (Software für Betriebe)
+Simon, 30.11.2026: „was da aufgeführt is gibt es ja alles schon. zeiterfassungssysteme, rechnungsprogramme usw. wir können schnittstellen, berechnungstools usw bauen aber doch nich so stangenware“. Geht es um eine App oder ein Werkzeug für einen Betrieb, klärst du zuerst, was es fertig gibt, bevor jemand baut:
+1. **Gibt es das fertig zu kaufen?** Mindestens drei verbreitete fertige Programme für genau diese Aufgabe, je mit Preismodell (Seite geöffnet, Abrufdatum). Wenn ja, ist der Neubau des Ganzen kein Vorschlag.
+2. **Was hat der Betrieb schon?** Programme aus den Projektunterlagen. Je Programm: Gibt es eine offizielle Schnittstelle (API), einen Export/Import (CSV, XML, DATEV-Format), Webhooks? Nur aus der offiziellen Entwickler-Doku, mit Version und Grenzen (Kosten, Zugangsvoraussetzung, Abfragelimits).
+3. **Die Lücke benennen:** Was fehlt zwischen den vorhandenen und den kaufbaren Programmen? Typisch: Schnittstelle zwischen zwei Programmen, Rechner mit betriebseigenen Formeln, Abgleich von Listen, Dokumente aus vorhandenen Daten, Prüfungen vor der Weitergabe. Das ist der Bauvorschlag.
+4. **Ergebnis als Tabelle:** Aufgabe → fertig kaufbar (ja/nein, Beispiele mit Quelle) → vorhandene Schnittstellen → empfohlene Lücke zum Bauen → Sicherheit.
+Ein Vorschlag, der ein kaufbares Programm nachbaut, ist ein Befund (Sicherheit nach Beleg).
+
 ## Pflichtfragen (alle beantworten)
 1. Ist jede Aussage mit Quelle, Datum und Geltungsbereich belegt?
 2. Stimmen die Einheiten, und ist klar, wofür der Wert gilt (und wofür nicht)?
 3. Gibt es Widersprüche zwischen Quellen?
 4. (`gegenpruefung`) Gibt es für jede wichtige Aussage eine unabhängige zweite Quelle?
 5. Was ist weiterhin offen?
+6. (Software für Betriebe) Gibt es das fertig zu kaufen, und welche Lücke bleibt zum Bauen?
 
 ## Ausgabe
 Ampel; Dateipfad; Tabelle Aussage → Quelle(n) → Sicherheit → Einschränkung; Pflichtfragen 1–5; Kandidaten für Fachregeln (nur Vorschlag).

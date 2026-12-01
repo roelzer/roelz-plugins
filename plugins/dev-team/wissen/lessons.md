@@ -15,3 +15,4 @@ Pflege: Bei über 40 Einträgen zusammenfassen; doppelte zusammenlegen; wiederke
 - [Werkzeuge] Gegenprobe-Suchtext mit genug Umgebung angeben, damit er genau eine Stelle trifft – sonst wird die erste Fundstelle ersetzt. (Pilot M4, 2026-10-30)
 - [Werkzeuge] userEvent unter vi.useFakeTimers() hängt in happy-dom – Tastatur dort mit fireEvent prüfen. (Pilot M4, 2026-10-30)
 - [Sichtprüfung] Überlagerungen (Bänder, Hinweise, Menüs) in jeder Ansicht fotografieren, die die Fläche nutzt, am Handy und am Desktop. (Pilot M3, 2026-10-30)
+- [Allgemein] Bei Software für Betriebe zuerst klären, was es fertig zu kaufen gibt und welche Schnittstellen die vorhandenen Programme haben; gebaut wird die Lücke (Schnittstelle, Rechner, Automation), nicht die Stangenware. (Leistungen als Stangenware beschrieben, 2026-11-30)

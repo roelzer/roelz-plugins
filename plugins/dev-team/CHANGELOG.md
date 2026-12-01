@@ -1,5 +1,10 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.25.3 – Kaufen oder bauen?
+Simon, 30.11.2026: „was da aufgeführt is gibt es ja alles schon … wir können schnittstellen, berechnungstools usw bauen aber doch nich so stangenware“.
+- **Rechercheur:** neuer Abschnitt „Kaufen oder bauen?“ für Software für Betriebe: erst fertige Programme mit Preismodell, dann offizielle Schnittstellen und Exporte der vorhandenen Programme, dann die Lücke als Bauvorschlag; Pflichtfrage 6. Ein Vorschlag, der ein kaufbares Programm nachbaut, ist ein Befund.
+- **Lessons:** dieselbe Regel als allgemeine Lektion.
+
 ## 3.25.2 – Ausliefern laut Auftrag ohne Rückfrage
 Simon, 24.11.2026: „sowas wie Cloudflare pushen, will ich, dass ich nicht 3 mal bestätigen muss … angenommen es steht im Auftrag, dann soll das auch gleich erstellt werden und dann gepusht“.
 - Grundgesetz, Skill `auftrag` und Entscheidungsrat: Ausliefern und Veröffentlichen ohne weitere Rückfrage, wenn der Auftrag es verlangt („ausliefern“, „online stellen“, „deployen“, „auf Cloudflare“, „veröffentlichen“) und alles belegt grün ist. Simons Satz kommt wörtlich nach `docs/ENTSCHEIDUNGEN.md`.

@@ -1,5 +1,12 @@
 # Änderungsprotokoll Website-Bauer
 
+## 0.9.1 – Erkenntnisse aus der eigenen Firmenseite (30.11.2026)
+- **`handwerk.md` 15:** Leistungen eines Dienstleisters sind Lücken, keine Produkte (Simon: „doch nich so stangenware“); was den Kritiker in drei Runden von „langweilig“ zu „merkt man sich“ brachte (Moment hängt am Satzpunkt, Linie wartet an jedem Ring, Start ohne Wisch, eigene Anordnung hochkant, Fuß antwortet, Beispiele als kleine echte Dokumente); Stolpersteine im Prüfskript (feste Kopfleiste und W10, Ziffern-Plaketten als Icon-Kachel, dunklere Akzentstufe für kleine Schrift).
+- **`handwerk.md` 7:** Beispielzahlen müssen aufgehen.
+- **Skill:** eingefügte Bilder kommen in Cloud-Sitzungen oft leer an; Briefing des Auftraggebers gegen das Wesen prüfen; Artifact aus einem Ordner außerhalb des Projekts.
+- **`geschmack.md`:** Muster „Leistungen keine Stangenware“ (belegt, ausdrücklich) und „eigenes Logo als bewegtes Hauptmotiv“ (Vermutung), zwei Einträge.
+- **`zeiten.md`:** Logo nachzeichnen, Konzept mit CD, ruhige Abschnitte, Kritiker-Runden, `leistung.mjs`.
+
 ## 0.9.0 – Ruhige Websites, ein Konzept-Ablauf, Bildfolgen (Trainingsläufe Café und Praxis, 30.11.2026)
 - **Dosierung durchgezogen:** Das Drehbuch beginnt mit `Zweck: website` oder `Zweck: erlebnis`. W20 prüft bei `website` höchstens 2 laute Momente (P0 ab 3), bei `erlebnis` wie bisher jedes Drittel laut. Fehlt die Zeile, gilt `website` mit Hinweis. `handwerk.md` 1c, `bausteine.md` B0 und der Kritiker (5b nur bei Erlebnisseiten) sagen dasselbe. Grund: Simon, 30.11.: „für eine normale Website zu viel animiert“; die alten Regeln hätten eine ruhige Praxisseite blockiert.
 - **Skill 2 und 2a zusammengeführt:** eine Reihenfolge vor Simons Ja – Zweck, `wesen.md`, `stil.md` (ersetzt `idee.md`), `vorbilder.md` (mindestens 6), `hauptidee.md` als Kurzfassung, Konzeptseite. Simons Vorbilder nur, wo sie zur Branche passen.

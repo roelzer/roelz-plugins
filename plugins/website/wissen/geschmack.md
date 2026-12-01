@@ -45,8 +45,21 @@ Der feste Teil aus dem SFH-Test steht in `handwerk.md` Abschnitt 10.
 | **Text-Moment ist kein Pflichtteil.** Beide Male wurde ein reiner Wort-Moment abgelehnt (Honig Text A „Wort für Wort“, Fliesen Text A und B). Im Katalog anbieten, aber nicht empfehlen, solange er nichts Eigenes zeigt. | Vermutung (2 Einträge, 2 Aufträge, fehlt 1 für belegt) | Honig: Text A weg; Fliesen: „den nächsten Teil raus, keins von beiden“ |
 | **Handwerk zeigen statt Symbol.** Er wählt die Fassung, in der die Arbeit selbst abläuft (Kleber, Fliesen, Kreuze, Fuge; Reihe für Reihe fliesen) vor der eleganteren Metapher (Schwamm, Glasur). | Vermutung (2 Wahlen, 1 Auftrag) | Fliesen: Einstieg B statt A, Schluss B statt A |
 | **Grafisch vor Foto im Einstieg, solange kein echtes Material da ist.** | Vermutung (1) | Honig: Einstieg A (Wabe) statt B (Rähmchen-Foto) |
+| **Leistungen keine Stangenware.** Ein Software-Dienstleister wird nie mit Produktkategorien beschrieben, die man fertig kaufen kann (Rechnungsprogramm, Zeiterfassung, Lager). Gezeigt werden die Lücken: Schnittstellen zwischen vorhandenen Programmen, Rechner mit eigenen Formeln, Automationen. Gilt auch, wenn das eigene Briefing des Auftraggebers solche Begriffe nennt: gegen das Wesen prüfen und nachfragen. | belegt (ausdrücklich), Regel in `handwerk.md` 15 | Eigene Firma, 30.11.: „was da aufgeführt is gibt es ja alles schon … wir können schnittstellen, berechnungstools usw bauen aber doch nich so stangenware“ |
+| **Das eigene Logo als bewegtes Hauptmotiv** statt Hero-Bild (Ringe des Icons drehen sich auf, der Satzpunkt der Überschrift wird zur Linie in die Mitte). | Vermutung (2 Aufträge: Vereinswappen, eigene Firma) | Eigene Firma, 30.11.: Konzept „schaut soweit cool aus ja“; SFH: Wappen „so richtig geil“ |
 
 ## Einträge
+
+### 30.11.2026 – Eigene Firma (Software-Dienstleister), Vorschau: Leistungen
+- **Wörtlich:** „also die leistungen sind falsch, was da aufgeführt is gibt es ja alles schon. zeiterfassungssysteme, rechnungsprogramme usw. wir können schnittstellen, berechnungstools usw bauen aber doch nich so stangenware“
+- **Anlass:** Die acht Beispielkarten (Aufträge & Rechnungen, Zeiterfassung, Mahnwesen, Terminplanung, DATEV-Export, Angebote, Lager, Ablage) standen so im eigenen Briefing und wurden ungeprüft übernommen.
+- **Umgesetzt:** „Was zwischen Ihren Programmen fehlt“ – Schnittstellen, Berechnungstools, Listen abgleichen, Dokumente erzeugen, E-Mails verarbeiten, Auswertungen, Erfassen vor Ort, automatische Prüfungen.
+
+### 30.11.2026 – Eigene Firma (Software-Dienstleister), Konzept
+- **Empfohlen:** Einstieg „Der Weg zur Mitte“ (Logo-Ringe drehen sich, bis die Lücken auf einer Linie liegen; der Punkt hinter „Ihren Betrieb.“ zieht eine Linie in die Mitte), Stil „Visitenkarte, groß“, sieben Techniken aus Spitzenseiten, zweiter Moment optional.
+- **Gewählt:** Richtung angenommen, zweiter Moment offen.
+- **Wörtlich:** „schaut soweit cool aus ja“
+- **Kritiker danach:** R1 langweilig (5,7), R2 langweilig knapp (5,9), R3 „merkt man sich“ knapp (6,6). Was den Sprung brachte, steht in `handwerk.md` 15.
 
 ### 30.11.2026 – Firmenseite, Grundsatz: zu viel für eine Website
 - **Wörtlich (diktiert, gekürzt):** „an sich ganz große Klasse, sieht super aus. Nur … diese Website ist als Website bisschen zu viel. Super klasse, nur für den falschen Zweck. Das wurde mir erst im Gespräch mit anderen Leuten bewusst, und ich stimme ihnen voll zu. Für eine normale Website ist es wahrscheinlich zu viel animiert. Trotzdem kann man diese Ergebnisse super nutzen für ein kleines Erklärvideo, dass man das alles clean hintereinander ablaufen lässt, vielleicht noch mit Stimme. … Das hat mir extrem gut gefallen, nur eher Video als Website.“
