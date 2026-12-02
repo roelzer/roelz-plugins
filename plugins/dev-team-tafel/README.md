@@ -3,6 +3,7 @@
 Eine Tafel neben dem Chat, die zeigt, was das Dev-Team gerade macht – damit der Projektleiter im Durchlauf nichts in den Chat schreiben muss:
 
 - **🔴 Braucht dich** ganz oben, wenn der Lauf angehalten hat (Grund aus `docs/STATUS.md`), und die Zahl offener Fragen an dich (`docs/OFFENE_FRAGEN.md`).
+- **Phasen-Leiste (seit 0.7):** Entwurf → Bauen → Fertigstellung → Schlussprüfung → Auf main, aus `**Phase:**` im Stand-Kasten. Ab der Schlussprüfung: „Kannst du schon durchklicken“ mit Knopf zur Vorschau (`**Vorschau:**`).
 - **Stand-Kasten:** Jetzt / Zuletzt fertig / Als Nächstes / Geschätzt fertig / Fortschritt, und ob der Durchlauf aktiv ist.
 - **Statusleiste:** eine Kurzzeile („Dev-Team: 🟢 3 von 5 Paketen“), auch wenn die Tafel zu ist.
 

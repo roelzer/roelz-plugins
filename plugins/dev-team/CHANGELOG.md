@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.33.0 – Phase und Vorschau sichtbar, lokale Programme ohne Herunterladen
+Simon, 02.12.2026: „eine Unterteilung, wo man gerade ist – in der Schlussprüfung kann ich's ja schon mal durchklicken … und wenn es später nur lokal laufen soll, muss ich immer alles herunterladen – da hätte ich gern eine Vorschau“.
+- Stand-Kasten (`vorlagen/status.md`) mit `**Phase:**` und `**Vorschau:**`; die Team-Tafel (0.7) zeigt daraus Phasen-Leiste und „Kannst du schon durchklicken“.
+- Grundgesetz: In der Schlussprüfung bekommt Simon sofort den Vorschau-Link. Lokale Programme bekommen von Anfang an Selbst-Update beim Start und einen Vorschau-Start.
+- Neu: `wissen/vorschau.md` (Web: Vorschau-Adresse je Zweig über `wrangler versions upload`; lokal: Selbst-Update mit Rückfall, `vorschau.bat` mit Kopie der Daten).
+
 ## 3.32.0 – Kein Zurückschreiben, Merge ohne Ja/Nein-Frage
 Simon, 02.12.2026: „dieses Problem ist erst seit dem letzten Team-Update“ – eine Sitzung, die seit dem Vortag mit älterem Plugin lief, schrieb beim Start die neueren Dev-Team-Dateien zurück (Arbeitszweig ungewollt geändert, Sitzung setzte sie jedes Mal von Hand zurück); ein Merge wurde nach „ja bitte“ von Claude Codes Sicherheitsprüfung abgelehnt.
 - `projekt_aktualisieren.py` schreibt nie zurück: Ist das Projekt neuer als das Plugin, bleibt alles unberührt.

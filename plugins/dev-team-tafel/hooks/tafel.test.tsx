@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { auswerten, letzteArbeit, pfadeAus, rollenStand, waehleProjekt, balken, fortschritt, kasten, kurzname, modellname, nurSimonOffen, offeneFragen, zustand } from './register'
+import { auswerten, phaseIndex, phasenSvg, letzteArbeit, pfadeAus, rollenStand, waehleProjekt, balken, fortschritt, kasten, kurzname, modellname, nurSimonOffen, offeneFragen, zustand } from './register'
 
 const PANE = {
   plugin: 'dev-team-tafel',
@@ -183,4 +183,36 @@ test('Pfade aus Werkzeugaufrufen', () => {
   expect(pfadeAus({ command: 'cd /home/user/siro && git status' })).toEqual(['/home/user/siro'])
   expect(pfadeAus({ command: 'git -C /home/user/enermap log' })).toEqual(['/home/user/enermap'])
   expect(pfadeAus({ command: 'ls' })).toEqual([])
+})
+
+test('Phase: aus dem Kasten, sonst aus Stichwörtern', () => {
+  expect(phaseIndex('Schlussprüfung', '', false)).toBe(3)
+  expect(phaseIndex('', 'Phase B: Fertigstellung – Tester härtet', true)).toBe(2)
+  expect(phaseIndex('', 'Phase 7: Bauen – Entwickler P3', true)).toBe(1)
+  expect(phaseIndex('', '', true)).toBe(1)
+  expect(phaseIndex('', '', false)).toBe(-1)
+  expect(phasenSvg(3).includes('Schlussprüfung')).toBe(true)
+})
+
+test('Schlussprüfung: Hinweis zum Durchklicken mit Vorschau-Link', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'tafel' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('clock.every', () => ({ value: undefined }))
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.exists', () => ({ value: false }))
+  on('agent.list', () => ({ value: [] }))
+  on('fs.read', (_, e) => {
+    if (String(e.path).toLowerCase().endsWith('docs/status.md')) {
+      return { value: '> **Jetzt:** Prüfer laufen · **Phase:** Schlussprüfung · **Vorschau:** https://vorschau.example.dev\n' }
+    }
+    throw new Error('fehlt')
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'tafel' } as any)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect((await ui.find({ type: 'Text', text: /durchklicken/ })) !== undefined).toBe(true)
+  const link = await ui.find({ type: 'Link' })
+  expect(link?.props.href).toBe('https://vorschau.example.dev')
+  await ui.unmount()
 })

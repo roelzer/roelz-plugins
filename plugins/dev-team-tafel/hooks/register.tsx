@@ -384,6 +384,48 @@ export const organigrammSvg = (d: OrgDaten, W = 360): string => {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%"><style>${stil}</style>${teile.join('')}</svg>`
 }
 
+/** Phasen eines Auftrags, wie sie im Stand-Kasten stehen (**Phase:**). */
+export const PHASEN = ['Entwurf', 'Bauen', 'Fertigstellung', 'Schlussprüfung', 'Auf main'] as const
+
+/** Index der aktuellen Phase: aus **Phase:** im Kasten, sonst aus Stichwörtern im Stand; -1 = unbekannt. */
+export const phaseIndex = (kastenPhase: string, phaseText: string, durchlauf: boolean): number => {
+  const quelle = (kastenPhase || phaseText).toLowerCase()
+  if (/auf main|zusammengeführt|ausgeliefert|abgeschlossen/.test(quelle)) return 4
+  if (/schlussprüfung|abnahme|produktprüf|schlussrunde/.test(quelle)) return 3
+  if (/fertigstellung|phase b|härten|feinschliff|gesamtprüfung|review/.test(quelle)) return 2
+  if (/bau|phase a|aufbau|prototyp|paket/.test(quelle)) return 1
+  if (/entwurf/.test(quelle)) return 0
+  return durchlauf ? 1 : -1
+}
+
+/** Phasen-Leiste als Grafik: erledigt = gefüllt, aktuell = Ring mit Puls, offen = leer. */
+export const phasenSvg = (aktuell: number, W = 360): string => {
+  const pad = 22
+  const schritt = (W - 2 * pad) / (PHASEN.length - 1)
+  const teile: string[] = []
+  teile.push(`<path d="M${pad} 14 H${W - pad}" class="bahn"/>`)
+  if (aktuell > 0) teile.push(`<path d="M${pad} 14 H${pad + schritt * Math.min(aktuell, PHASEN.length - 1)}" class="bahn-fertig"/>`)
+  PHASEN.forEach((name, i) => {
+    const x = pad + schritt * i
+    const cls = i < aktuell ? 'fertig' : i === aktuell ? 'jetzt' : 'offen'
+    if (i === aktuell) teile.push(`<circle cx="${x}" cy="14" r="10" class="halo"><animate attributeName="r" values="8;12;8" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".5;0;.5" dur="1.8s" repeatCount="indefinite"/></circle>`)
+    teile.push(`<circle cx="${x}" cy="14" r="${i === aktuell ? 7 : 5.5}" class="${cls}"/>`)
+    if (i < aktuell) teile.push(`<path d="M${x - 2.6} 14.2 l1.9 1.9 l3.4 -3.6" class="haken"/>`)
+    const anker = i === 0 ? 'start' : i === PHASEN.length - 1 ? 'end' : 'middle'
+    const tx = i === 0 ? x - 6 : i === PHASEN.length - 1 ? x + 6 : x
+    // Beschriftung abwechselnd in zwei Reihen, damit lange Namen nicht zusammenstoßen
+    teile.push(`<text x="${tx}" y="${i % 2 === 0 ? 38 : 54}" text-anchor="${anker}" class="${i === aktuell ? 'name-jetzt' : 'name'}">${name}</text>`)
+  })
+  const stil = `
+  .bahn{stroke:#e4e2dc;stroke-width:2.5;stroke-linecap:round}.bahn-fertig{stroke:#3f9b5f;stroke-width:2.5;stroke-linecap:round}
+  .fertig{fill:#3f9b5f}.jetzt{fill:#d97757}.offen{fill:#fff;stroke:#d6d3cc;stroke-width:1.5}.halo{fill:#d97757}
+  .haken{stroke:#fff;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .name{font:500 10.5px system-ui,-apple-system,Segoe UI,sans-serif;fill:#8a8780}
+  .name-jetzt{font:700 11px system-ui,-apple-system,Segoe UI,sans-serif;fill:#b5532f}
+  @media (prefers-color-scheme: dark){.bahn{stroke:#3a3936}.offen{fill:#262624;stroke:#4a4844}.name{fill:#8f8c85}.name-jetzt{fill:#f0a284}}`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 60" width="100%"><style>${stil}</style>${teile.join('')}</svg>`
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'tafel', description: 'Dev-Team-Tafel öffnen: wer gerade arbeitet' })
@@ -445,7 +487,11 @@ export const register: Register = on => {
     const lage = zustand(t, aktiv.length)
     const feld = (k: string) => t.kasten.find(([n]) => n === k)?.[1] ?? ''
     const fort = fortschritt(feld('Fortschritt'))
-    const weitere = t.kasten.filter(([k]) => k !== 'Fortschritt')
+    const weitere = t.kasten.filter(([k]) => !['Fortschritt', 'Phase', 'Vorschau'].includes(k))
+    const phase = phaseIndex(feld('Phase'), t.phase, t.durchlauf)
+    const vorschau = feld('Vorschau')
+    const vorschauLink = /^https:\/\//.test(vorschau) ? vorschau : (/\((https:\/\/[^)\s]+)\)/.exec(vorschau)?.[1] ?? '')
+    const { Link } = elemente
     const orgDaten: OrgDaten = {
       leiter: feld('Jetzt'),
       leiterAktiv: aktiv.length > 0 || t.durchlauf,
@@ -499,6 +545,45 @@ export const register: Register = on => {
           <Text size="caption" color="subtle">
             Durchlauf aktiv · arbeitet ohne Nachfragen
           </Text>
+        )}
+
+        {/* Wo stehen wir: Phasen-Leiste */}
+        {phase >= 0 &&
+          (Svg !== undefined ? (
+            <Box marginTop={1}>
+              <Svg source={phasenSvg(phase)} alt={`Phase: ${PHASEN[phase]}`} />
+            </Box>
+          ) : (
+            <Box marginTop={1}>
+              <Text size="footnote" wrap="wrap">
+                {PHASEN.map((n, i) => (i < phase ? `✓ ${n}` : i === phase ? `▶ ${n.toUpperCase()}` : `○ ${n}`)).join('  ')}
+              </Text>
+            </Box>
+          ))}
+
+        {/* Ab der Schlussprüfung steht die Oberfläche: Simon kann durchklicken */}
+        {(phase >= 3 || vorschau !== '') && (
+          <Box flexDirection="column" marginTop={1} borderStyle="round" borderColor={phase >= 3 ? 'success' : 'subtle'} paddingX={1}>
+            <Text weight="semibold" color={phase >= 3 ? 'success' : undefined}>
+              {phase >= 3 ? 'Kannst du schon durchklicken' : 'Vorschau'}
+            </Text>
+            {phase >= 3 && (
+              <Text size="caption" color="subtle" wrap="wrap">
+                Die Oberfläche steht, es wird nur noch geprüft.
+              </Text>
+            )}
+            {vorschauLink !== '' ? (
+              <Link href={vorschauLink} label="Jetzt ansehen →" />
+            ) : vorschau !== '' ? (
+              <Text size="footnote" wrap="wrap">
+                {vorschau}
+              </Text>
+            ) : (
+              <Text size="caption" color="subtle">
+                Noch kein Vorschau-Link im Stand-Kasten
+              </Text>
+            )}
+          </Box>
         )}
 
         {/* Braucht dich: die wichtigste Nachricht steht immer oben */}
