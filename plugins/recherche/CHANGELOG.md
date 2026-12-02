@@ -1,5 +1,9 @@
 # Änderungsprotokoll Recherche
 
+## 0.4.0 – Vollständig bis zur Sättigung (02.12.2026)
+Simon: „wenn ich sag, schau dir mal die besten Mods an, soll er recherchieren, bis ich wirklich die besten hab. Es kann nicht sein, dass man dann noch was findet, das er nicht gefunden hat.“
+- Skill `profi`, Abschnitt „Vollständig“: Suchraum vorher aufschreiben (mindestens acht Quellenarten, Deutsch und Englisch), Schneeball über Alternativen, Sättigung statt Obergrenze (zwei volle Runden ohne Neues, Spitzengruppe in drei unabhängigen Listen), frische Gegenprobe „Finde, was fehlt“, im Ergebnis „So habe ich gesucht“ und „Bewusst ausgeschlossen“.
+
 ## 0.3.0 – Videos ansehen (02.12.2026)
 Simon, 01.12.2026: „das Teilen von Insta Videos mit dir wird ein Muss“ – „ich seh doch immer Videos, wo Leute das schaffen mit Watch-Skill“.
 - Neuer Skill `video`: Datei oder einzelner Link (Instagram, TikTok, X) → Einzelbilder an Bildwechseln plus gleichmäßigem Raster, Übersichtsblatt mit Zeitstempeln, Abschrift mit faster-whisper (lokal, kostenlos), Sätze auf einer gemeinsamen Zeitachse (Satzmitte entscheidet), Bericht mit Beschreibung.

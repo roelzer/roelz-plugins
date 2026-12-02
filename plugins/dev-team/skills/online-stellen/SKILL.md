@@ -1,0 +1,33 @@
+---
+name: online-stellen
+description: Legt für ein Projekt (GitHub-Repo von roelzer) einen Cloudflare Worker an und verbindet ihn mit GitHub, sodass jeder Push auf main automatisch online geht (Workers Builds) – ohne Klick im Cloudflare-Dashboard. Nutzen bei „auch bei Cloudflare anlegen“, „online stellen“, „neues Projekt mit Cloudflare“, auch wenn der Auftrag über Jack kommt. Kostenlos (Workers Free).
+argument-hint: "[repo-name]"
+---
+
+# Online stellen bei Cloudflare
+
+Simon, 02.12.2026: „dass ich Jack sag ‚hey, neues Projekt so und so‘, er kann mir dann ein Repo anlegen und, wenn ich das will, dafür ein Cloudflare anlegen.“
+
+Repo: `roelzer/$ARGUMENTS` (Worker-Name = Repo-Name in Kleinbuchstaben, nur a–z, 0–9, Bindestrich). Adresse danach: `https://<name>.simon-roelz.workers.dev`.
+
+## Grenzen
+- Nur Simons eigenes Konto, nur **anlegen und verbinden** – nie löschen, nie bestehende Worker oder Trigger anderer Projekte ändern, keine kostenpflichtigen Pläne, keine Secrets in Code oder Chat.
+- Werkzeug: der Cloudflare-Connector (`mcp__cloudflare__execute`, Code als async-Funktion mit `cloudflare.request`). Ohne Connector: Simon in einem Satz sagen, dass dieser Sitzung der Cloudflare-Zugang fehlt (Routine: Connector „cloudflare“ hinzufügen), und den Rest vorbereiten.
+
+## Schritte
+1. **Im Repo:** `wrangler.jsonc` mit `"name": "<name>"`, `"compatibility_date"` (heute) und je nach Art `"main"` (Worker-Skript) oder `"assets": {"directory": "./public"}` (statische Seite). Build- und Deploy-Befehl festlegen (statisch: kein Build, Deploy `npx wrangler deploy`; mit Build: z. B. `npm ci && npm run build`). Committen und auf `main` pushen.
+2. **GitHub-Kennungen:** `gh api repos/roelzer/<repo> --jq '{repo_id: .id, owner_id: .owner.id}'`.
+3. **Platzhalter-Worker** (damit es den Worker gibt, Cloudflare ersetzt ihn beim ersten Build):
+   ```js
+   async () => { const form = new FormData();
+     form.append("metadata", new Blob([JSON.stringify({ main_module: "worker.js" })], { type: "application/json" }));
+     form.append("worker.js", new Blob(["export default { fetch() { return new Response('Wird gerade gebaut …', { headers: { 'content-type': 'text/plain; charset=utf-8' } }) } }"], { type: "application/javascript+module" }), "worker.js");
+     const r = await cloudflare.request({ method: "PUT", path: `/accounts/${accountId}/workers/scripts/<name>`, body: form });
+     await cloudflare.request({ method: "POST", path: `/accounts/${accountId}/workers/scripts/<name>/subdomain`, body: { enabled: true } });
+     return r.result.tag; }   // = external_script_id
+   ```
+4. **Repo verbinden:** `PUT /accounts/${accountId}/builds/repos/connections` mit `{ provider_type: "github", provider_account_id: "<owner_id>", provider_account_name: "roelzer", repo_id: "<repo_id>", repo_name: "<repo>" }` → `repo_connection_uuid`. Vorher prüfen, ob Cloudflare das Repo sehen darf: `GET /accounts/${accountId}/builds/repos/github/<owner_id>/<repo_id>/config_autofill?branch=main` – „Not found“ (12000) heißt: Die Cloudflare-App auf GitHub hat keinen Zugriff auf dieses Repo (Stand 02.12.2026: nur ausgewählte Repos freigegeben). Dann unter „Nur Simon“ eintragen, mit Link: https://github.com/settings/installations → „Cloudflare Workers and Pages“ → Configure → Repository access → dieses Repo hinzufügen (oder einmalig „All repositories“, dann klappt es für jedes neue Projekt ohne Klick). Danach diesen Schritt wiederholen.
+5. **Build-Auslöser:** Build-Token aus `GET /accounts/${accountId}/builds/tokens` (einen vorhandenen nehmen; neue Tokens anlegen geht nur im Dashboard). Dann `POST /accounts/${accountId}/builds/triggers` mit `{ external_script_id: <tag>, repo_connection_uuid, build_token_uuid, trigger_name: "main", build_command: "<build oder leer>", deploy_command: "npx wrangler deploy", root_directory: "/", branch_includes: ["main"], branch_excludes: [], path_includes: ["*"], path_excludes: [], build_caching_enabled: true }`.
+6. **Erster Build:** `POST /accounts/${accountId}/builds/triggers/<trigger_uuid>/builds` (Body `{ branch: "main" }`), dann den Build abfragen, bis er fertig ist (`GET …/builds/builds/<build_uuid>`); bei Fehler die Logs lesen (`…/logs`), beheben, neu pushen.
+7. **Prüfen:** Adresse aufrufen (z. B. mit `curl -sI`), Bildschirmfoto Handy und Desktop. In `docs/STATUS.md` die Zeile `**App:** https://<name>.simon-roelz.workers.dev` eintragen (Jack öffnet sie darüber).
+8. **Bericht** in zwei Sätzen: Adresse, und dass jeder Push auf `main` ab jetzt automatisch online geht.

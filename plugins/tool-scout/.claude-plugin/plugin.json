@@ -1,7 +1,7 @@
 {
   "name": "tool-scout",
   "displayName": "Tool-Scout",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Findet und prüft fertige Skills, Agenten, Plugins und MCP-Server und gibt eine begründete Empfehlung. Installiert nie selbst.",
   "author": {
     "name": "Simon Rölz"

@@ -1,6 +1,6 @@
 ---
 name: profi
-description: Profi-Recherche zu einem Gebiet. Klärt, wie die nachweislich besten Fachleute arbeiten, was es schon gibt (vor allem auf GitHub, dazu Plugins, Skills, Agenten und Werkzeuge) und was davon für Simon oder seine Plugins nutzbar ist, mit Quellen und Belastbarkeit. Nutzen bei „recherchier mal, wie die Profis … machen“, „was gibt es schon für …“, „gibt es auf GitHub was für …“, „wie machen das die Besten“, auch als Vorarbeit für neue Agenten, Skills und Plugins. Nicht für die reine Suche nach einem Claude-Code-Plugin, Skill oder MCP-Server zum Installieren („gibt es dafür schon was?“) – das macht tool-scout:scout.
+description: Profi-Recherche zu einem Gebiet. Klärt, wie die nachweislich besten Fachleute arbeiten, was es schon gibt (vor allem auf GitHub, dazu Plugins, Skills, Agenten und Werkzeuge) und was davon für Simon oder seine Plugins nutzbar ist, mit Quellen und Belastbarkeit. Nutzen bei „recherchier mal, wie die Profis … machen“, „was gibt es schon für …“, „was sind die besten …“, „was gibt es alles …“, Vergleichen und Marktüberblicken (dann vollständig bis zur Sättigung), „gibt es auf GitHub was für …“, „wie machen das die Besten“, auch als Vorarbeit für neue Agenten, Skills und Plugins. Nicht für die reine Suche nach einem Claude-Code-Plugin, Skill oder MCP-Server zum Installieren („gibt es dafür schon was?“) – das macht tool-scout:scout.
 argument-hint: "[Gebiet oder Frage]"
 ---
 
@@ -43,12 +43,21 @@ Bei kleinen Fragen machst du es selbst, sonst startest du 2–4 Lese-Agenten in 
 
 **Werkzeugstand** (bei Werkzeug-Gebieten): Was ist aktuell (Version, Preis, Lizenz, Grenzen)? Was läuft kostenlos und lokal?
 
-**Abbruch**, sobald eins zutrifft:
+**Abbruch** (normale Fragen; für „die Besten“ und Marktüberblicke gilt „Vollständig“ unten), sobald eins zutrifft:
 - jede Kernpraktik hat zwei unabhängige Quellen,
 - zwei Suchrunden brachten nichts Neues,
 - etwa 15 geprüfte Quellen.
 
 Dann schreiben, nicht weitersuchen.
+
+## Vollständig: wenn es um „die Besten“ oder „alles, was es gibt“ geht
+Simon, 02.12.2026: „wenn ich sag, schau dir mal die besten Mods an, die es so gibt, soll er recherchieren, bis ich wirklich die besten hab. Es kann nicht sein, dass man dann noch was findet, das er nicht gefunden hat. Und das bei allen Themen – echt Recherche-Profi.“ Bei Bestenlisten, Marktüberblicken und Vergleichen gilt statt der Abbruchregel oben dieses Protokoll:
+1. **Suchraum zuerst aufschreiben** – mindestens diese Quellenarten, jede einzeln abhaken: offizielle Kataloge und Marktplätze des Herstellers · GitHub (Repo-Suche nach Sternen, Topics, `awesome-…`-Listen, Code-Suche nach typischen Dateinamen) · Paketregister · Fachforen und Communities (Reddit, Hacker News, Discord-/Forenzusammenfassungen) · Fachmedien und unabhängige Tests · Videos (YouTube) · Vergleichs- und „Alternativen zu …“-Seiten · Neuheiten der letzten 3 Monate (Changelogs, Release-Notes, Blogs). Immer auf Deutsch **und** Englisch suchen.
+2. **Schneeball:** Jeder gute Fund nennt andere („Alternativen“, „ähnlich wie“, „inspiriert von“, Links in READMEs und Listen) – alle verfolgen. Zu jedem Top-Kandidaten gezielt „<Name> alternative“ und „<Name> vs“ suchen.
+3. **Sättigung statt Obergrenze:** Keine Höchstzahl an Quellen. Aufhören erst, wenn **zwei vollständige Runden über alle Quellenarten** keinen neuen ernsthaften Kandidaten mehr bringen **und** die Spitzengruppe in mindestens drei unabhängigen Listen, Tests oder Communities auftaucht.
+4. **Frische Gegenprobe:** Ein frischer Lese-Agent bekommt nur die Frage und die Endliste mit dem Auftrag „Finde, was fehlt“ (andere Begriffe, andere Sprachen, Nischen, ganz neue Sachen). Jeder Fund geht zurück in Runde 3. Erst wenn er nichts Neues findet, ist die Liste fertig.
+5. **Bewerten nach vorher festgelegten Kriterien** (passend zu Simons Zweck), nicht nach Bekanntheit; jede Bewertung mit Beleg.
+6. **Im Ergebnis zeigen, dass nichts fehlt:** Abschnitt „So habe ich gesucht“ (Quellenarten, Suchbegriffe, wie viele Kandidaten geprüft, Ergebnis der Gegenprobe) und „Bewusst ausgeschlossen“ (mit Grund). Findet Simon danach trotzdem etwas Besseres, ist das ein Fehler: Grund suchen und als Lektion festhalten.
 
 ## 2. Jeden Fund prüfen (für B)
 Je Repo oder Werkzeug, aus der Quelle selbst gelesen:
