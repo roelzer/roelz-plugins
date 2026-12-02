@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { auswerten, phaseIndex, phasenSvg, letzteArbeit, pfadeAus, rollenStand, waehleProjekt, balken, fortschritt, kasten, kurzname, modellname, nurSimonOffen, offeneFragen, zustand } from './register'
+import { nameAusClaudeMd, auswerten, phaseIndex, phasenSvg, letzteArbeit, pfadeAus, rollenStand, waehleProjekt, balken, fortschritt, kasten, kurzname, modellname, nurSimonOffen, offeneFragen, zustand } from './register'
 
 const PANE = {
   plugin: 'dev-team-tafel',
@@ -219,4 +219,10 @@ test('Schlussprüfung: Hinweis zum Durchklicken mit Vorschau-Link', async ($, on
   const link = await ui.find({ type: 'Link' })
   expect(link?.props.href).toBe('https://vorschau.example.dev')
   await ui.unmount()
+})
+
+test('Projektname aus der CLAUDE.md', () => {
+  expect(nameAusClaudeMd('# SiRo – Regeln für die Arbeit mit Claude\n', 'siro')).toBe('SiRo')
+  expect(nameAusClaudeMd('# Projekt „Jack“ – persönlicher KI-Assistent\n', 'jack')).toBe('Jack')
+  expect(nameAusClaudeMd('', '../w-rmenetz-dorf')).toBe('w-rmenetz-dorf')
 })
