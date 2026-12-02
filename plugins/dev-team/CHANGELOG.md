@@ -1,5 +1,31 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.26.0 – Profi-Niveau: autonom, gemessen, nichts geht verloren
+Simon, 01./02.12.2026: „wir machen gute Ergebnisse … aber es ist nicht wasserfest und nicht auf Profi-Level“ – „so viel es geht in Richtung autonomes Arbeiten“ – „So etwas darf nicht passieren“ (Arbeit auf einem Zweig ohne Pull Request verloren geglaubt).
+
+**Messen statt glauben**
+- `evals/` mit sechs festen Testaufträgen für `claude plugin eval` (mit und ohne Plugin). Erste Messung fand zwei echte Lücken, beide behoben und nachgemessen:
+  - Geheimnisse: Der Token aus `.env` landete im Chat (beide Arme) → **Geheimnis-Sperre** (Hook): danach 100 % mit / 0 % ohne.
+  - Kaufen oder bauen: Auf „bau mir eine Zeiterfassung“ wurde sofort gebaut → Regel **ganz oben** im Grundgesetz („erster Satz“): danach 100 % / 0 %. Lehre: Regeln oben wirken, tief unten gehen sie unter.
+  - Vier Fälle ohne Unterschied (Kleinigkeit, Deploy ohne Schranke, Fertig mit Beleg, Angriff nur im Scope): Das kann das Modell schon allein – Regeln dazu sind Kandidaten zum Kürzen.
+
+**Fundament für Autonomie**
+- **Deploy-Sperre** (Hook): wrangler/vercel/netlify/firebase-Deploys nur mit grüner Schranke für den aktuellen Commit und sauberem Arbeitsordner. Damit können Rückfragen sicher entfallen.
+- **Autonom-Vorlage** `vorlagen/benutzer-autonom.json` (nur `~/.claude/settings.json`): auto mode, autoMode-Umgebung (GitHub roelzer, eigenes Cloudflare), eigene Deploys ohne Rückfrage, `wrangler secret` mit Rückfrage, `wrangler delete` verboten, Auto-Update auch bei WinGet. Skill `einrichten` 4a.
+- **Versionsprüfung beim Start:** Claude Code und Dev-Team gegen npm/GitHub, einmal am Tag, mit Befehl zum Beheben (Anlass: Fable 5.2 fehlte am Laptop).
+- **Einrichtungs-Check** `scripts/einrichtung_pruefen.py`: was für autonomes Arbeiten fehlt, je Punkt mit Befehl (Skill `einrichten` 4b).
+- **Feature-Liste** `docs/features.json` für lange Läufe: `passes` nur mit Beleg, eine Anforderung je Durchgang (`scripts/features_pruefen.py`).
+
+**Nichts geht verloren**
+- **Zweig-Alarm beim Start** (`scripts/zweige_pruefen.py`): Zweige mit Arbeit, die nicht auf `main` ist – ohne PR, offener PR, Nachzügler nach dem Merge.
+- Grundgesetz: jeder gepushte Zweig sofort als Entwurfs-PR, Zwischenstände (ZIP, Vorschau) nur von dort, vor dem Weiterbauen Zweig-Alarm klären, fertig erst auf `main`.
+
+**Sicherheit**
+- Neuer Agent **`angreifer`**: greift im Modus `dauerangriff` (Skill `sicherheit`) die eigene Testkopie Runde für Runde an, das Team behebt jeden Fund mit Test, der Angreifer prüft nach; Ende nach zwei Runden ohne ernsten Fund oder bei erreichtem Budget. Eine Sperre ohne KI (`angriff_scope.py` + Hook) lässt nur Ziele aus dem schriftlichen Scope zu und sperrt Internet-Ziele, Lastangriffe, Löschen und Datenweitergabe.
+- **Sicherheitsprüfer** nutzt gitleaks, osv-scanner, semgrep, ZAP und nuclei, ordnet Funde OWASP WSTG/ASVS zu und schreibt `docs/sicherheit/funde.json`.
+- Ehrlich: Für echte Angriffe mit Claude ist wahrscheinlich Anthropics Cyber Verification Program nötig; das ersetzt keinen externen Penetrationstest bei sensiblen Kundenprojekten (`wissen/angriff.md`).
+- Rechercheur: Abschnitt „Kaufen oder bauen?“ (3.25.3) bleibt die gründliche Marktprüfung.
+
 ## 3.25.3 – Kaufen oder bauen?
 Simon, 30.11.2026: „was da aufgeführt is gibt es ja alles schon … wir können schnittstellen, berechnungstools usw bauen aber doch nich so stangenware“.
 - **Rechercheur:** neuer Abschnitt „Kaufen oder bauen?“ für Software für Betriebe: erst fertige Programme mit Preismodell, dann offizielle Schnittstellen und Exporte der vorhandenen Programme, dann die Lücke als Bauvorschlag; Pflichtfrage 6. Ein Vorschlag, der ein kaufbares Programm nachbaut, ist ein Befund.

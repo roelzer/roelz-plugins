@@ -1,6 +1,6 @@
 # Dev-Team – Anleitung
 
-Stand: November 2026 · Version 3.25.2
+Stand: Dezember 2026 · Version 3.26
 
 Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`tool-scout`** und den Personaler **`personal`**. Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
 
@@ -23,7 +23,8 @@ Du sprichst immer nur mit **einer** Person, dem Projektleiter. Er **baut nicht s
 | **Tester** | vor dem Bauen und nach dem Bauen | schreibt **verdeckte Abnahmetests**, die der Entwickler nie sieht; danach voller Testlauf und Lücken schließen |
 | **Entwickler** | beim Bauen, einer pro Arbeitspaket | baut genau ein Paket nach Bauplan in eigenem Arbeitsordner, streng testgetrieben, bis alles grün ist, und meldet einen festen Status (FERTIG / FERTIG_MIT_BEDENKEN / BLOCKIERT / BRAUCHT_KONTEXT). **Bis zu drei parallel**, wenn der Architekt die Pakete als unabhängig markiert hat |
 | **Reviewer** | nach jedem Paket, nach jeder Nachbesserung und am Meilenstein-Ende | glaubt dem Bericht des Entwicklers nicht: erst „fehlt etwas, zu viel, missverstanden?“, dann „ist der Code gut?“ (verschluckte Fehler, Duplikate, Testtricks, Sicherheit); bei Nachbesserungen je Befund „behoben / nicht behoben“ |
-| **Sicherheitsprüfer** | bei Login, Rechten, sensiblen Daten, Server, Updates, großen Releases | Angriffswege, Datenschutz, Scanner, typische KI-Schwächen |
+| **Sicherheitsprüfer** | bei Login, Rechten, sensiblen Daten, Server, Updates, großen Releases | Angriffswege, Datenschutz, Scanner (gitleaks, osv-scanner, semgrep, ZAP, nuclei), Funde nach OWASP WSTG/ASVS |
+| **Angreifer** | im Dauerangriff (`/dev-team:sicherheit dauerangriff`) | greift nur die **eigene Testkopie** Runde für Runde an, das Team behebt, er prüft nach; eine Sperre ohne KI lässt nur Ziele aus dem schriftlichen Scope zu. Ersetzt keinen externen Penetrationstest |
 | **Designer** | bei Projekten mit Oberfläche, vor dem Bauen und vor der Abnahme | **gestaltet die Oberfläche, bevor gebaut wird**: eine klare Gestaltungsrichtung, Abläufe, jeden Bildschirm mit allen Zuständen (leer, laden, Fehler, Handy), Farben/Schrift/Abstände als Vorgabe; prüft nach dem Bauen per Screenshot, ob so gebaut wurde. Schreibt keinen Code |
 | **Gastgeber** | bei großen Aufträgen mit Nutzern (vor und nach dem Bauen) oder auf Zuruf | **denkt an das, woran du nicht denkst** – wie ein 5-Sterne-Hotel oder Emirates: geht die ganze Nutzerreise durch (erster Start, Höhepunkt, Fehler, Abschluss, Weitergeben), greift Nebensätze aus dem Lastenheft auf und schlägt höchstens drei Wow-Momente vor, je mit Aufwand und Prüfkriterium. Du wählst aus; Gewähltes wird eine normale Anforderung mit Test. Fehlende Grundfunktionen meldet er getrennt als Lücke. Auch einzeln: `/dev-team:wow` |
 | **Produktprüfer** | zum Schluss | jede Anforderung mit Nachweis abnehmen, Anwendung starten, Screenshots Desktop und Handy |
@@ -254,13 +255,22 @@ Damit wirklich nichts nachfragt, braucht es einmalig zwei Dinge:
    - **Cloud-Sitzung:** In den Einstellungen der Umgebung ein Network secret für `api.cloudflare.com` anlegen (Bearer-Token, nur mit dem Recht „Workers bearbeiten“).
    - **Eigener Rechner:** einmal `npx wrangler login`.
    - Den Token nie in den Chat schreiben.
-2. **Claude Code selbst:** Die Sperren der Plugins geben den Befehl frei, wenn der Auftrag stimmt. Im Modus „Auto“ kann Claudes eigene Sicherheitsprüfung trotzdem einmal nachfragen. Wer das nicht will, erlaubt unter `/permissions` dauerhaft `Bash(npx wrangler deploy:*)`.
+2. **Claude Code selbst (seit 3.26):** `/dev-team:einrichten`, Schritt 4a, trägt die Vorlage `benutzer-autonom.json` in `~/.claude/settings.json` ein: auto mode, deine Umgebung (GitHub roelzer, eigenes Cloudflare), eigene `wrangler deploy` ohne Rückfrage, `wrangler secret` mit Rückfrage, `wrangler delete` verboten, automatische Updates. Sicher bleibt es durch die **Deploy-Sperre**: Sie lässt einen Deploy nur durch, wenn die Test-Schranke für genau diesen Commit grün war und nichts Ungespeichertes herumliegt.
+3. **Prüfen, was noch fehlt:** `/dev-team:einrichten`, Schritt 4b (Einrichtungs-Check mit Befehl je Punkt).
 
 Nie automatisch, auch nicht laut Auftrag:
 - Veröffentlichen mit roter oder veralteter Prüfung,
 - App Store und Play Store (brauchen deine Konten),
 - Löschen echter Daten,
 - neue laufende Kosten.
+
+## 10c. Neu in 3.26: gemessen, autonom, nichts geht verloren
+- **Messung:** `plugins/dev-team/evals/` – sechs feste Testaufträge, jeweils mit und ohne Dev-Team (`claude plugin eval plugins/dev-team …`, Befehl in der README dort). Neue Regeln bleiben nur, wenn sie messbar etwas bringen.
+- **Beim Sitzungsstart** meldet das Team: veraltetes Claude Code oder Dev-Team (mit Befehl), und Zweige mit Arbeit, die nicht auf `main` ist (Zweig-Alarm).
+- **Nichts geht verloren:** Jeder gepushte Zweig bekommt sofort einen Entwurfs-Pull-Request, Zwischenstände (ZIP, Vorschau) gibt es nur von dort.
+- **Geheimnis-Sperre:** `.env`, Schlüssel und `secrets/` werden nie gelesen oder in den Chat geschrieben, auch nicht auf Wunsch.
+- **Kaufen oder bauen:** Bei Programmen für Betriebe sagt das Team zuerst, was es fertig gibt, und baut die Lücke.
+- **Lange Läufe:** `docs/features.json` mit „bestanden: ja/nein“ je Anforderung, umgeschaltet nur mit Beleg.
 
 ## 11. Senior-Qualitätsregeln und Grenzen der Autonomie
 
