@@ -1,5 +1,8 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.33.1 – Vorschau auf localhost
+Simon, 02.12.2026: „kann Claude mir das nicht dann im localhost schon zeigen?“ – In Laptop-Sitzungen startet der Projektleiter den Arbeitszweig auf localhost (Kopie der Daten) und öffnet ihn im Browser-Fenster der Claude-App (`wissen/vorschau.md`, Grundgesetz).
+
 ## 3.33.0 – Phase und Vorschau sichtbar, lokale Programme ohne Herunterladen
 Simon, 02.12.2026: „eine Unterteilung, wo man gerade ist – in der Schlussprüfung kann ich's ja schon mal durchklicken … und wenn es später nur lokal laufen soll, muss ich immer alles herunterladen – da hätte ich gern eine Vorschau“.
 - Stand-Kasten (`vorlagen/status.md`) mit `**Phase:**` und `**Vorschau:**`; die Team-Tafel (0.7) zeigt daraus Phasen-Leiste und „Kannst du schon durchklicken“.
