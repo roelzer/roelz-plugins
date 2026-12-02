@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.30.0 – Keine Freigabe-Zeilen mehr im Terminal
+Simon, 02.12.2026: „ich muss auch immer wieder irgendwelche Freigabe-Zeilen im Terminal eingeben, auch so was soll nicht mehr sein“ – und „so was jetzt und dann auch immer automatisch in ALLEN Projekten“.
+- **Projekt-Vorlage mit Dauer-Erlaubnissen** (`vorlagen/projekt-settings.json`, kommt mit jedem Projekt-Update in alle Projekte): git auf Arbeitszweigen, Tests (pytest, npm test, node --test, Playwright), Linter, die Skripte von Dev-Team und Website-Bauer, WebSearch – für Bash und PowerShell. Nicht erlaubt: Deploys, gh, WebFetch, Löschen. Neu gesperrt: Push auf `main` über Umwege (`x:main`, `+zweig`, `--force` hinten).
+- **Fachliche Freigaben im Chat:** Simon sagt Ja im Chat, der Projektleiter trägt die Zeile in `.claude/freigaben.md` ein (Grund mit Simons Antwort wörtlich). Simon tippt keine Zeilen mehr. Grundgesetz-Regel „Keine Freigabe-Zeilen für Simon“.
+- **`scripts/autonom_pruefen.py` beim Sitzungsstart:** Fehlen auf dem Rechner die Autonom-Einstellungen (Standardmodus auto, eigene Deploys, autoMode), führt der Projektleiter die Zusammenführung einmal selbst aus – ein letztes Mal Nachfrage, danach Ruhe. In der Cloud still.
+- Alte CLAUDE.md-Zeile „fachliche nur Simon“ wird beim Start erkannt und ersetzt.
+
 ## 3.29.0 – Plugin-Update in jedes Projekt
 Simon, 02.12.2026: „Wenn sich das Plugin updatet, muss das in jedem Projekt geschehen, wo es schon drin ist.“
 - **`scripts/projekt_aktualisieren.py`:** bringt `.claude/settings.json` (eigene Einträge bleiben), `.claude/dev-team-start.sh` und `plugin_version` in `.claude/dev-team.json` auf den Stand des Plugins; kaputtes JSON wird nie überschrieben.

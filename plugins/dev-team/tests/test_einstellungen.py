@@ -45,7 +45,8 @@ class Einstellungen(unittest.TestCase):
         self.assertNotIn("Bash(git push origin main*)", neu["permissions"]["deny"])
         self.assertNotIn("Bash(git push origin main)", neu["permissions"]["deny"])   # seit 3.15: PL merged selbst
         self.assertIn("Bash(git push --force*)", neu["permissions"]["deny"])
-        self.assertEqual(neu["permissions"]["allow"], ["Bash(npm test)"])
+        self.assertEqual(neu["permissions"]["allow"][0], "Bash(npm test)")   # eigene zuerst, seit 3.30 Dev-Team-Regeln dahinter
+        self.assertIn("Bash(git status*)", neu["permissions"]["allow"])
         self.assertFalse(neu["disableAllHooks"])
         self.assertEqual(neu["worktree"]["baseRef"], "head")
         self.assertEqual(neu["env"]["MEIN"], "1")
