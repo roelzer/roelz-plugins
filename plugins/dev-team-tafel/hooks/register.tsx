@@ -600,7 +600,7 @@ export const tafelSvg = (d: TafelBild, W = 360): string => {
     y += 22
   }
   // Eigene Größe 1,6-fach: Die Fläche begrenzt das Bild auf ihre Breite und skaliert die Höhe mit (sonst blieb es winzig).
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${y}" width="${Math.round(W * 1.6)}" height="${Math.round(y * 1.6)}"><style>${STIL}</style>${t.join('')}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${y}" width="${Math.round(W * 1.6)}" height="${Math.round(y * 1.6)}" preserveAspectRatio="xMidYMin meet"><style>${STIL}</style>${t.join('')}</svg>`
 }
 
 /** Einzelbilder (für Tests und kleine Flächen). */
@@ -743,19 +743,14 @@ export const register: Register = on => {
         org: orgDaten,
         test: testText,
       }
-      // Feste Breite in Pixeln: ohne Angabe zeichnet die App das Bild winzig (02.12.2026, Desktop).
-      // Desktop-Seitenfenster ~510 px, VS Code ähnlich, Handy schmaler.
+      // Breite aus der Fensterbreite: Desktop meldet ~11 px je Spalte (gemessen 02.12.2026: 39 Spalten ≈ 440 px).
+      // Ohne Breite zeichnete die App das Bild winzig; mit zu großer Breite schrumpfte sie es und ließ oben Rand.
       const svgText = tafelSvg(bild)
-      const hoehe = Number(/viewBox="0 0 360 (\d+)"/.exec(svgText)?.[1] ?? '800')
-      const px = e.surface === 'mobile' ? 340 : e.props?.placement === 'full' ? 640 : 460
-      try {
-        Promise.resolve($.fs.write('/tmp/dev-team-tafel-props.json', JSON.stringify({ surface: e.surface, props: e.props, px }))).catch(() => undefined)
-      } catch {
-        // nur zur Fehlersuche
-      }
+      const spalten = Number(e.props?.bodyColumns ?? 0)
+      const px = spalten > 10 ? Math.max(260, Math.min(900, Math.floor(spalten * 11))) : e.surface === 'mobile' ? 340 : 420
       return (
         <Box flexDirection="column">
-          <Svg width={px} height={Math.round((hoehe * px) / 360)} source={svgText} alt={`Dev-Team ${pr.name}: ${lage.text}${phase >= 0 ? ', Phase ' + PHASEN[phase] : ''}, ${aktiv.length} Rollen arbeiten`} isInteractive />
+          <Svg width={px} source={svgText} alt={`Dev-Team ${pr.name}: ${lage.text}${phase >= 0 ? ', Phase ' + PHASEN[phase] : ''}, ${aktiv.length} Rollen arbeiten`} isInteractive />
           {vorschauLink !== '' && (
             <Box paddingX={1}>
               <Link href={vorschauLink} label="Vorschau öffnen →" />
