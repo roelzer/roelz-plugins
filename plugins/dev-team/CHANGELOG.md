@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.28.0 – Weiterlaufen bis morgens, nichts wird vergessen
+Simon, 02.12.2026: „Ich hab gestern Aufgaben verteilt, und heute kommt raus, dass die Hälfte vergessen wurde … ich will Anweisungen geben, und der Chat arbeitet weiter, bis ich am nächsten Tag aufsteh und mir denke: oh wow. Im Moment wach ich auf, der Chat hat nach 10 Minuten aufgehört.“
+- **`docs/ZIEL.md` (Vorlage `vorlagen/ziel.md`), im Repo statt in `.dev-team/`:** Simons Auftrag wörtlich und jede Anweisung als eigener Haken – auch Nachträge, nie zusammengefasst. Übersteht Neustarts und neue Container.
+- **Ziel-Prüfung** zählt offene Haken; der **Stop-Hook** hält den Lauf, solange `Status: offen` und ein Haken fehlt.
+- **Sitzungsstart:** Ist ein Ziel offen, arbeitet jede neue Sitzung sofort weiter und listet die offenen Haken.
+- **Weck-Termin über Nacht:** In Cloud-Sitzungen legt der Projektleiter eine stündliche geplante Aufgabe in die Sitzung an („offen → weiterarbeiten, erfüllt → Termin löschen“).
+- Grundgesetz: „Jede Anweisung wird ein Haken“, „Weiterlaufen, bis Simon morgens ‚oh wow‘ sagt“; Skill auftrag entsprechend.
+
 ## 3.27.1 – Zusammenführen nach main ohne Hängen
 Simon, 02.12.2026: „in anderen Sitzungen geht das mit Merge von Claude, und das brauchen wir auch“. Claude Codes Sicherheitsprüfung blockt im auto mode „PR ohne menschliche Zustimmung zusammenführen“, solange es nicht freigegeben ist.
 - Autonom-Vorlage (`benutzer-autonom.json`, nur `~/.claude/settings.json`): autoMode erlaubt das Zusammenführen eigener PRs nach `main` in roelzer-Repos bei grüner Schranke und wenn der Auftrag es verlangt. In Sitzungen ohne diese Einstellung reicht Simons ausdrücklicher Satz im Gespräch („merge den PR“).

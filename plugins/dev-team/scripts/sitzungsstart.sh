@@ -191,6 +191,13 @@ if [ -n "$version" ] && [ -f "$projekt/.dev-team/plugin-version" ]; then
     echo "⚠ Versionswechsel: Der laufende Auftrag begann mit Dev-Team $auftrag_version, jetzt ist $version installiert (automatisches Update). Projektleiter: Sag Simon das zu Beginn in einem Satz mit dem wichtigsten Unterschied aus $plugin_fwd/CHANGELOG.md, arbeite dann am dokumentierten Schritt weiter und trage die neue Version in .dev-team/plugin-version ein."
   fi
 fi
+# Offenes Ziel (docs/ZIEL.md, im Repo – übersteht Neustarts): sofort weiterarbeiten, ohne auf Simon zu warten.
+if grep -qiE '^Status:[[:space:]]*offen' "$projekt/docs/ZIEL.md" 2>/dev/null; then
+  echo
+  echo "## ⚠ Offenes Ziel – sofort weiterarbeiten"
+  echo "In docs/ZIEL.md steht ein Auftrag von Simon, der noch nicht erfüllt ist. Lies die Datei, prüf den Stand mit git und arbeite die offenen Haken der Reihe nach ab – ohne Simon zu fragen, womit du weitermachen sollst. Der Stop-Hook lässt dich erst aufhören, wenn alles erfüllt ist. Ist kein Weck-Termin eingetragen und hast du das Werkzeug dafür (Cloud), lege einen stündlichen an (Skill auftrag, „Weiterlaufen über Nacht“)."
+  grep -E '^\s*-\s*\[\s\]' "$projekt/docs/ZIEL.md" 2>/dev/null | grep -v '<' | head -n 15
+fi
 # Zweig-Alarm: Arbeit, die nie auf main angekommen ist (02.12.2026, verlorene Oberfläche)
 if [ -d "$projekt/.git" ] || git -C "$projekt" rev-parse --git-dir >/dev/null 2>&1; then
   for py in python3 python py; do
