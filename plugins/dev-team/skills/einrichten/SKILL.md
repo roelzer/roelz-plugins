@@ -42,6 +42,18 @@ Benutzereinstellungen schreibt Claude nicht direkt. Zeige Simon die Änderung mi
 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/settings_zusammenfuehren.py" --vorlage "${CLAUDE_PLUGIN_ROOT}/vorlagen/benutzer-settings.json" --ziel ~/.claude/settings.json`
 (ergänzt Lese-Sperren für Geheimnisse und `worktree.baseRef: head` – neue Entwickler-Worktrees starten damit in **jedem** Projekt vom aktuellen Stand statt von `main`; bestehende Einträge bleiben) und führe nach seinem OK denselben Befehl mit `--schreiben` aus.
 
+## 4a. Autonom arbeiten ohne Dauer-Rückfragen (nur im Modus privat)
+Simon, 01.12.2026: „sobald ein Update im Cloudflare-Ding gibt, dass er das pusht, muss ich immer noch dreimal bestätigen“.
+- Zeig Simon den Unterschied und schreib nach seinem OK:
+  `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/settings_zusammenfuehren.py" --vorlage "${CLAUDE_PLUGIN_ROOT}/vorlagen/benutzer-autonom.json" --ziel ~/.claude/settings.json`
+  (danach mit `--schreiben`). Das setzt: Standardmodus `auto` (nur wenn keiner gesetzt ist), `autoMode` mit seiner Umgebung (GitHub roelzer, eigenes Cloudflare-Konto), eigene `wrangler deploy`-Befehle ohne Rückfrage, `wrangler secret` mit Rückfrage, `wrangler delete` verboten, automatische Updates auch bei WinGet-Installation.
+- **Warum das sicher bleibt:** Die Deploy-Sperre des Dev-Teams (Hook) lässt einen Deploy nur durch, wenn für den aktuellen Commit die Test-Schranke grün war und nichts Ungespeichertes herumliegt.
+- `autoMode` wirkt nur in `~/.claude/settings.json`, nie aus Projektdateien (offizielle Doku). Im Modus **arbeit** diesen Schritt auslassen, dort entscheidet der Arbeitgeber.
+
+## 4b. Prüfen, was noch fehlt
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/einrichtung_pruefen.py"` – listet je Punkt ✅/⚠/❔ mit dem Befehl, der es behebt: Claude Code aktuell, Autonom-Einstellungen, Plugins nicht doppelt installiert, Werkzeuge (gh, Node, ffmpeg, yt-dlp, faster-whisper), dazu Erinnerungen an Claude in Chrome, den Plugin-Abgleich über claude.ai („Sync automatically“, damit Chat, Cloud und Laptop dieselben Plugins haben) und Remote Control. Offene ⚠-Punkte mit Simon der Reihe nach abarbeiten.
+- Cloud-Sitzungen lesen den Marktplatz aus `extraKnownMarketplaces` der Projektvorlage nicht; dort kommen die Plugins über den claude.ai-Abgleich.
+
 ## 5. Abschluss
 Sag Simon in drei Zeilen:
 - was eingerichtet wurde,
