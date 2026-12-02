@@ -1,6 +1,8 @@
 # Freigaben
 #
-# Diese Datei bearbeitet NUR Simon von Hand (z. B. in VS Code). Claude kann sie nicht schreiben.
+# Simon tippt hier nichts. Technische Freigaben trägt der Projektleiter nach Prüfung durch einen frischen
+# kritiker (Modus freigabe) ein, fachliche erst nach Simons Ja im Chat – seine Antwort steht wörtlich im Grund.
+# Simon kann jede Zeile streichen.
 # Eine Freigabe zählt für die Test-Schranke nur, wenn ihr Stichwort hier GENAU so steht
 # und die Spalte "Geltung" den betroffenen Pfad bzw. die Prüfung nennt.
 #
@@ -12,7 +14,7 @@
 #   uebersprungen (übersprungene Tests sind erlaubt)
 #
 # Beispiele (zum Benutzen das # am Zeilenanfang entfernen):
-# 2026-10-26 | rohrtabelle-2026 | tests/referenz/fall3.json, tests/referenz/fall4.json | Neue Herstellertabelle
+# 2026-10-26 | rohrtabelle-2026 | tests/referenz/fall3.json, tests/referenz/fall4.json | Neue Herstellertabelle; Simon im Chat 26.10.2026: „ja, nimm die neue Tabelle“
 # 2026-10-26 | alte-api-raus | tests/test_alt_api.py, testzahl | Alte Schnittstelle entfernt, Tests entfallen
 #
 # Ablage im Projekt: .claude/freigaben.md

@@ -1,6 +1,6 @@
 # Dev-Team – Anleitung
 
-Stand: Dezember 2026 · Version 3.29
+Stand: Dezember 2026 · Version 3.30
 
 Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`tool-scout`** und den Personaler **`personal`**. Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
 
@@ -272,6 +272,7 @@ Nie automatisch, auch nicht laut Auftrag:
 - **Geheimnis-Sperre:** `.env`, Schlüssel und `secrets/` werden nie gelesen oder in den Chat geschrieben, auch nicht auf Wunsch.
 - **Kaufen oder bauen:** Bei Programmen für Betriebe sagt das Team zuerst, was es fertig gibt, und baut die Lücke.
 - **Lange Läufe:** `docs/features.json` mit „bestanden: ja/nein“ je Anforderung, umgeschaltet nur mit Beleg.
+- **Seit 3.30: keine Freigabe-Zeilen mehr.** Harmlose Schritte (Tests, git auf Arbeitszweigen, Team-Skripte) laufen ohne Nachfrage; fachliche Freigaben gibst du mit einem Ja im Chat, die Zeile trägt das Team ein.
 - **Seit 3.29: Updates kommen in jedem Projekt an.** Jedes Projekt zieht beim Öffnen selbst nach; `/dev-team:projekte-aktualisieren` bringt alle Projekte auf einmal auf den neuen Stand.
 - **Seit 3.28: Über Nacht weiter, nichts vergessen.** Jede deiner Anweisungen wird ein Haken in `docs/ZIEL.md` (im Repo, übersteht Neustarts). Jede neue Sitzung arbeitet ein offenes Ziel sofort weiter; in der Cloud weckt ein stündlicher Termin die Sitzung, bis alles erledigt ist.
 - **Seit 3.27: Erst aufhören, wenn das Ziel erfüllt ist.** Dein Ziel steht in `.dev-team/ziel`; das Team hört erst auf, wenn alles auf `main` ist und jede Lektion bei allen Agenten angekommen ist (Gehirn oder Plugin). Nur was wirklich nur du kannst, steht danach unter „Nur Simon“.

@@ -410,3 +410,68 @@ class ProjektAktualisieren(unittest.TestCase):
                     mock.patch("sys.argv", ["x", PLUGIN]), mock.patch("builtins.print") as p:
                 versionspruefung.main()
         self.assertIn("projekte-aktualisieren", " ".join(str(c.args[0]) for c in p.call_args_list))
+
+
+class KeineFreigabeZeilen(unittest.TestCase):
+    """3.30 – Simon, 02.12.2026: „Freigabe-Zeilen im Terminal … soll nicht mehr sein“."""
+
+    def vorlage(self):
+        return json.load(open(os.path.join(PLUGIN, "vorlagen", "projekt-settings.json")))
+
+    def test_projekt_vorlage_erlaubt_harmloses(self):
+        allow = self.vorlage()["permissions"]["allow"]
+        for regel in ("Bash(git status*)", "Bash(python3 -m pytest*)", "Bash(git push -u origin dev-team/*)",
+                      "Bash(python3 *dev-team*/scripts/*)", "PowerShell(git commit *)"):
+            self.assertIn(regel, allow)
+
+    def test_projekt_vorlage_erlaubt_nichts_gefaehrliches(self):
+        allow = " ".join(self.vorlage()["permissions"]["allow"])
+        for gefaehrlich in ("wrangler", "--force", "rm ", "gh api", "push origin main", "Bash(*)", "WebFetch"):
+            self.assertNotIn(gefaehrlich, allow)
+
+    def test_push_auf_main_ueber_umweg_gesperrt(self):
+        deny = self.vorlage()["permissions"]["deny"]
+        for regel in ("Bash(git push *:main)", "Bash(git push *:main *)", "Bash(git push * --force*)", "Bash(git push * +*)",
+                      "PowerShell(git push *:main)"):
+            self.assertIn(regel, deny)
+
+    def test_projekt_update_bringt_regeln_mit(self):
+        import projekt_aktualisieren as pa
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, ".claude"))
+        json.dump({}, open(os.path.join(d, ".claude", "dev-team.json"), "w"))
+        json.dump({"permissions": {"allow": ["Bash(make *)"]}}, open(os.path.join(d, ".claude", "settings.json"), "w"))
+        pa.pruefen(d, schreiben=True)
+        allow = json.load(open(os.path.join(d, ".claude", "settings.json")))["permissions"]["allow"]
+        self.assertIn("Bash(make *)", allow)          # eigene Regel bleibt
+        self.assertIn("Bash(git status*)", allow)     # Dev-Team-Regel kommt dazu
+
+    def test_autonom_pruefen_meldet_fehlendes(self):
+        import autonom_pruefen
+        vorlage = json.load(open(AUTONOM))
+        fehlt = autonom_pruefen.fehlend({}, vorlage)
+        self.assertIn("Standardmodus auto", fehlt)
+        voll = json.loads(json.dumps(vorlage))
+        self.assertEqual(autonom_pruefen.fehlend(voll, vorlage), [])
+
+    def test_autonom_pruefen_schweigt_in_cloud_und_wenn_alles_da(self):
+        skript = os.path.join(PLUGIN, "scripts", "autonom_pruefen.py")
+        home = tempfile.mkdtemp()
+        r = subprocess.run([sys.executable, skript, "--home", home], capture_output=True, text=True,
+                           env={**os.environ, "CLAUDE_CODE_REMOTE": "true"})
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CODE_REMOTE"}
+        r = subprocess.run([sys.executable, skript, "--home", home], capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("--schreiben", r.stdout)
+        os.makedirs(os.path.join(home, ".claude"))
+        open(os.path.join(home, ".claude", "settings.json"), "w").write(open(AUTONOM).read())
+        r = subprocess.run([sys.executable, skript, "--home", home], capture_output=True, text=True, env=env)
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+
+    def test_fachliche_freigabe_ueber_chat(self):
+        g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
+        self.assertIn("Simon tippt dafür keine Zeilen", g)
+        self.assertIn("Keine Freigabe-Zeilen für Simon", g)
+        b = open(os.path.join(PLUGIN, "vorlagen", "freigaben-beispiel.md"), encoding="utf-8").read()
+        self.assertNotIn("Claude kann sie nicht schreiben", b)
