@@ -1,14 +1,17 @@
 # Änderungsprotokoll Website-Bauer
 
-## 0.9.2 – Lernen landet immer auf main (02.12.2026)
+## 0.10.1 – Lernen landet immer auf main, Erkenntnisse aus der eigenen Firmenseite (02.12.2026)
 - Geschmack- und Zeit-Einträge gehen immer ins Plugin-Repo und werden nach `main` zusammengeführt (Repo notfalls an die Sitzung hängen); kein Verweis mehr auf späteres Nachschulen. Simon: „alle Agenten lernen … nichts darf untergehen“.
-
-## 0.9.1 – Erkenntnisse aus der eigenen Firmenseite (30.11.2026)
 - **`handwerk.md` 15:** Leistungen eines Dienstleisters sind Lücken, keine Produkte (Simon: „doch nich so stangenware“); was den Kritiker in drei Runden von „langweilig“ zu „merkt man sich“ brachte (Moment hängt am Satzpunkt, Linie wartet an jedem Ring, Start ohne Wisch, eigene Anordnung hochkant, Fuß antwortet, Beispiele als kleine echte Dokumente); Stolpersteine im Prüfskript (feste Kopfleiste und W10, Ziffern-Plaketten als Icon-Kachel, dunklere Akzentstufe für kleine Schrift).
 - **`handwerk.md` 7:** Beispielzahlen müssen aufgehen.
 - **Skill:** eingefügte Bilder kommen in Cloud-Sitzungen oft leer an; Briefing des Auftraggebers gegen das Wesen prüfen; Artifact aus einem Ordner außerhalb des Projekts.
 - **`geschmack.md`:** Muster „Leistungen keine Stangenware“ (belegt, ausdrücklich) und „eigenes Logo als bewegtes Hauptmotiv“ (Vermutung), zwei Einträge.
 - **`zeiten.md`:** Logo nachzeichnen, Konzept mit CD, ruhige Abschnitte, Kritiker-Runden, `leistung.mjs`.
+
+## 0.10.0 – Veröffentlichen per Push
+- **`scripts/veroeffentlichen.mjs`:** kopiert `site/` nach `sites/<name>/` im Websites-Repo und pusht; eine GitHub-Action (`vorlagen/websites-repo/`) lädt mit wrangler zu Cloudflare. Ersetzt als Standard den zerbrechlichen Connector-Weg (Connector nötig in jeder Sitzung, fünf Schritte, kurzlebiger Upload-Schlüssel). Zugangsdaten nur als GitHub-Secrets.
+- Sperre: gleiche Freigabe wie bei wrangler (Auftrag oder Simons Ja). Vertrauliche Seiten mit `arbeit/VERTRAULICH` werden nie veröffentlicht.
+- Konzept mit Qualitätsbeweis (Skill 2).
 
 ## 0.9.0 – Ruhige Websites, ein Konzept-Ablauf, Bildfolgen (Trainingsläufe Café und Praxis, 30.11.2026)
 - **Dosierung durchgezogen:** Das Drehbuch beginnt mit `Zweck: website` oder `Zweck: erlebnis`. W20 prüft bei `website` höchstens 2 laute Momente (P0 ab 3), bei `erlebnis` wie bisher jedes Drittel laut. Fehlt die Zeile, gilt `website` mit Hinweis. `handwerk.md` 1c, `bausteine.md` B0 und der Kritiker (5b nur bei Erlebnisseiten) sagen dasselbe. Grund: Simon, 30.11.: „für eine normale Website zu viel animiert“; die alten Regeln hätten eine ruhige Praxisseite blockiert.

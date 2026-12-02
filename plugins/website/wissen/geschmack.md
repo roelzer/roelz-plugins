@@ -67,6 +67,10 @@ Der feste Teil aus dem SFH-Test steht in `handwerk.md` Abschnitt 10.
 - **Wörtlich:** „schaut soweit cool aus ja“
 - **Kritiker danach:** R1 langweilig (5,7), R2 langweilig knapp (5,9), R3 „merkt man sich“ knapp (6,6). Was den Sprung brachte, steht in `handwerk.md` 15.
 
+### 30.11.2026 – Training Café und Praxis, Konzeptseiten
+- **Wörtlich:** „da versteh ich noch nicht ganz, wie ich die Richtung sehe, weil es ist ja alles so billig optisch gemacht, wird das dann noch hochwertiger?“
+- **Lehre:** Aus einer schlichten Konzeptseite mit Vorbild-Bildschirmfotos kann er die Qualität nicht ablesen. Zum Konzept gehört künftig ein kleiner Qualitätsbeweis: der erste Bildschirm des starken Moments in voller Qualität, oder die Konzeptseite selbst im Stil der künftigen Seite.
+
 ### 30.11.2026 – Firmenseite, Grundsatz: zu viel für eine Website
 - **Wörtlich (diktiert, gekürzt):** „an sich ganz große Klasse, sieht super aus. Nur … diese Website ist als Website bisschen zu viel. Super klasse, nur für den falschen Zweck. Das wurde mir erst im Gespräch mit anderen Leuten bewusst, und ich stimme ihnen voll zu. Für eine normale Website ist es wahrscheinlich zu viel animiert. Trotzdem kann man diese Ergebnisse super nutzen für ein kleines Erklärvideo, dass man das alles clean hintereinander ablaufen lässt, vielleicht noch mit Stimme. … Das hat mir extrem gut gefallen, nur eher Video als Website.“
 - **Folge:** Website-Bauer 2d (Dosierung nach Zweck), Kritiker 5k; Video-Editor bekommt den Weg „Erklärvideo aus 3D-Szenen einer Website“.
