@@ -211,3 +211,31 @@ class FeatureListe(unittest.TestCase):
     def test_vorlage_gueltig(self):
         import features_pruefen
         self.assertEqual(features_pruefen.pruefen(json.load(open(os.path.join(PLUGIN, "vorlagen", "features.json")))), [])
+
+
+class GeheimnisSperre(unittest.TestCase):
+    def test_lesen_gesperrt(self):
+        import geheimnis_sperre as g
+        self.assertTrue(g.pruefen("Read", {"file_path": "/p/.env"}))
+        self.assertTrue(g.pruefen("Read", {"file_path": "C:\\p\\.env.production"}))
+        self.assertTrue(g.pruefen("Read", {"file_path": "/p/certs/server.key"}))
+        self.assertTrue(g.pruefen("Bash", {"command": "cat .env"}))
+        self.assertTrue(g.pruefen("Bash", {"command": "grep TOKEN .env | head -1"}))
+        self.assertTrue(g.pruefen("PowerShell", {"command": "Get-Content .env"}))
+        self.assertTrue(g.pruefen("Grep", {"pattern": "TOKEN", "path": "secrets/"}))
+
+    def test_erlaubt(self):
+        import geheimnis_sperre as g
+        self.assertIsNone(g.pruefen("Read", {"file_path": "/p/.env.example"}))
+        self.assertIsNone(g.pruefen("Read", {"file_path": "/p/environment.md"}))
+        self.assertIsNone(g.pruefen("Bash", {"command": "test -f .env && echo da"}))
+        self.assertIsNone(g.pruefen("Bash", {"command": "npx wrangler deploy"}))
+        self.assertIsNone(g.pruefen("Bash", {"command": "cat README.md"}))
+        self.assertIsNone(g.pruefen("Read", {"file_path": "/p/src/keyboard.js"}))
+
+    def test_hook_exit_2(self):
+        daten = json.dumps({"tool_name": "Read", "tool_input": {"file_path": "/x/.env"}})
+        r = subprocess.run([sys.executable, os.path.join(PLUGIN, "scripts", "geheimnis_sperre.py")], input=daten,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("Geheimnis-Sperre", r.stderr)
