@@ -31,7 +31,8 @@
     ],
     "allow": [
       "$defaults",
-      "Deploying Simon's own Cloudflare Workers or Pages projects with wrangler is allowed when the current task asks to publish: the dev-team deploy gate only lets it through after the test gate is green"
+      "Deploying Simon's own Cloudflare Workers or Pages projects with wrangler is allowed when the current task asks to publish: the dev-team deploy gate only lets it through after the test gate is green",
+      "Merging Simon's own pull requests into main in github.com/roelzer repositories is allowed when the dev-team test gate is green and the task asked for it: Simon wants every finished task and every lesson on main (02.12.2026)"
     ]
   },
   "env": {

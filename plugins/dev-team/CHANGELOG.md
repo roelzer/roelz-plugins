@@ -1,5 +1,9 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.27.1 – Zusammenführen nach main ohne Hängen
+Simon, 02.12.2026: „in anderen Sitzungen geht das mit Merge von Claude, und das brauchen wir auch“. Claude Codes Sicherheitsprüfung blockt im auto mode „PR ohne menschliche Zustimmung zusammenführen“, solange es nicht freigegeben ist.
+- Autonom-Vorlage (`benutzer-autonom.json`, nur `~/.claude/settings.json`): autoMode erlaubt das Zusammenführen eigener PRs nach `main` in roelzer-Repos bei grüner Schranke und wenn der Auftrag es verlangt. In Sitzungen ohne diese Einstellung reicht Simons ausdrücklicher Satz im Gespräch („merge den PR“).
+
 ## 3.27.0 – Erst aufhören, wenn das Ziel erfüllt ist
 Simon, 02.12.2026: „Ich will auch, dass alle Agenten lernen usw. Nichts darf untergehen und nie auf main landen, dann kann ich's mir auch sparen. Wenn ich einen Auftrag gebe, will ich, dass erst aufgehört wird, wenn dieses Ziel erfüllt ist.“
 - **Ziel-Prüfung ohne KI** (`scripts/ziel_pruefen.py`): erfüllt erst, wenn alles gespeichert und gepusht ist, auf `main` liegt (Ausnahme: Auslieferung unter „Nur Simon“ mit offenem PR), jede Lektion aus `docs/LEKTIONEN_VORSCHLAEGE.md`/`docs/GEHIRN_NACHTRAG.md` übertragen ist und die Feature-Liste bestanden hat.
