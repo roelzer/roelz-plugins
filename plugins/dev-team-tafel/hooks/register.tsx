@@ -450,7 +450,7 @@ const orgTeil = (d: OrgDaten, W: number, y0: number): Teil => {
   const pad = 14
   const t: string[] = []
   let y = y0
-  const leiterZeilen = d.leiter !== '' ? umbrechen(saeubern(d.leiter), 46, 2) : []
+  const leiterZeilen = d.leiter !== '' ? umbrechen(saeubern(d.leiter), Math.floor((W - 2 * pad - 46) / 6.4), 2) : []
   const lh = 40 + leiterZeilen.length * 16
   t.push(`<rect x="${pad}" y="${y}" width="${W - 2 * pad}" height="${lh}" rx="12" class="${d.leiterAktiv ? 'karte-aktiv' : 'karte'}"/>`)
   t.push(`<circle cx="${pad + 18}" cy="${y + 20}" r="5" class="${d.leiterAktiv ? 'orange' : 'grau'}">${d.leiterAktiv ? '<animate attributeName="opacity" values="1;.35;1" dur="1.6s" repeatCount="indefinite"/>' : ''}</circle>`)
@@ -551,7 +551,7 @@ export const tafelSvg = (d: TafelBild, W = 360, px = Math.round(W * 1.6)): strin
   // Hinweis (Entscheidung, Fragen, Durchklicken)
   if (d.hinweis) {
     const hf = FARBE[d.hinweis.ton]
-    const zeilen = umbrechen(saeubern(d.hinweis.text), 48, 2)
+    const zeilen = umbrechen(saeubern(d.hinweis.text), Math.floor((W - 2 * pad - 30) / 6.4), 2)
     const h = 34 + zeilen.length * 16
     t.push(`<rect x="${pad}" y="${y}" width="${W - 2 * pad}" height="${h}" rx="12" class="hinweis-${hf}"/>`)
     t.push(`<rect x="${pad}" y="${y + 10}" width="3" height="${h - 20}" rx="1.5" class="${hf}"/>`)
@@ -560,8 +560,9 @@ export const tafelSvg = (d: TafelBild, W = 360, px = Math.round(W * 1.6)): strin
     y += h + 12
   }
   // Stand: Jetzt, Als Nächstes, Fortschritt
-  const jetzt = umbrechen(saeubern(d.jetzt), 48, 3)
-  const naechst = umbrechen(saeubern(d.naechstes), 48, 2)
+  const zeichen = Math.floor((W - 2 * pad - 28) / 6.9)
+  const jetzt = umbrechen(saeubern(d.jetzt), zeichen, 3)
+  const naechst = umbrechen(saeubern(d.naechstes), zeichen, 2)
   if (jetzt.length || naechst.length || d.fortschritt) {
     const hStand = 16 + (jetzt.length ? 16 + jetzt.length * 17 : 0) + (naechst.length ? 22 + naechst.length * 17 : 0) + (d.fortschritt ? 34 : 0) + 6
     t.push(`<rect x="${pad}" y="${y}" width="${W - 2 * pad}" height="${hStand}" rx="12" class="karte"/>`)
@@ -748,7 +749,8 @@ export const register: Register = on => {
       const spalten = Number(e.props?.bodyColumns ?? 0)
       const px = spalten > 10 ? Math.max(260, Math.min(900, Math.floor(spalten * 11))) : e.surface === 'mobile' ? 340 : 420
       // Als normales Bild (nicht „interaktiv“: das zeichnete in einem Unterfenster falscher Größe), Breite und Höhe exakt.
-      const svgText = tafelSvg(bild, 360, px)
+      // Zeichenfläche 300 breit: Inhalt erscheint größer (Simon: „Inhalt ein bisschen klein“)
+      const svgText = tafelSvg(bild, 300, px)
       const hoehe = Number(/ height="(\d+)"/.exec(svgText)?.[1] ?? '0') || undefined
       return (
         <Box flexDirection="column">
