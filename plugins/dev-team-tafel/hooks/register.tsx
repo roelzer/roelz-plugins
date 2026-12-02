@@ -743,9 +743,19 @@ export const register: Register = on => {
         org: orgDaten,
         test: testText,
       }
+      // Feste Breite in Pixeln: ohne Angabe zeichnet die App das Bild winzig (02.12.2026, Desktop).
+      // Desktop-Seitenfenster ~510 px, VS Code ähnlich, Handy schmaler.
+      const svgText = tafelSvg(bild)
+      const hoehe = Number(/viewBox="0 0 360 (\d+)"/.exec(svgText)?.[1] ?? '800')
+      const px = e.surface === 'mobile' ? 340 : e.props?.placement === 'full' ? 640 : 460
+      try {
+        Promise.resolve($.fs.write('/tmp/dev-team-tafel-props.json', JSON.stringify({ surface: e.surface, props: e.props, px }))).catch(() => undefined)
+      } catch {
+        // nur zur Fehlersuche
+      }
       return (
         <Box flexDirection="column">
-          <Svg source={tafelSvg(bild)} alt={`Dev-Team ${pr.name}: ${lage.text}${phase >= 0 ? ', Phase ' + PHASEN[phase] : ''}, ${aktiv.length} Rollen arbeiten`} isInteractive />
+          <Svg width={px} height={Math.round((hoehe * px) / 360)} source={svgText} alt={`Dev-Team ${pr.name}: ${lage.text}${phase >= 0 ? ', Phase ' + PHASEN[phase] : ''}, ${aktiv.length} Rollen arbeiten`} isInteractive />
           {vorschauLink !== '' && (
             <Box paddingX={1}>
               <Link href={vorschauLink} label="Vorschau öffnen →" />
