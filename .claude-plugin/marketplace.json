@@ -50,7 +50,7 @@
     {
       "name": "recherche",
       "source": "./plugins/recherche",
-      "description": "Profi-Recherche: wie die besten Fachleute in einem Gebiet arbeiten, was es schon gibt (vor allem auf GitHub: Projekte, Plugins, Skills, Agenten, Werkzeuge) und was davon nutzbar ist, mit Quellen und Belastbarkeit. Dazu YouTube-Recherche über die offizielle Data API. Nur lesen, kostenlos.",
+      "description": "Profi-Recherche: wie die besten Fachleute in einem Gebiet arbeiten, was es schon gibt (vor allem auf GitHub: Projekte, Plugins, Skills, Agenten, Werkzeuge) und was davon nutzbar ist, mit Quellen und Belastbarkeit. Dazu YouTube-Recherche über die offizielle Data API und Videos ansehen (Bilder und Abschrift, z. B. Instagram-Reels). Nur lesen, kostenlos.",
       "category": "productivity"
     }
   ]
