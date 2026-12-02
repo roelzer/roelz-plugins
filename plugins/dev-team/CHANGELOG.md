@@ -1,5 +1,8 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.35.2 – Jacks Baumeister wiederholt und fragt nach
+Neues Projekt über Jack: erst wiederholen, fehlende Punkte (online bei Cloudflare? Werkzeug oder App?) in einer Frage klären, dann bauen.
+
 ## 3.35.1 – online-stellen: Prüfung richtiggestellt
 Die Prüfung `config_autofill` meldet auch bei freigegebenen Repos „Not found“, solange keine `package.json`/`wrangler.jsonc` da ist (02.12.2026 fälschlich als „nicht freigegeben“ gedeutet). Cloudflare hat Zugriff auf alle Repos.
 

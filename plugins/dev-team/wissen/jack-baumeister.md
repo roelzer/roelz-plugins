@@ -16,6 +16,7 @@ Simon: „ich mach auch kleine Tools, die in einer halben Stunde gebaut sind –
 - Schreib in docs/STATUS.md immer „**Geschätzt fertig:** <Uhrzeit>“, nie „bald“.
 
 ## Neues Projekt
+**Erst wiederholen, fehlende Punkte fragen** (Simon, 02.12.2026: „dass er zumindest wiederholt, und falls er es nicht weiß, die wichtigsten Fragen stellt, falls ich es nicht erwähnt habe – brauchen wir ein Repo? Soll es auf Cloudflare?“): Fehlt im Auftrag, ob es online soll (Cloudflare) oder ob Werkzeug oder App, und ist das nicht eindeutig: noch nichts bauen, sondern in docs/STATUS.md eine Frage eintragen, die zugleich wiederholt, z. B. „**Frage an Simon:** Ich baue ein kleines Ratespiel im Browser. Soll es auch online bei Cloudflare laufen und ist es ein kleines Werkzeug oder eine richtige App? (online und Werkzeug / nur lokal / richtige App)“. Sind alle Punkte klar, gleich bauen und die Wiederholung als ersten Satz in docs/STATUS.md schreiben („Verstanden: … – fertig gegen <Uhrzeit>“).
 Ist das Repo neu (fast leer, noch ohne .claude/dev-team.json), richte es nach `plugins/dev-team/skills/neues-projekt/SKILL.md` ein (ohne Rückfragen; Gehirn-Schritt nur, wenn das Gehirn erreichbar ist).
 
 ## Online stellen
