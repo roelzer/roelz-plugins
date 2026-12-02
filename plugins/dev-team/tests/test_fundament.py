@@ -512,3 +512,22 @@ class ErstZeigen(unittest.TestCase):
             self.assertNotIn("frischen `kritiker` Modus `freigabe`", t)
         r = open(os.path.join(PLUGIN, "agents", "reviewer.md"), encoding="utf-8").read()
         self.assertIn("Freigaben im Diff", r)
+
+
+class NieZurueckschreiben(unittest.TestCase):
+    def test_neueres_projekt_bleibt_unberuehrt(self):
+        import projekt_aktualisieren as pa
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, ".claude"))
+        json.dump({"plugin_version": "99.0.0"}, open(os.path.join(d, ".claude", "dev-team.json"), "w"))
+        json.dump({"eigen": 1}, open(os.path.join(d, ".claude", "settings.json"), "w"))
+        self.assertEqual(pa.pruefen(d, schreiben=True), ([], []))
+        self.assertEqual(json.load(open(os.path.join(d, ".claude", "settings.json"))), {"eigen": 1})
+
+    def test_sitzungsstart_schreibt_nicht_selbst(self):
+        s = open(os.path.join(PLUGIN, "scripts", "sitzungsstart.sh"), encoding="utf-8").read()
+        self.assertNotIn("projekt_aktualisieren.py\" \"$projekt\" --schreiben", s)
+
+    def test_merge_ohne_ja_nein_frage(self):
+        g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
+        self.assertIn("Du darfst PR #<nummer> nach main mergen.", g)

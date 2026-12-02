@@ -131,11 +131,11 @@ if [ -d "$projekt/.git" ] || [ -n "$(ls -A "$projekt" 2>/dev/null)" ]; then
     for py in python3 python py; do
       if command -v "$py" >/dev/null 2>&1; then
         if command -v timeout >/dev/null 2>&1; then
-          aktual="$(timeout 20 "$py" -X utf8 "$plugin/scripts/projekt_aktualisieren.py" "$projekt" --schreiben --still 2>/dev/null)"
+          aktual="$(timeout 20 "$py" -X utf8 "$plugin/scripts/projekt_aktualisieren.py" "$projekt" --still 2>/dev/null)"
         else
-          aktual="$("$py" -X utf8 "$plugin/scripts/projekt_aktualisieren.py" "$projekt" --schreiben --still 2>/dev/null)"
+          aktual="$("$py" -X utf8 "$plugin/scripts/projekt_aktualisieren.py" "$projekt" --still 2>/dev/null)"
         fi
-        [ -n "$aktual" ] && { echo; echo "## Projekt aktualisiert"; echo "$aktual"; }
+        [ -n "$aktual" ] && { echo; echo "Hinweis an den Projektleiter: Dev-Team-Dateien dieses Projekts sind älter als das Plugin. Nichts von Hand ändern oder zurücksetzen – die tägliche Aktualisierung bringt sie per Pull Request auf main (oder jetzt: /dev-team:projekte-aktualisieren für dieses Repo)."; }
         break
       fi
     done
