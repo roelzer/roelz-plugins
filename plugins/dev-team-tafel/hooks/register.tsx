@@ -537,7 +537,13 @@ export const tafelSvg = (d: TafelBild, W = 360, px = Math.round(W * 1.6)): strin
   const cw = breite(chipText, 11.5) + 30
   const f = FARBE[d.zustand.ton]
   t.push(`<text x="${pad}" y="${y + 20}" class="titel">${esc(d.projekt || 'Dev-Team')}</text>`)
-  t.push(`<text x="${pad}" y="${y + 37}" class="unter">${d.projekt ? 'Dev-Team' : 'kein Projekt erkannt'}</text>`)
+  // Unter dem Namen: bis wann das Ergebnis da ist (Simon: „eine Schätzung, bis wann ich ein Ergebnis hab“)
+  const eta = saeubern(d.fertigBis)
+  t.push(
+    eta !== ''
+      ? `<text x="${pad}" y="${y + 38}" class="chiptext-orange">Ergebnis ${esc(/^(heute|morgen|gegen|ca|bis|um)\b/i.test(eta) ? eta : 'ca. ' + eta)}</text>`
+      : `<text x="${pad}" y="${y + 37}" class="unter">${d.projekt ? 'Dev-Team' : 'kein Projekt erkannt'}</text>`,
+  )
   t.push(`<rect x="${W - pad - cw}" y="${y + 6}" width="${cw}" height="24" rx="12" class="chip-${f}"/>`)
   t.push(`<circle cx="${W - pad - cw + 14}" cy="${y + 18}" r="4" class="${f}"/>`)
   t.push(`<text x="${W - pad - cw + 24}" y="${y + 22}" class="chiptext-${f}">${esc(chipText)}</text>`)
@@ -574,7 +580,6 @@ export const tafelSvg = (d: TafelBild, W = 360, px = Math.round(W * 1.6)): strin
     }
     if (naechst.length) {
       t.push(`<text x="${pad + 14}" y="${sy + 6}" class="label">ALS NÄCHSTES${d.fertigBis ? '' : ''}</text>`)
-      if (d.fertigBis) t.push(`<text x="${W - pad - 14}" y="${sy + 6}" text-anchor="end" class="unter">fertig ${esc(saeubern(d.fertigBis))}</text>`)
       naechst.forEach((z, i) => t.push(`<text x="${pad + 14}" y="${sy + 24 + i * 17}" class="text">${esc(z)}</text>`))
       sy += 22 + naechst.length * 17
     }
