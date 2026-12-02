@@ -192,24 +192,37 @@ const folgen = async ($: any, pfade: string[]) => {
   }
 }
 
+/** Name für den Kopf: erste Überschrift der CLAUDE.md („# SiRo – Regeln …“ → „SiRo“), sonst der Ordnername. */
+export const nameAusClaudeMd = (text: string, ordner: string): string => {
+  const z = text.split('\n').find(l => l.startsWith('# '))
+  const n = z ? (z.slice(2).split(/\s[–—-]\s|:/)[0] ?? '').replace(/^Projekt\s+/i, '').replace(/[„“"]/g, '').trim() : ''
+  return n !== '' && n.length <= 32 ? n : (ordner.split('/').pop() ?? ordner)
+}
+const projektName = async ($: any, ordner: string): Promise<string> =>
+  ordner === '' ? '' : nameAusClaudeMd(await lies($, `${ordner}/CLAUDE.md`), ordner)
+
 const projektSuchen = async ($: any): Promise<{ ordner: string; name: string }> => {
   if (await da($, '.claude/dev-team.json')) return { ordner: '', name: '' }
-  if (gefolgt !== '') return { ordner: gefolgt, name: gefolgt.split('/').pop() ?? gefolgt }
+  if (gefolgt !== '') return { ordner: gefolgt, name: await projektName($, gefolgt) }
   if (Date.now() - gesucht < 60000) return await read($, projekt)
   gesucht = Date.now()
-  let eintraege: { name: string; kind: string }[] = []
-  try {
-    eintraege = await $.fs.list()
-  } catch {
-    return { ordner: '', name: '' }
-  }
+  // Unterordner des Arbeitsordners und seine Geschwister (Cloud: Repos liegen nebeneinander unter /home/user)
   const kandidaten: { name: string; zeit: number }[] = []
-  for (const e of eintraege.filter(x => x.kind === 'dir' && !x.name.startsWith('.')).slice(0, 40)) {
-    if (!(await da($, `${e.name}/.claude/dev-team.json`))) continue
-    kandidaten.push({ name: e.name, zeit: letzteArbeit(await lies($, `${e.name}/docs/AGENTEN_LOG.md`)) })
+  for (const basis of ['', '../']) {
+    let eintraege: { name: string; kind: string }[] = []
+    try {
+      eintraege = await $.fs.list(basis === '' ? undefined : '..')
+    } catch {
+      continue
+    }
+    for (const e of eintraege.filter(x => x.kind === 'dir' && !x.name.startsWith('.')).slice(0, 40)) {
+      const ordner = basis + e.name
+      if (!(await da($, `${ordner}/.claude/dev-team.json`))) continue
+      kandidaten.push({ name: ordner, zeit: letzteArbeit(await lies($, `${ordner}/docs/AGENTEN_LOG.md`)) })
+    }
   }
-  const name = waehleProjekt(kandidaten)
-  return { ordner: name, name }
+  const ordner = waehleProjekt(kandidaten)
+  return { ordner, name: await projektName($, ordner) }
 }
 
 const auffrischen = async ($: any) => {
@@ -586,7 +599,8 @@ export const tafelSvg = (d: TafelBild, W = 360): string => {
     t.push(`<text x="${pad + 20}" y="${y + 10}" class="klein">${esc(d.test)}</text>`)
     y += 22
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${y}" width="100%"><style>${STIL}</style>${t.join('')}</svg>`
+  // Eigene Größe 1,6-fach: Die Fläche begrenzt das Bild auf ihre Breite und skaliert die Höhe mit (sonst blieb es winzig).
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${y}" width="${Math.round(W * 1.6)}" height="${Math.round(y * 1.6)}"><style>${STIL}</style>${t.join('')}</svg>`
 }
 
 /** Einzelbilder (für Tests und kleine Flächen). */
