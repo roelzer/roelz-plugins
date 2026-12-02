@@ -9,6 +9,8 @@ const leer: Tafel = { kasten: [], angehalten: '', durchlauf: false, fragen: 0, n
 
 const laeufe = atom({ plugin: 'dev-team-tafel', key: 'laeufe' } as const, [] as Lauf[], { shape: 'laeufe-1' })
 const tafel = atom({ plugin: 'dev-team-tafel', key: 'tafel' } as const, leer, { shape: 'tafel-3' })
+/** Ordner des Projekts relativ zum Arbeitsordner ('' = der Arbeitsordner selbst) und sein Name für den Kopf. */
+const projekt = atom({ plugin: 'dev-team-tafel', key: 'projekt' } as const, { ordner: '', name: '' }, { shape: 'projekt-1' })
 
 /** "dev-team:entwickler" → "entwickler" */
 export const kurzname = (typ: string): string => typ.replace(/^dev-team:/, '')
@@ -122,14 +124,50 @@ const da = async ($: any, pfad: string): Promise<boolean> => {
   }
 }
 
+/** Welches Projekt zeigt die Tafel? Der Arbeitsordner, wenn er ein Dev-Team-Projekt ist; sonst (Cloud-Sitzungen
+ *  starten oft im Ordner über den Repos) das Unterprojekt mit .claude/dev-team.json, an dem zuletzt gearbeitet wurde. */
+export const waehleProjekt = (kandidaten: { name: string; zeit: number }[]): string =>
+  [...kandidaten].sort((a, b) => b.zeit - a.zeit)[0]?.name ?? ''
+
+let gesucht = 0
+const projektSuchen = async ($: any): Promise<{ ordner: string; name: string }> => {
+  if (await da($, '.claude/dev-team.json')) return { ordner: '', name: '' }
+  if (Date.now() - gesucht < 60000) return await read($, projekt)
+  gesucht = Date.now()
+  let eintraege: { name: string; kind: string }[] = []
+  try {
+    eintraege = await $.fs.list()
+  } catch {
+    return { ordner: '', name: '' }
+  }
+  const kandidaten: { name: string; zeit: number }[] = []
+  for (const e of eintraege.filter(x => x.kind === 'dir' && !x.name.startsWith('.')).slice(0, 40)) {
+    if (!(await da($, `${e.name}/.claude/dev-team.json`))) continue
+    let zeit = 0
+    for (const f of ['docs/STATUS.md', 'docs/status.md', 'docs/AGENTEN_LOG.md', '.git/HEAD']) {
+      try {
+        zeit = Math.max(zeit, (await $.fs.stat(`${e.name}/${f}`)).mtimeMs ?? 0)
+      } catch {
+        // Datei fehlt
+      }
+    }
+    kandidaten.push({ name: e.name, zeit })
+  }
+  const name = waehleProjekt(kandidaten)
+  return { ordner: name, name }
+}
+
 const auffrischen = async ($: any) => {
+  const p = await projektSuchen($)
+  await update($, projekt, alt => (alt.ordner === p.ordner && alt.name === p.name ? alt : p))
+  const v = p.ordner === '' ? '' : p.ordner + '/'
   const [s1, s2, l, t, f, d] = await Promise.all([
-    lies($, 'docs/STATUS.md'),
-    lies($, 'docs/status.md'), // unter Linux (Cloud) zählt die Schreibweise
-    lies($, 'docs/AGENTEN_LOG.md'),
-    lies($, 'docs/TESTNACHWEIS.md'),
-    lies($, 'docs/OFFENE_FRAGEN.md'),
-    da($, '.dev-team/durchlauf'),
+    lies($, v + 'docs/STATUS.md'),
+    lies($, v + 'docs/status.md'), // unter Linux (Cloud) zählt die Schreibweise
+    lies($, v + 'docs/AGENTEN_LOG.md'),
+    lies($, v + 'docs/TESTNACHWEIS.md'),
+    lies($, v + 'docs/OFFENE_FRAGEN.md'),
+    da($, v + '.dev-team/durchlauf'),
   ])
   const neu = auswerten(s1 || s2, l, t, f, d)
   await update($, tafel, alt => (JSON.stringify(alt) === JSON.stringify(neu) ? alt : neu))
@@ -228,6 +266,7 @@ export const register: Register = on => {
     const { Box, Text } = $.ui.resolve(e)
     const alle = await read($, laeufe)
     const t = await read($, tafel)
+    const pr = await read($, projekt)
     const jetzt = Date.now()
     // Zeichenbalken: im Terminal so breit wie die Tafel, sonst fest (Proportionalschrift)
     const breite = e.surface === 'terminal' ? Math.max(12, Math.min(40, (e.props?.bodyColumns ?? 40) - 12)) : 22
@@ -264,7 +303,7 @@ export const register: Register = on => {
         {/* Kopf: Titel und Zustand */}
         <Box justifyContent="space-between" alignItems="center">
           <Text size="heading" weight="bold">
-            Dev-Team
+            {pr.name !== '' ? `Dev-Team · ${pr.name}` : 'Dev-Team'}
           </Text>
           <Text weight="semibold" color={lage.farbe}>
             {lage.zeichen} {lage.text}

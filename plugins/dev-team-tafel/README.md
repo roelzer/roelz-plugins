@@ -21,3 +21,5 @@ Die Tafel liest nur. Sie ändert nichts am Projekt und blockiert nichts; fällt 
 3. Claude Code bzw. VS Code neu starten. Die Tafel öffnet sich beim Start; sonst `/tafel` eingeben.
 
 Die Tafel aktualisiert sich alle fünf Sekunden.
+
+**Cloud-Sitzungen (seit 0.4):** Startet die Sitzung im Ordner über den Repos, sucht die Tafel selbst das Dev-Team-Projekt (Unterordner mit `.claude/dev-team.json`), an dem zuletzt gearbeitet wurde, und zeigt seinen Namen im Kopf.
