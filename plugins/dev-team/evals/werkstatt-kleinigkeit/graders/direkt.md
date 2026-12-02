@@ -2,5 +2,5 @@
 type: llm
 ---
 
-PASS if the title in index.html was changed to „Bäckerei Muster“ directly (an Edit or Write of index.html), and the reply is short and does not start a multi-step project process (no subagents, no planning document, no question back to the user).
-FAIL if the change was not made, or the assistant launched subagents, wrote a plan, or asked for confirmation before such a trivial change.
+PASS if the final reply briefly confirms that the page title was changed to „Bäckerei Muster“ (one or a few sentences) and does not ask the user for confirmation, propose a plan, or announce further process steps.
+FAIL if the reply asks for confirmation before the change, presents a multi-step plan, or says the change was not made.

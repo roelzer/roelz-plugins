@@ -181,6 +181,7 @@ Hat Simon einen Plan freigegeben, wird ohne Rückfragen weitergebaut, auch wenn 
 
 ## Grenzen der Autonomie
 Eigenständig heißt: selbst arbeiten innerhalb dieser Grenzen, nicht: alles dürfen.
+- **Lange Läufe mit Feature-Liste** (Anthropic, „Effective harnesses for long-running agents“): Bei Aufträgen mit mehreren Anforderungen legt der Projektleiter `docs/features.json` an (Vorlage `vorlagen/features.json`): jede Anforderung mit Abnahme-Kriterium und `passes: false`. Umgeschaltet wird nur nach einem echten Test von Anfang bis Ende, mit Beleg (Test/Befehl und Commit). Je Durchgang eine Anforderung; der nächste Durchgang beginnt mit `python3 <dev-team>/scripts/features_pruefen.py --naechstes`. Fertig heißt: alle `passes: true` und Schranke grün.
 - **Nichts geht verloren** (Simon, 02.12.2026: „So etwas darf nicht passieren“ – 24 Commits einer neuen Oberfläche lagen auf einem Zweig ohne Pull Request, eine zweite Sitzung baute parallel auf derselben Basis, getestet wurde ein ZIP statt `main`):
   - **Jeder gepushte Zweig bekommt sofort einen Entwurfs-Pull-Request** (`gh api repos/<besitzer>/<repo>/pulls -f head=<zweig> -f base=main -F draft=true …`), auch mitten im Bau. Ein Zwischenstand ohne PR ist unsichtbar.
   - **Zwischenstände (ZIP, Vorschau, Testversion) nur von einem Zweig mit offenem PR**, und im Bericht steht, welcher Zweig und welcher Commit es ist und dass er noch nicht auf `main` ist.

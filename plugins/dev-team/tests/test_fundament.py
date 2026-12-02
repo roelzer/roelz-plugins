@@ -193,3 +193,21 @@ class ZweigAlarm(unittest.TestCase):
             funde = zweige_pruefen.pruefen("/x", holen=False)
         self.assertEqual(funde[0][0], "f")
         self.assertIn("Nachzügler", funde[0][2])
+
+
+class FeatureListe(unittest.TestCase):
+    def test_beleg_pflicht(self):
+        import features_pruefen
+        ok = {"features": [{"id": "F1", "abnahme": "x", "passes": True, "beleg": "test_a @abc123"},
+                           {"id": "F2", "abnahme": "y", "passes": False, "beleg": ""}]}
+        self.assertEqual(features_pruefen.pruefen(ok), [])
+        schlecht = {"features": [{"id": "F1", "abnahme": "x", "passes": True, "beleg": ""},
+                                 {"id": "F1", "abnahme": "", "passes": "ja"}]}
+        fehler = " ".join(features_pruefen.pruefen(schlecht))
+        self.assertIn("ohne Beleg", fehler)
+        self.assertIn("eindeutige id", fehler)
+        self.assertIn("Abnahme-Kriterium", fehler)
+
+    def test_vorlage_gueltig(self):
+        import features_pruefen
+        self.assertEqual(features_pruefen.pruefen(json.load(open(os.path.join(PLUGIN, "vorlagen", "features.json")))), [])
