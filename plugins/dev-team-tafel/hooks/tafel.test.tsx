@@ -63,6 +63,8 @@ test('ein gestarteter Agent erscheint auf der Tafel, auf jeder Oberfläche', asy
   on('fs.read', () => {
     throw new Error('fehlt')
   })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.exists', () => ({ value: false }))
   on('agent.list', () => ({ value: [{ id: 'a1', type: 'dev-team:entwickler', description: 'P3', status: 'running' }] }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('agent.spawn', () => ({ model: 'claude-sonnet-5-5', agentId: 'a1' }))
@@ -70,20 +72,33 @@ test('ein gestarteter Agent erscheint auf der Tafel, auf jeder Oberfläche', asy
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   await $.agent.spawn({ prompt: 'x', description: 'P3 Rechenkern', subagentType: 'dev-team:entwickler' })
 
-  for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
+  // Terminal: Textfassung mit Rolle und Modell
+  const term = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  const zeile = await term.find({ type: 'Text', text: /entwickler/ })
+  expect(zeile?.text.includes('entwickler')).toBe(true)
+  expect(zeile?.text.includes('sonnet')).toBe(true)
+  await term.unmount()
+  // App, Desktop, VS Code: Organigramm als Grafik, der Entwickler arbeitet (Pille hervorgehoben, Auftrag darunter)
+  for (const surface of ['desktop', 'vscode', 'mobile'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
-    const zeile = await ui.find({ type: 'Text', text: /entwickler/ })
-    expect(zeile?.text.includes('entwickler')).toBe(true)
-    expect(zeile?.text.includes('sonnet')).toBe(true)
+    const bild = await ui.find({ type: 'Svg' })
+    const quelle = String(bild?.props.source ?? '')
+    expect(quelle.includes('pille-aktiv')).toBe(true)
+    expect(quelle.includes('Entwickler')).toBe(true)
+    expect(quelle.includes('P3 Rechenkern')).toBe(true)
     await ui.unmount()
   }
 })
 
 test('leere Tafel ohne Projektdateien', async ($, on) => {
-  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   // Organigramm steht auch leer: Projektleiter oben, die Bereiche darunter
-  expect((await ui.find({ type: 'Text', text: /baut selbst/ })) !== undefined).toBe(true)
-  expect((await ui.find({ type: 'Text', text: /PRÜFEN/ })) !== undefined).toBe(true)
+  const term = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect((await term.find({ type: 'Text', text: /baut selbst/ })) !== undefined).toBe(true)
+  expect((await term.find({ type: 'Text', text: /PRÜFEN/ })) !== undefined).toBe(true)
+  await term.unmount()
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const quelle = String((await ui.find({ type: 'Svg' }))?.props.source ?? '')
+  expect(quelle.includes('Projektleiter') && quelle.includes('PRÜFEN')).toBe(true)
   await ui.unmount()
 })
 

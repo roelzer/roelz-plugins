@@ -6,7 +6,7 @@ Eine Tafel neben dem Chat, die zeigt, was das Dev-Team gerade macht – damit de
 - **Stand-Kasten:** Jetzt / Zuletzt fertig / Als Nächstes / Geschätzt fertig / Fortschritt, und ob der Durchlauf aktiv ist.
 - **Statusleiste:** eine Kurzzeile („Dev-Team: 🟢 3 von 5 Paketen“), auch wenn die Tafel zu ist.
 
-- **Team als Organigramm (seit 0.5):** Projektleiter oben (mit „Jetzt“ aus dem Stand-Kasten), darunter Planung, Bauen, Prüfen, Beraten. Jede Rolle zeigt, ob sie gerade arbeitet (● mit Auftrag und Laufzeit) oder zuletzt fertig wurde (✓/✗ mit Ampel, Ergebnis und wie lange her). Rollen ohne Einsatz stehen grau in einer Zeile. Quelle: laufende Agenten der Sitzung und `docs/AGENTEN_LOG.md`, also auch Agenten anderer Sitzungen im selben Ordner.
+- **Team als Organigramm (seit 0.5, als Grafik seit 0.6 – im Terminal als Text):** Projektleiter oben (mit „Jetzt“ aus dem Stand-Kasten), darunter Planung, Bauen, Prüfen, Beraten. Jede Rolle zeigt, ob sie gerade arbeitet (● mit Auftrag und Laufzeit) oder zuletzt fertig wurde (✓/✗ mit Ampel, Ergebnis und wie lange her). Rollen ohne Einsatz stehen grau in einer Zeile. Quelle: laufende Agenten der Sitzung und `docs/AGENTEN_LOG.md`, also auch Agenten anderer Sitzungen im selben Ordner.
 - **Phase und Ampel** aus `docs/STATUS.md` des Projekts.
 - **Sperren und Warnungen** des Wächters (⛔/⚠).
 - **Letzter Testnachweis** aus `docs/TESTNACHWEIS.md`.
