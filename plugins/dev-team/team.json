@@ -121,7 +121,19 @@
     },
     "sicherheitspruefer": {
       "phase": "bei Risiko-Auslösern",
-      "schreibt": [],
+      "schreibt": [
+        "sicherheit"
+      ],
+      "modell": "opus",
+      "modelle": [
+        "opus"
+      ]
+    },
+    "angreifer": {
+      "phase": "Dauerangriff auf die lokale Testkopie (nur mit schriftlichem Scope)",
+      "schreibt": [
+        "angriff"
+      ],
       "modell": "opus",
       "modelle": [
         "opus"
@@ -153,7 +165,8 @@
     "quellen",
     "projektdateien",
     "teamkonfig-neu",
-    "startskript-neu"
+    "startskript-neu",
+    "angriff"
   ],
   "bereiche": {
     "_erklaerung": "Reihenfolge zählt: der erste passende Bereich gilt. Muster relativ zum Projektordner (bzw. Worktree), '**' = beliebig tief.",
@@ -173,6 +186,8 @@
       "quellen",
       "projektdateien",
       "prozess",
+      "angriff",
+      "sicherheit",
       "doku",
       "testkonfig",
       "tests",
@@ -289,6 +304,12 @@
     "design": [
       "docs/DESIGN.md",
       "design/**"
+    ],
+    "angriff": [
+      "docs/angriff/**"
+    ],
+    "sicherheit": [
+      "docs/sicherheit/**"
     ]
   },
   "verdeckt_lesen_verboten_fuer": [

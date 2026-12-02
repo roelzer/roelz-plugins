@@ -1,5 +1,5 @@
 {
-  "description": "Dev-Team: Grundgesetz in jeder Sitzung (auch Cloud), Pfade für jeden Agenten, minimaler Wächter (nur: Entwickler/Tester reden nicht miteinander, Entwickler ändert keine bestehenden Tests und rührt verdeckte Tests nicht an), Fertig-Prüfung der Entwickler und automatisches Agenten-Protokoll in docs/AGENTEN_LOG.md, Durchlauf-Wächter (Projektleiter hält während eines freigegebenen Auftrags nicht ohne festen Stopp an), Kontext-Wächter (meldet, wenn Sitzung oder Agent so viel Kontext haben, dass eine saubere Übergabe besser ist), Deploy-Sperre (Veröffentlichen nur mit grüner Schranke für den aktuellen Commit), Geheimnis-Sperre (.env, Schlüssel und secrets/ werden nie gelesen oder ausgegeben).",
+  "description": "Dev-Team: Grundgesetz in jeder Sitzung (auch Cloud), Pfade für jeden Agenten, minimaler Wächter (nur: Entwickler/Tester reden nicht miteinander, Entwickler ändert keine bestehenden Tests und rührt verdeckte Tests nicht an), Fertig-Prüfung der Entwickler und automatisches Agenten-Protokoll in docs/AGENTEN_LOG.md, Durchlauf-Wächter (Projektleiter hält während eines freigegebenen Auftrags nicht ohne festen Stopp an), Kontext-Wächter (meldet, wenn Sitzung oder Agent so viel Kontext haben, dass eine saubere Übergabe besser ist), Angriffs-Sperre (während eines Angriffs nur Ziele aus dem schriftlichen Scope, keine Lastangriffe; Angreifer schreibt nur in docs/angriff/, Sicherheitsprüfer nur in docs/sicherheit/), Deploy-Sperre (Veröffentlichen nur mit grüner Schranke für den aktuellen Commit), Geheimnis-Sperre (.env, Schlüssel und secrets/ werden nie gelesen oder ausgegeben).",
   "hooks": {
     "SessionStart": [
       {
@@ -51,6 +51,16 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/waechter.sh\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/angriff-sperre.sh\"",
             "timeout": 10
           }
         ]

@@ -26,6 +26,7 @@ Es gibt keine feste Besetzung. Grundlage ist immer der Projektleiter, der selbst
 | `sicherheitspruefer` | Risiko-Auslöser: Anmeldung/Rechte, personenbezogene oder Gesundheitsdaten, Schnittstelle nach außen, Geheimnisse, Zahlungen |
 | `gastgeber` | Produkt mit Nutzern: Feinschliff-Runde (bei großen Produkten auch Ideen vorab) |
 | `produktpruefer` | vor der Übergabe an Kunden oder echte Nutzer |
+| `angreifer` | Dauerangriff auf die lokale Testkopie (Skill `sicherheit`, Modus `dauerangriff`): nur mit schriftlichem, von Simon freigegebenem Scope; bei Kundendaten vor der Übergabe anbieten |
 | `rechercheur`, `langfrist-architekt`, `auditor`, `pragmatiker` | bei Wissenslücken bzw. auf Zuruf |
 
 **Untergrenzen (nie weniger – die Schranke `--rolle projektleiter` prüft sie mechanisch an den Berichten in `docs/pruefberichte/` und lässt ohne sie keinen Merge zu):** Schranken ohne KI immer; ein `reviewer` vor jedem Merge nach `main`; Kundendaten → verdeckte Abnahmetests, `sicherheitspruefer` und Übergabe-Unterlagen; Berechnungen mit Geldfolgen → `fachpruefer`, verdeckte Abnahmetests und Mutationstest; viele Nutzer mit Rechten oder Gesundheits-/Finanzdaten vieler Menschen → Prüfung je Paket (früher „Voll“).
@@ -47,7 +48,7 @@ Wenn Agenten arbeiten, dann **ausschließlich** die aus `team.json` im Plugin-Or
 | Abwägen | `fachexperte`, `pragmatiker`, `langfrist-architekt` |
 | Bauen | `entwickler` (ein Paket pro Aufruf, bis zu 3 parallel), `reviewer` (Paket-Review, Nachprüfung) |
 | Prüfen | `tester`, `fachpruefer`, `architekt` (Struktur, Stufe Groß oder bei Strukturänderung), `designer` (Treue, bei Oberfläche), `reviewer` (gesamt), `sicherheitspruefer`, `produktpruefer`, `gastgeber` (Nachschliff, Stufe Groß) |
-| Außerhalb | `auditor` |
+| Außerhalb | `auditor`, `angreifer` (Dauerangriff mit Scope) |
 
 - **Keine Helfer.** Keine eingebauten Agenten (Explore, Plan, general-purpose …), keine Agenten ohne Namen, keine selbst erfundenen oder selbst angelegten Agenten, keine Teammates, kein Workflow-Werkzeug. Das ist eine Regel, keine technische Sperre (seit 3.11 ist der Wächter minimal); das Agenten-Protokoll zeigt, wer gearbeitet hat.
 - **Fehlt eine Rolle:** anhalten und Simon fragen. Nicht ersatzweise selbst machen, nicht umbenennen, nicht umgehen.

@@ -1,0 +1,33 @@
+{
+  "_hilfe": "Scope für den Angreifer (Dev-Team). Kopie nach .dev-team/angriff-scope.json und docs/angriff/scope.json, Werte anpassen, Simon zeigen, erst nach seinem OK starten. Prüfen: python3 <Plugin-Ordner>/scripts/angriff_scope.py pruefen. Erlaubt sind nur localhost, 127.0.0.1, ::1 und das Docker-Netz – nie Internet-Ziele, nie ein Live-System. Felder erklärt in wissen/angriff.md.",
+  "projekt": "Mein Projekt (Testkopie)",
+  "freigegeben_von": "Simon",
+  "freigegeben_am": "2026-12-02",
+  "testdaten_bestaetigt": true,
+  "ziele": [
+    {"host": "localhost", "ports": [3000], "zweck": "Anwendung (Testkopie mit Testdaten, im Hintergrund gestartet)"},
+    {"host": "host.docker.internal", "ports": [3000], "zweck": "dieselbe Anwendung, aus einem Docker-Werkzeug (ZAP, nuclei) gesehen"},
+    {"host": "localhost", "ports": [8090], "zweck": "ZAP als lokaler Zwischenschritt (Proxy), falls genutzt"}
+  ],
+  "verbotene_ziele": [
+    "app.kunde.de",
+    "api.kunde.de"
+  ],
+  "zeitfenster": {"von": "2026-12-02T08:00", "bis": "2026-12-04T18:00"},
+  "max_runden": 10,
+  "zeitbudget_stunden": 36,
+  "notfall_stopp": "Datei .dev-team/angriff-stopp anlegen (touch .dev-team/angriff-stopp) oder Simon schreibt „stopp“. Danach sperrt der Hook jedes Netzwerkzeug.",
+  "testkonten": [
+    {"rolle": "nutzer", "benutzer": "angriff-a@example.test", "passwort_aus": "env:ANGRIFF_TESTKONTO_A"},
+    {"rolle": "nutzer", "benutzer": "angriff-b@example.test", "passwort_aus": "env:ANGRIFF_TESTKONTO_B"},
+    {"rolle": "admin", "benutzer": "angriff-admin@example.test", "passwort_aus": "env:ANGRIFF_TESTKONTO_ADMIN"}
+  ],
+  "erlaubt": {
+    "docker_netz": true,
+    "privates_netz": false,
+    "sqlmap_tief": false,
+    "max_rate": 20,
+    "max_parallel": 5,
+    "max_schleife": 200
+  }
+}
