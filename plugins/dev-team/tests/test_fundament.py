@@ -497,13 +497,13 @@ class ErstZeigen(unittest.TestCase):
         g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
         haltung = g.split("## Haltung", 1)[1].lstrip("\n")
         self.assertTrue(haltung.startswith("- **Erst zeigen, dann bauen"), haltung[:80])
-        for satz in ("Entwurf in 15 Minuten", "Kein Agent vor dem Entwurf", "Prototyp = du allein",
+        for satz in ("Kurz planen, in 5 Minuten zeigen, dann allein bauen", "höchstens 4 Fragen", "Kein Agent vor dem Prototyp", "Schätzung immer als Uhrzeit", "Prototyp = du allein",
                      "Alle 30 Minuten etwas Sichtbares", "Nachprüfung höchstens einmal"):
             self.assertIn(satz, g)
 
     def test_auftrag_beginnt_mit_entwurf(self):
         a = open(os.path.join(PLUGIN, "skills", "auftrag", "SKILL.md"), encoding="utf-8").read()
-        self.assertLess(a.index("### Schritt 0: Entwurf in 15 Minuten"), a.index("### Ablauf: Aufbau → Fertigstellung"))
+        self.assertLess(a.index("### Schritt 0: Kurz planen, in 5 Minuten zeigen"), a.index("### Ablauf: Aufbau → Fertigstellung"))
 
     def test_kein_kritiker_lauf_je_freigabe(self):
         for datei in ("wissen/grundgesetz.md", "skills/auftrag/SKILL.md"):

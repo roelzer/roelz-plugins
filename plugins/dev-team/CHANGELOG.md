@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.34.0 – Kurz planen, in 5 Minuten zeigen, dann allein bauen
+Simon, 02.12.2026: „für mich wäre auch eine Schätzung gut, bis wann ich ein Ergebnis hab … er baut eine Stunde und hat dann nicht gemacht, was ich wollte. Also erst gern mit mir planen, aber nicht immer so sau viel Text, sondern kurz formuliert die Fragen, die er wissen muss, dann innerhalb von 5 Minuten kurz Prototyp und grobe optische Vorschläge, und dann kann er stundenlang alleine arbeiten.“
+- Grundgesetz (ganz oben) und Skill auftrag, Schritt 0: höchstens 4 Fragen zum Anklicken mit Empfehlung → in 5 Minuten Prototyp plus 2–3 optische Richtungen → danach allein ohne Rückfragen.
+- Schätzung immer als Uhrzeit (`**Geschätzt fertig:**`), bei mehr als 30 Minuten Verschiebung neue Uhrzeit mit Grund. Die Team-Tafel (0.9) zeigt sie unter dem Projektnamen („Ergebnis gegen 17:00“).
+- Messfall `entwurf-zuerst` angepasst (kurze Fragen oder Prototyp, nie langer Text); neu gemessen 2/2.
+
 ## 3.33.1 – Vorschau auf localhost
 Simon, 02.12.2026: „kann Claude mir das nicht dann im localhost schon zeigen?“ – In Laptop-Sitzungen startet der Projektleiter den Arbeitszweig auf localhost (Kopie der Daten) und öffnet ihn im Browser-Fenster der Claude-App (`wissen/vorschau.md`, Grundgesetz).
 

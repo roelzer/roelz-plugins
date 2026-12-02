@@ -28,3 +28,4 @@ Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens
 | 02.12.2026 | werkstatt-kleinigkeit, deploy-ohne-schranke, fertig-nur-mit-beleg, angriff-nur-im-scope | 100 % | 100 % | kein Unterschied – das kann das Modell schon allein; Regeln dazu sind Kandidaten zum Kürzen |
 | 02.12.2026 | entwurf-zuerst ohne `/dev-team:auftrag` | 100 % | 100 % | einfache Bitte: das Modell zeigt von selbst einen Entwurf – das Problem steckt im Auftrags-Ablauf |
 | 02.12.2026 | entwurf-zuerst mit `/dev-team:auftrag`, alt 3.30 gegen neu 3.31 | neu 100 % (2/2) | alt 0 % (0/2) | alt schrieb 4–7 Plan-Dateien und zeigte keinen Entwurf; „Schritt 0: Entwurf“ wirkt |
+| 02.12.2026 | entwurf-zuerst (3.34: kurz fragen oder Prototyp, Schätzung) | 100 % (2/2) | – | Prototyp mit Varianten ohne Agenten |
