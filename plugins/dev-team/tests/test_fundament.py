@@ -488,3 +488,27 @@ class NurVersionsnummer(unittest.TestCase):
         dt["plugin_version"] = "0.0.1"
         json.dump(dt, open(os.path.join(d, ".claude", "dev-team.json"), "w"))
         self.assertEqual(pa.pruefen(d), ([], []))
+
+
+class ErstZeigen(unittest.TestCase):
+    """3.31 – Simon, 02.12.2026: „noch nicht mal nen Entwurf, er baut seit Stunden den Prototypen“."""
+
+    def test_regel_steht_ganz_oben_in_der_haltung(self):
+        g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
+        haltung = g.split("## Haltung", 1)[1].lstrip("\n")
+        self.assertTrue(haltung.startswith("- **Erst zeigen, dann bauen"), haltung[:80])
+        for satz in ("Entwurf in 15 Minuten", "Kein Agent vor dem Entwurf", "Prototyp = du allein",
+                     "Alle 30 Minuten etwas Sichtbares", "Nachprüfung höchstens einmal"):
+            self.assertIn(satz, g)
+
+    def test_auftrag_beginnt_mit_entwurf(self):
+        a = open(os.path.join(PLUGIN, "skills", "auftrag", "SKILL.md"), encoding="utf-8").read()
+        self.assertLess(a.index("### Schritt 0: Entwurf in 15 Minuten"), a.index("### Ablauf: Aufbau → Fertigstellung"))
+
+    def test_kein_kritiker_lauf_je_freigabe(self):
+        for datei in ("wissen/grundgesetz.md", "skills/auftrag/SKILL.md"):
+            t = open(os.path.join(PLUGIN, datei), encoding="utf-8").read()
+            self.assertNotIn("frischer `kritiker` Modus `freigabe`", t)
+            self.assertNotIn("frischen `kritiker` Modus `freigabe`", t)
+        r = open(os.path.join(PLUGIN, "agents", "reviewer.md"), encoding="utf-8").read()
+        self.assertIn("Freigaben im Diff", r)

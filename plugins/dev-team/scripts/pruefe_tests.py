@@ -607,7 +607,7 @@ def pruefe_diff(e, wurzel, basis, rolle, team, fg, hauptordner=None):
 
 
 def pruefe_freigabe(e, hauptordner, stichwort):
-    """Freigaben zählen nur, wenn sie in .claude/freigaben.md stehen (technische: Projektleiter nach Kritiker-Prüfung,
+    """Freigaben zählen nur, wenn sie in .claude/freigaben.md stehen (technische: Projektleiter mit Grund, Reviewer prüft mit,
     fachliche: Projektleiter nach Simons Ja im Chat, wörtlich im Grund).
     Zeilenformat: Datum | Stichwort | Geltung (Pfade/Muster oder testzahl, uebersprungen, durch Komma) | Grund
     Das Stichwort muss genau der zweiten Spalte entsprechen."""
@@ -626,7 +626,7 @@ def pruefe_freigabe(e, hauptordner, stichwort):
             geltung = [g.strip() for g in teile[2].split(",")]
             e.w("Freigabe verwendet: %s (gilt für: %s)" % (z, ", ".join(geltung)))
             return Freigabe(z, geltung)
-    e.f("Freigabe '%s' steht nicht in .claude/freigaben.md. Technische Freigaben trägt der Projektleiter nach Prüfung durch einen frischen kritiker (Modus freigabe) ein, fachliche nach Simons Ja im Chat "
+    e.f("Freigabe '%s' steht nicht in .claude/freigaben.md. Technische Freigaben trägt der Projektleiter mit Grund ein (Reviewer prüft sie mit), fachliche nach Simons Ja im Chat "
         "(Datum | Stichwort | Geltung | Grund, Grund mit Simons Antwort wörtlich). Simon tippt keine Zeilen." % stichwort)
     return Freigabe()
 
