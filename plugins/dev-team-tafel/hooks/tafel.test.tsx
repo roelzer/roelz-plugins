@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { auswerten, balken, fortschritt, kasten, kurzname, modellname, nurSimonOffen, offeneFragen, zustand } from './register'
+import { auswerten, waehleProjekt, balken, fortschritt, kasten, kurzname, modellname, nurSimonOffen, offeneFragen, zustand } from './register'
 
 const PANE = {
   plugin: 'dev-team-tafel',
@@ -133,4 +133,10 @@ test('Vorlagenzeilen zählen nicht', async () => {
   const v = '# Offene Fragen\n\n## Fragen an Simon\n- **Q1 (blockiert: ja/nein):** [Frage in einem Satz] – Empfehlung: [ … ]\n\n## Nur Simon\n- [ ] [Was] – so geht es: 1. …\n'
   expect(offeneFragen(v)).toBe(0)
   expect(nurSimonOffen(v)).toBe(0)
+})
+
+
+test('Cloud: nimmt das zuletzt bearbeitete Dev-Team-Projekt', () => {
+  expect(waehleProjekt([{ name: 'alt', zeit: 1 }, { name: 'neu', zeit: 5 }, { name: 'mitte', zeit: 3 }])).toBe('neu')
+  expect(waehleProjekt([])).toBe('')
 })
