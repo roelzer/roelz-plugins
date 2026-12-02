@@ -1,5 +1,8 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.35.1 – online-stellen: Prüfung richtiggestellt
+Die Prüfung `config_autofill` meldet auch bei freigegebenen Repos „Not found“, solange keine `package.json`/`wrangler.jsonc` da ist (02.12.2026 fälschlich als „nicht freigegeben“ gedeutet). Cloudflare hat Zugriff auf alle Repos.
+
 
 ## 3.35.0 – Werkzeug oder App, online stellen, Recherche wie ein Profi
 Simon, 02.12.2026: „ich baue Apps, die sind komplex … ich mach aber auch kleine Tools, die in einer halben Stunde gebaut sind – im Moment baut er selbst kleine Tools stundenlang“; „dass ich Jack sag ‚hey, neues Projekt‘, er kann mir ein Repo anlegen und, wenn ich das will, dafür ein Cloudflare anlegen“; „recherchieren, bis ich wirklich die besten hab – es kann nicht sein, dass man dann noch was findet“.
