@@ -8,6 +8,16 @@ export type Lauf = {
   status: 'laeuft' | 'fertig' | 'abgebrochen'
 }
 
+/** Letzter Stand einer Rolle laut Agenten-Protokoll (für das Organigramm). */
+export type Rolle = {
+  zustand: 'arbeitet' | 'fertig'
+  /** 🟢 / 🟡 / 🔴 aus dem letzten Bericht, leer wenn unbekannt */
+  ampel: string
+  /** Zeitpunkt des letzten Eintrags (ms) */
+  zeit: number
+  text: string
+}
+
 export type Tafel = {
   /** Kasten oben in docs/STATUS.md: [Bezeichnung, Wert] (Jetzt, Zuletzt fertig, Als Nächstes, Geschätzt fertig, Fortschritt) */
   kasten: [string, string][]
@@ -28,6 +38,6 @@ export type Tafel = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'dev-team-tafel': { laeufe: Shaped<Lauf[]>; tafel: Shaped<Tafel>; projekt: Shaped<{ ordner: string; name: string }> }
+    'dev-team-tafel': { laeufe: Shaped<Lauf[]>; tafel: Shaped<Tafel>; projekt: Shaped<{ ordner: string; name: string }>; rollen: Shaped<Record<string, Rolle>> }
   }
 }

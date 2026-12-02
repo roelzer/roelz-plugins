@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
-import type { Lauf, Tafel } from '../types'
+import type { Lauf, Rolle, Tafel } from '../types'
 
 const PANE = 'dev-team-tafel'
 const TITEL = 'Dev-Team'
@@ -10,6 +10,31 @@ const leer: Tafel = { kasten: [], angehalten: '', durchlauf: false, fragen: 0, n
 const laeufe = atom({ plugin: 'dev-team-tafel', key: 'laeufe' } as const, [] as Lauf[], { shape: 'laeufe-1' })
 const tafel = atom({ plugin: 'dev-team-tafel', key: 'tafel' } as const, leer, { shape: 'tafel-3' })
 /** Ordner des Projekts relativ zum Arbeitsordner ('' = der Arbeitsordner selbst) und sein Name für den Kopf. */
+const rollen = atom({ plugin: 'dev-team-tafel', key: 'rollen' } as const, {} as Record<string, Rolle>, { shape: 'rollen-1' })
+
+/** Organigramm: wer gehört wohin. Der Projektleiter steht oben. */
+export const GRUPPEN: [string, string[]][] = [
+  ['Planung', ['architekt', 'kritiker', 'rechercheur']],
+  ['Bauen', ['entwickler', 'designer']],
+  ['Prüfen', ['tester', 'reviewer', 'fachpruefer', 'sicherheitspruefer', 'produktpruefer', 'angreifer']],
+  ['Beraten', ['gastgeber', 'fachexperte', 'pragmatiker', 'langfrist-architekt', 'auditor']],
+]
+
+/** Letzter Stand je Rolle aus dem Agenten-Protokoll: ▶ ohne späteres ■ = arbeitet (höchstens 3 Stunden alt). */
+export const rollenStand = (log: string, jetzt: number): Record<string, Rolle> => {
+  const stand: Record<string, Rolle> = {}
+  for (const l of log.split('\n')) {
+    const m = /^\|\s*(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})\s*\|\s*([▶■])\s*([🟢🟡🔴]?)[^|]*\|\s*([^|]+?)\s*\|\s*(.*?)\s*\|?\s*$/u.exec(l)
+    if (!m) continue
+    const zeit = new Date(`${m[1]}T${m[2]}:00`).getTime()
+    const name = kurzname(m[5] ?? '')
+    const text = (m[6] ?? '').replace(/\(\[Bericht\]\([^)]*\)\)/, '').replace(/[#*]/g, '').replace(/^[🟢🟡🔴]\s*/u, '').trim().slice(0, 90)
+    stand[name] = m[3] === '▶' ? { zustand: 'arbeitet', ampel: '', zeit, text } : { zustand: 'fertig', ampel: m[4] ?? '', zeit, text }
+  }
+  for (const [k, v] of Object.entries(stand)) if (v.zustand === 'arbeitet' && jetzt - v.zeit > 3 * 3600000) stand[k] = { ...v, zustand: 'fertig', ampel: '' }
+  return stand
+}
+
 const projekt = atom({ plugin: 'dev-team-tafel', key: 'projekt' } as const, { ordner: '', name: '' }, { shape: 'projekt-1' })
 
 /** "dev-team:entwickler" → "entwickler" */
@@ -124,14 +149,51 @@ const da = async ($: any, pfad: string): Promise<boolean> => {
   }
 }
 
-/** Welches Projekt zeigt die Tafel? Der Arbeitsordner, wenn er ein Dev-Team-Projekt ist; sonst (Cloud-Sitzungen
- *  starten oft im Ordner über den Repos) das Unterprojekt mit .claude/dev-team.json, an dem zuletzt gearbeitet wurde. */
-export const waehleProjekt = (kandidaten: { name: string; zeit: number }[]): string =>
-  [...kandidaten].sort((a, b) => b.zeit - a.zeit)[0]?.name ?? ''
+/** Jüngster Zeitstempel im Agenten-Protokoll ("| 2026-12-02 09:43 | …") in ms – echte Team-Arbeit, nicht Dateidatum. */
+export const letzteArbeit = (log: string): number => {
+  let t = 0
+  for (const m of log.matchAll(/^\|\s*(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})\s*\|/gm)) {
+    const ms = new Date(`${m[1]}T${m[2]}:00`).getTime()
+    if (!Number.isNaN(ms) && ms > t) t = ms
+  }
+  return t
+}
 
+/** Welches Projekt zeigt die Tafel? 1. der Arbeitsordner, wenn er ein Dev-Team-Projekt ist; 2. das Projekt, in dem
+ *  diese Sitzung zuletzt gearbeitet hat (Dateipfade der Werkzeuge); 3. das Unterprojekt, dessen Team zuletzt
+ *  gearbeitet hat (Agenten-Protokoll). Projekte ohne Team-Arbeit („tot“) werden nie geraten. */
+export const waehleProjekt = (kandidaten: { name: string; zeit: number }[]): string =>
+  [...kandidaten].filter(k => k.zeit > 0).sort((a, b) => b.zeit - a.zeit)[0]?.name ?? ''
+
+let gefolgt = ''
 let gesucht = 0
+
+/** Pfade aus einem Werkzeugaufruf (Datei, Ordner, cd/-C im Befehl). */
+export const pfadeAus = (e: Record<string, unknown>): string[] => {
+  const p: string[] = []
+  for (const k of ['file_path', 'path', 'notebook_path']) if (typeof e[k] === 'string') p.push(e[k] as string)
+  if (typeof e.command === 'string') for (const m of (e.command as string).matchAll(/(?:\bcd|-C)\s+["']?(\/[^\s"';&|]+)/g)) if (m[1]) p.push(m[1])
+  return p.filter(x => x.startsWith('/'))
+}
+
+const folgen = async ($: any, pfade: string[]) => {
+  for (const pfad of pfade) {
+    const teile = pfad.split('/')
+    for (let i = teile.length; i > 1; i--) {
+      const ordner = teile.slice(0, i).join('/')
+      if (ordner === gefolgt) return
+      if (await da($, `${ordner}/.claude/dev-team.json`)) {
+        gefolgt = ordner
+        gesucht = 0
+        return
+      }
+    }
+  }
+}
+
 const projektSuchen = async ($: any): Promise<{ ordner: string; name: string }> => {
   if (await da($, '.claude/dev-team.json')) return { ordner: '', name: '' }
+  if (gefolgt !== '') return { ordner: gefolgt, name: gefolgt.split('/').pop() ?? gefolgt }
   if (Date.now() - gesucht < 60000) return await read($, projekt)
   gesucht = Date.now()
   let eintraege: { name: string; kind: string }[] = []
@@ -143,15 +205,7 @@ const projektSuchen = async ($: any): Promise<{ ordner: string; name: string }> 
   const kandidaten: { name: string; zeit: number }[] = []
   for (const e of eintraege.filter(x => x.kind === 'dir' && !x.name.startsWith('.')).slice(0, 40)) {
     if (!(await da($, `${e.name}/.claude/dev-team.json`))) continue
-    let zeit = 0
-    for (const f of ['docs/STATUS.md', 'docs/status.md', 'docs/AGENTEN_LOG.md', '.git/HEAD']) {
-      try {
-        zeit = Math.max(zeit, (await $.fs.stat(`${e.name}/${f}`)).mtimeMs ?? 0)
-      } catch {
-        // Datei fehlt
-      }
-    }
-    kandidaten.push({ name: e.name, zeit })
+    kandidaten.push({ name: e.name, zeit: letzteArbeit(await lies($, `${e.name}/docs/AGENTEN_LOG.md`)) })
   }
   const name = waehleProjekt(kandidaten)
   return { ordner: name, name }
@@ -170,6 +224,8 @@ const auffrischen = async ($: any) => {
     da($, v + '.dev-team/durchlauf'),
   ])
   const neu = auswerten(s1 || s2, l, t, f, d)
+  const r = rollenStand(l, Date.now())
+  await update($, rollen, alt => (JSON.stringify(alt) === JSON.stringify(r) ? alt : r))
   await update($, tafel, alt => (JSON.stringify(alt) === JSON.stringify(neu) ? alt : neu))
   // Kurzzeile in der Statusleiste, auch wenn die Tafel zu ist
   try {
@@ -236,6 +292,17 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // Die Tafel folgt dem Projekt, in dem diese Sitzung gerade arbeitet.
+  on('tool.call', async ($, e, next) => {
+    const pfade = pfadeAus(e as unknown as Record<string, unknown>)
+    if (pfade.length > 0) {
+      const vorher = gefolgt
+      await folgen($, pfade)
+      if (gefolgt !== vorher) void auffrischen($)
+    }
+    return next(e)
+  }).catch((_, e, next) => next(e)) // nie einen Werkzeugaufruf verhindern
+
   on('command.run', { command: 'tafel' }, async $ => {
     await $.ui.open({ id: PANE, title: TITEL })
     await auffrischen($)
@@ -267,11 +334,11 @@ export const register: Register = on => {
     const alle = await read($, laeufe)
     const t = await read($, tafel)
     const pr = await read($, projekt)
+    const rs = await read($, rollen)
     const jetzt = Date.now()
     // Zeichenbalken: im Terminal so breit wie die Tafel, sonst fest (Proportionalschrift)
     const breite = e.surface === 'terminal' ? Math.max(12, Math.min(40, (e.props?.bodyColumns ?? 40) - 12)) : 22
     const aktiv = alle.filter(x => x.status === 'laeuft')
-    const fertig = alle.filter(x => x.status !== 'laeuft').slice(-4).reverse()
     const lage = zustand(t, aktiv.length)
     const feld = (k: string) => t.kasten.find(([n]) => n === k)?.[1] ?? ''
     const fort = fortschritt(feld('Fortschritt'))
@@ -376,49 +443,75 @@ export const register: Register = on => {
           </Text>
         )}
 
-        {/* Wer arbeitet */}
-        {abschnitt('Arbeitet gerade', aktiv.length)}
-        {aktiv.length === 0 && (
-          <Text size="footnote" color="subtle">
-            Gerade kein Agent – der Projektleiter arbeitet selbst oder wartet.
-          </Text>
-        )}
-        {aktiv.map(x =>
-          zeile(
-            <Text wrap="truncate-end">
-              <Text color="claude">● </Text>
-              <Text weight="semibold">{x.agent}</Text>
-              <Text color="subtle">
-                {' '}
-                · {x.modell} · {x.beschreibung}
+        {/* Organigramm: Projektleiter oben, darunter die Bereiche mit ihren Rollen */}
+        {abschnitt('Team')}
+        <Box flexDirection="column" borderStyle="round" borderColor={aktiv.length > 0 || t.durchlauf ? 'claude' : 'subtle'} paddingX={1}>
+          <Box justifyContent="space-between" gap={1}>
+            <Text weight="bold">
+              <Text color={aktiv.length > 0 || t.durchlauf ? 'claude' : 'subtle'}>● </Text>Projektleiter
+            </Text>
+            <Text size="footnote" color="subtle">
+              {aktiv.length > 0 ? `führt ${aktiv.length}` : 'baut selbst'}
+            </Text>
+          </Box>
+          {feld('Jetzt') !== '' && (
+            <Text size="footnote" color="subtle" wrap="wrap">
+              {feld('Jetzt')}
+            </Text>
+          )}
+        </Box>
+        <Text color="subtle"> │</Text>
+        {GRUPPEN.map(([gruppe, mitglieder], gi) => {
+          const live = (r: string) => aktiv.find(x => x.agent === r)
+          const zeigen = mitglieder.filter(r => live(r) || rs[r])
+          const ruhig = mitglieder.filter(r => !live(r) && !rs[r])
+          const letzte = gi === GRUPPEN.length - 1
+          return (
+            <Box key={'g-' + gruppe} flexDirection="column">
+              <Text>
+                <Text color="subtle">{letzte ? ' └─ ' : ' ├─ '}</Text>
+                <Text size="caption" weight="semibold" color="subtle">
+                  {gruppe.toUpperCase()}
+                </Text>
               </Text>
-            </Text>,
-            dauer(jetzt - x.start),
-            'a-' + x.id,
-          ),
-        )}
-
-        {/* Zuletzt fertig */}
-        {fertig.length > 0 && abschnitt('Zuletzt fertig')}
-        {fertig.map(x =>
-          zeile(
-            <Text wrap="truncate-end">
-              <Text color={x.status === 'fertig' ? 'success' : 'error'}>{x.status === 'fertig' ? '✓ ' : '✗ '}</Text>
-              <Text>{x.agent}</Text>
-              <Text color="subtle"> · {x.beschreibung}</Text>
-            </Text>,
-            dauer((x.ende ?? jetzt) - x.start),
-            'f-' + x.id,
-          ),
-        )}
-
-        {/* Ergebnisse mit Ampel aus dem Agenten-Protokoll */}
-        {t.ergebnisse.length > 0 && abschnitt('Ergebnisse')}
-        {t.ergebnisse.slice(0, 4).map((z, i) => (
-          <Text key={'e-' + i} size="footnote" wrap="truncate-end">
-            {z}
-          </Text>
-        ))}
+              {zeigen.map(r => {
+                const l = live(r)
+                const st = rs[r]
+                const arbeitet = l !== undefined || st?.zustand === 'arbeitet'
+                const farbe = arbeitet ? 'claude' : st?.ampel === '🔴' ? 'error' : st?.ampel === '🟡' ? 'warning' : 'success'
+                const zeichen = arbeitet ? '●' : st?.ampel === '🔴' ? '✗' : '✓'
+                const seit = l ? jetzt - l.start : st ? jetzt - st.zeit : 0
+                const was = l ? l.beschreibung : st?.text ?? ''
+                return (
+                  <Box key={'r-' + r} flexDirection="column" marginLeft={4}>
+                    <Box justifyContent="space-between" gap={1}>
+                      <Text wrap="truncate-end">
+                        <Text color={farbe}>{zeichen} </Text>
+                        <Text weight={arbeitet ? 'bold' : 'regular'}>{r}</Text>
+                        {l && <Text color="subtle"> · {l.modell}</Text>}
+                      </Text>
+                      <Text size="footnote" color="subtle" tabular>
+                        {arbeitet ? dauer(seit) : `vor ${dauer(seit)}`}
+                      </Text>
+                    </Box>
+                    {was !== '' && (
+                      <Text size="footnote" color="subtle" wrap={arbeitet ? 'wrap' : 'truncate-end'}>
+                        {'   '}
+                        {was}
+                      </Text>
+                    )}
+                  </Box>
+                )
+              })}
+              {ruhig.length > 0 && (
+                <Text size="footnote" color="subtle" wrap="wrap">
+                  {'    ○ '}
+                  {ruhig.join(' · ')}
+                </Text>
+              )}
+            </Box>
+          )
+        })}
 
         {/* Sperren und Warnungen */}
         {t.sperren.length > 0 && (
