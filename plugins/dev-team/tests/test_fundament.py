@@ -239,3 +239,79 @@ class GeheimnisSperre(unittest.TestCase):
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 2)
         self.assertIn("Geheimnis-Sperre", r.stderr)
+
+
+class ZielPruefung(unittest.TestCase):
+    def projekt(self):
+        ursprung = tempfile.mkdtemp()
+        git(ursprung, "init", "-q", "--bare")
+        d = tempfile.mkdtemp()
+        git(d, "init", "-q", "-b", "main")
+        git(d, "remote", "add", "origin", ursprung)
+        with open(os.path.join(d, "a.txt"), "w") as f:
+            f.write("1")
+        git(d, "add", "-A")
+        git(d, "commit", "-qm", "start")
+        git(d, "push", "-q", "-u", "origin", "main")
+        return d
+
+    def test_erfuellt_auf_main(self):
+        import ziel_pruefen
+        self.assertEqual(ziel_pruefen.offene_punkte(self.projekt()), [])
+
+    def test_zweig_nicht_auf_main(self):
+        import ziel_pruefen
+        d = self.projekt()
+        git(d, "checkout", "-qb", "dev-team/auftrag")
+        with open(os.path.join(d, "b.txt"), "w") as f:
+            f.write("2")
+        git(d, "add", "-A")
+        git(d, "commit", "-qm", "neu")
+        git(d, "push", "-q", "-u", "origin", "dev-team/auftrag")
+        offen = " ".join(ziel_pruefen.offene_punkte(d))
+        self.assertIn("nicht auf main", offen)
+        os.makedirs(os.path.join(d, "docs"))
+        with open(os.path.join(d, "docs", "OFFENE_FRAGEN.md"), "w") as f:
+            f.write("## Nur Simon\n- Auslieferung freigeben: PR von dev-team/auftrag\n")
+        git(d, "add", "-A")
+        git(d, "commit", "-qm", "offene frage")
+        git(d, "push", "-q")
+        self.assertEqual(ziel_pruefen.offene_punkte(d), [])
+
+    def test_lektionen_muessen_uebertragen_sein(self):
+        import ziel_pruefen
+        d = self.projekt()
+        os.makedirs(os.path.join(d, "docs"))
+        with open(os.path.join(d, "docs", "LEKTIONEN_VORSCHLAEGE.md"), "w") as f:
+            f.write("# Lektionsvorschläge\n- [Tests] Regel A. (x, 2026)\n- [Tests] Regel B. (y, 2026) ✅ übernommen\n")
+        git(d, "add", "-A")
+        git(d, "commit", "-qm", "lektion")
+        git(d, "push", "-q")
+        offen = " ".join(ziel_pruefen.offene_punkte(d))
+        self.assertIn("1 Einträge in docs/LEKTIONEN_VORSCHLAEGE.md", offen)
+
+    def test_ungespeichert_und_ungepusht(self):
+        import ziel_pruefen
+        d = self.projekt()
+        with open(os.path.join(d, "c.txt"), "w") as f:
+            f.write("3")
+        self.assertIn("ungespeicherte", " ".join(ziel_pruefen.offene_punkte(d)))
+        git(d, "add", "-A")
+        git(d, "commit", "-qm", "lokal")
+        self.assertIn("nicht gepusht", " ".join(ziel_pruefen.offene_punkte(d)))
+
+    def test_stop_hook_blockt_bis_ziel(self):
+        d = self.projekt()
+        os.makedirs(os.path.join(d, ".dev-team"))
+        with open(os.path.join(d, ".dev-team", "ziel"), "w") as f:
+            f.write("Schnittstelle fertig und auf main")
+        with open(os.path.join(d, "offen.txt"), "w") as f:
+            f.write("x")
+        r = subprocess.run(["bash", os.path.join(PLUGIN, "scripts", "durchlauf.sh")], input='{"session_id":"s"}',
+                           capture_output=True, text=True, env={**os.environ, "CLAUDE_PROJECT_DIR": d, "CLAUDE_PLUGIN_ROOT": PLUGIN})
+        self.assertIn('"decision": "block"', r.stdout)
+        self.assertIn("Ziel des Auftrags noch nicht erfüllt", r.stdout)
+        os.remove(os.path.join(d, "offen.txt"))
+        r = subprocess.run(["bash", os.path.join(PLUGIN, "scripts", "durchlauf.sh")], input='{"session_id":"s"}',
+                           capture_output=True, text=True, env={**os.environ, "CLAUDE_PROJECT_DIR": d, "CLAUDE_PLUGIN_ROOT": PLUGIN})
+        self.assertEqual(r.stdout.strip(), "")

@@ -1,5 +1,8 @@
 # Änderungsprotokoll Website-Bauer
 
+## 0.9.2 – Lernen landet immer auf main (02.12.2026)
+- Geschmack- und Zeit-Einträge gehen immer ins Plugin-Repo und werden nach `main` zusammengeführt (Repo notfalls an die Sitzung hängen); kein Verweis mehr auf späteres Nachschulen. Simon: „alle Agenten lernen … nichts darf untergehen“.
+
 ## 0.9.1 – Erkenntnisse aus der eigenen Firmenseite (30.11.2026)
 - **`handwerk.md` 15:** Leistungen eines Dienstleisters sind Lücken, keine Produkte (Simon: „doch nich so stangenware“); was den Kritiker in drei Runden von „langweilig“ zu „merkt man sich“ brachte (Moment hängt am Satzpunkt, Linie wartet an jedem Ring, Start ohne Wisch, eigene Anordnung hochkant, Fuß antwortet, Beispiele als kleine echte Dokumente); Stolpersteine im Prüfskript (feste Kopfleiste und W10, Ziffern-Plaketten als Icon-Kachel, dunklere Akzentstufe für kleine Schrift).
 - **`handwerk.md` 7:** Beispielzahlen müssen aufgehen.

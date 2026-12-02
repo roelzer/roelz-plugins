@@ -10,8 +10,25 @@
 IFS= read -r -d '' eingabe || true
 projekt="${CLAUDE_PROJECT_DIR:-$PWD}"
 marke="$projekt/.dev-team/durchlauf"
-[ -f "$marke" ] || exit 0
 [[ "$eingabe" =~ \"stop_hook_active\"[[:space:]]*:[[:space:]]*true ]] && exit 0
+
+# Ziel-Prüfung (Simon, 02.12.2026: „erst aufhören, wenn das Ziel erfüllt ist“ – „nichts darf untergehen“):
+# Solange .dev-team/ziel existiert, darf der Projektleiter erst aufhören, wenn alles gespeichert, gepusht, auf main
+# (oder als Auslieferung unter „Nur Simon“) und jede Lektion übertragen ist. Gilt auch ohne Durchlauf-Marke.
+if [ -f "$projekt/.dev-team/ziel" ]; then
+  for py in python3 python py; do
+    if command -v "$py" >/dev/null 2>&1; then
+      offen="$("$py" -X utf8 "${CLAUDE_PLUGIN_ROOT:-$(dirname "$0")/..}/scripts/ziel_pruefen.py" "$projekt" 2>/dev/null)"
+      if [ $? -eq 1 ] && [ -n "$offen" ]; then
+        ziel="$(head -c 400 "$projekt/.dev-team/ziel" 2>/dev/null)"
+        ZIEL="$ziel" OFFEN="$offen" "$py" -X utf8 -c 'import json,os; print(json.dumps({"decision":"block","reason":"Ziel des Auftrags noch nicht erfüllt – nicht aufhören. Ziel: "+os.environ["ZIEL"].strip()+"\n"+os.environ["OFFEN"]+"\nArbeite diese Punkte still ab. Nur wenn etwas davon wirklich nur Simon kann (Auslieferung freigeben, Konto, Zahlung): unter „Nur Simon“ in docs/OFFENE_FRAGEN.md eintragen, dann erst den Abschlussbericht."}, ensure_ascii=False))'
+        exit 0
+      fi
+      break
+    fi
+  done
+fi
+[ -f "$marke" ] || exit 0
 
 # Die Marke gehört der Sitzung, die zuerst anhält (Zeile „sitzung: <id>“). Andere Fenster im selben Projekt (eine
 # Frage, eine Werkstatt-Änderung) halten normal an – vorher bekamen sie „arbeite still weiter“, und zwei Projektleiter

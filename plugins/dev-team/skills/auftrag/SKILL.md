@@ -132,7 +132,7 @@ Entscheidungen in `docs/risiko-log.md`, bestätigte Regeln in `fachwissen/regeln
 - Was nur Simon darf (bestehende Abnahmetests/Referenzwerte ändern, veröffentlichen, Geld, Daten löschen, Konten): Das Paket wird gebaut, geprüft und **geparkt** (Zwischenstand), die fertige Freigabe-Zeile bzw. der Schritt steht in `docs/OFFENE_FRAGEN.md`. Alles andere wird fertig.
 - Nach der Planprüfung (Phase 3/4) schaltest du sofort den Durchlauf ein. Stufe Klein läuft immer ohne Rückfrage.
 
-**Nach der Freigabe: Durchlauf einschalten** – `mkdir -p .dev-team && date > .dev-team/durchlauf`. Ab jetzt läuft der Auftrag bis zum Abschlussbericht durch (siehe „Durchlaufen ohne Leerlauf“ in Phase 7). Ein Stop-Hook schickt dich zurück an die Arbeit, wenn du ohne festen Stopp anhalten willst.
+**Nach der Freigabe: Ziel festhalten und Durchlauf einschalten** – `mkdir -p .dev-team && date > .dev-team/durchlauf`, dazu `.dev-team/ziel` mit Simons Ziel wörtlich und dem Satz „fertig = alles auf main, Lektionen übertragen“. Solange die Ziel-Datei existiert, lässt der Stop-Hook dich erst aufhören, wenn `scripts/ziel_pruefen.py` „Ziel erfüllt“ meldet (Simon, 02.12.2026: „erst aufhören, wenn das Ziel erfüllt ist“). Ab jetzt läuft der Auftrag bis zum Abschlussbericht durch (siehe „Durchlaufen ohne Leerlauf“ in Phase 7). Ein Stop-Hook schickt dich zurück an die Arbeit, wenn du ohne festen Stopp anhalten willst.
 
 ## Phase 6 – Verdeckte Abnahmetests
 → `tester` Modus `abnahme-entwurf` mit Anforderungen, Abnahmekriterien, Fachregeln, Prüf-Schwerpunkt und den Schnittstellen (Namen und Typen) aus den Bauplänen – **ohne** Lösungsideen. Ablageort: `.dev-team/verdeckt/` im Hauptordner (nicht im Repo; Entwickler arbeiten in Worktrees, der Wächter sperrt den direkten Zugriff, mit einem eigenen Skript ginge es trotzdem – deshalb zählen die verdeckten Tests als zusätzliche Absicherung, belegt durch Prüfsummen und den blinden Lauf). Prüfe, dass `.dev-team/` in `.gitignore` steht. Jeder Testname (oder ein Kommentar daneben) trägt die Nummer der Anforderung (A3) bzw. Fachregel (F2), die er prüft.
@@ -210,7 +210,7 @@ Und weiter.
 7. **Bestehende Referenzfälle und `.claude/dev-team.json`** änderst du nicht selbst – außer du verschärfst die Einstellungen (Prüfbefehle ergänzen, z. B. den Pflicht-Mutationstest in `meilensteinbefehle`): das darfst du direkt, die Schranke erkennt es. Neue Referenzdateien (eingefrorene Altdaten, unabhängig hergeleitete Werte) legt der `tester` ohne Freigabe an – mit `LIESMICH.md` je Ordner (Herkunft, Datum, Stand). Will Simon bestehende Referenzdaten ändern oder einen anderen Testbefehl: Er trägt eine Freigabe in `.claude/freigaben.md` ein (Geltung = Zielpfad), dann `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/geschuetzt_schreiben.py" --quelle <datei> --ziel <pfad> --freigabe <stichwort>`.
 
 ## Phase 9 – Bericht
-Zuerst den Durchlauf ausschalten und die Übergabe entfernen: `rm -f .dev-team/durchlauf` und `git rm -q --ignore-unmatch docs/SITZUNGSUEBERGABE.md`.
+Zuerst `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ziel_pruefen.py"` – erst bei „Ziel erfüllt“ (Punkte 11 und 12 unten sind dann erledigt) die Ziel-Datei löschen, den Durchlauf ausschalten und die Übergabe entfernen: `rm -f .dev-team/ziel .dev-team/durchlauf` und `git rm -q --ignore-unmatch docs/SITZUNGSUEBERGABE.md`. Meldet die Prüfung offene Punkte, arbeitest du sie ab; nur was wirklich nur Simon kann, kommt unter „Nur Simon“.
 **Stopp 3:** Bericht an Simon, beginnend mit der Ampel:
 1. **Abnahmeliste** A1 ✅ / A2 ❌ (Grund), vollständig, mit Nachweis.
 2. Was gebaut wurde und wie man es startet, in einfacher Sprache.
@@ -227,7 +227,7 @@ Zuerst den Durchlauf ausschalten und die Übergabe entfernen: `rm -f .dev-team/d
     - Projektstand: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gehirn.py" projekt --name <Projekt> --status <aktiv|fertig|ruhend> --stand-datei docs/STATUS.md --fachgebiet <…> --ordner <Projektordner>`.
     - Lektionsvorschläge der Agenten: je `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gehirn.py" lektion --text "- [Bereich] Regel. (Anlass, Datum)" --projekt <Projekt>` (landen unter „Vorgeschlagen“; bestätigt werden sie erst über `/dev-team:lektion vorschlaege`).
     - Entscheidungen, die Simon in diesem Auftrag **selbst** getroffen hat: je `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gehirn.py" entscheidung --text "…" --grund "…" --betrifft <Projekt>`. Deine eigenen Entscheidungen aus `docs/ENTSCHEIDUNGEN.md` erst nach Simons OK.
-    - Meldet das Skript „nicht eingerichtet“ (z. B. Cloud): dieselben Inhalte in `docs/GEHIRN_NACHTRAG.md` sammeln und im Bericht sagen, dass sie noch ins Gehirn müssen.
+    - Meldet das Skript „nicht eingerichtet“ (z. B. Cloud): Gehirn-Repo `roelzer/brain` an die Sitzung hängen (Werkzeug `add_repo`), klonen und erneut schreiben. Nur wenn das nicht geht: in `docs/GEHIRN_NACHTRAG.md` sammeln – die Ziel-Prüfung lässt dich dann nicht aufhören, bis jede Zeile übertragen (✅) ist.
     - Nie ins Gehirn: Zugangsdaten, echte Kundendaten, Rechnungen, Original-LVs, Namen oder Adressen von Endkunden (das Skript blockt Zugangsdaten, den Rest prüfst du).
 
 Fertig heißt: Kriterien belegt, Schranke grün, Teamnachweis vollständig, Entscheidungen offengelegt, kritische Risiken behandelt, Einschränkungen genannt, nächster Betriebsschritt klar. Für die nächste Aufgabe `/clear`.

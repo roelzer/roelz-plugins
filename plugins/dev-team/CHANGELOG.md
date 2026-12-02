@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.27.0 – Erst aufhören, wenn das Ziel erfüllt ist
+Simon, 02.12.2026: „Ich will auch, dass alle Agenten lernen usw. Nichts darf untergehen und nie auf main landen, dann kann ich's mir auch sparen. Wenn ich einen Auftrag gebe, will ich, dass erst aufgehört wird, wenn dieses Ziel erfüllt ist.“
+- **Ziel-Prüfung ohne KI** (`scripts/ziel_pruefen.py`): erfüllt erst, wenn alles gespeichert und gepusht ist, auf `main` liegt (Ausnahme: Auslieferung unter „Nur Simon“ mit offenem PR), jede Lektion aus `docs/LEKTIONEN_VORSCHLAEGE.md`/`docs/GEHIRN_NACHTRAG.md` übertragen ist und die Feature-Liste bestanden hat.
+- **Stop-Hook** (`durchlauf.sh`): Solange `.dev-team/ziel` existiert (Simons Ziel wörtlich, angelegt mit der Freigabe), lässt er den Projektleiter erst aufhören, wenn die Ziel-Prüfung erfüllt meldet – auch ohne Durchlauf-Marke.
+- **Grundgesetz:** „Ein Auftrag endet erst, wenn sein Ziel erfüllt ist“ und „Alle lernen, nichts geht unter“ (Lektionen ins Gehirn oder als Regel ins Plugin auf `main`; Projektdateien nur Zwischenablage; Gehirn-Repo in der Cloud notfalls anhängen).
+- **Skill auftrag:** Ziel-Datei mit der Freigabe, Ziel-Prüfung vor dem Bericht.
+
 ## 3.26.0 – Profi-Niveau: autonom, gemessen, nichts geht verloren
 Simon, 01./02.12.2026: „wir machen gute Ergebnisse … aber es ist nicht wasserfest und nicht auf Profi-Level“ – „so viel es geht in Richtung autonomes Arbeiten“ – „So etwas darf nicht passieren“ (Arbeit auf einem Zweig ohne Pull Request verloren geglaubt).
 
