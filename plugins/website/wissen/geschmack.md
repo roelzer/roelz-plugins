@@ -44,13 +44,50 @@ Der feste Teil aus dem SFH-Test steht in `handwerk.md` Abschnitt 10.
 | **Industrie/B2B: hochwertig statt Schema.** (Idee Netz → Häuser gefällt ihm, nur die Umsetzung war billig.) Für ein Technik-Unternehmen keine flachen gezeichneten Schemata (Häuschen, Kästen, Strichlinien) – wirkt billig. Lieber die echten Produkte realistisch (3D) zeigen, mit einem Wow-Moment statt der wörtlichen Erklärung. | Vermutung (1, ausdrücklich) | Firmenseite, 26.11.: „Alles schlecht außer die Farben“, Gründe: Zeichnungen billig, Ideen zu brav, nicht hochwertig |
 | **Text-Moment ist kein Pflichtteil.** Beide Male wurde ein reiner Wort-Moment abgelehnt (Honig Text A „Wort für Wort“, Fliesen Text A und B). Im Katalog anbieten, aber nicht empfehlen, solange er nichts Eigenes zeigt. | Vermutung (2 Einträge, 2 Aufträge, fehlt 1 für belegt) | Honig: Text A weg; Fliesen: „den nächsten Teil raus, keins von beiden“ |
 | **Handwerk zeigen statt Symbol.** Er wählt die Fassung, in der die Arbeit selbst abläuft (Kleber, Fliesen, Kreuze, Fuge; Reihe für Reihe fliesen) vor der eleganteren Metapher (Schwamm, Glasur). | Vermutung (2 Wahlen, 1 Auftrag) | Fliesen: Einstieg B statt A, Schluss B statt A |
-| **Grafisch vor Foto im Einstieg, solange kein echtes Material da ist.** | Vermutung (1) | Honig: Einstieg A (Wabe) statt B (Rähmchen-Foto) |
+| **Grafisch vor Foto im Einstieg, solange kein echtes Material da ist.** | Vermutung (1), **Widerspruch**: sobald echte Fotos da sind, gilt das Gegenteil | Honig: Einstieg A (Wabe) statt B (Rähmchen-Foto); Zweiradladen 26.11.: alle Logo-Grafik-Bausteine „schrott“ |
+| **Leistungen keine Stangenware.** Ein Software-Dienstleister wird nie mit Produktkategorien beschrieben, die man fertig kaufen kann (Rechnungsprogramm, Zeiterfassung, Lager). Gezeigt werden die Lücken: Schnittstellen zwischen vorhandenen Programmen, Rechner mit eigenen Formeln, Automationen. Gilt auch, wenn das eigene Briefing des Auftraggebers solche Begriffe nennt: gegen das Wesen prüfen und nachfragen. | belegt (ausdrücklich), Regel in `handwerk.md` 15 | Eigene Firma, 30.11.: „was da aufgeführt is gibt es ja alles schon … wir können schnittstellen, berechnungstools usw bauen aber doch nich so stangenware“ |
+| **Das eigene Logo als bewegtes Hauptmotiv** statt Hero-Bild (Ringe des Icons drehen sich auf, der Satzpunkt der Überschrift wird zur Linie in die Mitte) – **nur, wenn es keine echten Fotos gibt oder der Auftraggeber ausdrücklich kein Bild will.** Mit echten Fotos schlagen die Fotos eine gezeichnete Logo-Animation (Zweiradladen-Test, Entwurf #38 – beim Zusammenführen abgleichen). | Vermutung (2 Aufträge: Vereinswappen, eigene Firma; Gegenbeleg Zweiradladen) | Eigene Firma, 30.11.: Konzept „schaut soweit cool aus ja“; SFH: Wappen „so richtig geil“ |
+| **Echte Fotos schlagen gezeichnete Logo-Animation.** Gibt es echte Fotos des Auftraggebers, bauen die Bausteine auf ihnen auf (schweben, wachsen, Wechselwort daneben). Ein nachgezeichnetes Logo als animierte Grafik (Strahlen laden, wird zum Rad) gilt als „falscher Stil“. | Vermutung (1, deutlich) | Zweiradladen 26.11.: „marken und fotos is ool, alled andere schrott. vielleicht falscher stil“ |
+| **Kein selbstgebautes 3D-Hauptobjekt.** Aus Grundformen modellierte Objekte (Rad aus Rohren und Tori) wirken billig, auch mit gutem Licht. 3D nur mit echtem, fotografisch guten Modell; sonst echte Fotos/Video. | belegt durch ausdrückliche Aussage | Zweiradladen 27.11.: „trägt 0 das rad is ja soooo schlecht“ |
+| **Logo und echtes Bild müssen im Einstieg sichtbar sein.** Ein Objekt auf leerem Grund ohne Logo und Foto ist „nix“. | Vermutung (1, deutlich) | Zweiradladen 27.11.: „kein logo kein bild. nix.“ |
+| **Vorbilder aus der Branche zuerst.** Der Stil der großen Marken der Branche (echte Fotos vollflächig, Markenfarbe als Signal, schmale fette Typo, Zahlen, Kacheln) traf nach drei verworfenen Runden. Bei Branchenseiten früh 10+ Branchen-Vorbilder fotografieren. | Vermutung (1, deutlich) | Zweiradladen 27.11.: „ansich viel besser“ |
+| **Gezeichnete Symbole nur präzise.** Grobe Skizzen (Rad aus wenigen Strichen) fallen ab; wenn gezeichnet, dann technisch richtig wie bei Canyon. | Vermutung (1) | Zweiradladen 27.11.: „skizierten rädern is noch ausbaufähig“ → gewählt: saubere Silhouetten |
+| **Ruhige Typo-Bausteine gefallen** (Wechselwort, Marken auf einem Ring, Text groß auf hellem Grund). | Vermutung (2) | Honig: Text C, Schluss C (Name läuft voll); Zweiradladen: Marken B (Marken-Ring) |
 
 ## Einträge
+
+### 30.11.2026 – Eigene Firma (Software-Dienstleister), Vorschau: Leistungen
+- **Wörtlich:** „also die leistungen sind falsch, was da aufgeführt is gibt es ja alles schon. zeiterfassungssysteme, rechnungsprogramme usw. wir können schnittstellen, berechnungstools usw bauen aber doch nich so stangenware“
+- **Anlass:** Die acht Beispielkarten (Aufträge & Rechnungen, Zeiterfassung, Mahnwesen, Terminplanung, DATEV-Export, Angebote, Lager, Ablage) standen so im eigenen Briefing und wurden ungeprüft übernommen.
+- **Umgesetzt:** „Was zwischen Ihren Programmen fehlt“ – Schnittstellen, Berechnungstools, Listen abgleichen, Dokumente erzeugen, E-Mails verarbeiten, Auswertungen, Erfassen vor Ort, automatische Prüfungen.
+
+### 30.11.2026 – Eigene Firma (Software-Dienstleister), Konzept
+- **Empfohlen:** Einstieg „Der Weg zur Mitte“ (Logo-Ringe drehen sich, bis die Lücken auf einer Linie liegen; der Punkt hinter „Ihren Betrieb.“ zieht eine Linie in die Mitte), Stil „Visitenkarte, groß“, sieben Techniken aus Spitzenseiten, zweiter Moment optional.
+- **Gewählt:** Richtung angenommen, zweiter Moment offen.
+- **Wörtlich:** „schaut soweit cool aus ja“
+- **Kritiker danach:** R1 langweilig (5,7), R2 langweilig knapp (5,9), R3 „merkt man sich“ knapp (6,6). Was den Sprung brachte, steht in `handwerk.md` 15.
+
+### 30.11.2026 – Training Café und Praxis, Konzeptseiten
+- **Wörtlich:** „da versteh ich noch nicht ganz, wie ich die Richtung sehe, weil es ist ja alles so billig optisch gemacht, wird das dann noch hochwertiger?“
+- **Lehre:** Aus einer schlichten Konzeptseite mit Vorbild-Bildschirmfotos kann er die Qualität nicht ablesen. Zum Konzept gehört künftig ein kleiner Qualitätsbeweis: der erste Bildschirm des starken Moments in voller Qualität, oder die Konzeptseite selbst im Stil der künftigen Seite.
 
 ### 30.11.2026 – Firmenseite, Grundsatz: zu viel für eine Website
 - **Wörtlich (diktiert, gekürzt):** „an sich ganz große Klasse, sieht super aus. Nur … diese Website ist als Website bisschen zu viel. Super klasse, nur für den falschen Zweck. Das wurde mir erst im Gespräch mit anderen Leuten bewusst, und ich stimme ihnen voll zu. Für eine normale Website ist es wahrscheinlich zu viel animiert. Trotzdem kann man diese Ergebnisse super nutzen für ein kleines Erklärvideo, dass man das alles clean hintereinander ablaufen lässt, vielleicht noch mit Stimme. … Das hat mir extrem gut gefallen, nur eher Video als Website.“
 - **Folge:** Website-Bauer 2d (Dosierung nach Zweck), Kritiker 5k; Video-Editor bekommt den Weg „Erklärvideo aus 3D-Szenen einer Website“.
+
+### 27.11.2026 – Zweiradladen (Test), Entwurf im Marken-Stil
+- **Gezeigt:** nach Recherche von 14 Fahrrad-Websites: Foto-Einstieg mit Logo und Shirt-Spruch, Schwarz/Weiß/Gelb, schmale fette Großbuchstaben, Zahlenband, Makrofoto Werkstatt, Bildkacheln, gewählte Marken-Bausteine.
+- **Wörtlich:** „ansich viel besser. das mit den skizierten rädern is noch ausbaufähig das bruachen wir noch bisschen anders“ – auf Rückfrage: saubere Silhouetten wie bei Canyon.
+
+### 27.11.2026 – Zweiradladen (Test), Stopp 1b
+- **Gezeigt:** selbstgebautes 3D-E-Bike (three.js, Grundformen), dreht sich, Akku leuchtet, zerlegt sich; heller Grund, nur Text daneben.
+- **Wörtlich:** „trägt 0 das rad is ja soooo schlecht. aber auch so, kein logo kein bild. nix. dann recherchier mal wie die websites der größten marken aussehen und wie die schönsten radwebsites ausschauen und schau dir da was ab“
+
+### 26.11.2026 – Zweiradladen (Test), Stopp 1 (Runde 1)
+- **Empfohlen:** Einstieg A · Leistungen B · Text A · Ablauf B · Marken A · Text C · Schluss C (alles mit der nachgezeichneten Logo-Sonne als Leitmotiv)
+- **Gewählt:** nur Marken A, B, C (schwebende eigene Fotos mit Wechselwort, Marken-Ring, Ladenfoto wächst)
+- **Abweichungen:** alle grafischen Logo-Bausteine abgelehnt.
+- **Wörtlich:** „marken und fotos is ool, alled andere schrott. vielleicht falscher stil“
 
 ### 27.11.2026 – Firmenseite, nach Umbau 3
 - **Wörtlich:** „cool, Übergang von [Produkt B] aus dem Produkt zur nur [Produkt B] ist noch wenig unsauber. Im Rohr könnte man ja machen, dass man im Wasser quasi schwimmt, weil sonst denken Leute vielleicht, in den Rohren ist Luft. Außerdem, schau dir mal an, ist in einem T-Stück ja so eine Muffe verbaut, dass man das irgendwie darstellt. Und das Innere vom [Produkt A] scheint dann so arg im Licht.“

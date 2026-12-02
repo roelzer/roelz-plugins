@@ -652,7 +652,7 @@ def _berichte_seit(hauptordner, seit_ts):
     return gelaufen
 
 
-ROLLEN = {"reviewer", "kritiker", "architekt", "tester", "designer", "fachpruefer", "sicherheitspruefer", "gastgeber",
+ROLLEN = {"reviewer", "kritiker", "architekt", "tester", "designer", "fachpruefer", "sicherheitspruefer", "angreifer", "gastgeber",
           "produktpruefer", "entwickler", "rechercheur", "langfrist-architekt", "auditor", "pragmatiker", "projektleiter",
           "general-purpose"}
 

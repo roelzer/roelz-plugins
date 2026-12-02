@@ -1,0 +1,40 @@
+[
+ {
+  "zeichen": "zeichen-1",
+  "route": "b",
+  "datei": "routen/b/logo/logo-zeichen.svg",
+  "soll": [
+   "Maß",
+   "Bemaßung",
+   "Lineal"
+  ]
+ },
+ {
+  "zeichen": "zeichen-2",
+  "route": "a",
+  "datei": "routen/a/logo/logo-zeichen.svg",
+  "soll": [
+   "Treppe",
+   "Stufe"
+  ]
+ },
+ {
+  "zeichen": "zeichen-3",
+  "route": "c",
+  "datei": "routen/c/logo/logo-zeichen.svg",
+  "soll": [
+   "Anriss",
+   "Schreinerdreieck"
+  ]
+ },
+ {
+  "zeichen": "zeichen-4",
+  "route": "b",
+  "datei": "routen/b/logo/logo-zeichen-16.svg",
+  "soll": [
+   "Maß",
+   "Bemaßung",
+   "Lineal"
+  ]
+ }
+]

@@ -1,5 +1,11 @@
 # Änderungsprotokoll Recherche
 
+## 0.3.0 – Videos ansehen (02.12.2026)
+Simon, 01.12.2026: „das Teilen von Insta Videos mit dir wird ein Muss“ – „ich seh doch immer Videos, wo Leute das schaffen mit Watch-Skill“.
+- Neuer Skill `video`: Datei oder einzelner Link (Instagram, TikTok, X) → Einzelbilder an Bildwechseln plus gleichmäßigem Raster, Übersichtsblatt mit Zeitstempeln, Abschrift mit faster-whisper (lokal, kostenlos), Sätze auf einer gemeinsamen Zeitachse (Satzmitte entscheidet), Bericht mit Beschreibung.
+- `scripts/video_ansehen.py`: Ton wird selbst mit ffmpeg dekodiert (umgeht einen Versionskonflikt mit PyAV), YouTube-Links werden abgelehnt (dafür `youtube`), klare Meldung und Ausweg, wenn ein Video nur angemeldet sichtbar ist (Datei anhängen, Cookies am eigenen Laptop, Claude in Chrome).
+- Ideen aus kleinen MIT-Watch-Skills (gemeinsame Zeitachse, Übersichtsblatt), Code eigen. Getestet mit erzeugtem Video und deutscher Sprachprobe; ein echter Instagram-Abruf ist noch ungetestet.
+
 ## 0.2.1 – Abgrenzung und Abbruch (24.11.2026)
 - **profi:** „Nicht für“ gegenüber tool-scout:scout, wegen gleicher Auslösesätze.
 - **profi:** Abbruchkriterien (zwei Quellen je Kernpraktik, zwei Runden ohne Neues, etwa 15 Quellen).

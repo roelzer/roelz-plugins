@@ -104,6 +104,7 @@ Gegenmittel ist nicht „das Gegenteil“, sondern die Herleitung aus dem Auftra
 - Keine Aussagen über Person, Firma, Kunden, Zahlen, Preise, Bewertungen, Zeiten oder Versprechen, die nicht im Briefing stehen. Auch keine harmlos klingenden („ich melde mich innerhalb eines Werktags“, „seit 1998“, „über 150 Projekte“).
 - Stattdessen ein markierter Platzhalter in der Form `<span class="platzhalter">[Platzhalter: …]</span>` und ein Eintrag in `arbeit/austauschliste.md`.
 - Beispieltexte für Musterseiten sind erlaubt, wenn sie als Beispiel erkennbar sind (`.example`-Adressen, „Musterort“).
+- **Beispielzahlen müssen aufgehen.** Eine Muster-Rechnung, deren Summe nicht stimmt, sieht die Zielgruppe (Büroleitung, Inhaber) sofort, ausgerechnet auf der Karte „Rechnungen“ (Kritiker, 30.11.2026). Jede Summe nachrechnen, und gleiche Zahlen nicht in zwei Karten wiederholen.
 
 ## 8. Grenzen und Recht (Kurzfassung, siehe `wissen/recht.md`)
 - Keine fremden Server: Schriften, Bibliotheken, Bilder liegen in `site/`. Keine Tracker. Ohne Cookies, Browser-Speicher und fremde Server braucht es keinen Cookie-Banner.
@@ -173,3 +174,20 @@ Wer eine Praxis, einen Handwerker oder ein Amt aufruft, will meist eine Nummer, 
 - **Telefon im ersten Bildschirm:** Am Handy ist die Nummer ohne Scrollen als Link (`tel:`) antippbar, Prüfung „Nummer in 5 Sekunden gefunden“. Das Prüfskript meldet W21, wenn es einen Telefon-Link gibt, aber nicht oben.
 - **Live-Anzeigen** („heute geöffnet bis 18 Uhr“, „jetzt geschlossen“) nur aus gepflegten Daten mit Feiertagen, Urlaub und Vertretung (CMS-Feld, das der Betrieb selbst pflegt). Gibt es das nicht, weglassen und nur die Tabelle der Sprechzeiten zeigen. Eine falsche Anzeige schickt einen Patienten vor eine verschlossene Tür.
 - **Bewegung zurückhaltend** (Skill 2d): ein Moment, keine Schritt-Steuerung, nichts, was beim Lesen wackelt.
+
+## 15. Firmenseite eines Dienstleisters (eigene Firma, 30.11.2026)
+**Leistungen sind Lücken, keine Produkte.** Simon: „was da aufgeführt is gibt es ja alles schon … wir können schnittstellen, berechnungstools usw bauen aber doch nich so stangenware“. Für jedes Leistungs-Beispiel fragen: Kann man das fertig kaufen? Wenn ja, ist es kein Beispiel, sondern höchstens das Programm, an das angeschlossen wird. Überschrift, die trug: „Was zwischen Ihren Programmen fehlt“. Das gilt auch für Begriffe aus dem Briefing des Auftraggebers selbst: gegen `wesen.md` halten und im Konzept nachfragen.
+
+**Was den Kritiker von „langweilig“ zu „merkt man sich“ brachte** (drei Runden, gleiche Idee):
+1. **Der Moment hängt an einem Element des Textes.** Der Satzpunkt hinter „Ihren Betrieb.“ wird zum Anfang der Linie und färbt sich blau, sobald es losgeht. Das Logo daneben allein war „Deko rechts“.
+2. **Spannung durch Warten.** Die Linie fährt nicht durch, sondern wartet vor jedem Ring, bis er sich gedreht hat und einrastet (kurzer Klick: Maßstab 1,012 und Schatten). Aus 2 s „Logo-Animation“ wurden etwa 4 s mit Ablauf.
+3. **Nicht auf den Wisch warten.** Am Desktop startet der Moment gut eine Sekunde nach dem Laden von selbst (der erste Wisch startet ihn sofort). Hochkant startet er, sobald er zu sehen ist.
+4. **Hochkant eigene Anordnung.** Das Motiv steht im Fluss direkt unter der Überschrift, der Text folgt darunter. Unten angeschnitten und mit der Linie vom Rand fehlte am Handy die Pointe.
+5. **Die Lücken zielen auf den Text.** Die Zieldrehung jedes Rings wird aus dem Winkel zwischen Mittelpunkt und Satzpunkt berechnet, so stimmt der Weg auf jeder Bildschirmgröße.
+6. **Der Fuß antwortet:** dasselbe Icon im geöffneten Endzustand, mit Linie und blauem Mittelpunkt.
+7. **Beispiele als kleine echte Dokumente** (Rechnung, Wochenzettel, Posteingang mit einer markierten Zeile) statt abstrakter Skizzen aus Balken und Kästchen. Die Skizzen nannte der Kritiker zweimal das schwächste Element.
+
+**Stolpersteine im Prüfskript:**
+- Eine feste Kopfleiste über scrollendem Text meldet W10 (Überlappung). Lösung: Kopf blendet beim Runterscrollen aus und beim Hochscrollen ein. Bei einer klebenden Einstiegs-Bühne erst ab ihrem Ende ausblenden, sonst rutscht der Titel unter den Kopf.
+- Runde Ziffern-Plaketten im Ablauf (44 px, mit Fläche) zählen als Icon-Kachel (W1). Ziffern als Text und ein kleiner Punkt (unter 12 px) auf der Linie lösen es und sehen ruhiger aus.
+- Kleine Beschriftungen in der Akzentfarbe (Wortmarken-Zusatz, Vorzeile) fallen knapp unter 4,5:1. Eine dunklere Stufe der Hausfarbe nur für kleine Schrift (`--akzent-text`), große Schrift und Knöpfe behalten das Original.

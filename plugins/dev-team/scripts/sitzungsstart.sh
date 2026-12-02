@@ -128,9 +128,10 @@ if [ -d "$projekt/.git" ] || [ -n "$(ls -A "$projekt" 2>/dev/null)" ]; then
     echo "Hinweis an den Projektleiter: Im Projekt fehlt .claude/settings.json mit dem Dev-Team. Ohne sie gilt das Dev-Team in Cloud-Sitzungen dieses Projekts nicht. Wird bei /dev-team:projekt-aufnehmen bzw. /dev-team:neues-projekt angelegt."
   elif grep -q 'waechter' "$projekt/.claude/settings.json" 2>/dev/null && { grep -q '"onFailure"' "$projekt/.claude/settings.json" \
        || grep -q '"ConfigChange"' "$projekt/.claude/settings.json" || ! grep -q 'log-start' "$projekt/.claude/settings.json" \
-       || ! grep -q 'durchlauf' "$projekt/.claude/settings.json" || ! grep -q 'kontext' "$projekt/.claude/settings.json" || ! grep -q 'autoCompactWindow' "$projekt/.claude/settings.json"; } 2>/dev/null; then
+       || ! grep -q 'durchlauf' "$projekt/.claude/settings.json" || ! grep -q 'kontext' "$projekt/.claude/settings.json" || ! grep -q 'autoCompactWindow' "$projekt/.claude/settings.json" \
+       || ! grep -q 'angriff' "$projekt/.claude/settings.json"; } 2>/dev/null; then
     echo
-    echo "Hinweis an den Projektleiter: Die Projekteinstellungen sind veraltet (alter Wächter vor jedem Werkzeugaufruf mit Sperre bei Fehlern, fehlende Laufzeitmessung, fehlender Durchlauf- oder Kontext-Wächter, kein vorgezogenes Zusammenfassen). Bring sie selbst auf den Stand, ohne Simon zu fragen: python3 \"$plugin_fwd/scripts/settings_zusammenfuehren.py\" --vorlage \"$plugin_fwd/vorlagen/projekt-settings.json\" --ziel .claude/settings.json --schreiben (ergänzt nur die Dev-Team-Einträge und ersetzt alte Dev-Team-Hooks; eigene Einträge bleiben), dann cp \"$plugin_fwd/vorlagen/projekt-dev-team-start.sh\" .claude/dev-team-start.sh, beides mit ausdrücklichen Pfaden committen und Simon in einer Zeile sagen, was sich geändert hat. Wirkt ab der nächsten Sitzung."
+    echo "Hinweis an den Projektleiter: Die Projekteinstellungen sind veraltet (alter Wächter vor jedem Werkzeugaufruf mit Sperre bei Fehlern, fehlende Laufzeitmessung, fehlender Durchlauf- oder Kontext-Wächter, fehlende Angriffs-Sperre, kein vorgezogenes Zusammenfassen). Bring sie selbst auf den Stand, ohne Simon zu fragen: python3 \"$plugin_fwd/scripts/settings_zusammenfuehren.py\" --vorlage \"$plugin_fwd/vorlagen/projekt-settings.json\" --ziel .claude/settings.json --schreiben (ergänzt nur die Dev-Team-Einträge und ersetzt alte Dev-Team-Hooks; eigene Einträge bleiben), dann cp \"$plugin_fwd/vorlagen/projekt-dev-team-start.sh\" .claude/dev-team-start.sh, beides mit ausdrücklichen Pfaden committen und Simon in einer Zeile sagen, was sich geändert hat. Wirkt ab der nächsten Sitzung."
   fi
 fi
 
@@ -190,4 +191,28 @@ if [ -n "$version" ] && [ -f "$projekt/.dev-team/plugin-version" ]; then
     echo "⚠ Versionswechsel: Der laufende Auftrag begann mit Dev-Team $auftrag_version, jetzt ist $version installiert (automatisches Update). Projektleiter: Sag Simon das zu Beginn in einem Satz mit dem wichtigsten Unterschied aus $plugin_fwd/CHANGELOG.md, arbeite dann am dokumentierten Schritt weiter und trage die neue Version in .dev-team/plugin-version ein."
   fi
 fi
+# Zweig-Alarm: Arbeit, die nie auf main angekommen ist (02.12.2026, verlorene Oberfläche)
+if [ -d "$projekt/.git" ] || git -C "$projekt" rev-parse --git-dir >/dev/null 2>&1; then
+  for py in python3 python py; do
+    if command -v "$py" >/dev/null 2>&1; then
+      if command -v timeout >/dev/null 2>&1; then
+        timeout 20 "$py" -X utf8 "$plugin/scripts/zweige_pruefen.py" "$projekt" 2>/dev/null
+      else
+        "$py" -X utf8 "$plugin/scripts/zweige_pruefen.py" "$projekt" 2>/dev/null
+      fi
+      break
+    fi
+  done
+fi
+# Versionsprüfung (Claude Code und Dev-Team; höchstens einmal am Tag online, sonst aus dem Zwischenspeicher)
+for py in python3 python py; do
+  if command -v "$py" >/dev/null 2>&1; then
+    if command -v timeout >/dev/null 2>&1; then
+      timeout 9 "$py" -X utf8 "$plugin/scripts/versionspruefung.py" "$plugin" 2>/dev/null
+    else
+      "$py" -X utf8 "$plugin/scripts/versionspruefung.py" "$plugin" 2>/dev/null
+    fi
+    break
+  fi
+done
 exit 0

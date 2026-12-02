@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "defaultMode": "auto",
+    "allow": [
+      "Bash(npx wrangler deploy)",
+      "Bash(npx wrangler deploy *)",
+      "Bash(npx wrangler pages deploy *)",
+      "Bash(wrangler deploy)",
+      "Bash(wrangler deploy *)",
+      "Bash(wrangler pages deploy *)",
+      "PowerShell(npx wrangler deploy)",
+      "PowerShell(npx wrangler deploy *)",
+      "PowerShell(npx wrangler pages deploy *)"
+    ],
+    "ask": [
+      "Bash(npx wrangler secret *)",
+      "Bash(wrangler secret *)",
+      "PowerShell(npx wrangler secret *)"
+    ],
+    "deny": [
+      "Bash(npx wrangler delete *)",
+      "Bash(wrangler delete *)",
+      "PowerShell(npx wrangler delete *)"
+    ]
+  },
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "Source control: github.com/roelzer and all repos under it are Simon's own",
+      "Hosting: Simon's own Cloudflare account (Workers and Pages); the projects in it are his own small websites and apps"
+    ],
+    "allow": [
+      "$defaults",
+      "Deploying Simon's own Cloudflare Workers or Pages projects with wrangler is allowed when the current task asks to publish: the dev-team deploy gate only lets it through after the test gate is green"
+    ]
+  },
+  "env": {
+    "CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE": "1"
+  }
+}

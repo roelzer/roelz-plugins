@@ -1,6 +1,6 @@
 ---
 name: sicherheit
-description: Risikobasierte Sicherheits- und Datenschutzprüfung für Software, APIs, Desktop-Apps, Datenhaltung, Deployment und KI-gestützte Entwicklung. Nutzen bei Planung, Review und vor Releases.
+description: Risikobasierte Sicherheits- und Datenschutzprüfung für Software, APIs, Desktop-Apps, Datenhaltung, Deployment und KI-gestützte Entwicklung. Nutzen bei Planung, Review und vor Releases. Enthält den Modus dauerangriff (autonomer Angreifer gegen die eigene Testkopie mit schriftlichem Scope, Behebung mit Test, Nachtest, bis zwei Runden nichts Ernstes mehr findet).
 ---
 
 # Sicherheits- und Datenschutz-Checkliste
@@ -122,4 +122,40 @@ Studien zeigen: KI-Code enthält in einem großen Teil der Aufgaben Sicherheitsl
 - [ ] Verhalten bei Serverausfall: klare Meldung statt stiller Datenverlust; lokale Zwischenstände gehen nicht verloren.
 
 ## Bericht
-Jeder relevante Befund enthält Schweregrad, Beleg, konkretes Szenario, Auswirkung und Abhilfe. Ungeprüfte Punkte als „nicht geprüft“ markieren. Kein pauschales „sicher“ allein aufgrund grüner Tests.
+Jeder relevante Befund enthält Schweregrad, Beleg, konkretes Szenario, Auswirkung und Abhilfe, eine WSTG- und eine ASVS-Kennung und steht zusätzlich maschinenlesbar in `docs/sicherheit/funde.json` (Schema in `wissen/angriff.md`). Ungeprüfte Punkte als „nicht geprüft“ markieren – bei fehlendem Scanner mit Installationsbefehl. Kein pauschales „sicher“ allein aufgrund grüner Tests.
+
+## Modus `dauerangriff` – der Angreifer im Dauerlauf
+**Wofür:** Der `angreifer` greift die eigene Testkopie Runde für Runde an, das Team behebt jeden Fund mit Test, der Angreifer prüft nach – bis zwei Runden in Folge nichts Ernstes mehr findet. **Wann:** Simon sagt „Dauerangriff“ (oder „greif die App an, bis nichts mehr geht“); bei Kundendaten bietet der Projektleiter es vor der Übergabe an. Grundlage: `wissen/angriff.md` im Plugin-Ordner (Scope, Sperre, Werkzeuge, Fundliste, WSTG/ASVS).
+
+**Ehrlich vorweg (Simon in einem Satz sagen):** Das ist ein automatisierter Angriff auf eine Testkopie, **kein Ersatz für einen externen Penetrationstest** bei sensiblen Kundenprojekten. Für Angriffe mit Claude als Motor braucht es wahrscheinlich Anthropics Cyber Verification Program (CVP); ohne CVP lehnt Claude manche Angriffsschritte ab – diese Punkte erscheinen als „nicht geprüft“, sie werden nie umgangen. Jede Runde kostet Kontingent; das Zeitbudget im Scope begrenzt das.
+
+### 1. Scope anlegen (Pflicht, vor allem anderen)
+1. `mkdir -p .dev-team docs/angriff && cp "${CLAUDE_PLUGIN_ROOT}/vorlagen/angriff-scope.json" .dev-team/angriff-scope.json`, dann ausfüllen: Port der Testkopie, Docker-Namen falls nötig, **verbotene Ziele** (alle Live-Adressen des Projekts aus Konfiguration und Doku), Zeitfenster (höchstens 7 Tage), `max_runden`, `zeitbudget_stunden`, Testkonten (Passwort nur als `env:NAME`), Grenzen unter `erlaubt`.
+2. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/angriff_scope.py" pruefen` – muss „Scope gültig“ melden. Die Ausgabe Simon in einfachen Worten zeigen (was wird angegriffen, was nie, wie lange, wie stoppe ich es). **Erst nach seinem OK weiter.**
+3. Freigegebenen Scope als Checkpoint sichern: `cp .dev-team/angriff-scope.json docs/angriff/scope.json`, committen mit „Angriff: Scope freigegeben (<Datum>)“. Der Scope wird danach nicht mehr geändert; jede Änderung braucht Simons neues OK und einen neuen Freigabe-Commit.
+
+### 2. Vorbereiten
+1. Testkopie mit **Testdaten** im Hintergrund starten (nie gegen echte Kundendaten, nie gegen ein Live-System), Testkonten aus dem Scope anlegen, Passwörter als Umgebungsvariablen setzen.
+2. Marken setzen: `date > .dev-team/angriff-laeuft && date > .dev-team/durchlauf` (Angriffs-Sperre an, Durchlauf an).
+3. **Probe der Sperre:** `curl -s -m 2 http://198.51.100.7/` muss mit „⛔ Angriffs-Sperre“ abgelehnt werden (Dokumentationsadresse, führt nirgendwohin). Kommt keine Sperre, fehlt der Hook (Projekteinstellungen veraltet) → Marken löschen, Simon sagen, nicht angreifen.
+4. Gibt es noch keine aktuelle `docs/sicherheit/funde.json`: einmal `sicherheitspruefer` Modus `code` (Standard-Scanner, Bedrohungsmodell) – seine Funde fließen in Runde 1 ein.
+5. In `docs/STATUS.md`: „Dauerangriff läuft, Runde 1, nächster Schritt: angreifer“.
+
+### 3. Je Runde n
+1. **Angreifen:** `angreifer` mit Rundennummer, Adresse der Testkopie, Namen der Testkonten. Ab Runde 2 testet er zuerst alle Funde mit Status `behoben` nach, dann greift er neu an. Ergebnis: `docs/angriff/funde.json` (fortgeschrieben) und `docs/angriff/runde-<n>.md`.
+2. **Checkpoint:** `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/angriff_scope.py" funde docs/angriff/funde.json` muss „gültig“ melden; dann `docs/angriff/` committen („Angriff Runde n: x neu, y nachgetestet“), in der Cloud den Arbeitsbranch pushen.
+3. **Beheben, je Fund mit Test:** Jeder offene Fund „kritisch“ und „hoch“ wird behoben (nie zurückgestellt), „mittel“ wenn mit wenig Aufwand möglich, der Rest kommt in den Abschlussbericht. Ablauf wie im Skill `auftrag`: zuerst wird der Angriff aus `nachweis.schritte` zu einem automatischen Test (bei Kundendaten als verdeckter Abnahmetest vom `tester`), der Test ist rot, dann behebt der Projektleiter bzw. ein `entwickler` (ein Fund = ein Paket), Test grün, Schranke grün, Merge. Danach setzt der Projektleiter den Status auf `behoben` und trägt den Commit ein. **`nachgetestet` setzt nur der Angreifer.**
+4. **Weiter oder fertig?** `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/angriff_scope.py" stand` → `WEITER: …` (nächste Runde, `docs/STATUS.md` aktualisieren) oder `FERTIG: …`. Fertig bei zwei abgeschlossenen Runden in Folge ohne neuen Fund „hoch“/„kritisch“ und ohne offenen, oder bei Höchstzahl Runden, verbrauchtem Zeitbudget, abgelaufenem Zeitfenster, Notfall-Stopp.
+
+### 4. Ende und Abschlussbericht für Simon
+1. `rm -f .dev-team/angriff-laeuft .dev-team/durchlauf`, Testkopie stoppen, eine geplante Aufgabe (siehe unten) löschen.
+2. `docs/angriff/ABSCHLUSS.md` (committen) und als Chat-Antwort, in einfacher Sprache: Ampel; warum beendet; Anzahl Runden und Dauer; Tabelle Funde je Schwere (gefunden / behoben und nachgetestet / offen); die drei wichtigsten Funde in je einem Satz; was **nicht geprüft** wurde (fehlende Werkzeuge mit Installationsbefehl, Ablehnungen von Claude, Sperren außerhalb des Scopes); Empfehlung: bei sensiblen Kundendaten zusätzlich ein externer Penetrationstest.
+
+### Notfall-Stopp
+`touch .dev-team/angriff-stopp` (oder Simon schreibt „stopp“): Der Hook sperrt sofort jedes Netzwerkzeug, auch während ein Angreifer läuft. Der Projektleiter beendet dann den Lauf wie in Schritt 4 und löscht die Stopp-Datei erst auf Simons Wort.
+
+### Ein bis zwei Tage am Stück (Cloud-Sitzung)
+- **Auf Simons Rechner** hält die Durchlauf-Marke den Projektleiter am Laufen (Stop-Hook), solange Rechner und Sitzung laufen.
+- **In einer Cloud-Sitzung** schläft die Sitzung, wenn niemand schreibt, und der Container kann neu aufgebaut werden. Darum legt der Projektleiter eine **geplante Aufgabe** an, die **diese Sitzung stündlich fortsetzt** (Werkzeug für geplante Aufgaben, falls vorhanden; sonst Simon bitten, sie in der Claude-App unter den geplanten Aufgaben einzurichten), mit dem Text: „Dauerangriff fortsetzen: Läuft gerade ein Agent, nichts tun. Sonst `angriff_scope.py stand` prüfen und den nächsten Schritt laut docs/STATUS.md machen (Skill sicherheit, Modus dauerangriff). Bei FERTIG: Abschlussbericht und diese geplante Aufgabe löschen.“ Sie endet spätestens mit dem Zeitfenster.
+- **Checkpoints statt Gedächtnis:** Der Stand liegt nie nur im Chat, sondern in Git: `docs/angriff/funde.json` (alle Funde und Runden), `docs/angriff/runde-<n>.md`, `docs/angriff/scope.json`, `docs/STATUS.md`. Nach jeder Runde und jedem Fix committen und den Arbeitsbranch pushen.
+- **Neuer Container** (`.dev-team/` fehlt): Scope nur zurückholen, wenn `git log --oneline -- docs/angriff/scope.json` genau den Freigabe-Commit zeigt: `mkdir -p .dev-team && cp docs/angriff/scope.json .dev-team/angriff-scope.json`, Marken neu setzen, Testkopie und Testkonten neu starten, Probe der Sperre wiederholen. Für den Angreifer selbst greift die Sperre auch ohne Marke.

@@ -18,5 +18,10 @@ Simon, 25.11.2026: „Fliesenleger lädt übrigens seit 34 Minuten, du hast 20�
 | `pruefen.mjs` | 5–8 min | |
 | `erlebnis.mjs` | 1,5–10 min | wächst mit der Zahl der Schritte |
 | `foto.mjs --folge` | etwa 40 s je Vorbild | 10 Bilder Laptop, 5 Handy |
+| Logo aus Visitenkarten-PDF als SVG nachzeichnen | etwa 15 min | 4 Abgleich-Runden mit roter Kontur über dem Original |
+| Konzept mit CD und Einstieg in voller Qualität (eigene Firma) | etwa 75 min | inkl. Logo, Einstieg, 9 Vorbilder |
+| Ruhige Abschnitte einer Startseite (8) + Recht + Icons | etwa 60 min | danach Handy-Korrekturen 15 min |
+| Kritiker-Runde mit Nachbesserung | 25–40 min je Runde | Kritiker selbst 1,5–2 min |
+| `leistung.mjs` | etwa 1 min | |
 
 Uhrzeiten immer in Simons Zeit (Deutschland, `TZ=Europe/Berlin date +%H:%M`), nicht in der Uhr der Arbeitsumgebung (UTC). Lieber eine Dauer nennen als eine Uhrzeit.

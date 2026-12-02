@@ -17,7 +17,7 @@ function websiteProjekt(cwd) {
   return false;
 }
 
-const VEROEFFENTLICHEN = /\bwrangler\S*\b[^|;&\n]*\b(deploy|publish|versions\s+(upload|deploy)|pages\s+project\s+upload)\b|\b(npm|pnpm|yarn|bun)\s+(run\s+)?deploy\b|\bgh-pages\b|\bnetlify\s+deploy|\bvercel\b|\bfirebase\s+deploy|\bsurge\b|\bgit\s+push\b|\b(rsync|scp|sftp|lftp)\b/i;
+const VEROEFFENTLICHEN = /\bveroeffentlichen\.mjs\b|\bwrangler\S*\b[^|;&\n]*\b(deploy|publish|versions\s+(upload|deploy)|pages\s+project\s+upload)\b|\b(npm|pnpm|yarn|bun)\s+(run\s+)?deploy\b|\bgh-pages\b|\bnetlify\s+deploy|\bvercel\b|\bfirebase\s+deploy|\bsurge\b|\bgit\s+push\b|\b(rsync|scp|sftp|lftp)\b/i;
 const UPLOAD = /\b(curl|wget|Invoke-WebRequest|iwr)\b[^|;&]*(\s-F\b|\s-T\b|\s-d\s*@|--data(-binary|-raw)?\s*@|--upload-file|-X\s*(POST|PUT)|-Method\s+(Post|Put))/i;
 const FREMD_IN_SEITE = /(fonts\.googleapis\.com|fonts\.gstatic\.com|use\.typekit\.net|p\.typekit\.net|fonts\.bunny\.net|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|code\.jquery\.com|cdn\.tailwindcss\.com|googletagmanager\.com|google-analytics\.com|gtag\(|connect\.facebook\.net|plausible\.io|hotjar|clarity\.ms|matomo|youtube\.com\/embed|maps\.googleapis\.com|api\.mapbox|prod\.spline\.design|unsplash\.com\/photos|images\.unsplash\.com|images\.pexels\.com)/i;
 const MEDIEN = /\.(jpe?g|png|webp|avif|gif|svg|glb|gltf|bin|hdr|exr|ktx2|woff2?|ttf|otf|mp4|webm|mov)(\?|\s|"|'|$)/i;

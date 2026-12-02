@@ -59,6 +59,26 @@ def zusammenfuehren(alt, vorlage):
     if vorlage.get("env"):
         neu.setdefault("env", {}).update(vorlage["env"])
     perm = neu.setdefault("permissions", {})
+    # Autonom-Vorlage (benutzer-autonom.json): Standardmodus nur setzen, wenn keiner oder „default“ gesetzt ist;
+    # allow/ask als Vereinigung; autoMode-Listen als Vereinigung mit "$defaults" an erster Stelle.
+    vp = vorlage.get("permissions", {})
+    if vp.get("defaultMode") and perm.get("defaultMode") in (None, "default"):
+        perm["defaultMode"] = vp["defaultMode"]
+    for art in ("allow", "ask"):
+        for regel in vp.get(art, []):
+            liste = perm.setdefault(art, [])
+            if regel not in liste:
+                liste.append(regel)
+    if vorlage.get("autoMode"):
+        am = neu.setdefault("autoMode", {})
+        for art, eintraege in vorlage["autoMode"].items():
+            liste = am.setdefault(art, [])
+            for e in eintraege:
+                if e not in liste:
+                    liste.append(e)
+            if "$defaults" in liste:
+                liste.remove("$defaults")
+            liste.insert(0, "$defaults")
     deny = perm.setdefault("deny", [])
     deny[:] = [r for r in deny if r not in VERALTET_DENY]
     for regel in vorlage.get("permissions", {}).get("deny", []):
@@ -79,6 +99,7 @@ def main():
     a.add_argument("--vorlage", required=True)
     a.add_argument("--ziel", required=True)
     a.add_argument("--schreiben", action="store_true")
+    a.add_argument("--test", action="store_true", help=argparse.SUPPRESS)
     arg = a.parse_args()
     erlaubt = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vorlagen")
     if os.path.dirname(os.path.abspath(arg.vorlage)) != erlaubt:
@@ -88,8 +109,12 @@ def main():
     if not (ziel_norm.endswith("/.claude/settings.json")):
         print("FEHLER: Ziel darf nur eine .claude/settings.json sein (Projekt oder ~/.claude). Nichts geändert.")
         sys.exit(1)
-    if os.path.basename(arg.vorlage) not in ("projekt-settings.json", "benutzer-settings.json"):
-        print("FEHLER: Als Vorlage nur projekt-settings.json oder benutzer-settings.json. Nichts geändert.")
+    if os.path.basename(arg.vorlage) not in ("projekt-settings.json", "benutzer-settings.json", "benutzer-autonom.json"):
+        print("FEHLER: Als Vorlage nur projekt-settings.json, benutzer-settings.json oder benutzer-autonom.json. Nichts geändert.")
+        sys.exit(1)
+    if os.path.basename(arg.vorlage) == "benutzer-autonom.json" and not ziel_norm.endswith(
+            os.path.expanduser("~/.claude/settings.json").replace("\\", "/")) and "--test" not in sys.argv:
+        print("FEHLER: benutzer-autonom.json gehört nur in ~/.claude/settings.json (autoMode wird aus Projektdateien nicht gelesen). Nichts geändert.")
         sys.exit(1)
     with open(arg.vorlage, encoding="utf-8") as f:
         vorlage = json.load(f)

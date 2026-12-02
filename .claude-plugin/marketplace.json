@@ -1,6 +1,6 @@
 {
   "name": "roelz-plugins",
-  "description": "Simons Claude-Code-Plugins: Dev-Team, Team-Tafel, Tool-Scout, Personaler, Video-Editor, Website-Bauer, Spiele-Bauer und Recherche. Ohne Firmen- oder Kundenwissen, auch auf Arbeitsrechnern nutzbar.",
+  "description": "Simons Claude-Code-Plugins: Dev-Team, Team-Tafel, Tool-Scout, Personaler, Video-Editor, Website-Bauer, CI-Bauer, Spiele-Bauer und Recherche. Ohne Firmen- oder Kundenwissen, auch auf Arbeitsrechnern nutzbar.",
   "owner": {
     "name": "Simon Rölz"
   },
@@ -42,6 +42,12 @@
       "category": "productivity"
     },
     {
+      "name": "ci",
+      "source": "./plugins/ci",
+      "description": "In Probearbeit. CI-Bauer: Erscheinungsbild für kleine Unternehmen, Handwerk, Gründer und Vereine – Wesen und Idee, drei Routen gleich in Anwendungen, Logo-Satz, Farbe, Schrift, Brandbook und Design-Tokens für den Website-Bauer. Nur kostenlose Werkzeuge, keine Bildgeneratoren, Logo-Prüfskript ohne KI, unabhängiger Kritiker, Markenvorrecherche ohne Rechtszusage.",
+      "category": "productivity"
+    },
+    {
       "name": "spiele",
       "source": "./plugins/spiele",
       "description": "In Probearbeit. Spiele-Bauer: eigene kleine Browserspiele für Handy und Laptop, 2D oder 3D – Spaßprojekte und Mini-Spiele für Vereins- und Firmenseiten. Eigene Idee mit erster Minute, Stellschrauben, Prüfskript ohne KI (Bot, Hochkant, Bildzeit, iframe), unabhängiger Prüfer, nur kostenlose Werkzeuge, keine fremden Server, Veröffentlichen nur auf Simons Ja.",
@@ -50,7 +56,13 @@
     {
       "name": "recherche",
       "source": "./plugins/recherche",
-      "description": "Profi-Recherche: wie die besten Fachleute in einem Gebiet arbeiten, was es schon gibt (vor allem auf GitHub: Projekte, Plugins, Skills, Agenten, Werkzeuge) und was davon nutzbar ist, mit Quellen und Belastbarkeit. Dazu YouTube-Recherche über die offizielle Data API. Nur lesen, kostenlos.",
+      "description": "Profi-Recherche: wie die besten Fachleute in einem Gebiet arbeiten, was es schon gibt (vor allem auf GitHub: Projekte, Plugins, Skills, Agenten, Werkzeuge) und was davon nutzbar ist, mit Quellen und Belastbarkeit. Dazu YouTube-Recherche über die offizielle Data API und Videos ansehen (Bilder und Abschrift, z. B. Instagram-Reels). Nur lesen, kostenlos.",
+      "category": "productivity"
+    },
+    {
+      "name": "rat",
+      "source": "./plugins/rat",
+      "description": "KI-Rat: mehrere Mitglieder mit eigenem Blickwinkel antworten unabhängig, bewerten sich anonym, ein Vorsitz entscheidet und schreibt ein Protokoll. Mitglieder per Befehl oder Oberfläche an- und ausschalten. Läuft über das Abo, ohne Zusatzkosten.",
       "category": "productivity"
     }
   ]

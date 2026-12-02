@@ -1,0 +1,67 @@
+[
+ {
+  "zeichen": "zeichen-1",
+  "art": "zeichen",
+  "route": "b",
+  "datei": "routen/b/logo/logo-zeichen.svg",
+  "soll": [
+   "Maß",
+   "Bemaßung",
+   "messen",
+   "Messung",
+   "vermess",
+   "Lineal",
+   "Zollstock",
+   "Maßstab"
+  ]
+ },
+ {
+  "zeichen": "zeichen-2",
+  "art": "zeichen",
+  "route": "a",
+  "datei": "routen/a/logo/logo-zeichen.svg",
+  "soll": [
+   "Treppe",
+   "Stufe",
+   "Wange",
+   "Stiege"
+  ]
+ },
+ {
+  "zeichen": "zeichen-3",
+  "art": "zeichen",
+  "route": "c",
+  "datei": "routen/c/logo/logo-zeichen.svg",
+  "soll": [
+   "Schrank",
+   "Schublade",
+   "Schubfach",
+   "Auszug",
+   "Kommode",
+   "Küche",
+   "Möbel",
+   "Front"
+  ]
+ },
+ {
+  "zeichen": "wort-1",
+  "art": "wort",
+  "route": "b",
+  "datei": "routen/b/logo/logo-quer.svg",
+  "name": "holzmann"
+ },
+ {
+  "zeichen": "wort-2",
+  "art": "wort",
+  "route": "c",
+  "datei": "routen/c/logo/logo-quer.svg",
+  "name": "HOLZMANN"
+ },
+ {
+  "zeichen": "wort-3",
+  "art": "wort",
+  "route": "a",
+  "datei": "routen/a/logo/logo-quer.svg",
+  "name": "Holzmann"
+ }
+]

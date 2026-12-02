@@ -1,0 +1,12 @@
+{
+  "hinweis": "Feature-Liste für lange autonome Läufe (Anthropic: effective harnesses for long-running agents). Jede Anforderung startet mit passes=false. Umschalten nur nach einem echten Test von Anfang bis Ende; beleg nennt Testname oder Befehl und Commit. Je Durchgang eine Anforderung.",
+  "features": [
+    {
+      "id": "F1",
+      "titel": "Beispiel: Anmelden mit E-Mail und Passwort",
+      "abnahme": "Ein Testkonto meldet sich an, sieht das Dashboard; falsches Passwort zeigt eine Fehlermeldung",
+      "passes": false,
+      "beleg": ""
+    }
+  ]
+}
