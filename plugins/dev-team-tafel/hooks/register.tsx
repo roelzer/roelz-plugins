@@ -600,6 +600,15 @@ export const tafelSvg = (d: TafelBild, W = 360, px = Math.round(W * 1.6)): strin
     t.push(`<text x="${pad + 20}" y="${y + 10}" class="klein">${esc(d.test)}</text>`)
     y += 22
   }
+  // Legende: was die Punkte vor den Rollen bedeuten
+  const legende: [string, string][] = [['orange', 'arbeitet'], ['gruen', 'ok'], ['gelb', 'Hinweise'], ['rot', 'Befund']]
+  let lx = pad
+  for (const [farbe, wort] of legende) {
+    t.push(`<circle cx="${lx + 4}" cy="${y + 6}" r="4" class="${farbe}"/>`)
+    t.push(`<text x="${lx + 12}" y="${y + 10}" class="unter">${wort}</text>`)
+    lx += 12 + breite(wort, 11) + 14
+  }
+  y += 20
   // Eigene Größe 1,6-fach: Die Fläche begrenzt das Bild auf ihre Breite und skaliert die Höhe mit (sonst blieb es winzig).
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${y}" width="${px}" height="${Math.round((y * px) / W)}" preserveAspectRatio="xMidYMin meet"><style>${STIL}</style>${t.join('')}</svg>`
 }
@@ -747,7 +756,8 @@ export const register: Register = on => {
       // Breite aus der Fensterbreite: Desktop meldet ~11 px je Spalte (gemessen 02.12.2026: 39 Spalten ≈ 440 px).
       // Ohne Breite zeichnete die App das Bild winzig; mit zu großer Breite schrumpfte sie es und ließ oben Rand.
       const spalten = Number(e.props?.bodyColumns ?? 0)
-      const px = spalten > 10 ? Math.max(260, Math.min(900, Math.floor(spalten * 11))) : e.surface === 'mobile' ? 340 : 420
+      // Lieber etwas schmaler als die Fläche: Ist das Bild breiter, verkleinert die App es und unten bleibt ein leerer Rest.
+      const px = spalten > 10 ? Math.max(260, Math.min(900, Math.floor(spalten * 10.4))) : e.surface === 'mobile' ? 330 : 400
       // Als normales Bild (nicht „interaktiv“: das zeichnete in einem Unterfenster falscher Größe), Breite und Höhe exakt.
       // Zeichenfläche 300 breit: Inhalt erscheint größer (Simon: „Inhalt ein bisschen klein“)
       const svgText = tafelSvg(bild, 300, px)
