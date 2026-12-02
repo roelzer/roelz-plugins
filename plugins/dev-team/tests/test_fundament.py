@@ -475,3 +475,16 @@ class KeineFreigabeZeilen(unittest.TestCase):
         self.assertIn("Keine Freigabe-Zeilen für Simon", g)
         b = open(os.path.join(PLUGIN, "vorlagen", "freigaben-beispiel.md"), encoding="utf-8").read()
         self.assertNotIn("Claude kann sie nicht schreiben", b)
+
+
+class NurVersionsnummer(unittest.TestCase):
+    def test_nur_neue_versionsnummer_ist_nicht_veraltet(self):
+        import projekt_aktualisieren as pa
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, ".claude"))
+        json.dump({}, open(os.path.join(d, ".claude", "dev-team.json"), "w"))
+        pa.pruefen(d, schreiben=True)
+        dt = json.load(open(os.path.join(d, ".claude", "dev-team.json")))
+        dt["plugin_version"] = "0.0.1"
+        json.dump(dt, open(os.path.join(d, ".claude", "dev-team.json"), "w"))
+        self.assertEqual(pa.pruefen(d), ([], []))

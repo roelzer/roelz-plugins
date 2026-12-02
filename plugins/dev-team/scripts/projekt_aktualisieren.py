@@ -72,7 +72,8 @@ def pruefen(projekt, schreiben=False):
             os.chmod(start, 0o755)
             geaendert.append(".claude/dev-team-start.sh")
 
-    if version and dt.get("plugin_version") != version:
+    # Nur die Versionsnummer anders, sonst alles gleich: nicht veraltet (kein PR je Projekt für jede kleine Version).
+    if version and dt.get("plugin_version") != version and veraltet:
         veraltet.append(f"Stand {dt.get('plugin_version') or 'unbekannt'} → {version}")
         if schreiben:
             dt["plugin_version"] = version
