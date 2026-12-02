@@ -20,6 +20,9 @@ Was genau soll besser werden? Was kann das Dev-Team schon (Plugin „dev-team“
 2. Verbreitete Community-Marktplätze und Sammlungen.
 3. Einzelne GitHub-Repos.
 
+## Vollständig suchen (Simon, 02.12.2026: „es kann nicht sein, dass man dann noch was findet, das er nicht gefunden hat“)
+Bei „die besten …“ und „was gibt es alles“: Suchraum vorher aufschreiben (offizielle Kataloge, GitHub mit Topics und `awesome`-Listen, Marktplätze, Communities wie Reddit/Hacker News, Tests, Videos, Neuheiten der letzten 3 Monate, Deutsch und Englisch), jedem Fund nachgehen („Alternativen zu …“, „… vs …“), aufhören erst, wenn zwei volle Runden nichts Neues bringen, dann eine frische Gegenprobe „Finde, was fehlt“. Im Ergebnis: „So habe ich gesucht“ und „Bewusst ausgeschlossen“.
+
 ## 3. Prüfen – je Kandidat
 | Kriterium | Prüfen |
 |---|---|

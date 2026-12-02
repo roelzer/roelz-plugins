@@ -496,14 +496,15 @@ class ErstZeigen(unittest.TestCase):
     def test_regel_steht_ganz_oben_in_der_haltung(self):
         g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
         haltung = g.split("## Haltung", 1)[1].lstrip("\n")
-        self.assertTrue(haltung.startswith("- **Erst zeigen, dann bauen"), haltung[:80])
-        for satz in ("Kurz planen, in 5 Minuten zeigen, dann allein bauen", "höchstens 4 Fragen", "Kein Agent vor dem Prototyp", "Schätzung immer als Uhrzeit", "Prototyp = du allein",
+        self.assertTrue(haltung.startswith("- **Größe zuerst: Werkzeug oder App"), haltung[:80])
+        self.assertLess(haltung.index("Erst zeigen, dann bauen"), 4000)   # gleich danach, nicht tief unten
+        for satz in ("Größe zuerst: Werkzeug oder App", "Kurz planen, in 5 Minuten zeigen, dann allein bauen", "höchstens 4 Fragen", "Kein Agent vor dem Prototyp", "Schätzung immer als Uhrzeit", "Prototyp = du allein",
                      "Alle 30 Minuten etwas Sichtbares", "Nachprüfung höchstens einmal"):
             self.assertIn(satz, g)
 
     def test_auftrag_beginnt_mit_entwurf(self):
         a = open(os.path.join(PLUGIN, "skills", "auftrag", "SKILL.md"), encoding="utf-8").read()
-        self.assertLess(a.index("### Schritt 0: Kurz planen, in 5 Minuten zeigen"), a.index("### Ablauf: Aufbau → Fertigstellung"))
+        self.assertLess(a.index("### Schritt 0: Größe, dann kurz planen"), a.index("### Ablauf: Aufbau → Fertigstellung"))
 
     def test_kein_kritiker_lauf_je_freigabe(self):
         for datei in ("wissen/grundgesetz.md", "skills/auftrag/SKILL.md"):
@@ -546,3 +547,21 @@ class PhaseUndVorschau(unittest.TestCase):
         w = open(os.path.join(PLUGIN, "wissen", "vorschau.md"), encoding="utf-8").read()
         self.assertIn("Selbst-Update beim Start", w)
         self.assertIn("Kopie der Daten", w)
+
+
+class WerkzeugOnlineRecherche(unittest.TestCase):
+    def test_online_stellen_und_baumeister(self):
+        s = open(os.path.join(PLUGIN, "skills", "online-stellen", "SKILL.md"), encoding="utf-8").read()
+        for teil in ("builds/repos/connections", "builds/triggers", "config_autofill", "nie löschen"):
+            self.assertIn(teil, s)
+        b = open(os.path.join(PLUGIN, "wissen", "jack-baumeister.md"), encoding="utf-8").read()
+        for teil in ("Größe zuerst", "online-stellen", "Sättigung", "Geschätzt fertig"):
+            self.assertIn(teil, b)
+
+    def test_recherche_profi_regel(self):
+        g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
+        self.assertIn("Recherche wie ein Profi", g)
+        r = open(os.path.join(PLUGIN, "agents", "rechercheur.md"), encoding="utf-8").read()
+        self.assertIn("Vollständig suchen", r)
+        p = open(os.path.join(PLUGIN, "..", "recherche", "skills", "profi", "SKILL.md"), encoding="utf-8").read()
+        self.assertIn("Sättigung statt Obergrenze", p)

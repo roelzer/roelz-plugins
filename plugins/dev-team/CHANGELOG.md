@@ -1,5 +1,14 @@
 # Änderungsprotokoll Dev-Team
 
+
+## 3.35.0 – Werkzeug oder App, online stellen, Recherche wie ein Profi
+Simon, 02.12.2026: „ich baue Apps, die sind komplex … ich mach aber auch kleine Tools, die in einer halben Stunde gebaut sind – im Moment baut er selbst kleine Tools stundenlang“; „dass ich Jack sag ‚hey, neues Projekt‘, er kann mir ein Repo anlegen und, wenn ich das will, dafür ein Cloudflare anlegen“; „recherchieren, bis ich wirklich die besten hab – es kann nicht sein, dass man dann noch was findet“.
+- Grundgesetz ganz oben „Größe zuerst: Werkzeug oder App“: erster Satz nennt Größe und Uhrzeit; Werkzeug = etwa 30 Minuten ohne Plan-Papiere und Agenten; App = kurz planen, Prototyp, dann wasserdicht. Neues Projekt: zuerst „Eigenes Repo? Auch bei Cloudflare? Werkzeug oder App?“.
+- Neuer Skill `online-stellen`: Cloudflare Worker anlegen und mit GitHub verbinden (Workers Builds) über den Cloudflare-Connector, ohne Dashboard; prüft vorher, ob Cloudflare das Repo sehen darf.
+- `wissen/jack-baumeister.md`: Anweisungen für Jacks Routine „Jack-Bauauftrag“ im Repo (Größe zuerst, neues Projekt, online stellen, Recherche bis zur Sättigung) – die Routine liest sie bei jedem Lauf.
+- Grundgesetz „Recherche wie ein Profi“; Rechercheur mit „Vollständig suchen“.
+- Messfall `werkzeug-schnell` (alt und neu 3/3: ein Ein-Datei-Skript erkennt das Team schon von selbst als klein).
+
 ## 3.34.0 – Kurz planen, in 5 Minuten zeigen, dann allein bauen
 Simon, 02.12.2026: „für mich wäre auch eine Schätzung gut, bis wann ich ein Ergebnis hab … er baut eine Stunde und hat dann nicht gemacht, was ich wollte. Also erst gern mit mir planen, aber nicht immer so sau viel Text, sondern kurz formuliert die Fragen, die er wissen muss, dann innerhalb von 5 Minuten kurz Prototyp und grobe optische Vorschläge, und dann kann er stundenlang alleine arbeiten.“
 - Grundgesetz (ganz oben) und Skill auftrag, Schritt 0: höchstens 4 Fragen zum Anklicken mit Empfehlung → in 5 Minuten Prototyp plus 2–3 optische Richtungen → danach allein ohne Rückfragen.
