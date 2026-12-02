@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { auswerten, waehleProjekt, balken, fortschritt, kasten, kurzname, modellname, nurSimonOffen, offeneFragen, zustand } from './register'
+import { auswerten, letzteArbeit, pfadeAus, rollenStand, waehleProjekt, balken, fortschritt, kasten, kurzname, modellname, nurSimonOffen, offeneFragen, zustand } from './register'
 
 const PANE = {
   plugin: 'dev-team-tafel',
@@ -81,8 +81,9 @@ test('ein gestarteter Agent erscheint auf der Tafel, auf jeder Oberfläche', asy
 
 test('leere Tafel ohne Projektdateien', async ($, on) => {
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  const zeile = await ui.find({ type: 'Text', text: /kein Agent/ })
-  expect(zeile !== undefined).toBe(true)
+  // Organigramm steht auch leer: Projektleiter oben, die Bereiche darunter
+  expect((await ui.find({ type: 'Text', text: /baut selbst/ })) !== undefined).toBe(true)
+  expect((await ui.find({ type: 'Text', text: /PRÜFEN/ })) !== undefined).toBe(true)
   await ui.unmount()
 })
 
@@ -139,4 +140,32 @@ test('Vorlagenzeilen zählen nicht', async () => {
 test('Cloud: nimmt das zuletzt bearbeitete Dev-Team-Projekt', () => {
   expect(waehleProjekt([{ name: 'alt', zeit: 1 }, { name: 'neu', zeit: 5 }, { name: 'mitte', zeit: 3 }])).toBe('neu')
   expect(waehleProjekt([])).toBe('')
+})
+
+test('Organigramm: Stand je Rolle aus dem Agenten-Protokoll', () => {
+  const log = [
+    '| 2026-12-02 09:02 | ▶ | fachpruefer | Fachprüfung Rechnen |',
+    '| 2026-12-02 09:15 | ■ 🔴 | fachpruefer | ROT. Ergebnis der Prüfung ([Bericht](docs/x.md)) |',
+    '| 2026-12-02 09:41 | ▶ | dev-team:tester | Tester ändert Abnahmetest |',
+  ].join('\n')
+  const jetzt = new Date('2026-12-02T10:00:00').getTime()
+  const r = rollenStand(log, jetzt)
+  expect(r.fachpruefer?.zustand).toBe('fertig')
+  expect(r.fachpruefer?.ampel).toBe('🔴')
+  expect(r.fachpruefer?.text).toBe('ROT. Ergebnis der Prüfung')
+  expect(r.tester?.zustand).toBe('arbeitet')
+  // nach mehr als 3 Stunden ohne Ende gilt ein Start nicht mehr als „arbeitet“
+  expect(rollenStand(log, jetzt + 4 * 3600000).tester?.zustand).toBe('fertig')
+})
+
+test('Totes Projekt ohne Team-Arbeit wird nie gewählt', () => {
+  expect(waehleProjekt([{ name: 'simfit', zeit: 0 }])).toBe('')
+  expect(letzteArbeit('| 2026-12-02 09:43 | ■ 🟢 | tester | ok |\n| 2026-12-01 16:11 | ▶ | x | y |')).toBe(new Date('2026-12-02T09:43:00').getTime())
+})
+
+test('Pfade aus Werkzeugaufrufen', () => {
+  expect(pfadeAus({ file_path: '/home/user/siro/docs/a.md' })).toEqual(['/home/user/siro/docs/a.md'])
+  expect(pfadeAus({ command: 'cd /home/user/siro && git status' })).toEqual(['/home/user/siro'])
+  expect(pfadeAus({ command: 'git -C /home/user/enermap log' })).toEqual(['/home/user/enermap'])
+  expect(pfadeAus({ command: 'ls' })).toEqual([])
 })

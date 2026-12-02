@@ -6,10 +6,8 @@ Eine Tafel neben dem Chat, die zeigt, was das Dev-Team gerade macht – damit de
 - **Stand-Kasten:** Jetzt / Zuletzt fertig / Als Nächstes / Geschätzt fertig / Fortschritt, und ob der Durchlauf aktiv ist.
 - **Statusleiste:** eine Kurzzeile („Dev-Team: 🟢 3 von 5 Paketen“), auch wenn die Tafel zu ist.
 
-- **Arbeitet gerade:** jeder laufende Agent mit Rolle, Modell (Opus/Sonnet), Laufzeit und Auftrag (z. B. „entwickler · sonnet · 4 min · P3 Rechenkern“).
-- **Zuletzt fertig:** die letzten fünf Agenten mit Dauer.
+- **Team als Organigramm (seit 0.5):** Projektleiter oben (mit „Jetzt“ aus dem Stand-Kasten), darunter Planung, Bauen, Prüfen, Beraten. Jede Rolle zeigt, ob sie gerade arbeitet (● mit Auftrag und Laufzeit) oder zuletzt fertig wurde (✓/✗ mit Ampel, Ergebnis und wie lange her). Rollen ohne Einsatz stehen grau in einer Zeile. Quelle: laufende Agenten der Sitzung und `docs/AGENTEN_LOG.md`, also auch Agenten anderer Sitzungen im selben Ordner.
 - **Phase und Ampel** aus `docs/STATUS.md` des Projekts.
-- **Ergebnisse** aus `docs/AGENTEN_LOG.md` (Ampel und erste Zeile jedes Berichts).
 - **Sperren und Warnungen** des Wächters (⛔/⚠).
 - **Letzter Testnachweis** aus `docs/TESTNACHWEIS.md`.
 
@@ -22,4 +20,4 @@ Die Tafel liest nur. Sie ändert nichts am Projekt und blockiert nichts; fällt 
 
 Die Tafel aktualisiert sich alle fünf Sekunden.
 
-**Cloud-Sitzungen (seit 0.4):** Startet die Sitzung im Ordner über den Repos, sucht die Tafel selbst das Dev-Team-Projekt (Unterordner mit `.claude/dev-team.json`), an dem zuletzt gearbeitet wurde, und zeigt seinen Namen im Kopf.
+**Welches Projekt?** Der Arbeitsordner, wenn er ein Dev-Team-Projekt ist. Sonst (Cloud-Sitzungen starten im Ordner über den Repos) das Projekt, in dem die Sitzung gerade Dateien anfasst; vorher das Projekt, dessen Team zuletzt gearbeitet hat (laut Agenten-Protokoll). Projekte ohne Team-Arbeit werden nie geraten. Der Name steht im Kopf.
