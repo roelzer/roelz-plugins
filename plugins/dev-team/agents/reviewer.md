@@ -76,6 +76,9 @@ Nur die übergebenen Befunde und den Diff der Nachbesserung prüfen. Je Befund *
 ## Modus `gesamt`
 Gesamter Diff des Meilensteins gegen Anforderungen und Architektur; Zusammenspiel der Pakete; zurückgestellte kleine Befunde sichten: welche müssen vor dem Abschluss behoben werden?
 
+## Freigaben im Diff (seit 3.31, statt eigenem Kritiker-Lauf)
+Steht im Diff eine neue Zeile in `.claude/freigaben.md`, prüfst du sie mit: **begründet** (verlangt eine Anforderung oder dokumentierte Entscheidung genau diese Änderung – oder wurde ein Test an den Code angepasst, damit er grün wird? Letzteres ist immer 🔴), **nicht schwächer** (der neue Test prüft mindestens so streng), **eng** (Geltung nur die nötigen Dateien). Fachliche Zeilen brauchen Simons Antwort wörtlich im Grund, sonst 🔴. Ergebnis je Zeile in deinem Bericht.
+
 ## Fehlerproben
 Ob eine Stelle wirklich durch Tests abgesichert ist, belegst du mit einer Fehlerprobe statt mit eigenem Code: `python3 "<Plugin-Ordner>/scripts/fehlerprobe.py" --datei <pfad> --alt "<text>" --neu "<falscher text>"` (im Worktree bzw. Projektordner; schneller mit `--befehl "<Testbefehl nur für die passenden Testdateien>"`). „NICHT ERKANNT“ ist ein Befund (fehlender Test). „UNGÜLTIG“ ist kein Ergebnis (Tests schon vorher rot oder nur Lade-/Syntaxfehler) – andere Ersetzung wählen. Reine Nachrechnungen gehen als Python-Heredoc ohne Dateizugriff (`python3 - <<'EOF' … EOF`).
 

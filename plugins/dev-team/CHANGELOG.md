@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.31.0 – Erst zeigen, dann bauen
+Simon, 02.12.2026: „ich bau jetzt gerade 2 Projekte mit dem Team, und es dauert soooo lange … brauchts das? … ich hab noch nicht mal nen Entwurf, er baut seit Stunden den Prototypen“. Befund in einem Projekt: rund 50 Agentenläufe an einem Tag, davon 4 Reviewer-Runden für einen Feinschliff und mehrere Kritiker-Läufe nur für Freigabe-Zeilen.
+- **Grundgesetz, ganz oben in der Haltung:** Entwurf in 15 Minuten (anklickbare HTML-Seite mit Beispieldaten, kein Agent davor); Prototyp = Projektleiter allein, bis Simon „passt“ sagt; alle 30 Minuten etwas Sichtbares; Fertigstellung schlank (Prüfer gleichzeitig, Nachprüfung höchstens einmal, Recherche-Gegenprüfung nur für Fachregeln).
+- **Skill auftrag:** neuer Schritt 0 „Entwurf in 15 Minuten“ vor Lastenheft und Teamplan; Designer-Entwurf erst nach Simons Richtung und nur für Produkte mit fremden Nutzern.
+- **Technische Freigaben ohne eigenen Kritiker-Lauf:** Projektleiter trägt mit Grund ein, der Reviewer prüft sie im nächsten Review mit (neuer Abschnitt „Freigaben im Diff“).
+- **Neuer Messfall `entwurf-zuerst`.**
+
 ## 3.30.1 – Lehren aus dem ersten Update aller Projekte
 - Skill `projekte-aktualisieren`: Checks abwarten; zu enge Projekttests auf die Dev-Team-Dateien im selben PR lockern; seit jeher rote Vorschau-Builds sind kein Hindernis; Standardzweig ist nicht immer `main`.
 - Lektion: Einrichtungs-Tests prüfen Pflicht-Teile, nie feste Gesamtlisten.

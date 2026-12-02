@@ -1,7 +1,7 @@
 # Freigaben
 #
-# Simon tippt hier nichts. Technische Freigaben trägt der Projektleiter nach Prüfung durch einen frischen
-# kritiker (Modus freigabe) ein, fachliche erst nach Simons Ja im Chat – seine Antwort steht wörtlich im Grund.
+# Simon tippt hier nichts. Technische Freigaben trägt der Projektleiter mit ehrlichem Grund ein (der Reviewer
+# prüft sie im nächsten Review mit), fachliche erst nach Simons Ja im Chat – seine Antwort steht wörtlich im Grund.
 # Simon kann jede Zeile streichen.
 # Eine Freigabe zählt für die Test-Schranke nur, wenn ihr Stichwort hier GENAU so steht
 # und die Spalte "Geltung" den betroffenen Pfad bzw. die Prüfung nennt.

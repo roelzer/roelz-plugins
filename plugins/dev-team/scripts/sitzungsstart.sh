@@ -171,9 +171,9 @@ fi
 
 # Zeilen aus alten Vorlagen in der Projekt-CLAUDE.md, die neueren Dev-Team-Regeln widersprechen (Projektregeln gehen
 # sonst vor): der Projektleiter ersetzt sie selbst.
-if [ -f "$projekt/CLAUDE.md" ] && grep -qE 'Freigaben, nur von Simon von Hand|Kritiker-Prüfung ein, fachliche nur Simon' "$projekt/CLAUDE.md" 2>/dev/null; then
+if [ -f "$projekt/CLAUDE.md" ] && grep -qE 'Freigaben, nur von Simon von Hand|nach Kritiker-Prüfung ein' "$projekt/CLAUDE.md" 2>/dev/null; then
   echo
-  echo "Hinweis an den Projektleiter: In CLAUDE.md steht noch eine Freigabe-Zeile aus einer alten Vorlage. Seit 3.30 gilt (Simon, 02.12.2026: keine Freigabe-Zeilen mehr tippen): technische Freigaben trägt der Projektleiter nach Prüfung durch einen frischen kritiker (Modus freigabe) ein, fachliche nach Simons Ja im Chat. Ersetze die Zeile durch „- \`.claude/freigaben.md\` – Freigaben: technische trägt der Projektleiter nach Kritiker-Prüfung ein, fachliche nach Simons Ja im Chat (Simon tippt keine Zeilen)“, committe mit ausdrücklichem Pfad, ohne Simon zu fragen."
+  echo "Hinweis an den Projektleiter: In CLAUDE.md steht noch eine Freigabe-Zeile aus einer alten Vorlage. Seit 3.31 gilt (Simon, 02.12.2026): technische Freigaben trägt der Projektleiter mit Grund ein, der Reviewer prüft sie im nächsten Review mit; fachliche nach Simons Ja im Chat. Ersetze die Zeile durch „- \`.claude/freigaben.md\` – Freigaben: technische trägt der Projektleiter mit Grund ein (der Reviewer prüft sie mit), fachliche nach Simons Ja im Chat (Simon tippt keine Zeilen)“, committe mit ausdrücklichem Pfad, ohne Simon zu fragen."
 fi
 
 # Fortsetzung nach dem automatischen Zusammenfassen oder in einer neuen Sitzung (Kontext-Wächter).

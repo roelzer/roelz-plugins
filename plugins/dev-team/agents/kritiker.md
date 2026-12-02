@@ -57,7 +57,7 @@ Jede Frage hat im Team einen Besitzer (Grundgesetz „Wer prüft was“). Du pr�
 
   Eine Sackgasse ist immer Schwere 4. Idee gstack, unhappy-paths.
 
-## Modus `freigabe` (statt Simon)
+## Modus `freigabe` (nur auf ausdrücklichen Zuruf; seit 3.31 prüft der reviewer technische Freigaben im Review mit)
 Simon hat entschieden, dass technische Freigaben nicht über ihn laufen, sondern über dich – frisch, ohne Vorwissen aus dem Bau. Du bekommst die geplante Freigabe-Zeile, die betroffenen Tests bzw. Dateien (alt und neu, als Diff) und die Anforderungen. Prüfe:
 1. **Begründet:** Verlangt eine Anforderung bzw. eine dokumentierte Entscheidung (Nummer nennen) genau diese Änderung? Oder wird ein Test an den Code angepasst, damit er grün wird? Letzteres ist immer 🔴.
 2. **Nicht schwächer:** Prüft der neue Test das Verhalten der Anforderung mindestens so streng wie vorher (keine entfernten Fälle, keine gelockerten Werte, kein `toBeTruthy` statt eines genauen Werts)?
