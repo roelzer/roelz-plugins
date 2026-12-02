@@ -149,3 +149,47 @@ class Versionspruefung(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ZweigAlarm(unittest.TestCase):
+    def test_meldet_zweig_ohne_main(self):
+        import zweige_pruefen
+        ursprung = tempfile.mkdtemp()
+        git(ursprung, "init", "-q", "--bare")
+        arbeit = tempfile.mkdtemp()
+        git(arbeit, "init", "-q", "-b", "main")
+        git(arbeit, "remote", "add", "origin", ursprung)
+        with open(os.path.join(arbeit, "a.txt"), "w") as f:
+            f.write("1")
+        git(arbeit, "add", "-A")
+        git(arbeit, "commit", "-qm", "start")
+        git(arbeit, "push", "-q", "origin", "main")
+        git(arbeit, "checkout", "-qb", "oberflaeche-neu")
+        with open(os.path.join(arbeit, "b.txt"), "w") as f:
+            f.write("neu")
+        git(arbeit, "add", "-A")
+        git(arbeit, "commit", "-qm", "neue Oberfläche")
+        git(arbeit, "push", "-q", "origin", "oberflaeche-neu")
+        git(arbeit, "checkout", "-qb", "verdeckt-tests")
+        git(arbeit, "push", "-q", "origin", "verdeckt-tests")
+        git(arbeit, "fetch", "-q", "origin")
+        with mock.patch.object(zweige_pruefen, "pr_stand", return_value=[]):
+            funde = zweige_pruefen.pruefen(arbeit, holen=False)
+        namen = [f[0] for f in funde]
+        self.assertIn("oberflaeche-neu", namen)
+        self.assertNotIn("verdeckt-tests", namen)
+        self.assertIn("nie als Pull Request", funde[0][2])
+
+    def test_nachzuegler(self):
+        import zweige_pruefen
+        with mock.patch.object(zweige_pruefen, "git", side_effect=lambda o, *a, **k: {
+                ("rev-parse", "--git-dir"): ".git", ("remote",): "origin",
+                ("symbolic-ref", "--short", "refs/remotes/origin/HEAD"): "origin/main",
+                ("remote", "get-url", "origin"): "https://github.com/x/y.git"}.get(tuple(a)) or (
+                "origin/f" if a[:2] == ("branch", "-r") else "2" if a[0] == "rev-list" else
+                "2026-12-02T10:00:00+00:00" if a[0] == "log" else None)), \
+                mock.patch.object(zweige_pruefen, "pr_stand",
+                                  return_value=[{"state": "closed", "merged_at": "2026-12-01T10:00:00Z", "number": 46}]):
+            funde = zweige_pruefen.pruefen("/x", holen=False)
+        self.assertEqual(funde[0][0], "f")
+        self.assertIn("Nachzügler", funde[0][2])

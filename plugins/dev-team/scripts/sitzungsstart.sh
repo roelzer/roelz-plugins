@@ -190,6 +190,19 @@ if [ -n "$version" ] && [ -f "$projekt/.dev-team/plugin-version" ]; then
     echo "⚠ Versionswechsel: Der laufende Auftrag begann mit Dev-Team $auftrag_version, jetzt ist $version installiert (automatisches Update). Projektleiter: Sag Simon das zu Beginn in einem Satz mit dem wichtigsten Unterschied aus $plugin_fwd/CHANGELOG.md, arbeite dann am dokumentierten Schritt weiter und trage die neue Version in .dev-team/plugin-version ein."
   fi
 fi
+# Zweig-Alarm: Arbeit, die nie auf main angekommen ist (02.12.2026, verlorene Oberfläche)
+if [ -d "$projekt/.git" ] || git -C "$projekt" rev-parse --git-dir >/dev/null 2>&1; then
+  for py in python3 python py; do
+    if command -v "$py" >/dev/null 2>&1; then
+      if command -v timeout >/dev/null 2>&1; then
+        timeout 20 "$py" -X utf8 "$plugin/scripts/zweige_pruefen.py" "$projekt" 2>/dev/null
+      else
+        "$py" -X utf8 "$plugin/scripts/zweige_pruefen.py" "$projekt" 2>/dev/null
+      fi
+      break
+    fi
+  done
+fi
 # Versionsprüfung (Claude Code und Dev-Team; höchstens einmal am Tag online, sonst aus dem Zwischenspeicher)
 for py in python3 python py; do
   if command -v "$py" >/dev/null 2>&1; then

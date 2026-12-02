@@ -16,3 +16,4 @@ Pflege: Bei über 40 Einträgen zusammenfassen; doppelte zusammenlegen; wiederke
 - [Werkzeuge] userEvent unter vi.useFakeTimers() hängt in happy-dom – Tastatur dort mit fireEvent prüfen. (Pilot M4, 2026-10-30)
 - [Sichtprüfung] Überlagerungen (Bänder, Hinweise, Menüs) in jeder Ansicht fotografieren, die die Fläche nutzt, am Handy und am Desktop. (Pilot M3, 2026-10-30)
 - [Allgemein] Bei Software für Betriebe zuerst klären, was es fertig zu kaufen gibt und welche Schnittstellen die vorhandenen Programme haben; gebaut wird die Lücke (Schnittstelle, Rechner, Automation), nicht die Stangenware. (Leistungen als Stangenware beschrieben, 2026-11-30)
+- [Prozess] Jeder gepushte Zweig bekommt sofort einen Entwurfs-PR, Zwischenstände nur von dort; vor dem Weiterbauen Zweig-Alarm prüfen, nie parallel auf derselben Basis ohne Abgleich. (Oberfläche auf Zweig ohne PR verloren geglaubt, 2026-12-02)
