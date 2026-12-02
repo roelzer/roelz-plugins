@@ -1,5 +1,10 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.30.1 – Lehren aus dem ersten Update aller Projekte
+- Skill `projekte-aktualisieren`: Checks abwarten; zu enge Projekttests auf die Dev-Team-Dateien im selben PR lockern; seit jeher rote Vorschau-Builds sind kein Hindernis; Standardzweig ist nicht immer `main`.
+- Lektion: Einrichtungs-Tests prüfen Pflicht-Teile, nie feste Gesamtlisten.
+- `projekt_aktualisieren.py`: Nur eine neue Versionsnummer ohne geänderte Projektdateien gilt nicht als veraltet – kein PR je Projekt für jede kleine Version.
+
 ## 3.30.0 – Keine Freigabe-Zeilen mehr im Terminal
 Simon, 02.12.2026: „ich muss auch immer wieder irgendwelche Freigabe-Zeilen im Terminal eingeben, auch so was soll nicht mehr sein“ – und „so was jetzt und dann auch immer automatisch in ALLEN Projekten“.
 - **Projekt-Vorlage mit Dauer-Erlaubnissen** (`vorlagen/projekt-settings.json`, kommt mit jedem Projekt-Update in alle Projekte): git auf Arbeitszweigen, Tests (pytest, npm test, node --test, Playwright), Linter, die Skripte von Dev-Team und Website-Bauer, WebSearch – für Bash und PowerShell. Nicht erlaubt: Deploys, gh, WebFetch, Löschen. Neu gesperrt: Push auf `main` über Umwege (`x:main`, `+zweig`, `--force` hinten).

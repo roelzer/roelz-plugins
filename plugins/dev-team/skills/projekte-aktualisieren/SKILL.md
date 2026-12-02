@@ -17,6 +17,8 @@ Das Plugin selbst aktualisiert sich automatisch; im Projekt liegen Kopien (`.cla
    - `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/projekt_aktualisieren.py" <ordner> --schreiben`
    - Prüfen: `.claude/settings.json` ist gültiges JSON, `bash -n .claude/dev-team-start.sh` ohne Fehler. Es ändern sich nur diese drei Dateien – sonst abbrechen und unter „Nur Simon“ melden.
    - Commit mit ausdrücklichen Pfaden („Dev-Team-Dateien auf <version> aktualisiert“), pushen, Pull Request, **zusammenführen** (reine Einstellungsänderung; liefert `main` das Projekt automatisch aus, ist es trotzdem nur Konfiguration ohne Code – zusammenführen und im Bericht nennen).
+   - **Checks abwarten, dann zusammenführen.** Rot, weil ein Projekttest die Dev-Team-Dateien zu eng festnagelt (z. B. eine feste Liste der Hook-Ereignisse): den Test auf „Pflicht-Teile vorhanden“ umstellen, im selben PR, und im Bericht nennen. Rot, das schon auf jedem PR-Zweig rot war und auf dem Standardzweig grün ist (z. B. Vorschau-Builds beim Hoster): kein Hindernis, im Bericht nennen. Jedes andere Rot: PR offen lassen, unter „Nur Simon“.
+   - Standardzweig heißt nicht immer `main` (`gh api repos/<besitzer>/<repo> --jq .default_branch`); PR gegen den Standardzweig und im Bericht erwähnen.
    - Hat das Projekt einen offenen Arbeitszweig mit eigener Arbeit, nichts darauf ändern: Der Zweig zieht beim nächsten Öffnen selbst nach.
 3. **Bericht:** Tabelle Projekt → alter Stand → neuer Stand → PR → zusammengeführt / Grund. Was nicht ging (kein Zugriff, Konflikt), kommt unter „Nur Simon“.
 
