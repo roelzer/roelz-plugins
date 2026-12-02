@@ -1,3 +1,5 @@
+> Historisch (16.10.2026, Zweig dev-team/senior-team). Überholt durch die Dev-Team-Versionen 3.x; aufbewahrt, damit nichts verloren geht.
+
 # Plan Dev-Team 2.5.0 – Senior-Team, das gemeinsam baut
 
 Stand: 2026-10-16 · Stufe **Groß** (betrifft alle Projekte) · Arbeitsbranch `dev-team/senior-team`
