@@ -283,6 +283,107 @@ export const balken = (anteil: number, breite: number): string => {
   return '━'.repeat(voll) + '╌'.repeat(Math.max(0, breite - voll))
 }
 
+// Organigramm als Grafik (App, Desktop, VS Code); das Terminal bekommt die Textfassung.
+export type Knoten = { rolle: string; zustand: 'arbeitet' | 'fertig' | 'ruhig'; ampel: string; info: string }
+export type OrgDaten = { leiter: string; leiterAktiv: boolean; gruppen: [string, Knoten[]][] }
+
+const ANZEIGE: Record<string, string> = {
+  architekt: 'Architekt', kritiker: 'Kritiker', rechercheur: 'Rechercheur', entwickler: 'Entwickler', designer: 'Designer',
+  tester: 'Tester', reviewer: 'Reviewer', fachpruefer: 'Fachprüfer', sicherheitspruefer: 'Sicherheit', produktpruefer: 'Produkt',
+  angreifer: 'Angreifer', gastgeber: 'Gastgeber', fachexperte: 'Fachexperte', pragmatiker: 'Pragmatiker',
+  'langfrist-architekt': 'Langfrist', auditor: 'Auditor',
+}
+export const anzeigeName = (r: string) => ANZEIGE[r] ?? r.charAt(0).toUpperCase() + r.slice(1)
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const breiteText = (s: string, px: number) => Math.ceil(s.length * px * 0.56)
+const kuerzen = (s: string, max: number) => (s.length > max ? s.slice(0, max - 1) + '…' : s)
+
+export const organigrammSvg = (d: OrgDaten, W = 360): string => {
+  const pad = 8
+  const teile: string[] = []
+  let y = pad
+  // Projektleiter-Karte
+  const lh = d.leiter !== '' ? 58 : 40
+  teile.push(`<rect x="${pad}" y="${y}" width="${W - 2 * pad}" height="${lh}" rx="12" class="${d.leiterAktiv ? 'karte aktiv' : 'karte'}"/>`)
+  teile.push(`<circle cx="${pad + 18}" cy="${y + 20}" r="5" class="${d.leiterAktiv ? 'punkt-aktiv' : 'punkt-ruhig'}">${d.leiterAktiv ? '<animate attributeName="opacity" values="1;.35;1" dur="1.6s" repeatCount="indefinite"/>' : ''}</circle>`)
+  teile.push(`<text x="${pad + 32}" y="${y + 24}" class="titel">Projektleiter</text>`)
+  if (d.leiter !== '') teile.push(`<text x="${pad + 32}" y="${y + 43}" class="info">${esc(kuerzen(d.leiter, 52))}</text>`)
+  const stammX = pad + 18
+  y += lh
+  const stammStart = y
+  // Gruppen
+  const kartenX = pad + 30
+  const kartenW = W - kartenX - pad
+  let stammEnde = y
+  for (const [gruppe, knoten] of d.gruppen) {
+    y += 12
+    // Pillen umbrechen
+    const zeilen: { k: Knoten; x: number; w: number; z: number }[] = []
+    let x = 12, z = 0
+    const rang = { arbeitet: 0, fertig: 1, ruhig: 2 } as const
+    const sortiert = [...knoten].sort((a, b) => rang[a.zustand] - rang[b.zustand])
+    for (const k of sortiert) {
+      const name = anzeigeName(k.rolle)
+      const w = breiteText(name, 12) + (k.zustand === 'ruhig' ? 20 : 30)
+      if (x + w > kartenW - 12 && x > 12) { z++; x = 12 }
+      zeilen.push({ k, x, w, z })
+      x += w + 6
+    }
+    const anzahlZeilen = zeilen.length ? z + 1 : 0
+    const details = sortiert.filter(k => k.zustand !== 'ruhig' && k.info !== '')
+    const h = 30 + anzahlZeilen * 30 + details.length * 17 + (details.length ? 4 : 0)
+    const aktiv = knoten.some(k => k.zustand === 'arbeitet')
+    // Verbindung vom Stamm
+    teile.push(`<path d="M${stammX} ${y + 16} H${kartenX}" class="linie${aktiv ? ' linie-aktiv' : ''}"/>`)
+    stammEnde = y + 16
+    teile.push(`<rect x="${kartenX}" y="${y}" width="${kartenW}" height="${h}" rx="12" class="${aktiv ? 'karte aktiv' : 'karte'}"/>`)
+    teile.push(`<text x="${kartenX + 12}" y="${y + 20}" class="gruppe">${esc(gruppe.toUpperCase())}</text>`)
+    for (const { k, x: px, w, z: pz } of zeilen) {
+      const py = y + 30 + pz * 30
+      const name = anzeigeName(k.rolle)
+      const cls = k.zustand === 'arbeitet' ? 'pille pille-aktiv' : k.zustand === 'fertig' ? 'pille pille-fertig' : 'pille pille-ruhig'
+      teile.push(`<rect x="${kartenX + px}" y="${py}" width="${w}" height="24" rx="12" class="${cls}"/>`)
+      if (k.zustand !== 'ruhig') {
+        const pk = k.zustand === 'arbeitet' ? 'punkt-aktiv' : k.ampel === '🔴' ? 'punkt-rot' : k.ampel === '🟡' ? 'punkt-gelb' : 'punkt-gruen'
+        teile.push(`<circle cx="${kartenX + px + 13}" cy="${py + 12}" r="4" class="${pk}">${k.zustand === 'arbeitet' ? '<animate attributeName="r" values="4;5.5;4" dur="1.4s" repeatCount="indefinite"/>' : ''}</circle>`)
+      }
+      teile.push(`<text x="${kartenX + px + (k.zustand === 'ruhig' ? 10 : 22)}" y="${py + 16}" class="${k.zustand === 'arbeitet' ? 'name-aktiv' : k.zustand === 'fertig' ? 'name' : 'name-ruhig'}">${esc(name)}</text>`)
+    }
+    let dy = y + 30 + anzahlZeilen * 30 + 10
+    for (const k of details) {
+      teile.push(`<text x="${kartenX + 12}" y="${dy}" class="info"><tspan class="info-name">${esc(anzeigeName(k.rolle))}</tspan>  ${esc(kuerzen(k.info, 44))}</text>`)
+      dy += 17
+    }
+    y += h
+  }
+  teile.unshift(`<path d="M${stammX} ${stammStart} V${stammEnde}" class="linie"/>`)
+  const H = y + pad
+  const stil = `
+  .karte{fill:#fff;stroke:#e4e2dc;stroke-width:1}
+  .aktiv{stroke:#d97757;stroke-width:1.5}
+  .linie{stroke:#d6d3cc;stroke-width:1.5;fill:none}
+  .linie-aktiv{stroke:#d97757}
+  .titel{font:600 14px system-ui,-apple-system,Segoe UI,sans-serif;fill:#1f1e1d}
+  .gruppe{font:600 10.5px system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.08em;fill:#8a8780}
+  .info{font:400 11.5px system-ui,-apple-system,Segoe UI,sans-serif;fill:#6b6862}
+  .info-name{font-weight:600;fill:#3d3b37}
+  .pille-aktiv{fill:#fbeee8;stroke:#d97757;stroke-width:1.2}
+  .pille-fertig{fill:#f5f4f0;stroke:#e4e2dc}
+  .pille-ruhig{fill:none;stroke:#e9e7e1;stroke-dasharray:3 3}
+  .name{font:500 12px system-ui,-apple-system,Segoe UI,sans-serif;fill:#3d3b37}
+  .name-aktiv{font:600 12px system-ui,-apple-system,Segoe UI,sans-serif;fill:#b5532f}
+  .name-ruhig{font:400 12px system-ui,-apple-system,Segoe UI,sans-serif;fill:#a8a59e}
+  .punkt-aktiv{fill:#d97757}.punkt-ruhig{fill:#c9c6bf}.punkt-gruen{fill:#3f9b5f}.punkt-gelb{fill:#d4a72c}.punkt-rot{fill:#d1453b}
+  @media (prefers-color-scheme: dark){
+    .karte{fill:#262624;stroke:#3a3936}.aktiv{stroke:#d97757}
+    .linie{stroke:#4a4844}.titel{fill:#f0eee9}.gruppe{fill:#8f8c85}.info{fill:#a3a09a}.info-name{fill:#d8d5cf}
+    .pille-aktiv{fill:#3b2a23}.pille-fertig{fill:#302f2c;stroke:#45433f}.pille-ruhig{stroke:#3f3d39}
+    .name{fill:#dcd9d3}.name-aktiv{fill:#f0a284}.name-ruhig{fill:#76736d}
+  }`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%"><style>${stil}</style>${teile.join('')}</svg>`
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'tafel', description: 'Dev-Team-Tafel öffnen: wer gerade arbeitet' })
@@ -330,7 +431,9 @@ export const register: Register = on => {
   }).catch((_, e, next) => next(e)) // die Tafel darf nie einen Agentenstart verhindern
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text } = $.ui.resolve(e)
+    const elemente = $.ui.resolve(e) as any
+    const { Box, Text } = elemente
+    const Svg = e.surface === 'terminal' ? undefined : elemente.Svg
     const alle = await read($, laeufe)
     const t = await read($, tafel)
     const pr = await read($, projekt)
@@ -343,6 +446,22 @@ export const register: Register = on => {
     const feld = (k: string) => t.kasten.find(([n]) => n === k)?.[1] ?? ''
     const fort = fortschritt(feld('Fortschritt'))
     const weitere = t.kasten.filter(([k]) => k !== 'Fortschritt')
+    const orgDaten: OrgDaten = {
+      leiter: feld('Jetzt'),
+      leiterAktiv: aktiv.length > 0 || t.durchlauf,
+      gruppen: GRUPPEN.map(([g, rs2]) => [
+        g,
+        rs2.map((r): Knoten => {
+          const l = aktiv.find(x => x.agent === r)
+          const st = rs[r]
+          if (l) return { rolle: r, zustand: 'arbeitet', ampel: '', info: `${l.beschreibung} · ${dauer(jetzt - l.start)}` }
+          if (!st) return { rolle: r, zustand: 'ruhig', ampel: '', info: '' }
+          return st.zustand === 'arbeitet'
+            ? { rolle: r, zustand: 'arbeitet', ampel: '', info: `${st.text} · ${dauer(jetzt - st.zeit)}` }
+            : { rolle: r, zustand: 'fertig', ampel: st.ampel, info: `${st.text} · vor ${dauer(jetzt - st.zeit)}` }
+        }),
+      ]),
+    }
 
     const abschnitt = (titel: string, anzahl?: number) => (
       <Box marginTop={1} gap={1}>
@@ -445,73 +564,79 @@ export const register: Register = on => {
 
         {/* Organigramm: Projektleiter oben, darunter die Bereiche mit ihren Rollen */}
         {abschnitt('Team')}
-        <Box flexDirection="column" borderStyle="round" borderColor={aktiv.length > 0 || t.durchlauf ? 'claude' : 'subtle'} paddingX={1}>
-          <Box justifyContent="space-between" gap={1}>
-            <Text weight="bold">
-              <Text color={aktiv.length > 0 || t.durchlauf ? 'claude' : 'subtle'}>● </Text>Projektleiter
-            </Text>
-            <Text size="footnote" color="subtle">
-              {aktiv.length > 0 ? `führt ${aktiv.length}` : 'baut selbst'}
-            </Text>
-          </Box>
-          {feld('Jetzt') !== '' && (
-            <Text size="footnote" color="subtle" wrap="wrap">
-              {feld('Jetzt')}
-            </Text>
-          )}
-        </Box>
-        <Text color="subtle"> │</Text>
-        {GRUPPEN.map(([gruppe, mitglieder], gi) => {
-          const live = (r: string) => aktiv.find(x => x.agent === r)
-          const zeigen = mitglieder.filter(r => live(r) || rs[r])
-          const ruhig = mitglieder.filter(r => !live(r) && !rs[r])
-          const letzte = gi === GRUPPEN.length - 1
-          return (
-            <Box key={'g-' + gruppe} flexDirection="column">
-              <Text>
-                <Text color="subtle">{letzte ? ' └─ ' : ' ├─ '}</Text>
-                <Text size="caption" weight="semibold" color="subtle">
-                  {gruppe.toUpperCase()}
-                </Text>
+        {Svg !== undefined ? (
+          <Svg source={organigrammSvg(orgDaten)} alt={`Organigramm: ${aktiv.length} Rollen arbeiten gerade`} isInteractive />
+        ) : (
+          <Box flexDirection="column">
+          <Box flexDirection="column" borderStyle="round" borderColor={aktiv.length > 0 || t.durchlauf ? 'claude' : 'subtle'} paddingX={1}>
+            <Box justifyContent="space-between" gap={1}>
+              <Text weight="bold">
+                <Text color={aktiv.length > 0 || t.durchlauf ? 'claude' : 'subtle'}>● </Text>Projektleiter
               </Text>
-              {zeigen.map(r => {
-                const l = live(r)
-                const st = rs[r]
-                const arbeitet = l !== undefined || st?.zustand === 'arbeitet'
-                const farbe = arbeitet ? 'claude' : st?.ampel === '🔴' ? 'error' : st?.ampel === '🟡' ? 'warning' : 'success'
-                const zeichen = arbeitet ? '●' : st?.ampel === '🔴' ? '✗' : '✓'
-                const seit = l ? jetzt - l.start : st ? jetzt - st.zeit : 0
-                const was = l ? l.beschreibung : st?.text ?? ''
-                return (
-                  <Box key={'r-' + r} flexDirection="column" marginLeft={4}>
-                    <Box justifyContent="space-between" gap={1}>
-                      <Text wrap="truncate-end">
-                        <Text color={farbe}>{zeichen} </Text>
-                        <Text weight={arbeitet ? 'bold' : 'regular'}>{r}</Text>
-                        {l && <Text color="subtle"> · {l.modell}</Text>}
-                      </Text>
-                      <Text size="footnote" color="subtle" tabular>
-                        {arbeitet ? dauer(seit) : `vor ${dauer(seit)}`}
-                      </Text>
-                    </Box>
-                    {was !== '' && (
-                      <Text size="footnote" color="subtle" wrap={arbeitet ? 'wrap' : 'truncate-end'}>
-                        {'   '}
-                        {was}
-                      </Text>
-                    )}
-                  </Box>
-                )
-              })}
-              {ruhig.length > 0 && (
-                <Text size="footnote" color="subtle" wrap="wrap">
-                  {'    ○ '}
-                  {ruhig.join(' · ')}
-                </Text>
-              )}
+              <Text size="footnote" color="subtle">
+                {aktiv.length > 0 ? `führt ${aktiv.length}` : 'baut selbst'}
+              </Text>
             </Box>
-          )
-        })}
+            {feld('Jetzt') !== '' && (
+              <Text size="footnote" color="subtle" wrap="wrap">
+                {feld('Jetzt')}
+              </Text>
+            )}
+          </Box>
+          <Text color="subtle"> │</Text>
+          {GRUPPEN.map(([gruppe, mitglieder], gi) => {
+            const live = (r: string) => aktiv.find(x => x.agent === r)
+            const zeigen = mitglieder.filter(r => live(r) || rs[r])
+            const ruhig = mitglieder.filter(r => !live(r) && !rs[r])
+            const letzte = gi === GRUPPEN.length - 1
+            return (
+              <Box key={'g-' + gruppe} flexDirection="column">
+                <Text>
+                  <Text color="subtle">{letzte ? ' └─ ' : ' ├─ '}</Text>
+                  <Text size="caption" weight="semibold" color="subtle">
+                    {gruppe.toUpperCase()}
+                  </Text>
+                </Text>
+                {zeigen.map(r => {
+                  const l = live(r)
+                  const st = rs[r]
+                  const arbeitet = l !== undefined || st?.zustand === 'arbeitet'
+                  const farbe = arbeitet ? 'claude' : st?.ampel === '🔴' ? 'error' : st?.ampel === '🟡' ? 'warning' : 'success'
+                  const zeichen = arbeitet ? '●' : st?.ampel === '🔴' ? '✗' : '✓'
+                  const seit = l ? jetzt - l.start : st ? jetzt - st.zeit : 0
+                  const was = l ? l.beschreibung : st?.text ?? ''
+                  return (
+                    <Box key={'r-' + r} flexDirection="column" marginLeft={4}>
+                      <Box justifyContent="space-between" gap={1}>
+                        <Text wrap="truncate-end">
+                          <Text color={farbe}>{zeichen} </Text>
+                          <Text weight={arbeitet ? 'bold' : 'regular'}>{r}</Text>
+                          {l && <Text color="subtle"> · {l.modell}</Text>}
+                        </Text>
+                        <Text size="footnote" color="subtle" tabular>
+                          {arbeitet ? dauer(seit) : `vor ${dauer(seit)}`}
+                        </Text>
+                      </Box>
+                      {was !== '' && (
+                        <Text size="footnote" color="subtle" wrap={arbeitet ? 'wrap' : 'truncate-end'}>
+                          {'   '}
+                          {was}
+                        </Text>
+                      )}
+                    </Box>
+                  )
+                })}
+                {ruhig.length > 0 && (
+                  <Text size="footnote" color="subtle" wrap="wrap">
+                    {'    ○ '}
+                    {ruhig.join(' · ')}
+                  </Text>
+                )}
+              </Box>
+            )
+          })}
+          </Box>
+        )}
 
         {/* Sperren und Warnungen */}
         {t.sperren.length > 0 && (
