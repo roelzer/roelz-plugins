@@ -315,3 +315,48 @@ class ZielPruefung(unittest.TestCase):
         r = subprocess.run(["bash", os.path.join(PLUGIN, "scripts", "durchlauf.sh")], input='{"session_id":"s"}',
                            capture_output=True, text=True, env={**os.environ, "CLAUDE_PROJECT_DIR": d, "CLAUDE_PLUGIN_ROOT": PLUGIN})
         self.assertEqual(r.stdout.strip(), "")
+
+
+class ZielListe(unittest.TestCase):
+    def projekt_mit_ziel(self, haken):
+        z = ZielPruefung()
+        d = z.projekt()
+        os.makedirs(os.path.join(d, "docs"))
+        text = open(os.path.join(PLUGIN, "vorlagen", "ziel.md"), encoding="utf-8").read()
+        text = text.replace("- [ ] <Aufgabe 1 – in Simons Worten>\n- [ ] <Aufgabe 2>", haken)
+        with open(os.path.join(d, "docs", "ZIEL.md"), "w", encoding="utf-8") as f:
+            f.write(text)
+        git(d, "add", "-A")
+        git(d, "commit", "-qm", "ziel")
+        git(d, "push", "-q")
+        return d
+
+    def test_offene_haken(self):
+        import ziel_pruefen
+        d = self.projekt_mit_ziel("- [x] Logo einbauen\n- [ ] Impressum ergänzen\n- [ ] Kontaktformular")
+        offen = " ".join(ziel_pruefen.offene_punkte(d))
+        self.assertIn("2 Aufgaben in docs/ZIEL.md nicht abgehakt", offen)
+        self.assertIn("Impressum ergänzen", offen)
+        self.assertTrue(ziel_pruefen.ziel_aktiv(d))
+
+    def test_alle_haken(self):
+        import ziel_pruefen
+        d = self.projekt_mit_ziel("- [x] Logo einbauen\n- [x] Impressum ergänzen")
+        self.assertEqual(ziel_pruefen.offene_punkte(d), [])
+
+    def test_stop_hook_mit_ziel_md(self):
+        d = self.projekt_mit_ziel("- [ ] Impressum ergänzen")
+        r = subprocess.run(["bash", os.path.join(PLUGIN, "scripts", "durchlauf.sh")], input='{"session_id":"s"}',
+                           capture_output=True, text=True, env={**os.environ, "CLAUDE_PROJECT_DIR": d, "CLAUDE_PLUGIN_ROOT": PLUGIN})
+        self.assertIn("Impressum ergänzen", r.stdout)
+        self.assertIn('"decision": "block"', r.stdout)
+
+    def test_erfuellt_haelt_nicht_auf(self):
+        d = self.projekt_mit_ziel("- [ ] Impressum ergänzen")
+        p = os.path.join(d, "docs", "ZIEL.md")
+        open(p, "w", encoding="utf-8").write(open(p, encoding="utf-8").read().replace("Status: offen", "Status: erfüllt"))
+        git(d, "commit", "-qam", "erfüllt")
+        git(d, "push", "-q")
+        r = subprocess.run(["bash", os.path.join(PLUGIN, "scripts", "durchlauf.sh")], input='{"session_id":"s"}',
+                           capture_output=True, text=True, env={**os.environ, "CLAUDE_PROJECT_DIR": d, "CLAUDE_PLUGIN_ROOT": PLUGIN})
+        self.assertEqual(r.stdout.strip(), "")

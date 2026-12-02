@@ -12,7 +12,8 @@ Ziel erfüllt heißt (jeder Punkt prüfbar, ohne KI):
 4. keine Lektion steckt noch in docs/LEKTIONEN_VORSCHLAEGE.md oder docs/GEHIRN_NACHTRAG.md (jede Zeile ist
    übertragen ✅, nur Projekt 📁 oder verworfen ✗),
 5. docs/features.json (falls vorhanden): alle Anforderungen bestanden,
-6. die Ziel-Datei .dev-team/ziel nennt den Auftrag (dort steht Simons Ziel wörtlich).
+6. jede Aufgabe in docs/ZIEL.md ist abgehakt (- [x]); die Liste enthält jede Anweisung von Simon, auch Nachträge
+   (Simon, 02.12.2026: „die Hälfte wurde vergessen“). docs/ZIEL.md liegt im Repo und übersteht Neustarts.
 
   python3 ziel_pruefen.py [projektordner] [--json]
 Exit 0 = Ziel erfüllt, 1 = offen (Liste der offenen Punkte).
@@ -43,8 +44,29 @@ def lesen(pfad):
         return ""
 
 
+ZIEL = "docs/ZIEL.md"
+
+
+def ziel_aktiv(ordner):
+    """True, wenn ein offenes Ziel existiert (docs/ZIEL.md mit „Status: offen“ oder alte Datei .dev-team/ziel)."""
+    text = lesen(os.path.join(ordner, ZIEL))
+    if text and re.search(r"^Status:\s*offen", text, re.M | re.I):
+        return True
+    return os.path.isfile(os.path.join(ordner, ".dev-team", "ziel"))
+
+
+def offene_aufgaben(ordner):
+    text = lesen(os.path.join(ordner, ZIEL))
+    return [m.strip() for m in re.findall(r"^\s*-\s*\[\s\]\s*(.+)$", text, re.M)
+            if not m.strip().startswith("<")]
+
+
 def offene_punkte(ordner):
     offen = []
+    aufgaben = offene_aufgaben(ordner)
+    if aufgaben:
+        offen.append(f"{len(aufgaben)} Aufgaben in {ZIEL} nicht abgehakt: " + "; ".join(a[:80] for a in aufgaben[:6])
+                     + (" …" if len(aufgaben) > 6 else ""))
     if git(ordner, "rev-parse", "--git-dir") is None:
         return ["kein Git-Projekt – Ziel nicht prüfbar"]
     status = git(ordner, "status", "--porcelain") or ""
