@@ -126,12 +126,19 @@ if [ -d "$projekt/.git" ] || [ -n "$(ls -A "$projekt" 2>/dev/null)" ]; then
   if [ ! -f "$projekt/.claude/settings.json" ] || ! grep -q 'roelz-plugins' "$projekt/.claude/settings.json" 2>/dev/null; then
     echo
     echo "Hinweis an den Projektleiter: Im Projekt fehlt .claude/settings.json mit dem Dev-Team. Ohne sie gilt das Dev-Team in Cloud-Sitzungen dieses Projekts nicht. Wird bei /dev-team:projekt-aufnehmen bzw. /dev-team:neues-projekt angelegt."
-  elif grep -q 'waechter' "$projekt/.claude/settings.json" 2>/dev/null && { grep -q '"onFailure"' "$projekt/.claude/settings.json" \
-       || grep -q '"ConfigChange"' "$projekt/.claude/settings.json" || ! grep -q 'log-start' "$projekt/.claude/settings.json" \
-       || ! grep -q 'durchlauf' "$projekt/.claude/settings.json" || ! grep -q 'kontext' "$projekt/.claude/settings.json" || ! grep -q 'autoCompactWindow' "$projekt/.claude/settings.json" \
-       || ! grep -q 'angriff' "$projekt/.claude/settings.json"; } 2>/dev/null; then
-    echo
-    echo "Hinweis an den Projektleiter: Die Projekteinstellungen sind veraltet (alter Wächter vor jedem Werkzeugaufruf mit Sperre bei Fehlern, fehlende Laufzeitmessung, fehlender Durchlauf- oder Kontext-Wächter, fehlende Angriffs-Sperre, kein vorgezogenes Zusammenfassen). Bring sie selbst auf den Stand, ohne Simon zu fragen: python3 \"$plugin_fwd/scripts/settings_zusammenfuehren.py\" --vorlage \"$plugin_fwd/vorlagen/projekt-settings.json\" --ziel .claude/settings.json --schreiben (ergänzt nur die Dev-Team-Einträge und ersetzt alte Dev-Team-Hooks; eigene Einträge bleiben), dann cp \"$plugin_fwd/vorlagen/projekt-dev-team-start.sh\" .claude/dev-team-start.sh, beides mit ausdrücklichen Pfaden committen und Simon in einer Zeile sagen, was sich geändert hat. Wirkt ab der nächsten Sitzung."
+  elif [ -f "$projekt/.claude/dev-team.json" ]; then
+    # Plugin-Update in jedes Projekt (Simon, 02.12.2026): Dev-Team-Dateien im Projekt automatisch auf den Stand bringen.
+    for py in python3 python py; do
+      if command -v "$py" >/dev/null 2>&1; then
+        if command -v timeout >/dev/null 2>&1; then
+          aktual="$(timeout 20 "$py" -X utf8 "$plugin/scripts/projekt_aktualisieren.py" "$projekt" --schreiben --still 2>/dev/null)"
+        else
+          aktual="$("$py" -X utf8 "$plugin/scripts/projekt_aktualisieren.py" "$projekt" --schreiben --still 2>/dev/null)"
+        fi
+        [ -n "$aktual" ] && { echo; echo "## Projekt aktualisiert"; echo "$aktual"; }
+        break
+      fi
+    done
   fi
 fi
 

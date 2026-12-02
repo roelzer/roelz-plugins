@@ -88,6 +88,19 @@ def main():
     if team_lokal and cache.get("team_neu") and als_tupel(team_lokal) < als_tupel(cache["team_neu"]):
         zeilen.append(f"⚠ Dev-Team ist veraltet ({team_lokal}, auf GitHub {cache['team_neu']}). Plugins aktualisieren: "
                       f"`/plugin` → Marktplatz roelz-plugins → aktualisieren (bzw. auf claude.ai „Sync automatically“ einschalten).")
+    # Neue Dev-Team-Version auf diesem Rechner zum ersten Mal gesehen: alle Projekte nachziehen (Simon, 02.12.2026)
+    if team_lokal and cache.get("team_gesehen") != team_lokal:
+        if cache.get("team_gesehen"):
+            zeilen.append(f"Neue Dev-Team-Version {team_lokal} (vorher {cache['team_gesehen']}). Dieses Projekt zieht beim Start "
+                          f"selbst nach; damit auch alle anderen Projekte nachziehen: einmal `/dev-team:projekte-aktualisieren` "
+                          f"ausführen (ohne Simon zu fragen, Ergebnis in einer Zeile melden).")
+        cache["team_gesehen"] = team_lokal
+        try:
+            os.makedirs(os.path.dirname(SPEICHER), exist_ok=True)
+            with open(SPEICHER, "w", encoding="utf-8") as f:
+                json.dump(cache, f)
+        except OSError:
+            pass
     if zeilen:
         print("\n## Versionsprüfung")
         print("\n".join(zeilen))
