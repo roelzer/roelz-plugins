@@ -52,6 +52,12 @@
       "source": "./plugins/recherche",
       "description": "Profi-Recherche: wie die besten Fachleute in einem Gebiet arbeiten, was es schon gibt (vor allem auf GitHub: Projekte, Plugins, Skills, Agenten, Werkzeuge) und was davon nutzbar ist, mit Quellen und Belastbarkeit. Dazu YouTube-Recherche über die offizielle Data API und Videos ansehen (Bilder und Abschrift, z. B. Instagram-Reels). Nur lesen, kostenlos.",
       "category": "productivity"
+    },
+    {
+      "name": "rat",
+      "source": "./plugins/rat",
+      "description": "KI-Rat: mehrere Mitglieder mit eigenem Blickwinkel antworten unabhängig, bewerten sich anonym, ein Vorsitz entscheidet und schreibt ein Protokoll. Mitglieder per Befehl oder Oberfläche an- und ausschalten. Läuft über das Abo, ohne Zusatzkosten.",
+      "category": "productivity"
     }
   ]
 }
