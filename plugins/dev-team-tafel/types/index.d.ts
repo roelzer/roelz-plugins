@@ -38,6 +38,6 @@ export type Tafel = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'dev-team-tafel': { laeufe: Shaped<Lauf[]>; tafel: Shaped<Tafel>; projekt: Shaped<{ ordner: string; name: string }>; rollen: Shaped<Record<string, Rolle>> }
+    'dev-team-tafel': { laeufe: Shaped<Lauf[]>; tafel: Shaped<Tafel>; projekt: Shaped<{ ordner: string; name: string }>; rollen: Shaped<Record<string, Rolle>>; testkurz: Shaped<string> }
   }
 }
