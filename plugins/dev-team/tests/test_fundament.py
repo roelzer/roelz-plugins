@@ -360,3 +360,53 @@ class ZielListe(unittest.TestCase):
         r = subprocess.run(["bash", os.path.join(PLUGIN, "scripts", "durchlauf.sh")], input='{"session_id":"s"}',
                            capture_output=True, text=True, env={**os.environ, "CLAUDE_PROJECT_DIR": d, "CLAUDE_PLUGIN_ROOT": PLUGIN})
         self.assertEqual(r.stdout.strip(), "")
+
+
+class ProjektAktualisieren(unittest.TestCase):
+    def test_veraltetes_projekt_wird_nachgezogen(self):
+        import projekt_aktualisieren as pa
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, ".claude"))
+        with open(os.path.join(d, ".claude", "dev-team.json"), "w") as f:
+            json.dump({"besetzung": "bedarf", "plugin_version": "3.0.0"}, f)
+        with open(os.path.join(d, ".claude", "settings.json"), "w") as f:
+            json.dump({"permissions": {"allow": ["Bash(npm test)"]}, "eigenes": 1}, f)
+        veraltet, _ = pa.pruefen(d)
+        self.assertTrue(veraltet)
+        _, geaendert = pa.pruefen(d, schreiben=True)
+        self.assertIn(".claude/settings.json", geaendert)
+        self.assertIn(".claude/dev-team-start.sh", geaendert)
+        s = json.load(open(os.path.join(d, ".claude", "settings.json")))
+        self.assertEqual(s["eigenes"], 1)
+        self.assertIn("Bash(npm test)", s["permissions"]["allow"])
+        self.assertIn("hooks", s)
+        dt = json.load(open(os.path.join(d, ".claude", "dev-team.json")))
+        self.assertEqual(dt["plugin_version"], json.load(open(os.path.join(PLUGIN, "team.json")))["version"])
+        self.assertEqual(dt["besetzung"], "bedarf")
+        self.assertEqual(pa.pruefen(d), ([], []))
+
+    def test_ohne_dev_team_unberuehrt(self):
+        import projekt_aktualisieren as pa
+        d = tempfile.mkdtemp()
+        self.assertEqual(pa.pruefen(d, schreiben=True), ([], []))
+        self.assertFalse(os.path.exists(os.path.join(d, ".claude")))
+
+    def test_kaputtes_json_nicht_ueberschreiben(self):
+        import projekt_aktualisieren as pa
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, ".claude"))
+        open(os.path.join(d, ".claude", "dev-team.json"), "w").write("{}")
+        open(os.path.join(d, ".claude", "settings.json"), "w").write("{kaputt")
+        veraltet, geaendert = pa.pruefen(d, schreiben=True)
+        self.assertIn("kein gültiges JSON", " ".join(veraltet))
+        self.assertEqual(open(os.path.join(d, ".claude", "settings.json")).read(), "{kaputt")
+
+    def test_neue_version_meldet_projekte_aktualisieren(self):
+        home = tempfile.mkdtemp()
+        with mock.patch.object(versionspruefung, "SPEICHER", os.path.join(home, "v.json")):
+            with open(os.path.join(home, "v.json"), "w") as f:
+                json.dump({"zeit": 9e12, "team_gesehen": "1.0.0"}, f)
+            with mock.patch.object(versionspruefung, "claude_lokal", return_value=(None, None)), \
+                    mock.patch("sys.argv", ["x", PLUGIN]), mock.patch("builtins.print") as p:
+                versionspruefung.main()
+        self.assertIn("projekte-aktualisieren", " ".join(str(c.args[0]) for c in p.call_args_list))

@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.29.0 – Plugin-Update in jedes Projekt
+Simon, 02.12.2026: „Wenn sich das Plugin updatet, muss das in jedem Projekt geschehen, wo es schon drin ist.“
+- **`scripts/projekt_aktualisieren.py`:** bringt `.claude/settings.json` (eigene Einträge bleiben), `.claude/dev-team-start.sh` und `plugin_version` in `.claude/dev-team.json` auf den Stand des Plugins; kaputtes JSON wird nie überschrieben.
+- **Sitzungsstart:** zieht jedes Dev-Team-Projekt beim Öffnen automatisch nach (statt nur einen Hinweis bei bekannten Mustern zu geben).
+- **Neuer Skill `projekte-aktualisieren`** und `scripts/alle_projekte.py`: alle Projekte auf einmal, je Projekt Zweig, PR und Zusammenführen; nur die drei Dev-Team-Dateien.
+- **Versionsprüfung:** Erkennt eine neue Dev-Team-Version auf dem Rechner und stößt `/dev-team:projekte-aktualisieren` an.
+
 ## 3.28.0 – Weiterlaufen bis morgens, nichts wird vergessen
 Simon, 02.12.2026: „Ich hab gestern Aufgaben verteilt, und heute kommt raus, dass die Hälfte vergessen wurde … ich will Anweisungen geben, und der Chat arbeitet weiter, bis ich am nächsten Tag aufsteh und mir denke: oh wow. Im Moment wach ich auf, der Chat hat nach 10 Minuten aufgehört.“
 - **`docs/ZIEL.md` (Vorlage `vorlagen/ziel.md`), im Repo statt in `.dev-team/`:** Simons Auftrag wörtlich und jede Anweisung als eigener Haken – auch Nachträge, nie zusammengefasst. Übersteht Neustarts und neue Container.
