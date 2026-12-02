@@ -531,3 +531,18 @@ class NieZurueckschreiben(unittest.TestCase):
     def test_merge_ohne_ja_nein_frage(self):
         g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
         self.assertIn("Du darfst PR #<nummer> nach main mergen.", g)
+
+
+class PhaseUndVorschau(unittest.TestCase):
+    def test_kasten_hat_phase_und_vorschau_nach_jetzt(self):
+        s = open(os.path.join(PLUGIN, "vorlagen", "status.md"), encoding="utf-8").read()
+        zeile = next(z for z in s.splitlines() if z.startswith("> **Jetzt:**"))   # ältere Tafeln suchen genau diesen Anfang
+        self.assertIn("**Phase:**", zeile)
+        self.assertIn("**Vorschau:**", zeile)
+
+    def test_regel_und_wissen(self):
+        g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
+        self.assertIn("Phase und Vorschau sichtbar", g)
+        w = open(os.path.join(PLUGIN, "wissen", "vorschau.md"), encoding="utf-8").read()
+        self.assertIn("Selbst-Update beim Start", w)
+        self.assertIn("Kopie der Daten", w)
