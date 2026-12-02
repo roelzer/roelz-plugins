@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.32.0 – Kein Zurückschreiben, Merge ohne Ja/Nein-Frage
+Simon, 02.12.2026: „dieses Problem ist erst seit dem letzten Team-Update“ – eine Sitzung, die seit dem Vortag mit älterem Plugin lief, schrieb beim Start die neueren Dev-Team-Dateien zurück (Arbeitszweig ungewollt geändert, Sitzung setzte sie jedes Mal von Hand zurück); ein Merge wurde nach „ja bitte“ von Claude Codes Sicherheitsprüfung abgelehnt.
+- `projekt_aktualisieren.py` schreibt nie zurück: Ist das Projekt neuer als das Plugin, bleibt alles unberührt.
+- Sitzungsstart schreibt die Dev-Team-Dateien nicht mehr selbst, er meldet sie nur; sie kommen per Pull Request auf main (tägliche Aufgabe oder `/dev-team:projekte-aktualisieren`).
+- Grundgesetz „Zusammenführen ohne Ja/Nein-Frage“: grüne Stände ohne „Soll ich mergen?“ zusammenführen; lehnt die Prüfung ab, bittet der Projektleiter um den Satz „Du darfst PR #<nummer> nach main mergen.“
+
 ## 3.31.0 – Erst zeigen, dann bauen
 Simon, 02.12.2026: „ich bau jetzt gerade 2 Projekte mit dem Team, und es dauert soooo lange … brauchts das? … ich hab noch nicht mal nen Entwurf, er baut seit Stunden den Prototypen“. Befund in einem Projekt: rund 50 Agentenläufe an einem Tag, davon 4 Reviewer-Runden für einen Feinschliff und mehrere Kritiker-Läufe nur für Freigabe-Zeilen.
 - **Grundgesetz, ganz oben in der Haltung:** Entwurf in 15 Minuten (anklickbare HTML-Seite mit Beispieldaten, kein Agent davor); Prototyp = Projektleiter allein, bis Simon „passt“ sagt; alle 30 Minuten etwas Sichtbares; Fertigstellung schlank (Prüfer gleichzeitig, Nachprüfung höchstens einmal, Recherche-Gegenprüfung nur für Fachregeln).

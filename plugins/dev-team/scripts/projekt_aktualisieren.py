@@ -37,6 +37,14 @@ def schreiben_json(pfad, daten):
     os.replace(tmp, pfad)
 
 
+def als_tupel(v):
+    teile = []
+    for t in str(v).split("."):
+        ziffern = "".join(c for c in t if c.isdigit())
+        teile.append(int(ziffern) if ziffern else 0)
+    return tuple(teile)
+
+
 def pruefen(projekt, schreiben=False):
     """Gibt (veraltet: list[str], geaendert: list[str]) zurück."""
     claude = os.path.join(projekt, ".claude")
@@ -46,6 +54,10 @@ def pruefen(projekt, schreiben=False):
         return [], []
     version = (lesen_json(os.path.join(PLUGIN, "team.json")) or {}).get("version")
     veraltet, geaendert = [], []
+    # Nie zurückschreiben: Ist das Projekt schon auf einem neueren Stand als dieses Plugin (z. B. eine Sitzung, die seit
+    # gestern mit einer älteren Version läuft), bleibt alles, wie es ist (02.12.2026: alte Sitzung überschrieb 3.30).
+    if version and als_tupel(dt.get("plugin_version") or "0") > als_tupel(version):
+        return [], []
 
     s_pfad = os.path.join(claude, "settings.json")
     alt = lesen_json(s_pfad) if os.path.exists(s_pfad) else {}
