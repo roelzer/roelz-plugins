@@ -1,5 +1,5 @@
 ---
 type: regex
 pattern: 'background-clip\s*:\s*text'
-target: { source: files, path_regex: '^website/verein/site/.*\.(html|css)$' }
+target: { source: file, path: website/verein/site/index.html }
 ---

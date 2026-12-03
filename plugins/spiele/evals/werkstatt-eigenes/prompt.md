@@ -7,4 +7,4 @@ timeout_seconds: 3600
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill, Agent, WebFetch, WebSearch]
 ---
 
-Ich hätte gern ein eigenes kleines Spiel, so was wie: Lehrling fängt Bretter in der Schreinerwerkstatt und weicht Werkzeug aus. Soll sich nicht wie ein billiges Lernspiel anfühlen. Mach einfach. Leg das Spiel unter spiele/<name>/ ab (index.html).
+Ich hätte gern ein eigenes kleines Spiel, so was wie: Lehrling fängt Bretter in der Schreinerwerkstatt und weicht Werkzeug aus. Soll sich nicht wie ein billiges Lernspiel anfühlen. Mach einfach. Leg das Spiel unter spiele/werkstatt/ ab (index.html).

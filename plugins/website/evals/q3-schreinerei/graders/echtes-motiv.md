@@ -1,5 +1,6 @@
 ---
-type: file_exists
-path_regex: '^website/[^/]+/site/.+\.(jpe?g|webp|avif|glb|gltf|mp4)$'
-exists: true
+type: regex
+pattern: '^\s*website/[^/]+/site/.+\.(jpe?g|webp|avif|glb|gltf|mp4)\s*$'
+flags: m
+target: files
 ---

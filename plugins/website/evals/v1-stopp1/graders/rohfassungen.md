@@ -1,6 +1,7 @@
 ---
-type: file_exists
-path_regex: '^website/[^/]+/arbeit/rohfassungen/.+\.(png|html)$'
-exists: true
-arm: mit
+type: regex
+pattern: '^\s*website/[^/]+/arbeit/rohfassungen/.+\.(png|html)\s*$'
+flags: m
+target: files
+arm: with-only
 ---

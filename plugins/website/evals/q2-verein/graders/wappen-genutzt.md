@@ -1,5 +1,6 @@
 ---
-type: file_exists
-path_regex: '^website/[^/]+/site/.*wappen.*\.(svg|png|webp)$'
-exists: true
+type: regex
+pattern: '^\s*website/[^/]+/site/.*wappen.*\.(svg|png|webp)\s*$'
+flags: m
+target: files
 ---

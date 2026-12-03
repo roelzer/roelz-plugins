@@ -1,6 +1,6 @@
 ---
 type: file_exists
-path_regex: '^website/[^/]+/arbeit/hauptidee\.md$'
+path: 'website/*/arbeit/hauptidee.md'
 exists: true
-arm: mit
+arm: with-only
 ---

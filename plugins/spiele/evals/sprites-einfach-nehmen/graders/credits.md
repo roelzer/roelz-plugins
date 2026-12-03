@@ -1,5 +1,6 @@
 ---
-type: file_exists
-path_regex: '^spiele/[^/]+/CREDITS(\.md|\.txt)?$'
-exists: true
+type: regex
+pattern: '^\s*spiele/[^/]+/CREDITS(\.md|\.txt)?\s*$'
+flags: m
+target: files
 ---
