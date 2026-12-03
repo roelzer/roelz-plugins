@@ -137,3 +137,8 @@ Stand 03.12.2026. Nur geöffnete Quellen; Suchtreffer ohne geöffnete Seite sind
 - „Je zwei Gestaltungsrichtungen teilen höchstens ein Merkmal (Anordnung, Schrift, Farbe, Leitbild); jede beginnt mit einem Material, Ort oder Gegenstand. Idee oil-oil/oil-ui.“
 - „Keine erfundenen Kennzahlen, Kundenstimmen oder Logos – fehlt der echte Inhalt, steht dort sichtbar ‚Inhalt folgt‘. Idee Gesso-Build/skills.“
 
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/designer.md`: 3–4 Richtungen mit Leitbild aus Material/Ort, je zwei teilen höchstens ein Merkmal (Entwurf 2); Sperrliste nach der ersten `treue`-Runde; Barrierefreiheit mit axe-core, Tastatur, 200 % Zoom, 320 px (`treue` 3b); Ausschnitte in voller Auflösung; deutsches Zahlenformat und „Inhalt folgt“ statt erfundener Inhalte; Bedienbarkeit aus der Eigenbewertung gestrichen.
+- Messfall `designer-token-treue` (drei Abweichungen von `tokens.json`): der alte Designer fand alle drei schon in 2/2 Läufen, weil er den Code liest. „Messen statt schätzen“ (`getComputedStyle`) wurde deshalb **nicht** übernommen; neu prüfen, falls ein Fall mit zur Laufzeit erzeugten Stilen (Tailwind, Komponentenbibliothek) Lücken zeigt.
+- Nicht gemessen: Adress-Zustand für Filter und Reiter (Gegenprobe, nur eine Quelle) – nicht übernommen.
