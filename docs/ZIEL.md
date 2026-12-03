@@ -1,6 +1,6 @@
 # Ziel
 
-Status: offen
+Status: offen (Teil 2)
 Gestartet: 03.12.2026, 15:40
 Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 
@@ -17,7 +17,13 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - [x] Kaputte Grader im ci-Plugin reparieren
 - [x] Messfälle der Plugins website und spiele laden wieder (gleiche Fehler wie im ci-Plugin)
 - [x] Trend-Scout: erster Lauf (30 Tage)
-- [ ] Alles gemessen, per Pull Request auf `main`, Abschlussbericht
+- [x] Alles gemessen, per Pull Request auf `main`, Abschlussbericht
+
+## Teil 2 (ab 19:00, Rat statt Simon – Simon will die Limits bis morgen ausnutzen; alles umkehrbar, jederzeit umlenkbar)
+- [ ] Trend-Scout-Vorschlag 1: Sicherheits-Schranke meldet versionierte `settings.local.json` und Passwörter in `.claude/settings*.json`; `projekt-aufnehmen` trägt die Datei in `.gitignore` ein (Messfall vorher rot)
+- [ ] Trend-Scout-Vorschlag 2: Skill `lektion` schlägt zuerst eine Prüfung (Skript, Hook, Test) vor, dann Text – nur mit Messung
+- [ ] Recherche „Vollständig“ für den Website-Bauer (Agenten und Skills), Übernahme nur mit Messung
+- [ ] Offen für Simon (nicht vom Rat entschieden): Werkzeug-Regel oder „neues Projekt: erst Entwurf“ – welche gewinnt?
 
 ## Fertig heißt
 - alle Haken oben gesetzt, je mit Nachweis
@@ -32,3 +38,4 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - Wackelige Fälle untersucht: Fachexperte misst echtes Verhalten (stellt gute Fragen, aber ohne zwei bis vier konkrete Antworten; ein schärferes Format half nicht: 1/3); Auditor schwankt in der Prüftiefe, nicht am Fall (dieser Lauf 1/1 mit 15 Prüfbefehlen); Entwurf zuerst fiel einmal aus, zweiter Versuch bestand – `messen.py` fängt solche Ausreißer mit dem zweiten Versuch ab. Ergebnis: nicht „stabil gemacht“, sondern Ursache belegt.
 - website 0.10.2 (17/17 Fälle laden), spiele 0.1.4 (17/17), ci: `tool: (Write|Edit…)`-Prüfungen aufgeteilt (zählten nie). Geprüft mit `--max-cost-usd 0`.
 - Kern-Messung 3.45: RÜCKSCHRITT bei entwurf-zuerst gemeldet → Ursache gesucht: besteht schon auf main (0/3), Konflikt Werkzeug-Regel gegen „neues Projekt: erst Entwurf“; Klarstellung half nicht (1/3) und ist zurückgenommen. Frage an Simon.
+- Teil 1 auf `main`: Pull Request #72 (dev-team 3.45.0, ci 0.5.2, website 0.10.2, spiele 0.1.4).
