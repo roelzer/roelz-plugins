@@ -23,6 +23,7 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - [x] Trend-Scout-Vorschlag 1: Sicherheits-Schranke meldet versionierte `settings.local.json` und Passwörter in `.claude/settings*.json`; `projekt-aufnehmen` trägt die Datei in `.gitignore` ein (Messfall vorher rot)
 - [ ] Trend-Scout-Vorschlag 2: Skill `lektion` schlägt zuerst eine Prüfung (Skript, Hook, Test) vor, dann Text – nur mit Messung
 - [ ] Recherche „Vollständig“ für den Website-Bauer (Agenten und Skills), Übernahme nur mit Messung
+- [ ] Recherche „Vollständig“ für den Spiele-Bauer, Übernahme nur mit Messung
 - [ ] Offen für Simon (nicht vom Rat entschieden): Werkzeug-Regel oder „neues Projekt: erst Entwurf“ – welche gewinnt?
 
 ## Fertig heißt
