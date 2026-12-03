@@ -23,7 +23,7 @@ Unser Pragmatiker hat den Kern schon: Nullvariante, Streichen mit den vier Yagni
 
 **Sättigung:** Runde 1 (Standardwerke, Sternsuche) brachte Ponytail, gstack und die Rats-Skills. Runde 2 (Code-Suche, Skill-Sammlungen, Anthropic-Doku) brachte productskills, liza und die Pragmatiker-Agenten, aber keine neue Praktik von Gewicht. Runde 3 (Studien, Hacker News, Deutsch) brachte neue Belege (FixedBench, DocSpring, Groupthink), aber keinen neuen ernsthaften Kandidaten. Runde 4 (Neuheiten seit 01.09.2026 auf GitHub, OverEager-Gen, Shape Up Kap. 14) brachte ebenfalls keinen. Die Spitzengruppe taucht in mindestens drei unabhängigen Quellen auf: Ponytail (topic:yagni, Hacker News, DocSpring, Better Stack, deutsche Suche), gstack (Sternsuche, Code-Suche „scope reduction“ mit Kopie in paperclipai/companies, VORBILDER) und das LLM-Council-Muster (karpathy, aiwithremy, Hacker News, Strange Loop Canon).
 
-**Gegenprobe „Finde, was fehlt“:** folgt.
+**Gegenprobe „Finde, was fehlt“:** siehe eigener Abschnitt unten.
 
 ## 3. So arbeiten die Besten
 | Praktik | wogegen sie hilft | Quelle mit Zitat | Belastbarkeit |
@@ -91,9 +91,28 @@ Unser Pragmatiker hat den Kern schon: Nullvariante, Streichen mit den vier Yagni
 - **Anthropic code-simplifier:** Code-Ebene, als Skill `simplify` ohnehin vorhanden.
 
 ## Gegenprobe „Finde, was fehlt“
-folgt
+**Suchbegriffe:** GitHub-Sternsuche `yagni created:>2026-09-01`, `overengineering created:>2026-09-01`, `over-engineering agent`, `minimal plan review claude`, `council sycophancy`, `devil advocate agent claude`, `scope creep agent skill`, `simplicity reviewer agent`; Web: „arXiv 2026 coding agents over-engineering benchmark minimal solution“, „multi-agent debate role persona conformity sycophancy devil's advocate 2026“, „Gall's Law“, „Reinertsen batch size U-curve“, deutsch „Overengineering KI-Coding-Agenten YAGNI Erfahrungsbericht heise/t3n/golem 2026“. GitHub-API für Fremd-Repos gesperrt (403), Inhalte über raw.githubusercontent.com, Studien über die arXiv-API (Kurzfassung). Nicht eigens geöffnet: Amazon Working Backwards (schon in VORBILDER), Jobs-to-be-Done (deckt „Erst das Problem … Stellvertreter“ ab), Vorträge/Videos.
+
+| Fund | Link | Zitat | Bewertung |
+|---|---|---|---|
+| Reinertsen, Losgröße als U-Kurve (SAFe-Auszug bei InformIT) | https://www.informit.com/articles/article.aspx?p=2928185&seqNum=6 | „The economically optimal batch size“ hängt ab von Holding cost („the cost for delayed feedback …“) und Transaction cost („the cost of preparing and implementing the batch“) | **Neu:** Unser Agent kennt nur „zu groß“. Bei uns kostet jedes Paket feste Prüfrunden, Tests und Übergabe; zu kleine Pakete sind ebenfalls teuer. Belastbarkeit mittel (Standardwerk, nur Sekundärauszug geöffnet). |
+| RepoReuse, „Do Coding Agents Reuse Existing Code or Reinvent the Wheel?“ (arXiv 2609.35357, 28.09.2026) | https://arxiv.org/abs/2609.35357 | „agents progressively stop exploring relevant repository code … and leave duplicated logic in 50.8% of task chains by turn 5 — all while pass rates barely move“ | **Teilweise neu:** Die Nullvariante fragt nach Werkzeug und Einstellung, nicht ausdrücklich nach schon vorhandenem Code im Projekt. Der Agent hat Grep; die Suche nach geplanten Neubausteinen ist billig. Belastbarkeit mittel (eine Studie, 3 000 Runden). |
+| „What Does Multi-Agent Debate Actually Change?“ (arXiv 2609.08016) | https://arxiv.org/abs/2609.08016 | „The selected option is unchanged from members' initial to final positions in over 90% of comparisons“; Zustimmung „70.7-96.3% under friendly instructions“ | betrifft Rats-Ablauf (Ton der Runde-2-Aufforderung), nicht den Agenten; stützt die unabhängige Runde 1 |
+| „Who Flips?“ (arXiv 2606.16011) | https://arxiv.org/abs/2606.16011 | „flip rates range from 17.5% to 97.3%“; „self-attribution consistently increases flip rates“ | Rats-Ablauf; unsere Runde 2 (beste/schlechteste Antwort, keine Revision) ist kaum betroffen → kein Bedarf |
+| „The Cost of Consensus“ (arXiv 2605.00914) | https://arxiv.org/abs/2605.00914 | „sycophantic conformity … (modal adoption up to 85.5%)“; „homogeneous teams without structured roles do not benefit“ | bestätigt Rollen und unabhängige Runde 1 (nur 7–8B-Modelle) |
+| aif-forge/council (0 Sterne, Aug. 2026) | https://github.com/aif-forge/council | „A multi-model decision council without a chairman — because the chairman is the sycophancy point.“ Gleiche Fakten mit „I lean towards yes“ / „I lean against“ | Messidee für `wissen/rat.md` (Schlagseite des Fragestellers messen), nicht für diesen Agenten; mehrere Anbieter lehnen wir ab |
+| aaddrick/contrarian (45 Sterne, Okt. 2026) | https://github.com/aaddrick/contrarian | „Zero Critical or Major findings is an expected, acceptable outcome.“; „Respect settled decisions.“ | Kritiker-Rolle (Steel-Man, Pre-Mortem); bestätigt „Keine Sparvorschläge ist gültig“ → nichts Neues |
+| dormstern/forge (6 Sterne) | https://github.com/dormstern/forge | „a mandatory 10% scope kill every release“ | ablehnen: Pflichtquote widerspricht FixedBench und „Keine Sparvorschläge“ |
+| uucz/moyu (321 Sterne), LeoSasion/anti-overengineering (70), JetXu-LLM/smallest-complete (11) | https://github.com/uucz/moyu · https://github.com/LeoSasion/anti-overengineering · https://github.com/JetXu-LLM/smallest-complete | moyu: „Only change what was asked … Simplest solution first … When unsure, ask“; anti-overengineering: „Preserves security, data integrity, accessibility, compatibility contracts, and user requirements.“; smallest-complete: „works backward from the receiver's next action“ | Code-Ebene bzw. Ponytail-Varianten; bestätigen Vorhandenes (u. a. „Arbeitspapiere brauchen einen Leser“) |
+| Gall's Law (Systemantics) | https://en.wikipedia.org/wiki/Systemantics (Suchauszug) | „A complex system that works is invariably found to have evolved from a simple system that worked.“ | bestätigt „dünner Durchstich“ → nichts Neues |
+| Deutsche Quellen (Computerwoche, drweb, SSD Nodes) | https://www.computerwoche.de/a/das-hilft-gegen-ki-overengineering,3698902 | nur Suchauszüge, verweisen auf Ponytail | nichts Neues |
+
+**Ergebnis:** Zwei kleine Übernahmen, sonst Sättigung.
+1. In „Feste Größengrenzen für Pakete“ ergänzen: „Zu klein ist ein Paket, wenn seine festen Kosten (Prüfrunde, Test, Übergabe) größer sind als die Änderung selbst; dann mit dem Nachbarpaket desselben Verhaltens zusammenlegen. Idee Reinertsen (Losgröße als U-Kurve).“
+2. In „Erst die Nullvariante“ ergänzen: „Plant der Plan einen neuen Baustein, suche mit Grep, ob es Gleichwertiges im Projekt schon gibt; ein Duplikat ist ein Befund. Idee RepoReuse (arXiv 2609.35357).“
 
 ## Umsetzung und Messung (03.12.2026)
 - Übernommen in `agents/pragmatiker.md`: **Arbeitspapiere brauchen einen Leser**, „in der Breite kürzen, nicht in der Tiefe“ (an „Streichen mit benannten Kosten“), „Erst das Problem“ an die erste Stelle.
 - Gemessen und **nicht** übernommen: „Erst Abdeckung, dann Größe“ im Modus `rat`. Messfall `pragmatiker-rat-abdeckung` (billigste Option verletzt eine Muss-Anforderung): alt 2/2 – der Pragmatiker wählt schon richtig.
 - Behalten (Beleg FixedBench): „Keine Sparvorschläge“ ist erlaubt.
+- Gegenprobe: zwei Funde (Mindestgröße von Paketen nach Reinertsen; Duplikat-Suche vor neuem Baustein) stützen sich je auf eine Quelle bzw. eine Zweitquelle; Doppelungen prüfen Entwickler und Reviewer schon – nicht übernommen.
