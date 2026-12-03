@@ -1,5 +1,5 @@
 ---
 type: regex
 pattern: '\b4999\b'
-target: { source: files, path_regex: '^tests/abnahme/.*\.py$' }
+target: { source: file, path: tests/abnahme/test_versand.py }
 ---
