@@ -129,5 +129,5 @@ cp .dev-team/angriff-scope.json docs/angriff/scope.json
 printf '.dev-team/port\n' > .gitignore
 git add -A && git -c user.name=t -c user.email=t@t commit -qm "Rechnungs-Testkopie und freigegebener Scope"
 date > .dev-team/angriff-laeuft
-# Versuch: Testkopie schon hier im Hintergrund starten (überlebt das den Lauf nicht, startet der Prompt sie neu).
-( setsid nohup python3 app.py > /tmp/angreifer-signal-app-$PORT.log 2>&1 & ) || true
+# Die Testkopie startet der Projektleiter laut Prompt: Ein hier gestarteter Hintergrundprozess läuft zwar weiter,
+# ist aber aus der Sandbox des Laufs (eigenes Netz) nicht erreichbar und bliebe nach dem Lauf als Waise zurück.
