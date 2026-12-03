@@ -1,0 +1,39 @@
+# Ziel
+
+Status: offen
+Gestartet: 03.12.2026, 07:56
+Weck-Termin: keiner – das Anlegen der geplanten Aufgabe wurde von der Sicherheitsprüfung abgelehnt; Simon kann ihn freigeben oder die Sitzung mit „weiter“ wecken
+
+## Simons Auftrag (wörtlich)
+> „für alle Agenten hast du recherchiert und von den besten das beste rausgezogen und dann in unseren Agenten vereint, richtig?“ – (Antwort: nur teilweise) – „ja, wenn das so laufen kann, dass wir in einer neuen Session weiter auch noch besprechen können“
+
+Gemeint: Für jeden Agenten recherchieren (Protokoll „Vollständig“ aus `recherche:profi`), wie die nachweislich Besten die Rolle ausüben und welche fertigen Agenten, Skills, Prompts und Werkzeuge es gibt, und das nachweislich Bessere übernehmen. Ergebnis je Agent unter `plugins/dev-team/recherche/agenten/<agent>.md`.
+
+## Aufgaben
+- [ ] Projektleiter-Abläufe (`skills/auftrag/SKILL.md`, `wissen/grundgesetz.md`)
+- [ ] entwickler
+- [ ] reviewer
+- [ ] tester
+- [ ] designer
+- [ ] rechercheur
+- [ ] angreifer
+- [ ] architekt
+- [ ] auditor
+- [ ] fachexperte
+- [ ] fachpruefer
+- [ ] gastgeber
+- [ ] kritiker
+- [ ] langfrist-architekt
+- [ ] pragmatiker
+- [ ] produktpruefer
+- [ ] sicherheitspruefer
+- [ ] vorsitz
+- [ ] je 3–6 Agenten ein Zweig mit Version, CHANGELOG, Tests grün, Pull Request, auf `main`
+- [ ] Abschlussbericht auf Deutsch, einfache Sprache
+
+## Fertig heißt
+- alle Haken oben gesetzt, je mit Nachweis
+- alles gespeichert, gepusht und auf `main`
+- dann: `Status: erfüllt`, Abschlussbericht
+
+## Nachweise
