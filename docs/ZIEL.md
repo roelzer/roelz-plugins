@@ -11,7 +11,7 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - [x] Autonomie: stündlicher Weck-Termin; Regel „am Limit: nach dem Zurücksetzen fortsetzen“ im Grundgesetz
 - [x] Messfall Rechercheur (nicht glätten)
 - [x] Messfall Entwickler (Bericht statt Worktree-Dateien bewerten)
-- [ ] Messfall Angreifer (laufende Testanwendung im Messgerüst)
+- [x] Messfall Angreifer (laufende Testanwendung im Messgerüst)
 - [x] Messfall Gastgeber (Beispieldaten)
 - [x] Wackelige Messfälle stabil machen: Auditor, Fachexperte, Entwurf zuerst
 - [x] Kaputte Grader im ci-Plugin reparieren
@@ -29,7 +29,7 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 ## Teil 3 (Simon, 03.12.2026, abends – wörtlich zusammengefasst, jede Anweisung ein Haken)
 > „es soll immer Entwürfe geben. Falls ich aber auf den nicht eingehe, weil ich eben nicht mehr da bin, dann soll der Rat es übernehmen. Grundsätzlich will ich das aber schon sehen, auch für so kleinere Sachen. Dementsprechend soll aber halt auch einfach diese Demo dann einfach kleiner ausfallen“ – „Zum Angreifer, der soll natürlich einfach top sein, der soll wie der beste Hacker versuchen da reinzukommen. … nochmal einfach recherchieren“ – „der Recherchierende … soll einfach YouTube komplett zerlegen, die ganzen Transkripte rausziehen und danach immer wieder jetzt halt die Agenten einfach updaten“ – „der Recherchierende gibt dem Agentenbauer die Infos und der baut danach die Agenten auf und der soll gleichzeitig auch gucken, wie wird das genutzt, aber so effizient wie möglich“ – „es dauert einfach viel zu lang. Wir sind überhaupt nicht effizient … wenn Arbeit parallel laufen kann, parallel machen … Effizienz und Tempo … sehr weit oben“ – „mir gerne auch sagen, wenn ich da sonst noch was einstellen muss“
 - [x] Entwürfe immer, auch bei kleinen Tools – Demo dann klein und schnell; keine Antwort → nach 10 Minuten entscheidet der Rat (Grundgesetz, Messfall entwurf-zuerst)
-- [ ] Angreifer auf Top-Niveau: neue Recherche „wie die besten Hacker“, Übernahme mit Messung
+- [x] Angreifer auf Top-Niveau: neue Recherche „wie die besten Hacker“, Übernahme mit Messung
 - [x] Rechercheur: YouTube gründlich und rückwirkend durcharbeiten (Archiv der Kanäle), Transkripte so weit erlaubt (Liste für Simon/Gemini), Ergebnisse regelmäßig in die Agenten
 - [x] Agentenbauer: übernimmt die Funde des Rechercheurs, baut sie mit Messung in die Agenten ein und prüft dabei die Effizienz
 - [x] Effizienz und Tempo sehr weit oben: unnötige Runden und Wartezeiten im Ablauf finden und streichen, mehr parallel; messen.py misst auch Dauer und Kosten
@@ -46,6 +46,7 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - dann: `Status: erfüllt`, Weck-Termin löschen, Abschlussbericht
 
 ## Nachweise
+- Angreifer (3.46): fünf Top-Klassen in die Pflichtfragen; angreifer-race alt 0/2 → neu 1/2 (2. Lauf nur Zuggrenze), angreifer-jwt 0/2 als Regressionsschutz, kein Rückschritt.
 - Website 0.10.3: JSON-LD-Betriebsdaten alt 0/2 → neu 2/2 übernommen; „Gewerk und Ort im ersten Bildschirm“ alt schon 2/2 (nicht nötig); „kein Druck“ Seite 4/4 sauber, Regel half der Begründung nicht (0/2) → zurückgenommen.
 - Spiele 0.2.0: farbe-nicht-allein alt 1/2 → neu 3/3, pause-versteckt 0/2 → 2/2, bestenliste-fremdes-iframe 2/3 → 3/3; Kernfälle nach Kürzungen gleich (2/2, 2/2, 0,75); Tests grün.
 - Entwurf-Hook (3.46): entwurf-zuerst 3/3, werkzeug-schnell 3/3 – Textregel allein schwankte 0–2/3.
