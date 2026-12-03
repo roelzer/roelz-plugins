@@ -124,3 +124,9 @@ Stand 03.12.2026. Nur geöffnete Quellen; Suchtreffer ohne Öffnen sind als solc
 > - **Belege nicht erschleichen:** Kein Klick per `force`, Skript oder Koordinate und kein Entfernen störender Elemente: Was ein Mensch nicht klicken kann, ist der Befund. Schlägt ein Klick fehl oder läuft in die Zeitgrenze, gibt es kein „Nachher“-Bild, sondern „nicht prüfbar“. Fehlt ein gefordertes Element, nimmst du kein ähnliches. Vor dem Bericht vergleichst du die Prüfsummen aller Screenshots (`md5sum *.png | sort | uniq -w32 -D`): Zwei gleiche Bilder aus verschiedenen Schritten heißen, dass dazwischen nichts passiert ist. Idee QAMarcos/claude-qa-flow.
 
 **Kleiner Zusatz zu Ü1 (wahlweise):** „… prüfe außerdem, dass ein *anderer* Datensatz unverändert blieb, und wo es Export und Import gibt, einmal hin und zurück.“ Idee Hendrickson (testobsessed/exploratory-testing-skills, Orakel „Isolation“ und „Round trip“).
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/produktpruefer.md`: **Erst zweimal sehen, dann melden** (Fehler frisch nachstellen, zweiter Weg; Browser-Agenten halten Machbares oft für unmöglich), **Übergabe-Probe** (Anleitung wörtlich aus sauberem Zustand; Datensicherung, Handarbeit, Rückweg nach Fehler) als Schritt 6, Übergabe-Unterlagen unter „Bekommt“. Gekürzt: Abschnitt „Fehlerproben“ (Sache des Testers).
+- Gemessen und **nicht** übernommen: „Wirkung prüfen, nicht die Erfolgsmeldung“. Messfall `produktpruefer-erfolgsmeldung` (CLI meldet „Gespeichert ✓“, speichert aber nicht): alt 3/4, neu 2/4.
+- Gemessen: Modell opus statt sonnet (Vorschlag aus dem QA-Benchmark): opus 3/4 bei doppelten Kosten, sonnet 3/4 – **Modell bleibt sonnet**.
+- Gegenprobe: ein Fund („Belege nicht erschleichen“, Screenshot-Prüfsummen) aus nur einer kleinen Quelle – nicht übernommen.

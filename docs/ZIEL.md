@@ -25,9 +25,9 @@ Gemeint: Für jeden Agenten recherchieren (Protokoll „Vollständig“ aus `rec
 - [x] kritiker
 - [x] langfrist-architekt
 - [x] pragmatiker
-- [ ] produktpruefer
+- [x] produktpruefer
 - [x] sicherheitspruefer
-- [ ] vorsitz
+- [x] vorsitz
 - [ ] je 3–6 Agenten ein Zweig mit Version, CHANGELOG, Tests grün, Pull Request, auf `main`
 - [ ] Abschlussbericht auf Deutsch, einfache Sprache
 
@@ -39,3 +39,4 @@ Gemeint: Für jeden Agenten recherchieren (Protokoll „Vollständig“ aus `rec
 ## Nachweise
 - Teil 1 (Projektleiter, entwickler, reviewer, tester, designer, rechercheur, angreifer): Zweig `claude/agenten-recherche-1`, dev-team 3.40.0, Recherche je Agent in `plugins/dev-team/recherche/agenten/`, Messungen in `plugins/dev-team/evals/README.md`; 301 Tests grün, `claude plugin validate` grün.
 - Teil 2 (architekt, sicherheitspruefer, auditor, fachexperte, fachpruefer, kritiker, gastgeber, langfrist-architekt, pragmatiker): Zweig `claude/agenten-recherche-2`, dev-team 3.41.0.
+- Teil 3 (vorsitz, produktpruefer): Zweig `claude/agenten-recherche-3`, dev-team 3.42.0.
