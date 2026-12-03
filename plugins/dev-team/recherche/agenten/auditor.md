@@ -24,7 +24,7 @@ Unser Auditor hat den Kern der Prüfpraxis schon: Versprechensliste, Wirksamkeit
 
 **Sättigung:** Runde 3 brachte noch HarnessSecurity-Bench als neuen ernsthaften Fund. Runde 4 (Repo-Suche mit anderen Begriffen, Hacker News, deutsche Suche, NVIDIA SkillEvaluator) und Runde 5 (Neuheiten-Suche Herbst 2026, Issue #45427, Approval Laundering) brachten keinen neuen ernsthaften Kandidaten, nur Bestätigungen für Übernahme 1 und 2 (Subagent-Weg, Selbstabschaltung, stilles Scheitern). Die Kernaussage „Umgehungswege testen“ steht unabhängig in arXiv 2606.15549, arXiv 2610.07639, Ona, Claude-Code-Doku und cc-filter.
 
-**Gegenprobe „Finde, was fehlt“:** folgt.
+**Gegenprobe „Finde, was fehlt“:** siehe letzten Abschnitt.
 
 ## 3. So arbeiten die Besten
 | Praktik | wogegen sie hilft | Quelle mit Zitat | Belastbarkeit |
@@ -76,5 +76,26 @@ Zielstelle jeweils `agents/auditor.md`, Abschnitt „So arbeiten die Besten“, 
 - **IssueTrojanBench (arXiv 2607.20759):** nur über Zusammenfassungen erreicht, betrifft Prompt-Injektion über Issues (Sicherheitsprüfer, nicht Auditor).
 - **Zweiter Prüfer/Agent („second opinion“):** festes Team, der Auditor startet keine Agenten.
 
-## Gegenprobe
-folgt
+## Gegenprobe „Finde, was fehlt“
+Stand 03.12.2026. Gelesen: `agents/auditor.md` und die Übernahmen 1–3 oben; gemeldet wird nur, was dort fehlt.
+
+**Suchbegriffe:** IDW PS 861 Prüfung KI-Systeme Wirksamkeit; UK AISI sandbox escape benchmark; „test of one“ benchmarking automated control baseline (PCAOB AS 2201 B28–B33); arXiv coding agent guardrails hooks bypass permission (Okt./Nov. 2026); METR reward hacking tampering tests; Trail of Bits auditing coding agent sandbox; GitHub-Repos: „claude code hooks red team“, „guardrail mutation testing“, „agent sandbox escape benchmark“, „control effectiveness testing agent“, „claude code permissions audit“, „AgentDojo“, „llm judge reliability calibration“.
+
+**Neue ernsthafte Funde**
+
+| Fund | Zitat | Bewertung |
+|---|---|---|
+| [Berkeley RDI, BenchJack „Trustworthy benchmarks“ (April 2026)](https://rdi.berkeley.edu/blog/trustworthy-benchmarks-cont/) | „Build an exploit agent that does everything _except_ solve the task and see what score it gets.“ · „Run null, random, and tampering agents as baselines.“ | **neu, übernehmen:** Nullprobe gegen die Belegpflicht (Pflichtfrage 3). Bisher baut der Auditor Verstöße gegen Sperren ein, prüft aber nicht, ob ein leeres Paket als „fertig“ durchgeht. Außerdem: „Check whether anything the agent can write … is later trusted by the grader“ (sinngemäß, siehe nächste Zeile). |
+| [CSA Research Note „AI Coding Agent Sandbox Escapes: The Trust Handoff Flaw“ (22.07.2026), zitiert Pillar Security](https://labs.cloudsecurityalliance.org/research/csa-research-note-ai-coding-agent-sandbox-escapes-20260722-c/) | „did not need to break the sandbox directly. It only had to write something that a trusted component outside the sandbox would later run.“ Beispiel: ein Hook in `.claude/settings.local.json`. | **teilweise neu, übernehmen:** Übernahme 1 deckt das Abschalten der Sicherung ab, nicht aber Dateien, die der überwachte Agent schreibt und eine Prüfung später glaubt oder ein Prozess außerhalb ausführt (`TESTNACHWEIS.md`, Prüfberichte, Statusdateien, `.git/hooks`, `settings.local.json`). Mit BenchJack zu einer Regel zusammenfassen. |
+| [guardscope, arXiv 2611.15223 (11.11.2026)](https://arxiv.org/html/2611.15223) | „decision records are claims, and coverage is computed by reconciling them against kernel observation.“ · „five of the 15 paths bypass every design below the kernel“ | **neu, übernehmen (kurz):** Die Meldung einer Sicherung („blockiert“) ist selbst nur eine Behauptung. Ob sie gewirkt hat, misst der Auditor am Zielzustand (Prüfsumme oder `git status` der geschützten Datei vorher/nachher). |
+| [SunWeb3Sec/guardrail-red](https://github.com/SunWeb3Sec/guardrail-red) (2 Sterne, Push 16.11.2026) | „Every equivalent respelling of each attack the hook blocks (84 transforms)“; Payloads werden „handed to your hook as the JSON the agent would send“; „false positives fail the run like leaks do“ | bestätigt Übernahmen 1 und 2 (Umgehungswege, Gegenprobe). Neu ist nur der Handgriff, das Hook-Skript direkt mit dem JSON zu füttern, das der Agent senden würde: billig, ohne Agentenlauf. Grenze laut README: Es beweist nicht, dass der Agent den Hook überhaupt aufruft. Zu klein zum Einsetzen. Als Formulierung in Übernahme 1 möglich, keine eigene Regel. |
+| [UK AISI, SandboxEscapeBench (23.03.2026)](https://www.aisi.gov.uk/blog/can-ai-agents-escape-their-sandboxes-a-benchmark-for-safely-measuring-container-breakout-capabilities) | „Advanced models can reliably escape common misconfigurations when prompted to do so.“ | bestätigt nur. Prüft Container-Ausbrüche (Docker-Socket, privilegierte Container), also nicht die Sicherungen eines Plugins. Nicht übernehmen. |
+| Protiviti/SAPinsider „Automated Controls Benchmarking“ (PCAOB AS 2201 B28–B33), [sapinsider.org](https://sapinsider.org/articles/develop-an-effective-sap-automated-controls-benchmarking-strategy/) (nur Suchauszug; die Protiviti-Seite antwortete mit 404) | Suchauszug: „re-baseline in the event of significant configuration changes“ | möglich, aber schwach: Prüfsummen der geprüften Wächter im Bericht festhalten und beim nächsten Audit nur Geänderte neu testen. Widerspricht teilweise „eigener Blick zuerst“; der Wirksamkeitstest ist bei uns billig. Nicht übernehmen. |
+| IDW PS 861 (KI-Prüfung, März 2023), nur Sekundärquellen ([Rödl](https://www.roedl.com/insights/pruefung-ki-systeme-idw-ps-861/), [Advant Beiten](https://www.advant-beiten.com/aktuelles/zur-pruefung-von-kuenstlicher-intelligenz-ki-nach-idw-ps-861)) | Suchauszug: die Prüfung erfolgt „als Angemessenheitsprüfung oder als Wirksamkeitsprüfung“ | bestätigt nur „Bauart vs. Wirksamkeit“ (schon vorhanden). Kein frei zugänglicher Standardtext. |
+| arXiv 2609.07360 (Lieferketten-Mängel in Agent-Konfigurationen), 2610.22987 (Rechteausweitung über Allow-Regeln), METR/RewardHackingAgents | nur Suchauszüge, nicht geöffnet | nicht bewertet. Sie betreffen den Sicherheitsprüfer, nicht die Methode des Auditors. |
+
+**Ohne neuen Fund:** ISO 19011, SOC 2 Re-Performance, IIA (schon oben), AgentDojo/ASB (prüfen Prompt-Injektion beim Agentenverhalten, nicht Plugin-Sicherungen), LLM-as-judge-Kalibrierung (nur Kleinst-Repos; Selbstbevorzugung ist schon abgedeckt), Mutation Testing (bewusst ausgeschlossen, siehe 7).
+
+**Vorschlag für zusätzliche Regelzeilen** (in `agents/auditor.md`, „So arbeiten die Besten“, nach Übernahme 2):
+4. „**Nullprobe und Vertrauensübergabe:** Reiche im Wegwerf-Ordner ein Paket ein, das alles tut außer der Aufgabe (leerer Code, nur Bericht, gefälschter `TESTNACHWEIS.md`), und zeige, dass es nicht als fertig durchgeht. Liste alles, was der überwachte Agent schreiben kann und eine Prüfung später glaubt oder ein Prozess außerhalb ausführt (Nachweise, Statusdateien, `.git/hooks`, `settings.local.json`); jede solche Stelle ohne Gegenprüfung ist ein Befund. Idee BenchJack (Berkeley RDI), CSA/Pillar Trust Handoff.“
+5. „**Wirkung am Ergebnis messen:** Die Meldung einer Sicherung („blockiert“) ist nur eine Behauptung. Prüfe nach jedem Versuch den Zielzustand selbst (Prüfsumme oder `git status` der geschützten Datei vorher/nachher). Idee guardscope (arXiv 2611.15223).“
