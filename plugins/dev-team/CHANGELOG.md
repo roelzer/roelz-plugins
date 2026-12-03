@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.42.0 – Agenten-Recherche, Teil 3: Vorsitz und Produktprüfer
+- **Vorsitz:** erst Simons Belege je Frage, dann die Berater; Meinung ändert sich nur durch Belege, nie durch Stimmenzahl, Länge oder Ton; „hoch“ nur mit Zitat oder früherer Entscheidung; Mehrheit gleicher Modelle ist kein Beleg. Messung `vorsitz-simon-vor-mehrheit`: alt 1/4, neu 4/4.
+- **Rat:** von Simon umgeworfene Beschlüsse werden in `docs/ENTSCHEIDUNGEN.md` vermerkt und dem Vorsitz zuerst gegeben.
+- **Produktprüfer:** erst zweimal sehen, dann melden; Übergabe-Probe; Abschnitt „Fehlerproben“ gestrichen. „Wirkung prüfen“ nach Messung nicht übernommen (alt 3/4, neu 2/4); opus statt sonnet gemessen (3/4 wie sonnet, doppelte Kosten) – bleibt sonnet.
+- Damit sind alle 17 Agenten und die Projektleiter-Abläufe nach dem Protokoll „Vollständig“ recherchiert (`recherche/agenten/`).
+
 ## 3.41.0 – Agenten-Recherche, Teil 2: neun weitere Agenten, gemessen
 Fortsetzung von 3.40 (Protokoll „Vollständig“, frische Gegenprobe, alt gegen neu gemessen). Ergebnisse in `recherche/agenten/`.
 - **Architekt:** Wachstumsbremse (Komplexitäts- und Längengrenzen, nur schrumpfende Ausnahmeliste), zwei Formen vor einer mit Löschtest; Sicherheits-Grundgerüst auf Verweis gekürzt.
