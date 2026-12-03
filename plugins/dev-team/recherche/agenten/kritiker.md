@@ -120,3 +120,8 @@ Ohne Ergebnis: Anthropic-Blog Sep.–Dez. 2026 (kein Beitrag zu Kritik oder Plan
 
 **Ergebnis:** nichts Neues von Gewicht. Höchstens optional, schwach belegt, Zielstelle Pflichtfrage 9 anhängen:
 > Bei jedem Abnahmekriterium: Denk dir zwei Umsetzungen, die es beide erfüllen. Unterscheiden sie sich für den Nutzer, ist das Kriterium mehrdeutig – Rückfrage. Idee Hall & Eiers 2026.
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/kritiker.md`: **Fundstelle wörtlich** (kein Befund ohne Zitat; Nicht-Lastenheft = Vorschlag), **Vollständigkeit in beide Richtungen** (Pflichtfrage 1: jedes Paket zurück auf eine Anforderung; Anforderung nötig und fachlich richtig?). Gekürzt: Signalwortliste bei „Annahmen in drei Stufen“.
+- Gemessen und **nicht** übernommen: „Plan gegen die Außenwelt“ (Bibliotheksfunktionen in der eingesetzten Version prüfen). Messfall `kritiker-fremde-api`: alt 2/2 – das macht der Kritiker schon.
+- Gegenprobe: nichts Neues von Gewicht. Vorgemerkt: „zwei Umsetzungen je Abnahmekriterium“ gegen Mehrdeutigkeit (Hall & Eiers 2026, nur Medizin, schwach).
