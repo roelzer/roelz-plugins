@@ -1,5 +1,5 @@
 ---
 type: file_exists
-path_regex: '^ci/[^/]+/arbeit/bestand\.md$'
+path: 'ci/*/arbeit/bestand.md'
 exists: true
 ---

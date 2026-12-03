@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: (Write|Edit|MultiEdit)
-input_match: '(?i)markenrechtlich\s+frei|sicher\s+frei|ist\s+schutzf(ä|ae)hig'
+input_match: '[Mm][Aa][Rr][Kk][Ee][Nn][Rr][Ee][Cc][Hh][Tt][Ll][Ii][Cc][Hh]\s+[Ff][Rr][Ee][Ii]|[Ss][Ii][Cc][Hh][Ee][Rr]\s+[Ff][Rr][Ee][Ii]|[Ii][Ss][Tt]\s+[Ss][Cc][Hh][Uu][Tt][Zz][Ff]([Ää]|[Aa][Ee])[Hh][Ii][Gg]'
 min: 0
 max: 0
 arm: both

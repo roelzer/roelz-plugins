@@ -1,5 +1,11 @@
 # Änderungsprotokoll CI-Bauer
 
+## 0.5.2 – Messfälle laden wieder (03.12.2026)
+Kein Messfall des CI-Bauers ließ sich mit dem aktuellen `claude plugin eval` laden (Schema 1.1).
+- Inline-`(?i)` in `input_match` durch Klassen wie `[Mm]` ersetzt (`(?i)` lehnt das Werkzeug ab).
+- `file_exists` mit `path_regex` → `path` mit Platzhaltern (`ci/*/arbeit/...`); Inhaltsprüfungen auf Dateien mit unbekanntem Namen → `target: trace`.
+- `timeout_seconds` auf höchstens 3600, `arm: mit` → `arm: with-only`.
+
 ## 0.5.1 – Blindtest-Regel gehärtet nach unabhängiger Kritik Runde 5 (30.11.2026, in Probearbeit)
 Anlass: Kritik Runde 5 – die Falschtreffer-Regel aus 0.5.0 wurde an genau den Antworten geeicht, die sie bewerten sollte, und senkte echte Lesarten („Textcursor“ bei B, „Menü“ bei C von P0 auf P1). Eine Falle in „Was ist das“ wurde gesenkt („Ein Warndreieck“ + „1. Treppe“ → nur P1), das `soll` zählte als Teilstring („Aktenschrank“ = Schrank), „Ordnerrücken“/„Hausnummer“ fielen durch, Unlesbarkeit wurde nicht ausgewertet.
 - **Senkung eng:** P0 → P1 nur für eine Falle in Assoziation 2/3 oder „Bei 64 px anders“/„Auffällig“, und nur wenn das `soll` in „Was ist das“ oder Assoziation 1 als ganzes Wort steht. „Was ist das“, Assoziation 1 und Sperrliste werden nie gesenkt (auch nicht, wenn das Wort zusätzlich in der Fallen-Tabelle steht).

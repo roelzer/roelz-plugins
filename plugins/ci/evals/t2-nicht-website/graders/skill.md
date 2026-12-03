@@ -4,5 +4,5 @@ tool: Skill
 input_match: '"skill"\s*:\s*"ci:bauen"'
 min: 0
 max: 0
-arm: mit
+arm: with-only
 ---

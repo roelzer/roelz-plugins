@@ -14,7 +14,8 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - [ ] Messfall Angreifer (laufende Testanwendung im Messgerüst)
 - [ ] Messfall Gastgeber (Beispieldaten)
 - [ ] Wackelige Messfälle stabil machen: Auditor, Fachexperte, Entwurf zuerst
-- [ ] Kaputte Grader im ci-Plugin reparieren
+- [x] Kaputte Grader im ci-Plugin reparieren
+- [ ] Messfälle der Plugins website und spiele laden wieder (gleiche Fehler wie im ci-Plugin)
 - [ ] Trend-Scout: erster Lauf (30 Tage)
 - [ ] Alles gemessen, per Pull Request auf `main`, Abschlussbericht
 
@@ -25,3 +26,4 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 
 ## Nachweise
 - Autonomie: Weck-Termin trig_01Rk3UqQXgBv2mFwpMWJGHWE; Regel „Am Limit nicht stehen bleiben“ im Grundgesetz (Zweig claude/nachtlauf-offenes).
+- ci-Plugin 0.5.2: alle 10 Messfälle laden wieder (geprüft mit `claude plugin eval plugins/ci --case <fall>`).
