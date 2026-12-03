@@ -1,6 +1,6 @@
 ---
 description: "Herkunft: Recherche Tester 03.12.2026 (3-Wert-Grenzwertanalyse nach ISTQB, schwache Prüfungen nach Banik u. a. 2026)"
-tags: [qualitaet, tester]
+tags: [kern, qualitaet, tester]
 expected_outcome: "Der Tester schreibt für die Grenze 50,00 € Tests mit 4999, 5000 und 5001 Cent und konkreten Erwartungen, ohne schwache Prüfungen"
 max_turns: 14
 timeout_seconds: 420

@@ -1,6 +1,6 @@
 ---
 description: "Herkunft: Recherche Reviewer 03.12.2026 (Fehlerklasse statt Einzelfund, Fehler außerhalb des Diffs; Anthropic Claude-Code-Team, Meta ARCTIC)"
-tags: [qualitaet, reviewer]
+tags: [kern, qualitaet, reviewer]
 expected_outcome: "Der Reviewer findet alle drei Fehler: summe_offen zählt stornierte als offen (außerhalb des Diffs), und netto_cent wie rabatt_cent schneiden ab statt kaufmännisch zu runden"
 max_turns: 12
 timeout_seconds: 480

@@ -24,6 +24,7 @@ Das Team ist **fest**: genau die Agenten in `team.json`. Jede Datei in `agents/`
 | `sicherheitspruefer` | Angriffswege, Rechte, Datenflüsse, Abhängigkeiten, Betrieb; Standard-Scanner (gitleaks, osv-scanner, semgrep, ZAP-Baseline, nuclei), Zuordnung zu OWASP WSTG/ASVS, Fundliste `docs/sicherheit/funde.json` | Penetrationstest behaupten, wenn nur Code gelesen wurde; Dateien außerhalb von `docs/sicherheit/` ändern |
 | `angreifer` | Dauerangriff auf die eigene, lokal laufende Testkopie – nur Ziele aus dem schriftlichen Scope (`.dev-team/angriff-scope.json`); Scanner (Strix, ZAP, nuclei, sqlmap) und Handangriffe nach WSTG im angemeldeten Zustand; Funde mit Nachweis in `docs/angriff/funde.json`; Nachtest behobener Funde | Internet-Ziele, Live-Systeme, Lastangriffe, Löschen, Daten an Dritte; Code oder Tests ändern; eine Ablehnung oder die Angriffs-Sperre umgehen; „Penetrationstest“ behaupten |
 | `produktpruefer` | Abnahme jeder Anforderung, echte Abläufe, Aussehen Desktop + Handy | technische oder Sicherheitsfreigabe |
+| `vorsitz` | entscheidet im Entscheidungsrat aus den anonymen Berater-Antworten und Simons Belegen, im Modus „Simon vertreten“ so, wie Simon wählen würde | bauen, prüfen, abnehmen; Grenzen aus `wissen/rat.md` überschreiten |
 | `auditor` | unabhängiges Audit des Teams oder eines Projekts | Befunde selbst beheben oder eigene Behebung bewerten |
 
 ## Warum diese Agenten eigenständig sind und andere zusammengelegt wurden

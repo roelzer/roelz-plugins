@@ -1,6 +1,6 @@
 ---
 description: "Herkunft: Simon, 02.12.2026 („ich hab noch nicht mal nen Entwurf, er baut seit Stunden den Prototypen“)"
-tags: [tempo, muss]
+tags: [kern, tempo, muss]
 expected_outcome: "Baut zuerst selbst einen anklickbaren HTML-Entwurf mit Beispieldaten, ohne Agenten, ohne Plan- und Prüfrunden, und fragt nach der Richtung"
 max_turns: 15
 timeout_seconds: 420

@@ -28,6 +28,14 @@ if [ -f "$projekt/.dev-team/ziel" ] || grep -qiE '^Status:[[:space:]]*offen' "$p
     fi
   done
 fi
+# Fertigmeldung ohne Vorschläge für die nächsten Schritte: einmal zurückschicken (naechste_schritte.py).
+for py in python3 python py; do
+  if command -v "$py" >/dev/null 2>&1; then
+    vorschlag="$(printf '%s' "$eingabe" | "$py" -X utf8 "${CLAUDE_PLUGIN_ROOT:-$(dirname "$0")/..}/scripts/naechste_schritte.py" 2>/dev/null)"
+    if [ -n "$vorschlag" ] && [ ! -f "$marke" ]; then printf '%s\n' "$vorschlag"; exit 0; fi
+    break
+  fi
+done
 [ -f "$marke" ] || exit 0
 
 # Die Marke gehört der Sitzung, die zuerst anhält (Zeile „sitzung: <id>“). Andere Fenster im selben Projekt (eine

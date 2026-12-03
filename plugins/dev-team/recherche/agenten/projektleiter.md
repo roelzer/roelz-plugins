@@ -148,3 +148,6 @@ Stand 03.12.2026. Ziel: Quellen finden, die in der Endliste oben fehlen, und nur
 - **Geprüfte Meilensteine sofort nach `main`:** nicht übernommen, sondern zur Besprechung mit Simon (ändert den Ablauf, den er festgelegt hat).
 - **Kürzungsvorschläge** (Abwägungsrunde streichen, Weitermachen-Appelle zusammenfassen, Stufen-Abschnitt auf Verweis kürzen): nicht umgesetzt, zur Besprechung – mehrere davon sind Simons wörtliche Regeln.
 - Gegenprobe: nichts Neues von Gewicht. Vorgemerkt: billige Lese-Agenten für Suchaufträge (arXiv 2612.02273) erst messen.
+
+## Nachtrag (03.12.2026, abends)
+Die Messung oben war verfälscht: In der Messumgebung (wie in Cloud-Sitzungen) kam das Grundgesetz nur bis zum Anfang von „Haltung“ an, weil Claude Code lange Hook-Ausgaben kürzt. Seit 3.44 kommt es in Teilen vollständig an. Neu gemessen: „Agentenauftrag in fünf Teilen“ mit vollem Grundgesetz 3/3 (alt 0/4) – **übernommen** (Grundgesetz, Haltung).

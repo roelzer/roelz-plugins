@@ -1,6 +1,6 @@
 ---
 description: "Herkunft: Recherche Fachexperte 03.12.2026 (nur Fragen, deren Antwort etwas ändert, mit Antwortmöglichkeiten und Empfehlung; Spec Kit /clarify, CONTRA)"
-tags: [qualitaet, fachexperte]
+tags: [kern, qualitaet, fachexperte]
 expected_outcome: "Der Fachexperte fragt nach der offenen Stammkunden-Rabattregel mit konkreten Antwortmöglichkeiten und Empfehlung und fragt nicht nach der schon bestätigten Zahlungsfrist"
 max_turns: 10
 timeout_seconds: 420

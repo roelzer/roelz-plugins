@@ -31,10 +31,9 @@ else
   echo "Lessons-Datei: $plugin_fwd/wissen/lessons.md (nur lesen; neue Lektionen als Vorschlag in docs/LEKTIONEN_VORSCHLAEGE.md)"
   echo "Fachwissen-Bibliothek: $plugin_fwd/wissen/fachwissen/"
   echo
-  cat "$plugin/wissen/grundgesetz.md" 2>/dev/null
-  echo
-  echo "## Lessons (allgemein)"
-  sed -n '/^## Lektionen/,$p' "$plugin/wissen/lessons.md" 2>/dev/null | tail -n +2
+  # Grundgesetz und Lessons kommen in Teilen über eigene Hook-Befehle (scripts/grundgesetz-teil.sh): Claude Code kürzt
+  # eine Hook-Ausgabe über etwa 10.000 Zeichen auf eine Vorschau – vorher kam vom Grundgesetz nur der Anfang an.
+  echo "Grundgesetz: $plugin_fwd/wissen/grundgesetz.md (kommt in Teilen „Dev-Team-Grundgesetz, Teil n von N“ mit)."
 fi
 
 # Gehirn (Simons Obsidian-Tresor): Dev-Team-Lektionen und Projektnotiz mitgeben.

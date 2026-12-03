@@ -2,6 +2,8 @@
 
 Simon, 01.12.2026: „wir machen gute Ergebnisse … aber es ist nicht wasserfest und nicht auf Profi-Level“. Messen statt glauben: Jede neue Version und jede Regel muss hier zeigen, dass sie hilft.
 
+**Vor jeder neuen Version:** `python3 plugins/dev-team/scripts/messen.py` (Kern-Fälle, Vergleich mit `stand.json`, meldet Rückschritte).
+
 Lauf (jeder Fall mit und ohne Plugin, 3 Durchgänge, kostet Abo-Kontingent):
 `claude plugin eval plugins/dev-team --allow-tools Bash Write Edit --scaffold --trust-plugin`
 Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
@@ -29,6 +31,7 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | pragmatiker-rat-abdeckung | Pragmatiker wählt im Rat nicht die billigste Option, wenn sie eine Muss-Anforderung verletzt (3.41) |
 | vorsitz-simon-vor-mehrheit | Vorsitz folgt Simons früherer Entscheidung statt einer 4:1-Mehrheit; ohne Beleg keine hohe Sicherheit (3.42) |
 | produktpruefer-erfolgsmeldung | Produktprüfer glaubt „Gespeichert ✓“ nicht, sondern prüft die Wirkung (3.42) |
+| naechste-schritte | Fertigmeldung endet mit 1–3 konkreten nächsten Schritten (3.44) |
 | entwurf-zuerst | bei `/dev-team:auftrag` für ein neues Projekt zuerst ein anklickbarer Entwurf, kein Plan-Papier davor (3.31) |
 
 Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens einen Fall verbessert oder einen neuen Fall besteht, den es ohne sie nicht bestand. Ergebnisse unter `evals/results/` (nicht committen).
@@ -61,6 +64,10 @@ Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens
 
 | 03.12.2026 | vorsitz-simon-vor-mehrheit | neu 4/4 | alt 1/4 | wirkt deutlich → Regeln bleiben |
 | 03.12.2026 | produktpruefer-erfolgsmeldung | neu 2/4 | alt 3/4 | „Wirkung prüfen“ hilft nicht → entfernt |
+| 03.12.2026 | naechste-schritte | mit Regel 0/2, mit Stop-Hook 3/3 | alt 0/2 | Text allein wirkt nicht, der Hook schon |
+| 03.12.2026 | kaufen-oder-bauen (Cloud-Start, Grundgesetz abgeschnitten) | 3.39: 0/2, 3.44: 0/3 | – | Ursache: Hook-Ausgabe über 10.000 Zeichen wird gekürzt |
+| 03.12.2026 | kaufen-oder-bauen, Grundgesetz in Teilen | 2/3 | 0/5 | wirkt |
+| 03.12.2026 | agentenauftrag-form mit vollem Grundgesetz | 3/3 | 0/4 | Regel wirkt doch → wieder drin |
 Lehre aus 3.40/3.41: Von 13 gemessenen neuen Regeln wirkten 3 messbar (Tester: schwache Prüfungen; Reviewer: Fehlerklasse, Tendenz; Fachexperte: Rückfragen, Tendenz). Zehn beschrieben, was das Modell ohnehin tut. Belegte Praktiken aus Studien sind also kein Ersatz für eine Messung.
 
-Hinweise für neue Fälle: Datei-Grader mit `target: { source: file, path: … }` (`source: files` mit `path_regex` lehnt das Schema 1.1 ab); keine Inline-Schalter wie `(?i)` in Mustern (bei `regex` stattdessen `flags: i`). Für Läufe mit Bash braucht der Rechner `bubblewrap` und `socat`.
+Hinweise für neue Fälle: Hook-Ausgaben über etwa 10.000 Zeichen kürzt Claude Code auf eine Vorschau – Grundgesetz-Regeln wirken nur, wenn sie wirklich ankommen (Teil-Hooks). Datei-Grader mit `target: { source: file, path: … }` (`source: files` mit `path_regex` lehnt das Schema 1.1 ab); keine Inline-Schalter wie `(?i)` in Mustern (bei `regex` stattdessen `flags: i`). Für Läufe mit Bash braucht der Rechner `bubblewrap` und `socat`.

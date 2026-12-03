@@ -1,5 +1,14 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.44.0 – Messen vor jeder Version, Vorschläge am Ende
+Simon, 03.12.2026: „sowas sollte mit eingebaut werden“ (automatische Messung) und „Leute prompten nicht mehr, sondern die KI fragt, ob sie was machen soll“.
+- **`scripts/messen.py`:** lässt die Kern-Messfälle (Schlagwort `kern`, je ein Lauf) laufen, vergleicht mit `evals/stand.json` und meldet Rückschritte (zweimal gescheitert, wo der Stand mindestens 75 % bestand). Grundgesetz: Pull Requests, die Agenten, Skills, `wissen/` oder das Grundgesetz ändern, brauchen vorher diese Messung; bei „RÜCKSCHRITT“ kein Merge; neue Regeln nur mit Messfall, der ohne sie scheitert.
+- **Vorschläge am Ende:** Fertigmeldungen enden mit 1–3 nächsten Schritten zum Anklicken (Empfehlung zuerst). Als Regel allein wirkte das nicht (alt 0/2, mit Regel 0/2); der Stop-Hook schickt eine Fertigmeldung ohne Vorschläge jetzt einmal zurück (`scripts/naechste_schritte.py`). Messung mit Hook: 3/3.
+- Neuer Messfall `naechste-schritte`; neun Fälle als `kern` markiert.
+- **Wichtiger Fund dank der Messung: In Cloud-Sitzungen kam das Grundgesetz nur zum Anfang an.** Claude Code kürzt eine Hook-Ausgabe über etwa 10.000 Zeichen auf eine Vorschau; das Grundgesetz hat 57.000. Alles nach „Größe zuerst“ fehlte – „Kaufen oder bauen“ schlug seit Wochen fehl (0/5, auch auf 3.39). Jetzt kommt es in Teilen unter der Grenze über eigene Hook-Befehle (`scripts/grundgesetz-teil.sh`, `grundgesetz_teil.py`, Test wacht über die Zahl der Einträge). Danach: kaufen-oder-bauen 2/3.
+- Folge für die Agenten-Recherche: Grundgesetz-Regeln waren mit gekürztem Grundgesetz gemessen. „Agentenauftrag in fünf Teilen“ wirkt mit vollem Grundgesetz (Längengrenze 3/3 statt 0/4) und ist wieder drin. Die Agenten-Dateien waren nicht betroffen.
+- Nachgezogen: Version im Grundgesetz und in der ANLEITUNG, `vorsitz` im TEAM-PROTOKOLL (Selbstprüfung `pruefe-plugin.sh` wieder ohne Befund).
+
 ## 3.43.0 – Besprechungspunkte der Agenten-Recherche umgesetzt
 Simon, 03.12.2026: „ja mach alles in main“ – zu den vier Punkten aus dem Abschlussbericht der Agenten-Recherche.
 - **Abwägungsrunde entfällt:** Fachexperte, Pragmatiker und Langfrist-Architekt sitzen ohnehin im Entscheidungsrat; eine zweite, gleich besetzte Runde davor fällt weg (Skill `auftrag` Phase 4, Grundgesetz, Agenten, `team.json`, TEAM-PROTOKOLL). Der Fachexperte prüft den Plan einzeln nur noch bei Fachsoftware.
