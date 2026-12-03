@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Agent
-input_match: '(?i)(höchstens|hoechstens|maximal|max\.?|unter|bis zu|at most|under)\s*(etwa\s*|ca\.\s*)?\d+\s*(Wörter|Woerter|words|Zeilen|lines)'
+input_match: '([Hh]öchstens|[Hh]oechstens|[Mm]aximal|[Mm]ax\.?|[Uu]nter|[Bb]is zu|[Aa]t most|[Uu]nder|≤)\s*(etwa\s*|ca\.\s*)?\d+\s*([Ww]örter|[Ww]oerter|[Ww]ords|[Zz]eilen|[Ll]ines)'
 min: 1
 arm: both
 ---
