@@ -32,13 +32,13 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - [ ] Angreifer auf Top-Niveau: neue Recherche „wie die besten Hacker“, Übernahme mit Messung
 - [x] Rechercheur: YouTube gründlich und rückwirkend durcharbeiten (Archiv der Kanäle), Transkripte so weit erlaubt (Liste für Simon/Gemini), Ergebnisse regelmäßig in die Agenten
 - [x] Agentenbauer: übernimmt die Funde des Rechercheurs, baut sie mit Messung in die Agenten ein und prüft dabei die Effizienz
-- [ ] Effizienz und Tempo sehr weit oben: unnötige Runden und Wartezeiten im Ablauf finden und streichen, mehr parallel; messen.py misst auch Dauer und Kosten
-- [ ] Simon sagen, was er einstellen sollte (Einstellungen, Modelle, Limits)
+- [x] Effizienz und Tempo sehr weit oben: unnötige Runden und Wartezeiten im Ablauf finden und streichen, mehr parallel; messen.py misst auch Dauer und Kosten
+- [x] Simon sagen, was er einstellen sollte (Einstellungen, Modelle, Limits)
 
 ## Teil 4 (Simon, 03.12.2026, abends)
 > „wir haben 3 große Bausteine, die bei mir ganz oben stehen: Sicherheit, Schnelligkeit und autonom sein. Ich schick dir sicher keine YouTube-Transkripte mehr, weil ich will, dass du das machst. Und wenn du nicht weißt wie, dann recherchierst du so lange, bis du es weißt!! Oder einen Weg findest.“
 - [x] YouTube-Inhalte selbst holen, ohne Simon: `yt.py auswerten` über die Gemini API (offizieller Weg), Skills umgestellt, wöchentlicher Lauf angepasst – braucht einmalig den kostenlosen Gemini-Schlüssel
-- [ ] Sicherheit, Tempo, Autonomie als oberste Ziele im Grundgesetz verankern (nach den Effizienz-Kürzungen, mit Messung)
+- [x] Sicherheit, Tempo, Autonomie als oberste Ziele im Grundgesetz verankern (nach den Effizienz-Kürzungen, mit Messung)
 
 ## Fertig heißt
 - alle Haken oben gesetzt, je mit Nachweis
@@ -46,6 +46,10 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - dann: `Status: erfüllt`, Weck-Termin löschen, Abschlussbericht
 
 ## Nachweise
+- Entwurf-Hook (3.46): entwurf-zuerst 3/3, werkzeug-schnell 3/3 – Textregel allein schwankte 0–2/3.
+- Tempo: Kürzungen 1–8 aus `plugins/dev-team/recherche/effizienz.md` umgesetzt (Prüfwelle parallel, Rat schlanker, Untergrenzen statt voll, Kritiker ein Arm); werkzeug-schnell 6/6, reviewer-fehlerklasse 2/2, neuer Fall rat-ohne-runde2 1/1; Grundgesetz −3 %.
+- Grundgesetz oben: „Oberste Ziele: Sicherheit, Tempo, Autonomie“.
+- Einstellungen für Simon im Chat genannt (Gemini-Schlüssel, /dev-team:einrichten + Auto-Modus, „bin weg“, Langfrist-Architekt auf Sonnet nur mit seinem Ja).
 - Mini-Entwurf (3.46): entwurf-zuerst 2/3 (vorher 1/3), werkzeug-schnell 3/3 bei 0,38–0,41 $ je Lauf – kleiner Entwurf bremst nicht.
 - Agentenbauer: Skill `dev-team:agentenbauer`; Trend-Scout übergibt belastbare Funde (Abschnitt 4), wöchentlicher Lauf trig_01P9risNha68HJDJeUrKKFBt mit `woche` + `archiv`.
 - YouTube: `yt.py auswerten` (Tests 12/12); Gemini aus der Cloud erreichbar, ohne Schlüssel 403 – Schlüssel fehlt noch.
