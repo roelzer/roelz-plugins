@@ -36,7 +36,7 @@ Dazu kommen vier Kürzungen, darunter eine teure TDD-Vorschrift, deren Nutzen ei
 - Die drei Übernahmen tauchen je in mindestens zwei bis drei unabhängigen Quellen auf.
 - Einschränkung: Videos und Discord sind nicht durchsucht.
 
-**Gegenprobe „Finde, was fehlt“:** folgt.
+**Gegenprobe „Finde, was fehlt“:** siehe Abschnitt am Ende.
 
 **Zugangsgrenze:** Die GitHub-API für einzelne Repos war in dieser Sitzung gesperrt (403). Sterne, letzter Push und Lizenz stammen deshalb aus `search/repositories` (Lizenzfeld laut GitHub, nicht aus der LICENSE-Datei gelesen). Die Dateien wurden roh über raw.githubusercontent.com gelesen.
 
@@ -100,3 +100,35 @@ Dazu kommen vier Kürzungen, darunter eine teure TDD-Vorschrift, deren Nutzen ei
 - **Bericht in eine Datei, Rückmeldung unter 15 Zeilen (superpowers):** betrifft das Zusammenspiel mit dem Projektleiter und die Fertig-Prüfung. Das gehört in die Recherche zum Projektleiter.
 - **METR „SWE-bench-passing PRs would not be merged“:** nur über Suchauszüge gesehen, Seite nicht geöffnet. Keine tragende Quelle.
 - **Böckeler: TDD ganz aufgeben:** kleine Stichprobe, älteres Modell. Unsere verdeckten Tests und die Rot-Belege brauchen den Test vorher. Nur die Lösch-Regel steht zur Messung (Kürzung 4).
+
+## Gegenprobe „Finde, was fehlt“
+
+Stand 03.12.2026. Geprüft gegen den aktuellen `agents/entwickler.md`; was er schon kann, ist nicht aufgeführt.
+
+**Suchbegriffe:** AI coding agent test-driven development arXiv 2026; coding agents modify/delete tests pull requests; agentic PR test coverage; LLM silent failure swallowed exceptions; over-editing unneeded edits agent patches; API hallucination / library version mismatch; slopsquatting hallucinated packages; GitClear duplication 2026; OpenAI Codex best practices AGENTS.md; Kiro spec tasks.md; GitHub Spec Kit implement test-first; Stripe Minions; AI Engineer 2026 TDD/verifiers; Matt Pocock tdd skill (tracer bullets); GitHub-Suche `tdd agent claude created:>2026-09-01`, `agent skills tdd red green refactor`, `implementer subagent test-driven`. Deutsch: „testgetrieben KI-Agent“, „Fehler verschluckt KI-Code“ (keine ernsthaften neuen Treffer).
+
+### Neue ernsthafte Funde
+
+| Fund | Zitat | Bewertung |
+|---|---|---|
+| Chen, Mo, He: „Green CI, Swallowed Errors: LLM Agents Clear Warnings but Keep the Bug“, arXiv 2612.02421 (01.12.2026), arxiv.org/abs/2612.02421 | „A passing build does not test the documented error path; pipelines should test it directly.“ Agenten ließen die dokumentierte Ausnahme in 9,7–51,5 % der Fallen verschluckt; ein Prüfschritt gegen den Docstring half allen drei Agenten, ein allgemeiner Hinweis nur einem. | **Neue Praktik.** Unser Agent verbietet verschluckte Fehler allgemein, verlangt aber keinen Test für jeden in der Schnittstelle zugesagten Fehlerfall (Ausnahme muss durchkommen, Fehlerwert muss ankommen). Genau dieser Test fehlt laut Studie, und genau ein allgemeiner Hinweis wirkt kaum. Übernehmen. |
+| „Test Coverage Analysis of Agentic Pull Requests“, arXiv 2607.18057, arxiv.org/html/2607.18057v1 | „74.8% add new tests that nonetheless fail to cover the agent's own changed lines.“ | **Teilweise neu.** Rot-vor-Grün und `fehlerprobe.py` sichern einzelne Regeln, aber nicht, dass jede neue Codezeile überhaupt von einem Test ausgeführt wird. Zusammen mit dem nächsten Fund: Abdeckung nur des eigenen Diffs als Hinweisgeber (kein Prozentziel, das bleibt verworfen). |
+| Goel, Steenhoek, Hu: „How Much Do Coding Agents Over-Edit, and Why?“, arXiv 2611.34875 (25.11.2026), arxiv.org/abs/2611.34875 | „On average, 11% of an agent patch's code units on SWE-bench Verified are still unneeded, and 89% of those change behavior.“ Eigenen Diff prüfen lassen: „36% recall, 66% precision“; testbasiertes Zurücknehmen fand mehr. | **Bestätigt** „Eigenen Diff Zeile für Zeile lesen“ und zeigt dessen Grenze. Eine nicht ausgeführte neue Zeile ist entweder ungetestetes Verhalten oder überflüssig – stützt die Diff-Abdeckung oben. |
+| Wan u. a.: „From Runnable Code to Shippable Applications: Test-Driven …“, ASE '26, arXiv 2605.17242 | „Whole-Project TDD enables coordinated repair and achieves the highest cost efficiency in most configurations“; TDD +15,5 bis 23,7 Prozentpunkte bei starken Modellen. | Bestätigt TDD für starke Modelle; keine neue Regel für ein einzelnes Paket. |
+| Abdo, Brom: „A Gated Spec-Driven Workflow: An Audit-Trail Study of Coding-Agent Work“, arXiv 2611.05094 (03.11.2026) | „The weak point was the orchestrator, which runs and judges its own checks.“ Der Ausführer hielt sich an seine deklarierten Dateien. | Bestätigt unser Modell (Dateiliste im Bauplan, Schranken außerhalb des Agenten). Betrifft eher den Projektleiter. Nichts Neues für den Entwickler. |
+| Majdoub u. a.: „Understanding and Mitigating Library-Related Issues in LLM-Generated Code“, arXiv 2610.00622 | 84 % der Dateien mit mindestens einem Bibliotheksfehler (falsche Importpfade, erfundene Bibliotheken, veraltete Aufrufe). | Abgedeckt: Strenges TDD führt jeden Aufruf aus, „Warnungen sind ein Befund“ fängt Veraltetes, Abhängigkeits-Schranke fängt erfundene Pakete. Nicht übernehmen. |
+| Spracklen u. a.: „We Have a Package for You!“ (USENIX Security 2025), arxiv.org/html/2406.10279v3 | Halluzinierte Pakete „at least 5.2% for commercial models“. | Abgedeckt durch Abhängigkeits-Schranke. |
+| GitClear „The Maintainability Gap: AI Code Quality in 2026“, gitclear.com/the_ai_code_quality_maintainability_gap | Laut Seite: verschobener (umgebauter) Code von 21 % auf 3,8 %, Kopieren von 9,4 % auf 15,7 % (Herstellerstudie). | Bestätigt „Keine Duplikate“ und „verschluckte Fehler“. Nichts Neues. |
+| Stripe „Minions … Part 2“, stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2 | „give the minion one more chance to fix the failing test locally“, danach Mensch. | Bestätigt begrenzte Runden (bei uns 3) und schnelle lokale Prüfungen. Nichts Neues. |
+| OpenAI Codex Best Practices, learn.chatgpt.com/guides/best-practices.md | „Codex can do this loop for you, but only if it knows what "good" looks like.“ | Nichts Neues (Testbefehle und Fertig-Kriterien geben wir schon mit). |
+| Matt Pocock `skills/engineering/tdd` (raw.githubusercontent.com/mattpocock/skills/main/skills/engineering/tdd/SKILL.md) | Horizontales Schneiden (alle Tests zuerst, dann aller Code) gilt als Anti-Muster; ein Test, eine Umsetzung, Wiederholung („tracer bullet“). | Weitgehend abgedeckt (Schritt 4 je Kriterium, „Erst der dünne Durchstich“). Keine eigene Regel. |
+| Kiro Specs, GitHub Spec Kit (`/speckit.implement`, spec-kit-tdd), kleine neue Repos (aido, tdd-mod, copilot-tdd-harness, specmint-tdd; alle unter 15 Sterne) | Spec-Kit-Doku: TDD steht in der „constitution“, Testaufgaben im Kern-Template optional. | Nichts Neues; Werkzeuge mit Modell-Richter je Schreibzugriff wie TDD Guard (bereits abgelehnt). |
+
+### Übernahmevorschläge aus der Gegenprobe
+
+1. **Selbstprüfung 3 „Grenzfälle“ oder „So arbeiten die Besten“, neue Zeile:**
+   > - **Zugesagte Fehlerfälle direkt testen:** Sagt der Bauplan oder die Schnittstelle (Docstring, Typ, Kommentar), dass ein Fehler weitergereicht wird oder ein bestimmter Fehlerwert ankommt, schreibst du dafür einen eigenen Test, der genau das prüft. Änderst du eine Fehlerbehandlung, prüfst du sie vor dem Commit Satz für Satz gegen diese Zusage. Ein grüner Lauf zeigt nicht, dass der Fehlerweg stimmt. Idee „Green CI, Swallowed Errors“ (arXiv 2612.02421).
+2. **Optional, Selbstprüfung 1 „Plan-Treue“, ergänzen** (nur wenn das Projekt ein Abdeckungswerkzeug hat, kein Prozentziel):
+   > Abdeckung nur für deinen Diff ansehen: Jede neue Codezeile, die kein Test ausführt, ist entweder ungetestetes Verhalten (Test nachziehen) oder überflüssig (löschen). Idee arXiv 2607.18057, 2611.34875.
+
+**Sättigung:** Die übrigen Treffer bestätigen vorhandene Regeln. Videos (AI Engineer 2026: Figma, Sonar, Pocock) nur über Seitentexte/Suchauszüge gesehen, nicht angeschaut.
