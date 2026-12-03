@@ -1,5 +1,9 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.38.0 – Nach main nur per Pull Request
+03.12.2026: Eine Sitzung wollte per `git push` auf main zusammenführen, scheiterte an der Sperre aus 3.30 (`zweig:main`) und bat Simon um Berechtigungen oder einen Klick auf GitHub. Der vorgesehene Weg (Pull Request anlegen und per API zusammenführen) stand nicht klar genug im Grundgesetz.
+- Grundgesetz „Arbeitsbranch“: Pushen nur auf Arbeitszweige; nach main ausschließlich per Pull Request (anlegen, Checks abwarten, per `gh api … /merge` zusammenführen), ohne zu fragen; nie `git push` auf main.
+
 ## 3.37.0 – Eigener Vorsitz im Rat
 Simon, 03.12.2026: „wer sitzt im Rat, und haben die Mitglieder auch andere Rollen? Ist das sinnvoll? Oder sollten wir einen extra nehmen, einen Chef-Rat, der nichts baut oder abnimmt, sondern nur Chef ist?“
 - Neuer Agent `vorsitz` (opus, nur lesen): entscheidet im Rat aus den anonymisierten Berater-Antworten und Simons Maßstäben, im Modus „Simon vertreten“ so, wie Simon wählen würde. Baut, prüft und nimmt nichts ab.

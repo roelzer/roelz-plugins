@@ -574,3 +574,11 @@ class RatVertritt(unittest.TestCase):
         r = open(os.path.join(PLUGIN, "wissen", "rat.md"), encoding="utf-8").read()
         for teil in ("Simon vertreten", "Was würde Simon wählen?", "Rat statt Simon"):
             self.assertIn(teil, r)
+
+
+class MainNurPerPR(unittest.TestCase):
+    def test_regel(self):
+        g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
+        self.assertIn("Nach `main` kommt alles ausschließlich über einen Pull Request", g)
+        self.assertIn("Nie `git push` auf `main`", g)
+        self.assertNotIn("`main` nur für diesen Merge", g)
