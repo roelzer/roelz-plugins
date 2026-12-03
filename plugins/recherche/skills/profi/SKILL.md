@@ -31,7 +31,7 @@ Bei kleinen Fragen machst du es selbst, sonst startest du 2–4 Lese-Agenten in 
 - Standardwerke und Leitlinien, und wo widersprechen sie sich?
 - Was machen Profis anders als Anfänger? Typische Fehler und frühe Warnzeichen?
 - Welche Checklisten, Werkzeuge und Gegenproben nutzen sie?
-- Videos: Den Skill `youtube` dieses Plugins nutzen (offizielle Schnittstelle), für wichtige Videos Transkripte bei Simon erbitten.
+- Videos: Den Skill `youtube` dieses Plugins nutzen (offizielle Schnittstelle), den gesprochenen Inhalt wichtiger Videos selbst holen (`yt.py auswerten`, Schritt 5 dort) – Simon nie um Transkripte bitten.
 
 **B – Was es schon gibt:**
 - **GitHub durchsuchen**, mehrere Begriffe auch auf Englisch:
