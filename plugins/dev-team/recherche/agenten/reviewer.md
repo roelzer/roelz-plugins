@@ -24,7 +24,7 @@ Unser Reviewer enthält schon fast alles, was die Besten tun: Code vor Behauptun
 
 **Sättigung:** Runde 4 brachte noch einen neuen ernsthaften Fund (Meta ARCTIC, arXiv 2607.29516). Runde 5 (Studien Nov. 2026, chinesische und sternbasierte Repo-Suche, Code-Suche „Plan alignment“) und Runde 6 (PR-Agent-Prompt, guard-skills, code-review-skill) brachten keinen neuen ernsthaften Kandidaten, nur Bestätigungen (PR-Agent „ticket compliance“ bestätigt Übernahme 2; arXiv 2609.32616 stützt Übernahme 3). Die Spitzengruppe der Werkzeuge (Greptile, CodeRabbit, Qodo, Cursor Bugbot, Copilot) taucht in Martian-Benchmark, ReviewBench-Berichten, DeepSource-Vergleich und kodustech-Liste auf.
 
-**Gegenprobe „Finde, was fehlt“:** folgt.
+**Gegenprobe „Finde, was fehlt“:** siehe Abschnitt am Ende (03.12.2026).
 
 ## 3. So arbeiten die Besten
 | Praktik | wogegen sie hilft | Quelle mit Zitat | Belastbarkeit |
@@ -100,3 +100,38 @@ Nach `evals/README.md` bleibt eine Regel nur, wenn sie einen Fall verbessert –
 - **Anbieter-Benchmarks** (Qodo, DeepSource, Tenki, CodeAnt, Greptile): jeweils Eigenwerbung, widersprüchliche Sieger; nur als Hintergrund.
 - **Gonçalves u. a. 2022 (Checklisten und kognitive Last):** Volltext nicht erreichbar (Springer-Anmeldung, ZORA-Bot-Schutz), nur Sekundärquellen – nicht verwendet.
 - **„Harvard: Engpass hat sich zum Review verschoben“ (HN, 17.11.2026), 3100-Opinions-Studie (arXiv 2607.07980):** betreffen Teamorganisation, keine Prüferpraktik.
+
+## Gegenprobe „Finde, was fehlt“
+Stand 03.12.2026. Geprüft gegen den aktuellen `agents/reviewer.md` und gegen Ü1–Ü4 oben: Was dort schon steht, zählt nicht als neu.
+
+**Suchbegriffe:** Google AutoCommenter; Uber uReview; Microsoft AI-powered code reviews; Meta Diff Risk Score / RADAR; Greptile „how to build a code review agent“; GitHub Copilot code review agentic / „better tools made Copilot code review worse“; OpenAI Codex review rubric (`codex-rs/prompts/templates/review/rubric.md`); AI Engineer 2026 „How to Kill the Code Review“; LLM security code review reachability / false positives; reviewer sycophancy / pushback; „KI Code-Review Agent Praxis Erfahrungsbericht 2026 Falschmeldungen“; arXiv-API `abs:"code review" AND (LLM OR agent)`, neueste zuerst (bis 01.12.2026); GitHub-Repo-Suche nach Sternen: „code review agent created:>2026-09-01“, „ai code review created:>2026-09-01“, „pr review skill created:>2026-09-01“, „review subagent claude created:>2026-09-01“, „code-review verifier false positive“, „adversarial code review agent“.
+
+**Neue Funde mit Praktik, die unser Agent noch nicht hat:**
+
+| Fund | Zitat | Bewertung |
+|---|---|---|
+| [PrivacyPR, arXiv 2611.18293](https://arxiv.org/abs/2611.18293) (13.11.2026) | „detect only 42-51% of defects under a generic review prompt, but 88-91% when explicitly asked to check privacy“ | **neu, gut belegt.** Unser Reviewer prüft Sicherheit, aber nicht Datenschutz. Der ausdrückliche Prüfauftrag verdoppelt fast die Trefferquote, kostet aber 11–15 % Fehlalarme. Deshalb nur, wenn der Diff personenbezogene Daten berührt. **Übernahme empfohlen** (Zeile unten). |
+| [„Fixed or Deleted?“, arXiv 2611.29162](https://arxiv.org/abs/2611.29162) (22.11.2026) | „CA includes a check for deleted files that largely prevents this.“ Laut Abstract entfernte das größte Modell in 44 von 125 Läufen neue Dateien, statt sie zu reparieren. | **neu für den Modus `nachpruefung`.** Ü4 deckt Abschwächungen von Prüfungen ab (Pragmas, Schwellen), aber nicht das „Beheben“ durch Löschen oder Abschalten der beanstandeten Funktion. **Übernahme empfohlen** (Zeile unten). |
+| [SecPRBench, arXiv 2610.33509](https://arxiv.org/html/2610.33509) (Okt. 2026) | „Most misses are misdiagnoses, not oversights.“ und „A useful report must connect this interface mismatch to the unchanged caller“ | Bestätigt Ü1 (Verwender außerhalb des Diffs) und Ü3 (Kette mit Mechanismus). Neu ist nur die Zahl: In 68 % der Fehlschläge stimmt die Datei, aber der Mechanismus ist falsch. Keine eigene Regel nötig. |
+
+**Geprüft, bestätigt nur Vorhandenes oder ist nicht übertragbar:**
+- [OpenAI Codex Review-Rubrik](https://raw.githubusercontent.com/openai/codex/main/codex-rs/prompts/templates/review/rubric.md): „The author of the original PR would likely fix the issue if they were made aware of it.“ und „one must identify the other parts of the code that are provably affected“. Ist schon abgedeckt durch Sicherheit ≥ 80, „Vorbestehend“ und Ü3.
+- [Uber uReview](https://www.uber.com/blog/ureview/): „A secondary prompt evaluates each comment’s quality and assigns a confidence score.“ Ihre Kategorie-Sperren beruhen auf Plattformdaten. Sicherheitswert und Obergrenze für „Klein“ haben wir schon.
+- [Google AutoCommenter, arXiv 2405.13565](https://arxiv.org/abs/2405.13565): Hinweise immer mit Link auf die dokumentierte Regel, hohe Präzision. Entspricht schon „Projektregeln nur mit Zitat“.
+- [GitHub, „Better tools made Copilot code review worse“](https://blog.github.com/ai-and-ml/github-copilot/better-tools-made-copilot-code-review-worse-heres-how-we-actually-improved-it/) (10.07.2026): „I want the minimal context needed to answer the question, without overloading the review with unrelated code.“ Steht schon als „nicht das ganze Projekt durchsuchen“.
+- [Greptile, „How to build a code review agent“](https://www.greptile.com/blog/how-to-build-a-code-review-agent) (09.10.2026): „You should also track reverts and incidents and store them in your wiki.“ Der Kern steht schon in „Verlauf der Stelle“ (`git log -L`). Das Wiki bräuchte Infrastruktur.
+- [OpenCodeReview, arXiv 2608.09290](https://arxiv.org/abs/2608.09290): „the reflector sees only the diff, not the agent's tool-augmented exploration“. Das setzt einen zweiten Agenten voraus und ist ausgeschlossen (festes Team).
+- [MergeReady-Bench, arXiv 2612.02506](https://arxiv.org/abs/2612.02506) (30.11.2026): „a read-only reviewer subagent that raised the merge-ready rate from 23% to 49%“. Stützt das Modell „Reviewer nur lesend, vor dem Merge“, bringt aber keine neue Prüfregel. Merkmale „within the request“ und „author's report can be trusted“ haben wir schon.
+- [FineCR, arXiv 2612.01019](https://arxiv.org/abs/2612.01019) (01.12.2026): „rarely notice that existing tests do not verify the intended behavior“. Das deckt schon „Tests: prüfen sie echtes Verhalten?“ samt `fehlerprobe.py` ab. Es bestätigt aber, dass dieser Punkt wichtig bleibt.
+- [Trajektorien-Review, arXiv 2611.31316](https://arxiv.org/abs/2611.31316) (23.11.2026): „Full-trajectory access raises mean reference recall from 23.03% to 25.87%“. Der Gewinn ist klein und uneinheitlich. Er widerspricht unserer Regel „Erst Code, dann Behauptungen“ nicht. Keine Änderung.
+- [AI Engineer 2026, „How to Kill the Code Review“](https://ai.engineer/talks/how-to-kill-the-code-review) (Aviator): „The review surface becomes intent plus evidence.“ Betrifft Teamorganisation, nicht den Reviewer.
+- Meta Diff Risk Score / RADAR, Microsoft-Assistent (über 90 % der PRs), GitHub-Copilot-Changelogs: nur Kennzahlen und Plattformfunktionen, keine übertragbare Prüfpraktik.
+- GitHub-Repos der letzten 3 Monate (openqodex schon bekannt; sandhiveio/How-Could-I-Be-Hacked, 37 Sterne; decode2/pr-review-discipline, 11 Sterne; addyosmani/adverse, Mehr-Agenten-Ansatz): nichts Ernsthaftes, das neu wäre.
+- Deutsch: nur Anbieter-Leitfäden und Werkzeugvergleiche, kein Praxisbericht mit neuer Praktik.
+- Nicht erreicht: Reviewer-Anbiedern unter Gegenrede (Rücknahme richtiger Befunde). Dazu fand sich keine Code-Review-Studie, nur allgemeine Sycophancy-Arbeiten.
+
+**Vorgeschlagene Regelzeilen:**
+- Stufe 2, nach „Sicherheit“: **Datenschutz:** Berührt der Diff personenbezogene Daten (Namen, Kontakte, Standorte, Kennungen), prüfst du ausdrücklich: Landen sie in Logs, Fehlermeldungen, Exporten oder bei Dritten, werden mehr erhoben oder länger gespeichert als nötig? Idee PrivacyPR (arXiv 2611.18293).
+- Modus `nachpruefung`: Wurde ein Befund durch Löschen, Abschalten oder Umgehen der beanstandeten Funktion „behoben“ statt durch Reparatur, ist er **NICHT BEHOBEN**, außer der Bauplan verlangt das Entfernen. Idee „Fixed or Deleted?“ (arXiv 2611.29162).
+
+Sättigung: Die arXiv-Liste bis 01.12.2026 und die Repo-Suche der letzten 3 Monate brachten nach den zwei Funden oben nur noch Bestätigungen.

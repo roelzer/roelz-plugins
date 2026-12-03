@@ -23,7 +23,7 @@ Unser Ablauf enthält bereits fast alles, was die Besten für die Rolle „Proje
 
 **Sättigung:** Runde 2 (awesome-claude-code Abschnitt „Agent Orchestration“, neue Repos seit Sept. 2026, HN/Reddit, „Alternativen zu …“, EveryDev-Vergleich der fünf großen Frameworks) und Runde 3 (claude.com-Artikel Okt.–Nov. 2026, Ralph, Compound Engineering, ccpm, BMAD-Doku, Kiro) brachten keine neue Praktik mehr, nur Bestätigungen der Kandidaten aus Runde 1 (z. B. Ralphs Stillstand-Schalter bestätigt Übernahme 2). Die Spitzengruppe (Anthropic-Delegationsregeln, Shape-Up-Budget, DORA kleine Stände) taucht in jeweils mindestens drei unabhängigen Quellen auf.
 
-**Gegenprobe „Finde, was fehlt“:** folgt.
+**Gegenprobe „Finde, was fehlt“:** siehe Abschnitt am Ende.
 
 ## 3. So arbeiten die Besten
 | Praktik | wogegen sie hilft | Quelle und Zitat | Belastbarkeit |
@@ -112,3 +112,32 @@ Bewusst nicht in Phase A (Prototyp, noch ungeprüft) – dort bleibt „nichts n
 - **METR-Zahlen als Begründung für Zeitregeln:** Die Folgestudie wurde wegen Auswahlverzerrung aufgegeben (Update 24.02.2026); zu unsicher.
 - **get-shit-done:** archiviert. **Devin-Jahresbericht:** nur Herstellerangaben, keine übertragbare Praktik gefunden.
 - **Reddit:** über die Suche keine Originalthreads erreichbar; nur Zweitquellen, deshalb nicht als Beleg genutzt.
+
+## Gegenprobe „Finde, was fehlt“
+Stand 03.12.2026. Ziel: Quellen finden, die in der Endliste oben fehlen, und nur melden, was Skill `auftrag`, Grundgesetz (3.39), Steckbriefe (z. B. Kritiker mit Pre-Mortem, Entwickler mit FERTIG_MIT_BEDENKEN) und VORBILDER noch nicht haben.
+
+**Suchbegriffe:** Cursor „scaling long-running autonomous coding“ planners workers judge; „self-driving codebases“; Cognition „Don't build multi-agents“ / „multi-agents working“; OpenAI Codex best practices parallel tasks subagents; Factory Missions architecture; Amp oracle handoff; Google Jules/ADK multi-agent parallel lessons; Anthropic AI-Engineer-Talk Nov. 2026 („run 1,000 agents“); arXiv long-running coding agents handoff / project takeover / context reset; arXiv Nov.–Dez. 2026 orchestrator delegation empirical; Reinertsen Flow / WIP limits AI review bottleneck; deutsch: „KI-Agenten Orchestrierung Softwareentwicklung Erfahrungsbericht Subagenten“. GitHub-Repo-Suche (nach Sternen): „orchestrator agents coding created:>2026-09-01“, „claude code orchestrat created:>2026-09-01“, „multi-agent software team created:>2026-09-01“, „tech lead agent skill“, „subagent orchestration skill pushed:>2026-11-01“.
+
+**Neue ernsthafte Funde (geöffnet):**
+
+| Quelle | Zitat | Bewertung: neue Praktik? |
+|---|---|---|
+| [arXiv 2612.02273 „Does Training-Free Delegation Improve Cost Efficiency in Multi-Agent SE Systems?“](https://arxiv.org/abs/2612.02273) (01.12.2026) | „no statistically significant change in performance“ bei 13,0–13,6 % (SWE-Bench Pro) bzw. 44,8–82,6 % (Code-Review) weniger Kosten durch günstige, nur lesende Wegwerf-Helfer | **Neu, aber nicht übernehmen ohne Messung:** Widerspricht „Keine Helfer“; ein Preprint, zwei Tage alt. Kandidat für eine spätere Messung (z. B. Suchaufträge an `rechercheur` auf sonnet statt Opus-Leiter). |
+| [Cursor „Scaling long-running autonomous coding“](https://cursor.com/blog/scaling-agents) (Jan. 2026) | „We still need periodic fresh starts to combat drift and tunnel vision.“; Locks: „Twenty agents would slow down to the effective throughput of two or three“; „Many of our improvements came from removing complexity rather than adding it.“ | Bestätigt Vorhandenes (Planer/Arbeiter getrennt, Arbeiter reden nicht miteinander, frischer Entwickler ab Runde 3, Kürzungsvorschläge). Keine neue Praktik. |
+| [Cursor „Self-driving codebases“](https://cursor.com/blog/self-driving-codebases) (05.02.2026) | Übergaben mit „notes, concerns, deviations, findings, thoughts, and feedback“; Integrator als Merge-Tor: „It quickly became an obvious bottleneck.“; „A `scratchpad.md` should be frequently rewritten versus being appended to.“ | Übergabe-Inhalt haben wir (Entwicklerbericht Punkt 8, FERTIG_MIT_BEDENKEN); STATUS.md ist schon als überschriebener Kasten angelegt. „Fehlerrate dulden statt perfekter Commits“ widerspricht unserer Schranke – bewusst nicht. |
+| [Cognition „Multi-agents: what's actually working“](https://cognition.com/blog/multi-agents-working) (22.04.2026) | „writes stay single-threaded and the additional agents contribute intelligence rather than actions“; Review: „works best when the coding and review agents do not share any context beforehand“ | Stützt getrennte Prüfer ohne Vorkontext (haben wir) und „parallel nur bei trennbaren Paketen“. Keine neue Praktik. |
+| [Factory „How Missions Work“](https://factory.com/news/missions-architecture) (10.04.2026) | „Once all features within a milestone are complete, the runner triggers validation using fresh agents.“; Validatoren „don't implement fixes - they surface issues to the orchestrator“ | Haben wir (Gesamtprüfung je Meilenstein, Prüfer reparieren nicht). |
+| [OpenAI Codex Best Practices](https://learn.chatgpt.com/guides/best-practices) | „Keep one chat per coherent unit of work.“; Fehler: „Running live tasks on the same files without using Git worktrees.“ | Haben wir (frischer Agent je Paket, Worktrees). |
+| [arXiv 2606.02875 „Handoff Debt“](https://arxiv.org/abs/2606.02875) (v2 30.08.2026) | „context-bearing handoffs reduce median agent events by 20-59% and cumulative prompt tokens by 42-63%“ | Stützt `SITZUNGSUEBERGABE.md` und Agenten-Abschlussbericht bei „Kontext voll“. Haben wir. |
+| [arXiv 2611.07307 „Take It From Here“](https://arxiv.org/abs/2611.07307) (05.11.2026) | Projektübernahme: mittlere vollständige Lieferung „only 4.95%“; Schwachstelle ist das Nachhalten der Anforderungen | Stützt `features.json`/`ZIEL.md`/Haken je Anweisung. Haben wir. |
+| [arXiv 2603.24755 SlopCodeBench](https://arxiv.org/abs/2603.24755) | „agents pass checkpoints while producing code that erodes and bloats with each turn“; Qualitätsvorgaben senken nur das Startniveau | Stützt Reviewer `gesamt` (Wartbarkeit) und Langfrist-Architekt; Thema für Reviewer-/Auditor-Recherche, nicht für den Projektleiter. |
+| [arXiv 2605.24279 ContextEcho](https://arxiv.org/abs/2605.24279) (v3 29.10.2026) | „in-session compaction neither reliably resets nor amplifies it“ | Zu schwach für eine Regel (Persona-Drift, nicht Arbeitsqualität). |
+| [arXiv 2603.29632 Multi-Agent-Kollaboration](https://arxiv.org/abs/2603.29632) (v3 26.11.2026) | Agenten-Team mit Vorab-Übergaben: „higher operational fragility due to multi-author code generation“ | Bestätigt Vorsicht bei mehreren Autoren (max. 3, trennbare Pakete). |
+| [Anthropic-Talk „Why One Agent Isn't Enough (And How to Run 1,000)“](https://www.youtube.com/watch?v=kiClTcJUnhc), nur über [Zusammenfassung](https://www.developersdigest.tech/blog/cj-avilla-harrison-stall-run-1000-agents-ai-engineer-2026) (27.11.2026) | „If every result flows to one coordinator, or to you, you have a star topology and it will hit a ceiling.“ | Erst bei vielen Agenten relevant (Unter-Leiter); bei 3 Entwicklern nicht. Zweitquelle. |
+| Reinertsen/Kanban angewandt (Scrum.org „You need tighter WIP limits with AI“, „The optimal number of unreviewed PRs is not zero“) | nur in der Suche gesehen, nicht geöffnet – kein Beleg | Unser Review direkt nach jedem Paket plus max. 3 Entwickler ist bereits ein WIP-Limit. Nichts Neues. |
+
+**GitHub (neue Repos seit Sept. 2026):** nur kleine Projekte (höchstens rund 800 Sterne, meist unter 200), z. B. `y5ez3g/facadecode`, `CodeAlive-AI/pragmatic-orchestration`, `hthoene/plainboard`, `olivieropinotti/orchestrator-skill`, `achisolomon/open-software-factory` – alles Rollen-Teams oder Dispatcher ohne Messwerte; keine neue Praktik.
+
+**Nicht gefunden:** deutschsprachige Erfahrungsberichte mit eigener Praktik (nur Anbieter- und Übersichtsartikel); Primärtext zu Google Jules „Lessons learned“ (nur Seminar-Abstract); Amp/Kiro/Cline ohne neue Orchestrierungsregel über das hinaus, was wir haben.
+
+**Ergebnis:** Nichts Neues von Gewicht. Einziger echter Neuling ist die Kostenstudie zu günstigen, nur lesenden Helfern (2612.02273); sie widerspricht „Keine Helfer“ und ist zu frisch – vormerken für eine eigene Messung, nicht übernehmen.
