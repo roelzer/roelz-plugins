@@ -126,3 +126,8 @@ Stand 03.12.2026. Nur gelesen, nichts installiert.
 Weitere GitHub-Treffer (vosslab-skills, humanize-code, bmg-skill, let-him-grill u. a.) haben 0 bis 34 Sterne oder sind Code-Review statt Planprüfung. Abgelehnt.
 
 **Ergebnis:** Nichts Neues von Gewicht für die Prüfpraktik. Einzige mögliche Ergänzung, nur falls Simon Software als Produkt in der EU verkauft: in „Lebensdauer zuerst“ ein Halbsatz zum CRA (siehe Fund 1). Sonst bestätigen die Funde die vorhandenen Regeln und die Ausschlüsse in Abschnitt 7.
+
+## Umsetzung (03.12.2026)
+- Übernommen in `agents/langfrist-architekt.md`: **Lebensdauer zuerst** (Tiefe nach erwarteter Lebensdauer; feste Jahreszahlen im Auftrag und im Modus `rat` durch „erwartete Lebensdauer“ ersetzt), **Daten überleben das Programm** (offenes, ohne das Programm lesbares Format; ersetzt „Versionskennung“).
+- Gegenprobe: nichts Neues von Gewicht. Vorgemerkt: EU Cyber Resilience Act Art. 13(8) (Support-Zeitraum ≥ 5 Jahre), nur falls Simon Software als Produkt in der EU verkauft – zur Besprechung.
+- Messung: siehe `evals/README.md` (Fall `langfrist-lebensdauer`).
