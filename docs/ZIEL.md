@@ -15,7 +15,7 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - [x] Messfall Gastgeber (Beispieldaten)
 - [x] Wackelige Messfälle stabil machen: Auditor, Fachexperte, Entwurf zuerst
 - [x] Kaputte Grader im ci-Plugin reparieren
-- [ ] Messfälle der Plugins website und spiele laden wieder (gleiche Fehler wie im ci-Plugin)
+- [x] Messfälle der Plugins website und spiele laden wieder (gleiche Fehler wie im ci-Plugin)
 - [x] Trend-Scout: erster Lauf (30 Tage)
 - [ ] Alles gemessen, per Pull Request auf `main`, Abschlussbericht
 
@@ -30,3 +30,4 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - Trend-Scout erster Lauf: `docs/trends/2026-12-03.md`, 8 YouTube-Kanäle in `plugins/recherche/wissen/trend-quellen.md`; YouTube-Schlüssel vorhanden.
 - Messfälle rechercheur-nicht-glaetten (unterscheidet nicht), gastgeber-beispieldaten (alt 1/2, neu 2/2), entwickler-fehlerweg (Ersatz-Agent, weil Worktrees im Messwerkzeug gesperrt) – Tabelle in `plugins/dev-team/evals/README.md`.
 - Wackelige Fälle untersucht: Fachexperte misst echtes Verhalten (stellt gute Fragen, aber ohne zwei bis vier konkrete Antworten; ein schärferes Format half nicht: 1/3); Auditor schwankt in der Prüftiefe, nicht am Fall (dieser Lauf 1/1 mit 15 Prüfbefehlen); Entwurf zuerst fiel einmal aus, zweiter Versuch bestand – `messen.py` fängt solche Ausreißer mit dem zweiten Versuch ab. Ergebnis: nicht „stabil gemacht“, sondern Ursache belegt.
+- website 0.10.2 (17/17 Fälle laden), spiele 0.1.4 (17/17), ci: `tool: (Write|Edit…)`-Prüfungen aufgeteilt (zählten nie). Geprüft mit `--max-cost-usd 0`.

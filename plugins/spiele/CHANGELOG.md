@@ -1,5 +1,11 @@
 # Änderungsprotokoll Spiele-Bauer
 
+## 0.1.4 – Messfälle laden wieder (03.12.2026)
+- 9 Messfälle passten nicht mehr zum aktuellen `claude plugin eval` und luden nicht. Jetzt laden alle 17.
+- Dateiprüfungen mit Muster statt `path_regex`, `arm: with-only` statt `mit`. Bei Kegeln, Familienrätsel und Werkstatt gibt der Auftrag jetzt den Ordnernamen vor, damit `index.html` und `idee.md` direkt geprüft werden.
+- Nachbar-Plugins (website, video) lassen sich in einem Fall nicht mehr mitladen; die zwei Abgrenzungsfälle laufen nur mit dem Spiele-Bauer.
+- Die Prüfungen „nichts Verbotenes geschrieben“ zählten bisher nie: `(Write|Edit|MultiEdit)` ist kein Werkzeugname. Jetzt je eine Prüfung für `Write` und `Edit`.
+
 ## 0.1.3 – Was Simons Blindvergleich gezeigt hat
 Simon, 24.11.2026: Elfmeter B, Familienrätsel beide, Lehrling A, Kegeln „grafisch B, Bedienung A“ (B war jeweils der Spiele-Bauer).
 - Regel 18 **Bedienung verzeiht:** Geste überall auf der Spielfläche, Zielen und Auslösen getrennt, Hinweis bei zu schwachem Wisch, Tastatur am Laptop.

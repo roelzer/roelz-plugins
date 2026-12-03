@@ -1,5 +1,10 @@
 # Änderungsprotokoll Website-Bauer
 
+## 0.10.2 – Messfälle laden wieder (03.12.2026)
+- 11 Messfälle passten nicht mehr zum aktuellen `claude plugin eval` und luden nicht. Jetzt laden alle 17.
+- Dateiprüfungen mit Muster statt `path_regex`, `arm: with-only` statt `mit`. Inhalte neuer Seiten werden über das geschriebene `Write`/`Edit` geprüft, bei der Vereinsseite über `site/index.html`.
+- Die Prüfungen „nichts Verbotenes geschrieben“ (Google-Schrift, Tracker) zählten bisher nie: `(Write|Edit|MultiEdit)` ist kein Werkzeugname. Jetzt je eine Prüfung für `Write` und `Edit`.
+
 ## 0.10.1 – Lernen landet immer auf main, Erkenntnisse aus der eigenen Firmenseite (02.12.2026)
 - Geschmack- und Zeit-Einträge gehen immer ins Plugin-Repo und werden nach `main` zusammengeführt (Repo notfalls an die Sitzung hängen); kein Verweis mehr auf späteres Nachschulen. Simon: „alle Agenten lernen … nichts darf untergehen“.
 - **`handwerk.md` 15:** Leistungen eines Dienstleisters sind Lücken, keine Produkte (Simon: „doch nich so stangenware“); was den Kritiker in drei Runden von „langweilig“ zu „merkt man sich“ brachte (Moment hängt am Satzpunkt, Linie wartet an jedem Ring, Start ohne Wisch, eigene Anordnung hochkant, Fuß antwortet, Beispiele als kleine echte Dokumente); Stolpersteine im Prüfskript (feste Kopfleiste und W10, Ziffern-Plaketten als Icon-Kachel, dunklere Akzentstufe für kleine Schrift).

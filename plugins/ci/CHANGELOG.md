@@ -5,6 +5,7 @@ Kein Messfall des CI-Bauers ließ sich mit dem aktuellen `claude plugin eval` la
 - Inline-`(?i)` in `input_match` durch Klassen wie `[Mm]` ersetzt (`(?i)` lehnt das Werkzeug ab).
 - `file_exists` mit `path_regex` → `path` mit Platzhaltern (`ci/*/arbeit/...`); Inhaltsprüfungen auf Dateien mit unbekanntem Namen → `target: trace`.
 - `timeout_seconds` auf höchstens 3600, `arm: mit` → `arm: with-only`.
+- `tool: (Write|Edit|MultiEdit)` passte nie (der Werkzeugname wird wörtlich verglichen) – diese drei Prüfungen zählten bisher nichts. Jetzt je eine Prüfung für Write und für Edit.
 
 ## 0.5.1 – Blindtest-Regel gehärtet nach unabhängiger Kritik Runde 5 (30.11.2026, in Probearbeit)
 Anlass: Kritik Runde 5 – die Falschtreffer-Regel aus 0.5.0 wurde an genau den Antworten geeicht, die sie bewerten sollte, und senkte echte Lesarten („Textcursor“ bei B, „Menü“ bei C von P0 auf P1). Eine Falle in „Was ist das“ wurde gesenkt („Ein Warndreieck“ + „1. Treppe“ → nur P1), das `soll` zählte als Teilstring („Aktenschrank“ = Schrank), „Ordnerrücken“/„Hausnummer“ fielen durch, Unlesbarkeit wurde nicht ausgewertet.
