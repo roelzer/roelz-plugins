@@ -110,3 +110,9 @@ Stand 03.12.2026. Nur geöffnete Quellen; Zitate wörtlich (aus der Seite bzw. d
 - **Verwerfungen gegenprüfen:** Geh am Ende alle verworfenen Kandidaten mit der Gegenannahme durch („die Schutzstelle greift hier nicht“); wer beim Widerlegen nur Vermutungen fand, kommt zurück. Idee Figma.
 - **Präzedenzfälle festhalten:** Akzeptierte Risiken und bewusst verworfene Fundklassen mit Begründung als Teil des Bedrohungsmodells notieren, damit spätere Läufe sie nicht neu melden und nicht stillschweigend ausweiten. Idee Figma.
 - **Abhängigkeitslücke nach Erreichbarkeit einstufen:** Wird die betroffene Funktion aus dem eigenen Code aufgerufen? Nein oder unklar: Schwere eine Stufe tiefer bzw. mit ehrlicher Sicherheit, Fundort des Aufrufs als Beleg. Idee Endor Labs.
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/sicherheitspruefer.md`: **Erst Inventar, dann prüfen** und **Verwerfungen gegenprüfen** (beide aus der Gegenprobe), **Alte Reparaturen als Spur**, **Schwere nach Gewinn** (an „Kein Angriff aus dem Himmel“ angehängt).
+- Gemessen und **nicht** übernommen: „Die Schutzstelle muss das Richtige schützen“. Messfall `sicherheit-falsches-objekt` (Löschen prüft nur das Projekt aus der Adresse, nicht die Dokument-ID aus dem Anfragetext; zwei saubere Lockvögel): alt 2/2, neu 2/2 – das kann der Agent schon.
+- Nicht übernommen: Präzedenzfälle im Bedrohungsmodell und Einstufung nach Erreichbarkeit (je nur eine Quelle mit Verkaufsinteresse); Kürzung des Modus `angriff` (betrifft die Arbeitsteilung mit dem Angreifer, zur Besprechung).
+- Nicht gemessen: die übernommenen Regeln (Inventar und Verwerfungen wirken bei größeren Code-Mengen, nicht im kleinen Messfall).

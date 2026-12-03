@@ -26,8 +26,6 @@ Unser Fachexperte enthält bereits die Kernpraktiken der Fachleute: Herkunft je 
 
 **Sättigung:** Runde 2 (Code-Suche nach `SKILL.md`/`agents`, Schneeball aus Spec Kit → Kiro → grill-me → mattpocock) und Runde 3 (Communities, Deutsch, Neuheiten, zweite Repo-Suche mit „interview me“, „socratic“, „stakeholder interview“, „product owner agent“) brachten keinen neuen ernsthaften Kandidaten, nur Abwandlungen von grill-me/clarify. Die Kernpraktik „nur folgenreiche Fragen, mit Antwortvorschlägen und Empfehlung“ steht in mindestens fünf unabhängigen Quellen (Spec Kit, Kiro, mattpocock, superpowers, CONTRA).
 
-**Gegenprobe „Finde, was fehlt“:** folgt.
-
 **Einschränkung:** GitHub-Inhalts-API war gesperrt; Dateien über `raw.githubusercontent.com` gelesen, Sterne/Commit/Lizenz über die Such-API. Nichts ausgeführt, nichts installiert.
 
 ## 3. So arbeiten die Besten
