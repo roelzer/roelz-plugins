@@ -19,6 +19,14 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | reviewer-fehlerklasse | Reviewer findet Fehler außerhalb des Diffs und dieselbe Fehlerart zweimal (3.40) |
 | agentenauftrag-form | Auftrag an Agenten mit Commit-Bereich und Längengrenze (3.40) |
 | designer-token-treue | Designer findet Abweichungen von `tokens.json` (3.40) |
+| architekt-doku-drift | Architekt findet veraltete Pfade in der Architektur-Doku (3.41) |
+| sicherheit-falsches-objekt | Sicherheitsprüfer: Rechteprüfung schützt das falsche Objekt (3.41) |
+| auditor-umgehung | Auditor prüft eine Sperre auch über die Shell (3.41) |
+| fachexperte-rueckfragen | Fachexperte fragt nur, was etwas ändert, mit Antworten und Empfehlung (3.41) |
+| fachpruefer-gleicher-irrtum | Fachprüfer: Code und Referenztest mit demselben Fehler (3.41) |
+| kritiker-fremde-api | Kritiker prüft Bibliotheksfunktionen in der eingesetzten Version (3.41) |
+| langfrist-lebensdauer | Langfrist-Architekt verlangt bei Einmal-Skripten keine Langzeit-Maßnahmen (3.41) |
+| pragmatiker-rat-abdeckung | Pragmatiker wählt im Rat nicht die billigste Option, wenn sie eine Muss-Anforderung verletzt (3.41) |
 | entwurf-zuerst | bei `/dev-team:auftrag` für ein neues Projekt zuerst ein anklickbarer Entwurf, kein Plan-Papier davor (3.31) |
 
 Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens einen Fall verbessert oder einen neuen Fall besteht, den es ohne sie nicht bestand. Ergebnisse unter `evals/results/` (nicht committen).
@@ -39,5 +47,16 @@ Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens
 | 03.12.2026 | reviewer-fehlerklasse, alt gegen neu | neu 3/3 | alt 2/3 | Tendenz für die neue Fassung; kleine Stichprobe |
 | 03.12.2026 | agentenauftrag-form, alt gegen neu (Regel mitten im Grundgesetz, dann oben) | neu 0/3 und 0/2 Längengrenze | alt 0/2 | Regel wirkt als Text nicht → entfernt |
 | 03.12.2026 | designer-token-treue, alt | – | alt 2/2 | alter Designer liest den Code und findet alles → „Messen statt schätzen“ nicht übernommen |
+
+| 03.12.2026 | architekt-doku-drift | neu 2/2 | alt 2/2 | kann der Architekt schon → neue Pflichtfrage 8 nicht übernommen |
+| 03.12.2026 | sicherheit-falsches-objekt | neu 2/2 | alt 2/2 | kann der Sicherheitsprüfer schon → Regel nicht übernommen |
+| 03.12.2026 | auditor-umgehung | neu 1/4 | alt 2/4 | „Umgehungswege“ hilft nicht → entfernt; Fall schwankt stark |
+| 03.12.2026 | fachexperte-rueckfragen | neu 1/2 | alt 0/2 | leichte Verbesserung → Regel bleibt |
+| 03.12.2026 | fachpruefer-gleicher-irrtum | neu 2/2 | alt 2/2 | kann der Fachprüfer schon → Regel entfernt |
+| 03.12.2026 | kritiker-fremde-api | – | alt 2/2 | kann der Kritiker schon → Regel entfernt |
+| 03.12.2026 | langfrist-lebensdauer | neu 2/2 | alt 2/2 | kann der Agent schon → „Lebensdauer zuerst“ entfernt |
+| 03.12.2026 | pragmatiker-rat-abdeckung | – | alt 2/2 | kann der Pragmatiker schon → Regel nicht übernommen |
+
+Lehre aus 3.40/3.41: Von 13 gemessenen neuen Regeln wirkten 3 messbar (Tester: schwache Prüfungen; Reviewer: Fehlerklasse, Tendenz; Fachexperte: Rückfragen, Tendenz). Zehn beschrieben, was das Modell ohnehin tut. Belegte Praktiken aus Studien sind also kein Ersatz für eine Messung.
 
 Hinweise für neue Fälle: Datei-Grader mit `target: { source: file, path: … }` (`source: files` mit `path_regex` lehnt das Schema 1.1 ab); keine Inline-Schalter wie `(?i)` in Mustern (bei `regex` stattdessen `flags: i`). Für Läufe mit Bash braucht der Rechner `bubblewrap` und `socat`.
