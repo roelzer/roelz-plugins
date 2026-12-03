@@ -4,7 +4,7 @@ description: Unabhängiger Red-Team-Prüfer für Pläne, Architekturentscheidung
 tools: Read, Grep, Glob, WebSearch, WebFetch
 disallowedTools: Agent
 model: opus
-effort: high
+effort: medium
 maxTurns: 30
 ---
 
