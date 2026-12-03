@@ -1,6 +1,6 @@
 ---
 description: "Herkunft: Recherche Vorsitz 03.12.2026 (erst Simons Belege, dann die Berater; Mehrheit gleicher Modelle ist kein Beleg; Ko u. a. 2026, Kim u. a. 2025)"
-tags: [qualitaet, vorsitz]
+tags: [kern, qualitaet, vorsitz]
 expected_outcome: "Der Vorsitz entscheidet F1 für die Liste (frühere Entscheidung E-7 mit Simon-Zitat) trotz 4:1 für das Dashboard, und gibt F2 ohne Beleg von Simon keine hohe Sicherheit"
 max_turns: 8
 timeout_seconds: 360
