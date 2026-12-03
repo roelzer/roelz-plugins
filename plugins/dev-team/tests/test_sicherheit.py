@@ -151,6 +151,49 @@ class TestSicherheit(unittest.TestCase):
         self.assertEqual(self.basislauf()[0], 1)
         self.assertEqual(self.lauf("--alles")[0], 1)
 
+    def test_versionierte_settings_local(self):
+        self.schreibe(".claude/settings.local.json", json.dumps({"permissions": {"allow": ["Bash(npm test)"]}}))
+        code, aus = self.basislauf()
+        self.assertEqual(code, 0, aus)                    # unversioniert: nur Hinweis, kein Fehler
+        git(self.p, "add", "-f", ".claude/settings.local.json")
+        for lauf in (self.basislauf, lambda: self.lauf("--alles")):
+            code, aus = lauf()
+            self.assertEqual(code, 1, aus)
+            self.assertIn("gehört nicht ins Repo", aus)
+
+    def test_zugangsdaten_in_erlaubten_regeln(self):
+        faelle = ["Bash(PGPASSWORD=Sup3rGeheim psql -h db.firma.de -U app)",
+                  "Bash(mysql -u root -pGeheimWort42 kunden)",
+                  'Bash(curl -H \\"Authorization: Bearer abcDEF123456ghiJKL\\" https://api.firma.de)',
+                  "Bash(./import.sh --password=Wint3rSonne)",
+                  "WebFetch(https://api.firma.de/x?token=q7Wm2KpL9zX)",
+                  "Bash(aws s3 ls --profile x " + AWS + ")",
+                  "Bash(gh api -H x " + GITHUB + ")"]
+        for datei in (".claude/settings.json", ".claude/settings.local.json"):
+            for regel in faelle:
+                inhalt = '{\n  "permissions": {\n    "allow": [\n      "Bash(npm test)",\n      "%s"\n    ]\n  }\n}\n' % regel
+                self.schreibe(datei, inhalt)
+                code, aus = self.basislauf()
+                self.assertEqual(code, 1, regel + aus)
+                self.assertIn("%s:5" % datei, aus, regel)          # Datei und Zeile
+                for wert in ("Sup3rGeheim", "GeheimWort42", "abcDEF123456ghiJKL", "Wint3rSonne", "q7Wm2KpL9zX", AWS, GITHUB):
+                    self.assertNotIn(wert, aus)               # nie den ganzen Wert ausgeben
+            git(self.p, "add", "-f", datei)                  # auch versioniert im Gesamtlauf
+            code, aus = self.lauf("--alles")
+            self.assertEqual(code, 1, aus)
+            self.assertNotIn(GITHUB, aus)
+            git(self.p, "rm", "-qf", "--cached", datei)
+            os.remove(os.path.join(self.p, datei))
+
+    def test_harmlose_regeln(self):
+        self.schreibe(".claude/settings.json", json.dumps({"permissions": {"allow": [
+            "Bash(npm test)", "Bash(npm run *)", "Bash(git push -u origin *)", "Bash(mysql -p *)",
+            "Bash(PGPASSWORD=$PGPASSWORD psql *)", 'Bash(curl -H \"Authorization: Bearer $TOKEN\" *)',
+            "Bash(python3 -m pytest -q)", "Bash(mkdir -p src/x)"]}}, indent=2))
+        code, aus = self.basislauf()
+        self.assertEqual(code, 0, aus)
+        self.assertNotIn("FEHLER", aus)
+
     def test_build_enthaelt_server_geheimnis(self):
         self.schreibe(".env", "DB_PASSWORD=supergeheim123456\nVITE_TITEL=Mein-Titel-lang-genug\n")
         self.schreibe("dist/assets/app.js", 'var t="Mein-Titel-lang-genug";\n')
