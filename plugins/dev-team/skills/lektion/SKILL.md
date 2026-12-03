@@ -10,6 +10,7 @@ argument-hint: "[Was ist schiefgelaufen? | vorschlaege | aufraeumen]"
 Eingabe: `$ARGUMENTS`
 
 ## A) Neue Lektion
+0. **Erst Prüfung, dann Text:** Text-Regeln wirken selten (gemessen: 4 von 15), mechanische sofort. Schlage deshalb ZUERST eine Prüfung vor, die den Fehler automatisch abfängt – mit Datei und Ort: Hook (z. B. PreToolUse in `.claude/settings.json` + Skript), Schranken-/deny-Regel, CI-Workflow (`.github/workflows/…`), Test (`tests/test_….py`). Wenn möglich gleich bauen. Die Textzeile (Schritt 1) kommt danach als Ergänzung; nur wenn keine Prüfung möglich ist, sag kurz warum.
 1. **Formulieren:** eine Regel, die den Fehler künftig verhindert. Aktiv, konkret, eine Zeile. Gut: „Excel-Zellwerte vor dem Rechnen auf leere Zellen prüfen.“ Schlecht: „Besser aufpassen.“
 2. **Ort wählen:**
    - *Allgemein* (gilt in jedem Projekt) → **ins Gehirn**: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gehirn.py" lektion --text "- [Bereich] Regel. (Anlass, Datum)" --bestaetigt`. Das Gehirn ist die Quelle; jede Sitzung und jeder Agent lädt die bestätigten Lektionen von dort. Ohne Gehirn (Skript meldet „nicht eingerichtet“): Lessons-Datei aus `~/.claude/CLAUDE.md` bzw. `docs/GEHIRN_NACHTRAG.md`.
