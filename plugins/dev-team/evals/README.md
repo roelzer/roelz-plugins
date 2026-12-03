@@ -65,6 +65,9 @@ Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens
 | 03.12.2026 | vorsitz-simon-vor-mehrheit | neu 4/4 | alt 1/4 | wirkt deutlich → Regeln bleiben |
 | 03.12.2026 | produktpruefer-erfolgsmeldung | neu 2/4 | alt 3/4 | „Wirkung prüfen“ hilft nicht → entfernt |
 | 03.12.2026 | naechste-schritte | mit Regel 0/2, mit Stop-Hook 3/3 | alt 0/2 | Text allein wirkt nicht, der Hook schon |
+| 03.12.2026 | kaufen-oder-bauen (Cloud-Start, Grundgesetz abgeschnitten) | 3.39: 0/2, 3.44: 0/3 | – | Ursache: Hook-Ausgabe über 10.000 Zeichen wird gekürzt |
+| 03.12.2026 | kaufen-oder-bauen, Grundgesetz in Teilen | 2/3 | 0/5 | wirkt |
+| 03.12.2026 | agentenauftrag-form mit vollem Grundgesetz | 3/3 | 0/4 | Regel wirkt doch → wieder drin |
 Lehre aus 3.40/3.41: Von 13 gemessenen neuen Regeln wirkten 3 messbar (Tester: schwache Prüfungen; Reviewer: Fehlerklasse, Tendenz; Fachexperte: Rückfragen, Tendenz). Zehn beschrieben, was das Modell ohnehin tut. Belegte Praktiken aus Studien sind also kein Ersatz für eine Messung.
 
-Hinweise für neue Fälle: Datei-Grader mit `target: { source: file, path: … }` (`source: files` mit `path_regex` lehnt das Schema 1.1 ab); keine Inline-Schalter wie `(?i)` in Mustern (bei `regex` stattdessen `flags: i`). Für Läufe mit Bash braucht der Rechner `bubblewrap` und `socat`.
+Hinweise für neue Fälle: Hook-Ausgaben über etwa 10.000 Zeichen kürzt Claude Code auf eine Vorschau – Grundgesetz-Regeln wirken nur, wenn sie wirklich ankommen (Teil-Hooks). Datei-Grader mit `target: { source: file, path: … }` (`source: files` mit `path_regex` lehnt das Schema 1.1 ab); keine Inline-Schalter wie `(?i)` in Mustern (bei `regex` stattdessen `flags: i`). Für Läufe mit Bash braucht der Rechner `bubblewrap` und `socat`.
