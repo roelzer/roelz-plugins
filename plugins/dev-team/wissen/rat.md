@@ -24,7 +24,9 @@ Das ist keine Entscheidungsfrage, sondern eine Grenze:
 
 So ein Paket wird gebaut, geprüft und geparkt. Der fertige Schritt steht in `docs/OFFENE_FRAGEN.md` unter „Nur Simon“.
 
-## Besetzung (5 Berater, jeder ohne die anderen)
+## Besetzung (5 Berater, jeder ohne die anderen, und ein eigener Vorsitz)
+Simon, 03.12.2026: „wer sitzt im Rat, und haben die Mitglieder auch andere Rollen? … einen Chef-Rat, der nichts baut oder abnimmt, sondern nur Chef ist“. Die Berater werden für jeden Rat **frisch** gestartet (ohne Erinnerung an frühere Arbeit), haben also keinen Eigennutz an ihrer Wahl. Entschieden hat bis 3.36 der Projektleiter – der baut aber selbst und hätte einen Grund, die bequemere Option zu wählen. Seit 3.37 entscheidet deshalb der Agent **`vorsitz`**: baut nichts, prüft nichts, nimmt nichts ab, kennt Simons Maßstäbe.
+
 | Berater | Agent | Blick |
 |---|---|---|
 | Fach | `fachexperte` | Was verlangt das Fachgebiet, was erwarten Nutzer dort? |
@@ -42,7 +44,7 @@ Modell: `sonnet`, bei Stufe Groß oder im Profil `fachsoftware` `opus`. Jeder be
    - was die Anforderungen in Simons Worten dazu sagen.
 2. **Runde 1:** alle 5 Berater parallel, in **einer** Antwort gestartet.
 3. **Runde 2, blind bewerten:** Die Antworten werden auf Buchstaben A–E umbenannt, ohne Rolle. Jeder Berater bekommt alle fünf und nennt je Frage die beste und die schlechteste Antwort, mit einem Satz. Das läuft als Nachricht an die schon fertigen Agenten.
-4. **Vorsitz bist du:**
+4. **Vorsitz ist der Agent `vorsitz`** (frisch, Modell opus). Er bekommt die Fragenliste, die Antworten der Berater als A–E ohne Rollen, ihre blinde Bewertung und Simons Maßstäbe (seine Worte zum Auftrag, Projekt-CLAUDE.md, `docs/ENTSCHEIDUNGEN.md`, im Gehirn „Über Simon“, bei Oberflächen die Bildschirmfotos). Du übernimmst seinen Beschluss unverändert. Für ihn gilt:
    - Je Frage gilt die Mehrheit aus Runde 1, bei Gleichstand die besser bewertete Antwort aus Runde 2.
    - Ein belastbarer Befund des Risiko-Beraters zu Sicherheit, Datenverlust oder Recht wird **nie überstimmt**.
    - Ein Widerspruch zu Simons ausdrücklichen Anforderungen wird nie überstimmt. Die Anforderung gilt.
@@ -58,7 +60,7 @@ Modell: `sonnet`, bei Stufe Groß oder im Profil `fachsoftware` `opus`. Jeder be
 ## Modus „Simon vertreten“ (seit 3.36)
 Simon, 03.12.2026: „Was hältst du von einem Rat, der mich in meiner Abwesenheit ersetzt? Das Dev-Team kann dann immer gleich laufen und z. B. seine Designvorschläge bauen, und falls ich nicht da bin, nimmt der Rat diese ab und entscheidet. Das Material gibt es ja trotzdem, und ich könnte es mir im Nachgang anschauen.“
 - **Wann:** Simon antwortet nicht innerhalb von 10 Minuten auf Kurz-Fragen oder die Wahl zwischen Prototyp-Richtungen, oder der Lauf kommt über Jack bzw. läuft über Nacht. Auch für einzelne Geschmacks- und Produktfragen (Ausnahme zu „nie für eine Kleinigkeit“): dann mit **3** statt 5 Beratern.
-- **Frage an jeden Berater:** nicht „Was ist am besten?“, sondern **„Was würde Simon wählen?“**. Jeder Berater bekommt dafür Simons Maßstäbe: die Projekt-CLAUDE.md, `docs/ENTSCHEIDUNGEN.md` (frühere Entscheidungen), im Gehirn die Notiz „Über Simon“ (falls erreichbar), bei Oberflächen `wissen/oberflaeche.md` und `wow-prinzipien.md`, dazu die Bildschirmfotos aller Varianten. Simons eigene Worte zum Auftrag gehen vor allem anderen.
+- **Frage an jeden Berater und an den Vorsitz:** nicht „Was ist am besten?“, sondern **„Was würde Simon wählen?“**. Jeder Berater bekommt dafür Simons Maßstäbe: die Projekt-CLAUDE.md, `docs/ENTSCHEIDUNGEN.md` (frühere Entscheidungen), im Gehirn die Notiz „Über Simon“ (falls erreichbar), bei Oberflächen `wissen/oberflaeche.md` und `wow-prinzipien.md`, dazu die Bildschirmfotos aller Varianten. Simons eigene Worte zum Auftrag gehen vor allem anderen.
 - **Ergebnis:** eine Variante, Begründung in zwei Sätzen, wie sicher (hoch/mittel/niedrig). Bei „niedrig“ baust du trotzdem weiter, hältst aber den Wechsel billig (Varianten getrennt halten) und stellst die Frage oben in den nächsten Bericht.
 - **Nichts geht verloren:** Alle Varianten bleiben als Dateien oder Zweige erhalten, in `docs/ENTSCHEIDUNGEN.md` mit Links: „Datum | Rat statt Simon | gewählt | Alternativen (Links) | Sicherheit“. Simon sieht sie im Nachgang und kann jede umwerfen.
 - **Grenzen bleiben:** Was oben unter „Was trotzdem bei Simon bleibt“ steht, entscheidet auch der vertretende Rat nie (Geld, Veröffentlichen ohne Auftrag, Fachwerte, Löschen).

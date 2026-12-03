@@ -1,5 +1,10 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.37.0 – Eigener Vorsitz im Rat
+Simon, 03.12.2026: „wer sitzt im Rat, und haben die Mitglieder auch andere Rollen? Ist das sinnvoll? Oder sollten wir einen extra nehmen, einen Chef-Rat, der nichts baut oder abnimmt, sondern nur Chef ist?“
+- Neuer Agent `vorsitz` (opus, nur lesen): entscheidet im Rat aus den anonymisierten Berater-Antworten und Simons Maßstäben, im Modus „Simon vertreten“ so, wie Simon wählen würde. Baut, prüft und nimmt nichts ab.
+- Bisher war der Projektleiter Vorsitz – der baut selbst und hätte einen Grund, die bequemere Option zu nehmen.
+
 ## 3.36.0 – Der Rat vertritt Simon
 Simon, 03.12.2026: „ein Rat, der mich in meiner Abwesenheit ersetzt … falls ich nicht da bin, nimmt der Rat die Designvorschläge ab und entscheidet. Das Material gibt es trotzdem.“
 - Grundgesetz (Kurz planen, Schritt 3a): Keine Antwort in 10 Minuten (über Jack oder nachts sofort) → der Entscheidungsrat entscheidet im Modus „Simon vertreten“, das Team baut weiter.
