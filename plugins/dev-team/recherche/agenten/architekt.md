@@ -25,7 +25,7 @@ Unser Architekt enthält schon den Kern dessen, was die Besten tun: Rückgrat nu
 
 **Sättigung:** Runde 1 (Standardwerke, Sternsuche) und Runde 2 (Code-Suche, Skill-Sammlungen) brachten die neuen Kandidaten EGM und Matt Pocock. Runde 3 (Studien, Anthropic-Blog) brachte neue Belege, aber keine neuen Praktik-Kandidaten. Runde 4 (Hacker News, deutsche Suche, Anbieter-Leitfäden, ADR-Studie, Fitness Functions) brachte ebenfalls keinen neuen ernsthaften Kandidaten. Die Spitzengruppe taucht unabhängig voneinander in mehreren Quellen auf: gstack, Matt Pocock, superpowers, EGM und BMAD (Sternsuche, Code-Suche „design it twice“, Topic-Listen). Einschränkung: Runde 4 lief nicht so breit über alle Quellenarten wie Runde 1. Die Gegenprobe soll das prüfen.
 
-**Gegenprobe „Finde, was fehlt“:** folgt.
+**Gegenprobe „Finde, was fehlt“:** siehe letzter Abschnitt (nichts Neues von Gewicht).
 
 ## 3. So arbeiten die Besten
 | Praktik | wogegen sie hilft | Quelle mit Zitat | Belastbarkeit |
@@ -102,5 +102,32 @@ Bilanz: etwa −20 Zeilen, +8 Zeilen.
 
 Zweiter möglicher Fall, **`architekt-wachstumsbremse`**: Modus `entwurf` für ein neues Python-Werkzeug. `regex` auf `docs/ARCHITEKTUR.md` mit dem Muster `C901|max-complexity|max-lines`. Leicht zu prüfen, misst aber nur, ob die Regel ankommt, nicht ob sie wirkt.
 
-## Gegenprobe
-folgt
+## Gegenprobe „Finde, was fehlt“
+Stand 03.12.2026. Nur gelesen, nichts installiert. GitHub-Repo-Metadaten über die Repo-API waren in dieser Sitzung gesperrt (403), Sterne deshalb über die Suche.
+
+**Suchbegriffe:** architecture erosion AI coding agents; plan quality coding agent success SWE-bench; Shopify Packwerk modular monolith AI agents; OpenAI harness engineering custom linters garbage collection; Architekturerosion KI-generierter Code Architekturtests OOP; LLM ADR generation context; Google design doc alternatives considered agents; CodeScene code health AI agents; Stripe minions blueprints; ratchet baseline architecture violations; QCon/InfoQ 2026 architecture AI agents guardrails; GOTO 2026 fitness functions Neal Ford; GitHub: `architecture skill claude agent ADR created:>2026-09-01`, `fitness functions AI agents architecture`, `architecture decision records claude skill`; ADR- und C4-Werkzeuge (adr-tools, Log4brains, Structurizr, Packwerk).
+
+**Funde:**
+| Fund | Zitat | Bewertung |
+|---|---|---|
+| [From Plan to Action, arXiv 2604.12147](https://arxiv.org/html/2604.12147v1) (16 991 SWE-agent-Läufe, 4 Modelle) | „A subpar plan hurts performance even more than no plan at all.“ · „periodic plan reminders can mitigate plan violations and improve task success“ | Starker Beleg für Vorhandenes: `KLÄREN` und „Kein Bauplan mit offener Unbekannter“. Laut Studie schaden auch Pläne, die zusätzliche Phasen vorschreiben oder der eigenen Strategie des Modells widersprechen. Das stützt „nur Signaturen und Entscheidungen“. Planerinnerungen betreffen den Entwickler-Lauf (Projektleiter), nicht den Architekten. Keine neue Regel. |
+| [OpenAI, Harness engineering](https://openai.com/index/harness-engineering/) (11.02.2026) | „we write the error messages to inject remediation instructions into agent context“ · „A quality document grades each product domain and architectural layer, tracking gaps over time.“ | Fehlermeldungen als Reparaturanleitung, feste Schichten und „Karte statt Handbuch“ hat der Agent schon. Neu wäre nur eine Qualitätsnote je Modul, die über die Meilensteine fortgeschrieben wird. Teilweise abgedeckt durch die absoluten Zahlen im Modus `struktur`. Eine Quelle, keine Messung, deshalb nicht übernommen. |
+| [Thoughtworks Radar Vol. 35, Architecture drift reduction with LLMs](https://www.thoughtworks.com/en-us/radar/techniques/architecture-drift-reduction-with-llms) (Assess, 15.04.2026) | beschreibt Drift, die sich verstärkt, wenn Agenten und Menschen vorhandene Muster kopieren, „including degraded ones“; Kombination aus ArchUnit/Spring Modulith und LLM-Bewertung | Bestätigt Agenten-Probe und Architekturtests. Nichts Neues. |
+| [Architecture Without Architects, arXiv 2604.04990](https://arxiv.org/html/2604.04990v1) | „Prompt specifications are architectural artifacts and belong in architectural review.“ · „Prompt choices and agent decisions also belong in ADRs.“ | Positionspapier. Komplexitätsgrenzen, Regeln für den Abhängigkeitsgraphen und ADRs sind vorhanden oder schon als Übernahme 1 geplant. Unser Bauplan ist die geprüfte Vorgabe. Nichts Neues. |
+| [Agentic fitness functions, InfoQ](https://infoq.com/articles/agentic-fitness-functions-evolutionary-architecture) (17.08.2026) | „Use deterministic gates for objective invariants and agentic judges for evidence-bound interpretation.“ | Prüfer-KI mit festem Kriterienkatalog, zuerst nur beratend. Der Modus `struktur` mit Pflichtfragen ist genau das. Kalibrierung gegen frühere menschliche Urteile wäre Aufwand für `evals/`, nicht für den Agenten. |
+| [Ratchets and Evidence Qualification, arXiv 2610.41276](https://arxiv.org/abs/2610.41276) (Okt. 2026, ein Autor) | „Architectural debt gates must distinguish an allowed change from an incompletely observed one.“ | Laut Zusammenfassung erfüllten die reine Zählgrenze und eine statische Basis nicht alle erwarteten Ergebnisse, die dependency-cruiser-Basis mit einzelnen Einträgen schon. Kleine Verfeinerung der Ausnahmeliste aus Übernahme 1: Einträge einzeln (Datei, von → nach), keine Zählgrenze. Schwacher Beleg (ein Autor, konstruierte Fälle). Optional. |
+| [From Cosmetic to Structural, arXiv 2610.33343](https://arxiv.org/abs/2610.33343) (Okt. 2026) | „guidance shifts the agent from performing cosmetic edits toward structural operations“ | Messwerte als Leitplanke helfen beim Umbau, aber erst ab mittlerer Code-Qualität. Darunter steigt das Risiko von Rückschritten. Stützt die Wachstumsbremse (Übernahme 1). Betrifft eher den Refactoring-Ablauf als den Entwurf. |
+| [Code for Machines, arXiv 2601.02200](https://arxiv.org/html/2601.02200v1) (Borg, Tornhill u. a.) | „human-friendly code is more compatible with AI tooling“ | Bestätigt Wachstumsbremse und Löschtest. Nichts Neues. |
+| [Context Matters, arXiv 2604.03826](https://arxiv.org/html/2604.03826) | „a small recency window (typically 3–5 prior records) providing the best balance between quality and efficiency“ | Betrifft das automatische Erzeugen von ADRs. Unser Agent liest `docs/ARCHITEKTUR.md` ohnehin ganz. Nichts zu tun. |
+| [Stripe Minions Teil 2](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2) | Blueprints mischen feste Code-Schritte mit Agenten-Schritten (nur über Suchausschnitt gesehen, nicht geöffnet) | Ablaufsteuerung, gehört zum Projektleiter. Für den Architekten ohne Belang. |
+| [Shopify Packwerk](https://shopify.engineering/enforcing-modularity-rails-apps-packwerk) (Packwerk 1 934 Sterne, Push 30.11.2026) | Monolith „need[s] walls“ (Suchausschnitt) | Ruby-Gegenstück zu dependency-cruiser/import-linter. Kein Shopify-Bericht zu KI-Agenten gefunden. Höchstens als Werkzeugname für Rails. |
+| ADR- und C4-Werkzeuge: npryce/adr-tools (5 795 Sterne, letzter Push 2024), thomvaill/log4brains (1 616, 2024), structurizr/java (1 135) | – | Wenig gepflegt bzw. C4, das bewusst ausgeschlossen ist (Abschnitt 7). Ablehnen. |
+| Neue Agent-Skills: EvolveHQ/docflow (17 Sterne), cdvel/architecture-skills (4), NavehBrenner/qualety (1), tushar-mahalya/archlens (1) | nur Beschreibungen aus der Suche | Zu jung und zu klein. Ablehnen. |
+| Konferenzen: QCon AI Boston 2026, OOP Focus Day 11.11.2026, Neal-Ford-Podcast April 2026 | – | Keinen Vortrag mit einer Praktik gefunden, die nur dort belegt ist. YouTube/GOTO nicht einzeln geöffnet. |
+
+**Ergebnis:** Nichts Neues von Gewicht. Die neuen Quellen (Plan to Action, OpenAI, Thoughtworks Radar, InfoQ, die CodeScene-Studien) bestätigen vorhandene Regeln und die geplanten Übernahmen 1–3. Einzige mögliche Verfeinerung, schwach belegt: In Übernahme 1 „Ausnahmeliste, die nur schrumpfen darf“ ergänzen um „jede Ausnahme einzeln mit Datei und von → nach, keine bloße Höchstzahl“ (Idee arXiv 2610.41276, ArchUnit FreezingArchRule).
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/architekt.md`: **Wachstumsbremse** (Grenzen für Komplexität und Dateilänge, Ausnahmeliste einzeln und nur schrumpfend; ersetzt die Linter-Beispielliste) und **Zwei Formen vor einer** mit Löschtest. Gekürzt: „Anmeldung“ und „Web“ im Sicherheits-Grundgerüst auf einen Verweis auf den Skill `sicherheit`.
+- Gemessen und **nicht** übernommen: neue Pflichtfrage 8 „Doku-Angaben gegen den Code prüfen“. Messfall `architekt-doku-drift`: alt 2/2, neu 2/2 – der Architekt findet veraltete Pfade schon von selbst.
+- Nicht gemessen: Wachstumsbremse und Zwei Formen (Wirkung zeigt sich erst über viele Pakete).

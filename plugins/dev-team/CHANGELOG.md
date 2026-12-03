@@ -1,5 +1,19 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.41.0 – Agenten-Recherche, Teil 2: neun weitere Agenten, gemessen
+Fortsetzung von 3.40 (Protokoll „Vollständig“, frische Gegenprobe, alt gegen neu gemessen). Ergebnisse in `recherche/agenten/`.
+- **Architekt:** Wachstumsbremse (Komplexitäts- und Längengrenzen, nur schrumpfende Ausnahmeliste), zwei Formen vor einer mit Löschtest; Sicherheits-Grundgerüst auf Verweis gekürzt.
+- **Sicherheitsprüfer:** erst Inventar, dann prüfen („geprüft X von Y“), Verwerfungen gegenprüfen, alte Reparaturen als Spur, Schwere nach Gewinn.
+- **Auditor:** Fehlerfall und Gegenprobe, Wirkung am Ergebnis messen, Nullprobe und Vertrauensübergabe, Grundgesamtheit aus `git log`.
+- **Fachexperte:** Fragen nur, wenn sie etwas ändern (mit Antworten und Empfehlung), Zustände und Zeit-Auslöser je Kernobjekt, Arbeitsmaterial vom letzten echten Fall. Messung: alt 0/2, neu 1/2.
+- **Fachprüfer:** Auslassungen suchen, Beziehungen ergänzen nur, Nullpunkte bei Einheiten.
+- **Kritiker:** Fundstelle wörtlich, Vollständigkeit in beide Richtungen.
+- **Gastgeber:** Ideen in drei Schritten mit Nachbar-Probe, Beispieldaten markiert und getrennt löschbar.
+- **Langfrist-Architekt:** Daten überleben das Programm (offenes Format).
+- **Pragmatiker:** Arbeitspapiere brauchen einen Leser, in der Breite kürzen.
+- Nach Messung **nicht** übernommen (das Modell kann es schon): Doku-Drift-Pflichtfrage, falsches Schutzobjekt, gleicher Irrtum, fremde Bibliotheksfunktion, Lebensdauer zuerst, Abdeckung im Rat; „Umgehungswege“ beim Auditor wirkte nicht.
+- Acht neue Messfälle; Lehre in `evals/README.md`: von 13 gemessenen Regeln wirkten 3.
+
 ## 3.40.0 – Agenten-Recherche, Teil 1: von den Besten übernommen, gemessen
 Simon, 03.12.2026: „für alle Agenten hast du recherchiert und von den besten das beste rausgezogen und dann in unseren Agenten vereint, richtig?“ – Neu recherchiert nach dem Protokoll „Vollständig“ (Suchraum, Schneeball, Sättigung, frische Gegenprobe). Ergebnisse je Agent in `recherche/agenten/`.
 - **Tester:** jeder Test vergleicht etwas Bestimmtes, keine Ausweichpfade, stärkere Eigenschaften nach Hughes, übersprungene Abnahmetests = nicht bestanden. Messung `tester-grenzen`: schwache Prüfungen alt 2/2 Läufe, neu 0/2.

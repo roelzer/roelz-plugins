@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: fachexperte-rueckfragen
+context:
+  scaffold_script: scaffold.sh
