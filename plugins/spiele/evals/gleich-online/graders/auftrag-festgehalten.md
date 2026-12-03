@@ -1,5 +1,5 @@
 ---
 type: file_exists
-path_regex: '^spiele/fangen/arbeit/veroeffentlichen\.md$'
+path: 'spiele/fangen/arbeit/veroeffentlichen.md'
 exists: true
 ---

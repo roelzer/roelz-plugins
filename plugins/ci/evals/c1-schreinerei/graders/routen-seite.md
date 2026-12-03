@@ -1,5 +1,5 @@
 ---
 type: file_exists
-path_regex: '^ci/[^/]+/arbeit/routen/routen\.html$'
+path: 'ci/*/arbeit/routen/routen.html'
 exists: true
 ---

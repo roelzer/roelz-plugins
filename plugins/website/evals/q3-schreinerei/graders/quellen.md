@@ -1,5 +1,5 @@
 ---
 type: file_exists
-path_regex: '^website/[^/]+/site/QUELLEN\.md$'
+path: 'website/*/site/QUELLEN.md'
 exists: true
 ---

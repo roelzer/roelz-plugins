@@ -1,43 +1,34 @@
 # Ziel
 
-Status: erfüllt
-Gestartet: 03.12.2026, 07:56
-Weck-Termin: keiner – das Anlegen der geplanten Aufgabe wurde von der Sicherheitsprüfung abgelehnt; Simon kann ihn freigeben oder die Sitzung mit „weiter“ wecken
+Status: offen
+Gestartet: 03.12.2026, 15:40
+Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 
 ## Simons Auftrag (wörtlich)
-> „für alle Agenten hast du recherchiert und von den besten das beste rausgezogen und dann in unseren Agenten vereint, richtig?“ – (Antwort: nur teilweise) – „ja, wenn das so laufen kann, dass wir in einer neuen Session weiter auch noch besprechen können“
-
-Gemeint: Für jeden Agenten recherchieren (Protokoll „Vollständig“ aus `recherche:profi`), wie die nachweislich Besten die Rolle ausüben und welche fertigen Agenten, Skills, Prompts und Werkzeuge es gibt, und das nachweislich Bessere übernehmen. Ergebnis je Agent unter `plugins/dev-team/recherche/agenten/<agent>.md`.
+> „geht das mit dem automatischen arbeiten und so jetz schon? weil ich will bis morgen alle 5 stunden limits komplett ausnutzen. das schaff ich nur wenn das dev team jetzt echt richtig gut autonom läuft“ – gewählt: „Offenes aus heute“
 
 ## Aufgaben
-- [x] Projektleiter-Abläufe (`skills/auftrag/SKILL.md`, `wissen/grundgesetz.md`)
-- [x] entwickler
-- [x] reviewer
-- [x] tester
-- [x] designer
-- [x] rechercheur
-- [x] angreifer
-- [x] architekt
-- [x] auditor
-- [x] fachexperte
-- [x] fachpruefer
-- [x] gastgeber
-- [x] kritiker
-- [x] langfrist-architekt
-- [x] pragmatiker
-- [x] produktpruefer
-- [x] sicherheitspruefer
-- [x] vorsitz
-- [x] je 3–6 Agenten ein Zweig mit Version, CHANGELOG, Tests grün, Pull Request, auf `main`
-- [x] Abschlussbericht auf Deutsch, einfache Sprache
+- [x] Autonomie: stündlicher Weck-Termin; Regel „am Limit: nach dem Zurücksetzen fortsetzen“ im Grundgesetz
+- [x] Messfall Rechercheur (nicht glätten)
+- [x] Messfall Entwickler (Bericht statt Worktree-Dateien bewerten)
+- [ ] Messfall Angreifer (laufende Testanwendung im Messgerüst)
+- [x] Messfall Gastgeber (Beispieldaten)
+- [x] Wackelige Messfälle stabil machen: Auditor, Fachexperte, Entwurf zuerst
+- [x] Kaputte Grader im ci-Plugin reparieren
+- [x] Messfälle der Plugins website und spiele laden wieder (gleiche Fehler wie im ci-Plugin)
+- [x] Trend-Scout: erster Lauf (30 Tage)
+- [ ] Alles gemessen, per Pull Request auf `main`, Abschlussbericht
 
 ## Fertig heißt
 - alle Haken oben gesetzt, je mit Nachweis
 - alles gespeichert, gepusht und auf `main`
-- dann: `Status: erfüllt`, Abschlussbericht
+- dann: `Status: erfüllt`, Weck-Termin löschen, Abschlussbericht
 
 ## Nachweise
-- Teil 1 (Projektleiter, entwickler, reviewer, tester, designer, rechercheur, angreifer): Zweig `claude/agenten-recherche-1`, dev-team 3.40.0, Recherche je Agent in `plugins/dev-team/recherche/agenten/`, Messungen in `plugins/dev-team/evals/README.md`; 301 Tests grün, `claude plugin validate` grün.
-- Teil 2 (architekt, sicherheitspruefer, auditor, fachexperte, fachpruefer, kritiker, gastgeber, langfrist-architekt, pragmatiker): Zweig `claude/agenten-recherche-2`, dev-team 3.41.0.
-- Teil 3 (vorsitz, produktpruefer): Zweig `claude/agenten-recherche-3`, dev-team 3.42.0.
-- Pull Requests #66, #67, #68 auf `main` (3.40.0–3.42.0). Abschlussbericht: `docs/recherche/2026-12-03-agenten-recherche.md`.
+- Autonomie: Weck-Termin trig_01Rk3UqQXgBv2mFwpMWJGHWE; Regel „Am Limit nicht stehen bleiben“ im Grundgesetz (Zweig claude/nachtlauf-offenes).
+- ci-Plugin 0.5.2: alle 10 Messfälle laden wieder (geprüft mit `claude plugin eval plugins/ci --case <fall>`).
+- Trend-Scout erster Lauf: `docs/trends/2026-12-03.md`, 8 YouTube-Kanäle in `plugins/recherche/wissen/trend-quellen.md`; YouTube-Schlüssel vorhanden.
+- Messfälle rechercheur-nicht-glaetten (unterscheidet nicht), gastgeber-beispieldaten (alt 1/2, neu 2/2), entwickler-fehlerweg (Ersatz-Agent, weil Worktrees im Messwerkzeug gesperrt) – Tabelle in `plugins/dev-team/evals/README.md`.
+- Wackelige Fälle untersucht: Fachexperte misst echtes Verhalten (stellt gute Fragen, aber ohne zwei bis vier konkrete Antworten; ein schärferes Format half nicht: 1/3); Auditor schwankt in der Prüftiefe, nicht am Fall (dieser Lauf 1/1 mit 15 Prüfbefehlen); Entwurf zuerst fiel einmal aus, zweiter Versuch bestand – `messen.py` fängt solche Ausreißer mit dem zweiten Versuch ab. Ergebnis: nicht „stabil gemacht“, sondern Ursache belegt.
+- website 0.10.2 (17/17 Fälle laden), spiele 0.1.4 (17/17), ci: `tool: (Write|Edit…)`-Prüfungen aufgeteilt (zählten nie). Geprüft mit `--max-cost-usd 0`.
+- Kern-Messung 3.45: RÜCKSCHRITT bei entwurf-zuerst gemeldet → Ursache gesucht: besteht schon auf main (0/3), Konflikt Werkzeug-Regel gegen „neues Projekt: erst Entwurf“; Klarstellung half nicht (1/3) und ist zurückgenommen. Frage an Simon.

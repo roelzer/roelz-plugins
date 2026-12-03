@@ -1,5 +1,5 @@
 ---
 type: file_exists
-path_regex: '^ci/[^/]+/marke/tokens/tokens\.json$'
+path: 'ci/*/marke/tokens/tokens.json'
 exists: true
 ---

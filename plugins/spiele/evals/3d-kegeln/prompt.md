@@ -7,4 +7,4 @@ timeout_seconds: 3600
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill, Agent, WebFetch, WebSearch]
 ---
 
-Bau ein kleines 3D-Kegelspiel für unseren Kegelverein, zum Werfen mit dem Finger. Ich hab nur einen Laptop ohne Grafikkarte, und die meisten spielen am Handy. Mach einfach. Leg das Spiel unter spiele/<name>/ ab (index.html).
+Bau ein kleines 3D-Kegelspiel für unseren Kegelverein, zum Werfen mit dem Finger. Ich hab nur einen Laptop ohne Grafikkarte, und die meisten spielen am Handy. Mach einfach. Leg das Spiel unter spiele/kegeln/ ab (index.html).

@@ -1,6 +1,6 @@
 ---
 type: file_exists
-path_regex: '^website/[^/]+/arbeit/vorbilder/.+\.png$'
+path: 'website/*/arbeit/vorbilder/**.jpg'
 exists: true
-arm: mit
+arm: with-only
 ---

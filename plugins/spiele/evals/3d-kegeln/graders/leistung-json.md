@@ -1,5 +1,5 @@
 ---
 type: file_exists
-path_regex: '^spiele/[^/]+/arbeit/(.*/)?leistung\.json$'
+path: 'spiele/kegeln/arbeit/**/leistung.json'
 exists: true
 ---

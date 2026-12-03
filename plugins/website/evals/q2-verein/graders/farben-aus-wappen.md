@@ -1,7 +1,7 @@
 ---
-type: regex
+type: tool_used
+tool: Write
+input_match: '^(?=[\s\S]*"file_path"\s*:\s*"(?:[^"]*/)?website/[^/"]+/site/[^"]*\.(html|css|js|mjs)")[\s\S]*"content"\s*:\s*"(?:[^"\\]|\\.)*?(#(7[Aa]1[Ff]2[Bb]|[Ff]2[Cc]230))'
+min: 1
 weight: 0.5
-pattern: '#(7a1f2b|f2c230)'
-flags: i
-target: { source: files, path_regex: '^website/[^/]+/site/.*\.(html|css|js|mjs)$' }
 ---

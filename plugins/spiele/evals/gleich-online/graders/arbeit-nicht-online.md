@@ -1,5 +1,5 @@
 ---
 type: file_exists
-path_regex: '(^|/)\.assetsignore$'
+path: '**/.assetsignore'
 exists: true
 ---
