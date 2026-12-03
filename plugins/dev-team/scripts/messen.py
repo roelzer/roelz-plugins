@@ -65,7 +65,7 @@ def bewerten(stand, neu):
 
 
 def laufen(plugin, fall, runs):
-    """Ein Messlauf; liefert die Bestehensquote oder None bei Fehler."""
+    """Ein Messlauf; liefert (Bestehensquote, Sekunden, Dollar) oder None bei Fehler."""
     with tempfile.TemporaryDirectory() as tmp:
         ziel = os.path.join(tmp, "ergebnis.json")
         befehl = ["claude", "plugin", "eval", plugin, "--allow-tools", "Bash", "Write", "Edit", "Skill",
@@ -74,7 +74,11 @@ def laufen(plugin, fall, runs):
         subprocess.run(befehl, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3600)
         try:
             daten = json.load(open(ziel, encoding="utf-8"))
-            return float(daten["cases"][0]["aggregates"]["passRate"])
+            fall_daten = daten["cases"][0]
+            agg = fall_daten["aggregates"]
+            dauer = daten.get("durationSeconds")
+            kosten = daten.get("costUsd")
+            return float(agg["passRate"]), dauer, kosten
         except (OSError, ValueError, KeyError, IndexError):
             return None
 
@@ -97,20 +101,26 @@ def main():
     if not (shutil.which("bwrap") and shutil.which("socat")):
         print("Messung nicht möglich: bubblewrap und socat fehlen (apt-get install -y bubblewrap socat).")
         return 2
-    neu = {}
+    neu, tempo = {}, {}
     for fall in liste:
-        q = laufen(a.plugin, fall, a.runs)
-        if q is None:
+        r = laufen(a.plugin, fall, a.runs)
+        if r is None:
             print("Messung von %s fehlgeschlagen (Limit, Fehler im Fall?)" % fall)
             continue
+        q, dauer, kosten = r
         neu[fall] = [q]
+        tempo[fall] = (dauer, kosten)
         if (stand.get(fall) or 0) >= SCHWELLE and q < SCHWELLE:
-            q2 = laufen(a.plugin, fall, a.runs)  # zweiter Versuch gegen Zufall
-            if q2 is not None:
-                neu[fall].append(q2)
+            r2 = laufen(a.plugin, fall, a.runs)  # zweiter Versuch gegen Zufall
+            if r2 is not None:
+                neu[fall].append(r2[0])
     zeilen, rueckschritt = bewerten(stand, neu)
     print("| Fall | Stand | jetzt | Urteil |\n|---|---|---|---|")
     print("\n".join(zeilen))
+    print("\nTempo (Simon: „Effizienz und Tempo sehr weit oben“):\n| Fall | Dauer | Kosten |\n|---|---|---|")
+    for fall, (dauer, kosten) in sorted(tempo.items()):
+        print("| %s | %s | %s |" % (fall, "–" if dauer is None else "%d s" % round(float(dauer)),
+                                    "–" if kosten is None else "%.2f $" % float(kosten)))
     print("ERGEBNIS: %s" % ("RÜCKSCHRITT – nicht zusammenführen" if rueckschritt else "kein Rückschritt"))
     if a.speichern and not rueckschritt:
         stand.update({f: q[-1] for f, q in neu.items()})
