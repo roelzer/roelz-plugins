@@ -123,3 +123,8 @@ Bilanz: etwa −8 Zeilen, +7 Zeilen.
 1. In Übernahme 2 anhängen: „Prüf jede Erwartung gegen dich selbst: Würdest du das auch ohne Simon wählen und stützt es kein Beleg, dann ist es deine Vorliebe, nicht seine: ‚kein Beleg‘. Idee Marks/Arkes 2008.“
 2. Optional in `rat.md` bei Übernahme 3: „In der Retro zählen, wie oft Simon Beschlüsse je Sicherheitsstufe umwirft. Wird ‚hoch‘ öfter als selten umgeworfen, Maßstab für ‚hoch‘ verschärfen. Idee Tetlock/Good Judgment (Bilanz führen).“
 
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/vorsitz.md`: **Erst Simon, dann die Berater** (neuer Punkt 0: Simons Belege je Frage vor dem Lesen der Berater, Meinung ändert sich nur durch Belege, nie durch Stimmenzahl, Länge oder Ton), **Sicherheit nur mit Beleg** samt Selbstprüfung gegen die eigene Vorliebe (Gegenprobe, Marks/Arkes), **Mehrheit gleicher Modelle ist kein Beleg** (ersetzt Punkt 3). In `wissen/rat.md`: von Simon umgeworfene Beschlüsse werden vermerkt und dem Vorsitz zuerst gegeben. Gekürzt: „Darf schreiben: nichts“ (steht schon im Kontext).
+- Messfall `vorsitz-simon-vor-mehrheit` (frühere Entscheidung mit Simon-Zitat gegen eine 4:1-Mehrheit mit langen Begründungen; zweite Frage ohne Beleg): **alt 1/4, neu 4/4**. Deutlichster Gewinn der ganzen Recherche.
+- Zur Besprechung (Nebenbefund der Gegenprobe): Die Fragenliste des Rats enthält die Empfehlung des zuständigen Agenten. Laut Hu/Qu 2026 kann ein einziges vorgegebenes Urteil das ganze Gremium kippen – ob die Empfehlung aus der Fragenliste heraus sollte, ist offen.
