@@ -40,7 +40,7 @@ Jedes Paket für sich lauffähig und testbar. Paketschnitt, Dateien und Parallel
 - **Einsatz:** intern (nur Firmennetz) / öffentlich (aus dem Internet erreichbar) – bestimmt den Umfang der Sicherheitsprüfung (Grundgesetz „Intern heißt nicht sicher“).
 
 ## 7. Risiken
-Bekannte Risiken und was dagegen getan wird. Ergebnisse von Kritiker, Fachprüfer und Abwägungsrunde werden hier eingearbeitet.
+Bekannte Risiken und was dagegen getan wird. Ergebnisse von Kritiker, Fachprüfer und Rat werden hier eingearbeitet.
 
 ## 8. Harte Stopps für diesen Auftrag
 Zusätzlich zu den Stopps im Grundgesetz: [projektspezifische Stopps, z. B. „Rohrtabelle muss geändert werden“].

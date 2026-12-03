@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.43.0 – Besprechungspunkte der Agenten-Recherche umgesetzt
+Simon, 03.12.2026: „ja mach alles in main“ – zu den vier Punkten aus dem Abschlussbericht der Agenten-Recherche.
+- **Abwägungsrunde entfällt:** Fachexperte, Pragmatiker und Langfrist-Architekt sitzen ohnehin im Entscheidungsrat; eine zweite, gleich besetzte Runde davor fällt weg (Skill `auftrag` Phase 4, Grundgesetz, Agenten, `team.json`, TEAM-PROTOKOLL). Der Fachexperte prüft den Plan einzeln nur noch bei Fachsoftware.
+- **Geprüfte Meilensteine sofort nach `main`**, nicht erst am Auftragsende (Grundgesetz „Arbeitsbranch“; Auslieferungs-Regel bleibt).
+- **Rat ohne vorgegebene Empfehlung:** Die Fragenliste enthält keine Empfehlung des zuständigen Agenten mehr; sie bekommt erst der Vorsitz als eine Stimme unter vielen (`wissen/rat.md`).
+- **Langfrist-Architekt:** Bei Verkauf als Produkt in der EU mindestens fünf Jahre Sicherheits-Updates (Cyber Resilience Act, ab Dezember 2027).
+
 ## 3.42.0 – Agenten-Recherche, Teil 3: Vorsitz und Produktprüfer
 - **Vorsitz:** erst Simons Belege je Frage, dann die Berater; Meinung ändert sich nur durch Belege, nie durch Stimmenzahl, Länge oder Ton; „hoch“ nur mit Zitat oder früherer Entscheidung; Mehrheit gleicher Modelle ist kein Beleg. Messung `vorsitz-simon-vor-mehrheit`: alt 1/4, neu 4/4.
 - **Rat:** von Simon umgeworfene Beschlüsse werden in `docs/ENTSCHEIDUNGEN.md` vermerkt und dem Vorsitz zuerst gegeben.
