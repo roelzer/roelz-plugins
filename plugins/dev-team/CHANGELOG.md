@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.44.0 – Messen vor jeder Version, Vorschläge am Ende
+Simon, 03.12.2026: „sowas sollte mit eingebaut werden“ (automatische Messung) und „Leute prompten nicht mehr, sondern die KI fragt, ob sie was machen soll“.
+- **`scripts/messen.py`:** lässt die Kern-Messfälle (Schlagwort `kern`, je ein Lauf) laufen, vergleicht mit `evals/stand.json` und meldet Rückschritte (zweimal gescheitert, wo der Stand mindestens 75 % bestand). Grundgesetz: Pull Requests, die Agenten, Skills, `wissen/` oder das Grundgesetz ändern, brauchen vorher diese Messung; bei „RÜCKSCHRITT“ kein Merge; neue Regeln nur mit Messfall, der ohne sie scheitert.
+- **Vorschläge am Ende:** Fertigmeldungen enden mit 1–3 nächsten Schritten zum Anklicken (Empfehlung zuerst). Als Regel allein wirkte das nicht (alt 0/2, mit Regel 0/2); der Stop-Hook schickt eine Fertigmeldung ohne Vorschläge jetzt einmal zurück (`scripts/naechste_schritte.py`). Messung mit Hook: 3/3.
+- Neuer Messfall `naechste-schritte`; acht Fälle als `kern` markiert.
+
 ## 3.43.0 – Besprechungspunkte der Agenten-Recherche umgesetzt
 Simon, 03.12.2026: „ja mach alles in main“ – zu den vier Punkten aus dem Abschlussbericht der Agenten-Recherche.
 - **Abwägungsrunde entfällt:** Fachexperte, Pragmatiker und Langfrist-Architekt sitzen ohnehin im Entscheidungsrat; eine zweite, gleich besetzte Runde davor fällt weg (Skill `auftrag` Phase 4, Grundgesetz, Agenten, `team.json`, TEAM-PROTOKOLL). Der Fachexperte prüft den Plan einzeln nur noch bei Fachsoftware.

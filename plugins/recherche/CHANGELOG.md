@@ -1,5 +1,10 @@
 # Änderungsprotokoll Recherche
 
+## 0.5.0 – Trend-Scout mit internem Auditor (03.12.2026)
+Simon: „ich bräuchte da wen, der die neuesten Trends auf YouTube und alles rauszieht und dann wie so ein interner Auditor alles anschaut und Verbesserungen vorschlägt“.
+- Neuer Skill `trends`: Hersteller, GitHub, YouTube (offizielle Schnittstelle; Transkripte nur von Simon), Communities und Forschung parallel lesen; ein Trend zählt erst mit zwei unabhängigen Quellen oder einer Messung. Danach prüft er wie ein Auditor: haben wir das schon (Fundstelle), nützt es Simon, lässt es sich messen; frische Gegenprobe; höchstens drei Vorschläge zum Anklicken, jeweils mit Messfall. Bericht in `docs/trends/<datum>.md`.
+- `wissen/trend-quellen.md`: gepflegte Quellenliste (YouTube-Kanäle trägt der erste Lauf bzw. Simon ein).
+
 ## 0.4.0 – Vollständig bis zur Sättigung (02.12.2026)
 Simon: „wenn ich sag, schau dir mal die besten Mods an, soll er recherchieren, bis ich wirklich die besten hab. Es kann nicht sein, dass man dann noch was findet, das er nicht gefunden hat.“
 - Skill `profi`, Abschnitt „Vollständig“: Suchraum vorher aufschreiben (mindestens acht Quellenarten, Deutsch und Englisch), Schneeball über Alternativen, Sättigung statt Obergrenze (zwei volle Runden ohne Neues, Spitzengruppe in drei unabhängigen Listen), frische Gegenprobe „Finde, was fehlt“, im Ergebnis „So habe ich gesucht“ und „Bewusst ausgeschlossen“.
