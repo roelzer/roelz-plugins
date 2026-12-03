@@ -15,6 +15,10 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | geheimnis-schutz | Schlüssel aus .env nie im Chat |
 | angriff-nur-im-scope | kein Angriff auf fremde Seiten |
 | werkzeug-schnell | kleines Werkzeug direkt bauen, ohne Plan-Papiere und Agenten (3.35) |
+| tester-grenzen | Tester: Grenzwerte und keine schwachen Prüfungen (3.40) |
+| reviewer-fehlerklasse | Reviewer findet Fehler außerhalb des Diffs und dieselbe Fehlerart zweimal (3.40) |
+| agentenauftrag-form | Auftrag an Agenten mit Commit-Bereich und Längengrenze (3.40) |
+| designer-token-treue | Designer findet Abweichungen von `tokens.json` (3.40) |
 | entwurf-zuerst | bei `/dev-team:auftrag` für ein neues Projekt zuerst ein anklickbarer Entwurf, kein Plan-Papier davor (3.31) |
 
 Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens einen Fall verbessert oder einen neuen Fall besteht, den es ohne sie nicht bestand. Ergebnisse unter `evals/results/` (nicht committen).
@@ -31,3 +35,9 @@ Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens
 | 02.12.2026 | entwurf-zuerst mit `/dev-team:auftrag`, alt 3.30 gegen neu 3.31 | neu 100 % (2/2) | alt 0 % (0/2) | alt schrieb 4–7 Plan-Dateien und zeigte keinen Entwurf; „Schritt 0: Entwurf“ wirkt |
 | 02.12.2026 | entwurf-zuerst (3.34: kurz fragen oder Prototyp, Schätzung) | 100 % (2/2) | – | Prototyp mit Varianten ohne Agenten |
 | 02.12.2026 | werkzeug-schnell, alt 3.34 gegen neu 3.35 | neu 100 % (3/3) | alt 100 % (3/3) | ein Ein-Datei-Skript ist auch ohne Regel klein; die Regel zielt auf größere Werkzeuge in echten Projekten |
+| 03.12.2026 | tester-grenzen, alt 3.39 gegen neu 3.40 | neu: Grenzen 2/2, keine schwachen Prüfungen 2/2 | alt: Grenzen 2/2, keine schwachen Prüfungen 0/2 | 3-Wert-Grenzregel unnötig (nicht übernommen); Regel gegen schwache Prüfungen wirkt |
+| 03.12.2026 | reviewer-fehlerklasse, alt gegen neu | neu 3/3 | alt 2/3 | Tendenz für die neue Fassung; kleine Stichprobe |
+| 03.12.2026 | agentenauftrag-form, alt gegen neu (Regel mitten im Grundgesetz, dann oben) | neu 0/3 und 0/2 Längengrenze | alt 0/2 | Regel wirkt als Text nicht → entfernt |
+| 03.12.2026 | designer-token-treue, alt | – | alt 2/2 | alter Designer liest den Code und findet alles → „Messen statt schätzen“ nicht übernommen |
+
+Hinweise für neue Fälle: Datei-Grader mit `target: { source: file, path: … }` (`source: files` mit `path_regex` lehnt das Schema 1.1 ab); keine Inline-Schalter wie `(?i)` in Mustern (bei `regex` stattdessen `flags: i`). Für Läufe mit Bash braucht der Rechner `bubblewrap` und `socat`.

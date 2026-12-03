@@ -10,13 +10,13 @@ Weck-Termin: keiner – das Anlegen der geplanten Aufgabe wurde von der Sicherhe
 Gemeint: Für jeden Agenten recherchieren (Protokoll „Vollständig“ aus `recherche:profi`), wie die nachweislich Besten die Rolle ausüben und welche fertigen Agenten, Skills, Prompts und Werkzeuge es gibt, und das nachweislich Bessere übernehmen. Ergebnis je Agent unter `plugins/dev-team/recherche/agenten/<agent>.md`.
 
 ## Aufgaben
-- [ ] Projektleiter-Abläufe (`skills/auftrag/SKILL.md`, `wissen/grundgesetz.md`)
-- [ ] entwickler
-- [ ] reviewer
-- [ ] tester
-- [ ] designer
-- [ ] rechercheur
-- [ ] angreifer
+- [x] Projektleiter-Abläufe (`skills/auftrag/SKILL.md`, `wissen/grundgesetz.md`)
+- [x] entwickler
+- [x] reviewer
+- [x] tester
+- [x] designer
+- [x] rechercheur
+- [x] angreifer
 - [ ] architekt
 - [ ] auditor
 - [ ] fachexperte
@@ -37,3 +37,4 @@ Gemeint: Für jeden Agenten recherchieren (Protokoll „Vollständig“ aus `rec
 - dann: `Status: erfüllt`, Abschlussbericht
 
 ## Nachweise
+- Teil 1 (Projektleiter, entwickler, reviewer, tester, designer, rechercheur, angreifer): Zweig `claude/agenten-recherche-1`, dev-team 3.40.0, Recherche je Agent in `plugins/dev-team/recherche/agenten/`, Messungen in `plugins/dev-team/evals/README.md`; 301 Tests grün, `claude plugin validate` grün.

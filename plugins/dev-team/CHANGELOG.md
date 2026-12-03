@@ -1,5 +1,16 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.40.0 – Agenten-Recherche, Teil 1: von den Besten übernommen, gemessen
+Simon, 03.12.2026: „für alle Agenten hast du recherchiert und von den besten das beste rausgezogen und dann in unseren Agenten vereint, richtig?“ – Neu recherchiert nach dem Protokoll „Vollständig“ (Suchraum, Schneeball, Sättigung, frische Gegenprobe). Ergebnisse je Agent in `recherche/agenten/`.
+- **Tester:** jeder Test vergleicht etwas Bestimmtes, keine Ausweichpfade, stärkere Eigenschaften nach Hughes, übersprungene Abnahmetests = nicht bestanden. Messung `tester-grenzen`: schwache Prüfungen alt 2/2 Läufe, neu 0/2.
+- **Reviewer:** Fehlerklasse statt Einzelfund (auch außerhalb des Diffs), erst rückübersetzen dann abgleichen, Befund in vier Teilen, verdeckte Prüfungen, Datenschutz, „gelöscht ≠ behoben“. Messung `reviewer-fehlerklasse`: alt 2/3, neu 3/3.
+- **Entwickler:** Tests prüfen Verhalten statt Wortlaut, zugesagte Fehlerfälle direkt testen, ungültige Eingaben an Systemgrenzen, Attrappen nur an Außengrenzen; gekürzt. Nicht messbar (Worktree).
+- **Designer:** 3–4 Richtungen mit Leitbild, Sperrliste, Barrierefreiheit mit axe-core und Tastatur, deutsches Zahlenformat, kein erfundener Inhalt; Bedienbarkeit aus der Eigenbewertung gestrichen. „Messen statt schätzen“ nach Messung (`designer-token-treue`: alt schon 2/2) nicht übernommen.
+- **Rechercheur:** Schnipsel sind keine Quelle, nicht glätten, Status der Aussage, tragende Annahmen, Belegliste beim Lesen; Pflichtfragen gekürzt.
+- **Angreifer:** Signal statt Statuscode, Kanarie-Datensatz, Ursache im Code, keiner Weiterleitung folgen, Wirkung nicht aufblasen.
+- **Projektleiter:** Stillstand-Schalter in „Haltung“ Punkt 4. „Agentenauftrag in fünf Teilen“ gemessen und wieder entfernt (`agentenauftrag-form`: wirkt als Text nicht, 0/5).
+- Vier neue Messfälle; Grader-Hinweise: `target: { source: file, path: … }` statt `source: files`, kein `(?i)` in Mustern.
+
 ## 3.39.0 – Agenten machen weiter, bis ihr Teilziel erreicht ist
 Simon, 03.12.2026: „sind alle Agenten so wie besprochen – weitermachen bis fertig, wenn Aufwand erschöpft, neu starten, wenn das Ziel noch nicht erreicht ist, recherchieren bis ‚Internet leer gesucht‘?“ – Antwort war: nur der Projektleiter; Helfer-Agenten hörten an ihrer Schrittgrenze einfach auf.
 - Jeder Agent meldet `UNVOLLSTÄNDIG – erledigt – offen – Zwischenstand`, wenn ihm die Schritte ausgehen, statt so zu tun, als wäre er fertig.
