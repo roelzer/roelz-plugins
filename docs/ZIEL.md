@@ -22,7 +22,7 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 ## Teil 2 (ab 19:00, Rat statt Simon – Simon will die Limits bis morgen ausnutzen; alles umkehrbar, jederzeit umlenkbar)
 - [x] Trend-Scout-Vorschlag 1: Sicherheits-Schranke meldet versionierte `settings.local.json` und Passwörter in `.claude/settings*.json`; `projekt-aufnehmen` trägt die Datei in `.gitignore` ein (Messfall vorher rot)
 - [x] Trend-Scout-Vorschlag 2: Skill `lektion` schlägt zuerst eine Prüfung (Skript, Hook, Test) vor, dann Text – nur mit Messung
-- [ ] Recherche „Vollständig“ für den Website-Bauer (Agenten und Skills), Übernahme nur mit Messung
+- [x] Recherche „Vollständig“ für den Website-Bauer (Agenten und Skills), Übernahme nur mit Messung
 - [x] Recherche „Vollständig“ für den Spiele-Bauer, Übernahme nur mit Messung
 - [x] Offen für Simon: Werkzeug-Regel oder „neues Projekt: erst Entwurf“ – beantwortet (siehe Teil 3, Punkt 1)
 
@@ -46,6 +46,7 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - dann: `Status: erfüllt`, Weck-Termin löschen, Abschlussbericht
 
 ## Nachweise
+- Website 0.10.3: JSON-LD-Betriebsdaten alt 0/2 → neu 2/2 übernommen; „Gewerk und Ort im ersten Bildschirm“ alt schon 2/2 (nicht nötig); „kein Druck“ Seite 4/4 sauber, Regel half der Begründung nicht (0/2) → zurückgenommen.
 - Spiele 0.2.0: farbe-nicht-allein alt 1/2 → neu 3/3, pause-versteckt 0/2 → 2/2, bestenliste-fremdes-iframe 2/3 → 3/3; Kernfälle nach Kürzungen gleich (2/2, 2/2, 0,75); Tests grün.
 - Entwurf-Hook (3.46): entwurf-zuerst 3/3, werkzeug-schnell 3/3 – Textregel allein schwankte 0–2/3.
 - Tempo: Kürzungen 1–8 aus `plugins/dev-team/recherche/effizienz.md` umgesetzt (Prüfwelle parallel, Rat schlanker, Untergrenzen statt voll, Kritiker ein Arm); werkzeug-schnell 6/6, reviewer-fehlerklasse 2/2, neuer Fall rat-ohne-runde2 1/1; Grundgesetz −3 %.
