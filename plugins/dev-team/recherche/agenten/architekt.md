@@ -126,3 +126,8 @@ Stand 03.12.2026. Nur gelesen, nichts installiert. GitHub-Repo-Metadaten über d
 | Konferenzen: QCon AI Boston 2026, OOP Focus Day 11.11.2026, Neal-Ford-Podcast April 2026 | – | Keinen Vortrag mit einer Praktik gefunden, die nur dort belegt ist. YouTube/GOTO nicht einzeln geöffnet. |
 
 **Ergebnis:** Nichts Neues von Gewicht. Die neuen Quellen (Plan to Action, OpenAI, Thoughtworks Radar, InfoQ, die CodeScene-Studien) bestätigen vorhandene Regeln und die geplanten Übernahmen 1–3. Einzige mögliche Verfeinerung, schwach belegt: In Übernahme 1 „Ausnahmeliste, die nur schrumpfen darf“ ergänzen um „jede Ausnahme einzeln mit Datei und von → nach, keine bloße Höchstzahl“ (Idee arXiv 2610.41276, ArchUnit FreezingArchRule).
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/architekt.md`: **Wachstumsbremse** (Grenzen für Komplexität und Dateilänge, Ausnahmeliste einzeln und nur schrumpfend; ersetzt die Linter-Beispielliste) und **Zwei Formen vor einer** mit Löschtest. Gekürzt: „Anmeldung“ und „Web“ im Sicherheits-Grundgerüst auf einen Verweis auf den Skill `sicherheit`.
+- Gemessen und **nicht** übernommen: neue Pflichtfrage 8 „Doku-Angaben gegen den Code prüfen“. Messfall `architekt-doku-drift`: alt 2/2, neu 2/2 – der Architekt findet veraltete Pfade schon von selbst.
+- Nicht gemessen: Wachstumsbremse und Zwei Formen (Wirkung zeigt sich erst über viele Pakete).
