@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.36.0 – Der Rat vertritt Simon
+Simon, 03.12.2026: „ein Rat, der mich in meiner Abwesenheit ersetzt … falls ich nicht da bin, nimmt der Rat die Designvorschläge ab und entscheidet. Das Material gibt es trotzdem.“
+- Grundgesetz (Kurz planen, Schritt 3a): Keine Antwort in 10 Minuten (über Jack oder nachts sofort) → der Entscheidungsrat entscheidet im Modus „Simon vertreten“, das Team baut weiter.
+- `wissen/rat.md`: Modus „Simon vertreten“ – jeder Berater beantwortet „Was würde Simon wählen?“ mit Simons Maßstäben (CLAUDE.md, frühere Entscheidungen, „Über Simon“, Oberflächen-Standard, Bildschirmfotos aller Varianten); alle Varianten bleiben verlinkt erhalten; Simon kann jederzeit umwerfen; Grenzen unverändert.
+- Jacks Baumeister: bei Läufen über Jack entscheidet der Rat statt zu warten.
+
 ## 3.35.2 – Jacks Baumeister wiederholt und fragt nach
 Neues Projekt über Jack: erst wiederholen, fehlende Punkte (online bei Cloudflare? Werkzeug oder App?) in einer Frage klären, dann bauen.
 

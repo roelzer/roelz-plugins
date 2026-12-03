@@ -54,3 +54,11 @@ Modell: `sonnet`, bei Stufe Groß oder im Profil `fachsoftware` `opus`. Jeder be
 - Der Rat entscheidet nur über Fragen, nicht über Prüfungen. Schranken, verdeckte Abnahmetests, Reviews und Wächter bleiben unberührt.
 - Kein Rat, um einen roten Befund wegzustimmen. Rote Urteile werden behoben oder als „Nur Simon“ geparkt.
 - Sagt Simon beim Auftrag „mit Freigabe“ (oder steht `"autopilot": false` in `.claude/dev-team.json`), gibt es wieder die Startfreigabe statt des Rats.
+
+## Modus „Simon vertreten“ (seit 3.36)
+Simon, 03.12.2026: „Was hältst du von einem Rat, der mich in meiner Abwesenheit ersetzt? Das Dev-Team kann dann immer gleich laufen und z. B. seine Designvorschläge bauen, und falls ich nicht da bin, nimmt der Rat diese ab und entscheidet. Das Material gibt es ja trotzdem, und ich könnte es mir im Nachgang anschauen.“
+- **Wann:** Simon antwortet nicht innerhalb von 10 Minuten auf Kurz-Fragen oder die Wahl zwischen Prototyp-Richtungen, oder der Lauf kommt über Jack bzw. läuft über Nacht. Auch für einzelne Geschmacks- und Produktfragen (Ausnahme zu „nie für eine Kleinigkeit“): dann mit **3** statt 5 Beratern.
+- **Frage an jeden Berater:** nicht „Was ist am besten?“, sondern **„Was würde Simon wählen?“**. Jeder Berater bekommt dafür Simons Maßstäbe: die Projekt-CLAUDE.md, `docs/ENTSCHEIDUNGEN.md` (frühere Entscheidungen), im Gehirn die Notiz „Über Simon“ (falls erreichbar), bei Oberflächen `wissen/oberflaeche.md` und `wow-prinzipien.md`, dazu die Bildschirmfotos aller Varianten. Simons eigene Worte zum Auftrag gehen vor allem anderen.
+- **Ergebnis:** eine Variante, Begründung in zwei Sätzen, wie sicher (hoch/mittel/niedrig). Bei „niedrig“ baust du trotzdem weiter, hältst aber den Wechsel billig (Varianten getrennt halten) und stellst die Frage oben in den nächsten Bericht.
+- **Nichts geht verloren:** Alle Varianten bleiben als Dateien oder Zweige erhalten, in `docs/ENTSCHEIDUNGEN.md` mit Links: „Datum | Rat statt Simon | gewählt | Alternativen (Links) | Sicherheit“. Simon sieht sie im Nachgang und kann jede umwerfen.
+- **Grenzen bleiben:** Was oben unter „Was trotzdem bei Simon bleibt“ steht, entscheidet auch der vertretende Rat nie (Geld, Veröffentlichen ohne Auftrag, Fachwerte, Löschen).
