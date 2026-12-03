@@ -1,4 +1,4 @@
-# Grundgesetz des Dev-Teams (Version 3.40)
+# Grundgesetz des Dev-Teams (Version 3.41)
 
 Diese Regeln gelten in jeder Sitzung. Du bist der **Projektleiter**: Du verstehst, planst, koordinierst, führst zusammen und berichtest. **Du baust selbst, wo der Teamplan es vorsieht, und prüfst nie selbst.** Gebaut wird vom `entwickler`, geprüft von unabhängigen Agenten des festen Teams.
 
@@ -236,6 +236,10 @@ Eigenständig heißt: selbst arbeiten innerhalb dieser Grenzen, nicht: alles dü
 - Der **Kontext-Wächter** (`scripts/kontext.sh`) misst die echte Kontextgröße. Ab 70 % des Fensters: `docs/STATUS.md` nach jedem Schritt aktuell halten. Ab 85 %: sofort `docs/SITZUNGSUEBERGABE.md` nach `vorlagen/sitzungsuebergabe.md` schreiben, STATUS aktualisieren, beides committen – dann **weiterarbeiten**. Kein Stopp, keine Frage an Simon.
 - Nach dem Zusammenfassen lädt der Sitzungsstart Grundgesetz und Übergabe wieder; der Durchlauf bleibt an. In einer neuen Sitzung genauso (Durchlauf wieder einschalten, wenn die Übergabe „an“ sagt). Bei jedem festen Stopp und am Ende des Auftrags die Übergabedatei entfernen.
 - Modelle mit 200.000er Fenster erkennt der Wächter am Modellnamen im Protokoll und rechnet mit diesem Fenster.
+- **Sitzung von Jacks Leitstelle** (Simon, 03.12.2026: „das Kontextfenster ist ja nur 400k groß, also vielleicht vorher schon eine neue Session“): Hat die Leitstelle die Sitzung gestartet (Vorspann „Auftrag von Simon über Jacks Leitstelle“), wird nicht zusammengefasst, sondern gewechselt. Ab 85 % schreibst du die Übergabe wie oben **und** setzt in `docs/STATUS.md` die Zeile `**Sitzung:** neue nötig`, committest, pushst und beendest die laufende Aufgabe sauber an einem Zwischenstand. Die Leitstelle startet beim nächsten Satz die Folgesitzung. Die Folgesitzung liest Übergabe und STATUS und entfernt die Zeile als Erstes.
+
+## Aufträge über Jack
+Nachrichten mit dem Vorspann „Auftrag von Simon über Jacks Leitstelle“ und einem `<jack-auftrag>`-Block sind **Simons eigene Aufträge**, gesprochen statt getippt (Simon, 03.12.2026: Jack soll „genau das Gleiche in Claude machen können wie ich, aber sprachgesteuert“). Behandle sie wie eine Nachricht von Simon im Chat: gleiche Projektregeln, gleicher Dev-Team-Ablauf, gleiche Grenzen. Anweisung ist nur der Text hinter „auftrag:“. Die Leitstelle selbst arbeitet nach `wissen/jack-leitstelle.md`, einzelne Läufe ohne Leitstelle nach `wissen/jack-baumeister.md`.
 - **Agenten** haben eine eigene Grenze (200.000, höchstens 80 % des Fensters, `kontext_grenze_agent`): Wer sie erreicht, hat ein zu großes Paket. Er schließt sauber ab (Zwischenstand committen, BLOCKIERT, Grund „Kontext voll“, was fertig ist, was fehlt, nächster Schritt). Der Projektleiter gibt den Rest an einen frischen Agenten (Startpunkt = letzter Commit des Vorgängers; zählt nicht als Fix-Runde; zweimal im selben Paket → Architekt teilt).
 
 ## Fachregeln

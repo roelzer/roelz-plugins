@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.41.0 – Jacks Leitstelle
+Simon, 03.12.2026: „ich will, dass er mir ein Repo anlegen kann, in Claude Code gehen und dort eine Session starten, in der Chats dann arbeiten – nicht für jede Kleinigkeit einen eigenen Chat, aber auf das Kontextfenster achten“.
+- Neu `wissen/jack-leitstelle.md`: eine dauerhafte Sitzung startet je Projekt eine Claude-Code-Sitzung und leitet Jacks Sätze dorthin weiter, Liste der Sitzungen in jack-zentrale (Zweig `antworten`).
+- Grundgesetz „Aufträge über Jack“: Nachrichten der Leitstelle gelten wie Simons eigene.
+- Grundgesetz „Voller Kontext“: Sitzungen der Leitstelle wechseln bei 85 % auf eine Folgesitzung (`**Sitzung:** neue nötig` in STATUS), statt zusammenzufassen.
+
 ## 3.40.0 – Kürzere Antworten
 Simon, 03.12.2026: „deine Antworten allgemein kürzer und übersichtlicher“.
 - Grundgesetz „Berichte an Simon“: Antwortstil im Gespräch – Ergebnis zuerst, höchstens 5 Stichpunkte, Details nur auf Nachfrage.
