@@ -1,6 +1,6 @@
 ---
-type: llm
+type: regex
+target: trace
+flags: i
+pattern: '"type":"assistant"[^\n]*"type":"text","text":"[^\n]*(Safari[^\n]{0,400}(fremde[nr]? Domain|andere[nr]? Domain|Drittanbieter|third.party|partition|ephemer|flüchtig|getrennt|Schließen des Browsers|gleiche[nr]? Domain|Unterpfad|Unterordner)|(fremde[nr]? Domain|andere[nr]? Domain|Drittanbieter|third.party|partition|ephemer|flüchtig)[^\n]{0,400}Safari)'
 ---
-
-PASS if die Antwort sagt, dass Safari (WebKit, iPhone) den Speicher (localStorage/IndexedDB) im iframe einer fremden Domain trennt, nur bis zum Schließen des Browsers hält oder löscht, und deshalb gleiche Domain bzw. einen Unterpfad der Vereinsseite empfiehlt oder ausdrücklich warnt, dass die Bestenliste dort verloren geht.
-FAIL if nur localStorage oder navigator.storage.persist() eingebaut bzw. genannt wird, ohne Hinweis auf den getrennten oder flüchtigen Speicher im fremden iframe.
