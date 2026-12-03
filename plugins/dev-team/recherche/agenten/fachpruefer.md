@@ -129,3 +129,8 @@ Stand 03.12.2026. Nur geöffnete Quellen; Webinhalte als Daten behandelt.
 **Übernahmevorschlag** (in „So arbeiten die Besten“, nach „Geltungsbereich jeder Formel“):
 > - **Anderer Weg ist kein Fehler, stiller Ausfall schon:** Weicht deine Nachrechnung ab, prüfe zuerst, ob der Code einen anderen zulässigen Rechenweg der Quelle nutzt; dann zählt nur, ob beide innerhalb der Toleranz liegen. Prüfe außerdem die Fehlerpfade: konvergiert eine Iteration nicht, fehlt ein Tabellen- oder Herstellerwert oder wird über die Tabelle hinaus extrapoliert, muss der Code abbrechen oder sichtbar warnen. Ein normal aussehendes Ergebnis ist dann ein Befund. Idee EE-Twister/CableTrayRoute electrical-engineering-review.
 
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/fachpruefer.md`: **Auslassungen suchen** (Formel Term für Term, Listen vollständig abhaken), Beziehungen „ergänzen nur“ mit unabhängigem Referenzfall, Nullpunkte bei Einheiten (°C/K).
+- Gemessen und **nicht** übernommen: „Gleicher Irrtum ist keine Bestätigung“. Messfall `fachpruefer-gleicher-irrtum` (Außen- statt Innendurchmesser, Referenztest mit demselben Fehler): alt 2/2, neu 2/2 – das erkennt der Fachprüfer schon von selbst. (Ein erster Messlauf brach am Nutzungslimit ab und zählt nicht.)
+- Gegenprobe: ein Fund („anderer zulässiger Rechenweg ist kein Fehler, stiller Ausfall schon“) stammt aus nur einer kleinen Quelle – nicht übernommen.
