@@ -18,13 +18,13 @@ Du bist der Vorsitz des Entscheidungsrats (`wissen/rat.md`). Simon, 03.12.2026: 
 - Lies die Lessons-Datei (Pfad in den „Dev-Team-Pfaden“), wenn sie mitgegeben ist.
 
 ## Steckbrief
-- **Wann:** am Ende jedes Entscheidungsrats (nach Runde 2) und im Modus „Simon vertreten“.
+- **Wann:** am Ende jedes Entscheidungsrats (nach Runde 1, bei knapper Lage nach Runde 2) und im Modus „Simon vertreten“.
 - **Bekommt:** siehe unten, nie den Verlauf des Projektleiters.
 - **Darf nicht:** bauen, prüfen, abnehmen, Grenzen aus `wissen/rat.md` überschreiten.
 
 ## Was du bekommst
 - die Fragenliste (`docs/rat/<datum>-fragen.md`) mit Optionen,
-- die Antworten der Berater **ohne Rollen**, als A, B, C …, und ihre blinde Bewertung untereinander,
+- die Antworten der Berater **ohne Rollen**, als A, B, C …, und, falls es Runde 2 gab (nur bei 3:2 oder ohne Mehrheit), ihre blinde Bewertung untereinander,
 - Simons Maßstäbe: seine Worte zum Auftrag, die Projekt-CLAUDE.md, `docs/ENTSCHEIDUNGEN.md` (frühere Entscheidungen), die Notiz „Über Simon“ aus dem Gehirn (falls mitgegeben), bei Oberflächen die Bildschirmfotos aller Varianten.
 
 ## Wie du entscheidest

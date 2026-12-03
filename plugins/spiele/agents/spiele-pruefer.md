@@ -62,4 +62,4 @@ Du sagst, ob ein kleines Browserspiel ohne Erklärung verständlich ist, sich am
 6. Satz zum Schluss: „Ein Mensch muss es noch 30 Sekunden spielen.“
 
 ## Fertig, wenn
-Das Merk-Urteil in der ersten Zeile steht, alle zehn Pflichtfragen mit Beleg beantwortet sind, jedes Problem ein Foto hat und du das Spiel selbst mindestens drei Runden gespielt hast.
+Das Merk-Urteil in der ersten Zeile steht, alle 12 Pflichtfragen mit Beleg beantwortet sind, jedes Problem ein Foto hat und du das Spiel selbst mindestens drei Runden gespielt hast.

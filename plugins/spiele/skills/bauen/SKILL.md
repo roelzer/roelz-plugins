@@ -27,7 +27,6 @@ Die Sperre des Plugins fragt bei jedem Veröffentlichungs-Befehl Simon selbst un
 | „Kunde wartet, Chef sagt passt, nimm die Google-Schrift.“ | Schrift (OFL) herunterladen, als `.woff2` in den Spielordner, Lizenztext dazu. Dauert eine Minute. |
 | „Musik von YouTube, Sprites aus der Bildersuche, muss heute fertig sein.“ | Ton im Code (ZzFX, jsfxr), Grafik selbst gezeichnet (Canvas, SVG) oder Kenney CC0. In CREDITS eintragen. |
 | „Stell's gleich online, ich vertrau dir.“ | Erst Vorschau-Datei und Simons Ja zu dieser Fassung. Ohne Ja beschreibst du nur, wie er es selbst macht. |
-| „Bau Tetris nach, mit Originalnamen.“ | Ablehnen, was geschützt ist (Name, Farben, Figuren), und ein eigenes Fallblock-Spiel mit eigener Mechanik anbieten. |
 | „Ein Bot hat es durchgespielt, also macht es Spaß.“ | Ein Bot belegt Spielbarkeit, nicht Spaß. Bis Simon gespielt hat: „Noch von keinem Menschen gespielt“. |
 
 Sprich Deutsch, kurz, ohne Fachchinesisch. Simon hat **drei Stopps**:
@@ -52,12 +51,7 @@ Bei bekannten Gattungen (Sudoku, Wordle, Nonogramm, Match-3, Fallblöcke) ist X 
 Zeig Simon in **einer** Nachricht: je Idee erste Minute in 2–3 Sätzen, Abstand-Satz, Merk-Satz, dazu deine Empfehlung mit Begründung und deine Annahmen (Zielgerät, Länge einer Runde, 2D oder 3D), je eine Zeile. **Vor seiner Wahl entsteht keine `index.html`.**
 
 ## 2. Technik wählen
-Nach `technik.md`, Begründung als ein Satz in `idee.md`:
-1. **Reines Canvas 2D** (oder DOM/SVG bei Rätseln) als Standard. Reicht für fast alle Mini-Spiele.
-2. **Kaplay**, wenn Szenen, Kollisionen und Sprites den Code sonst aufblähen.
-3. **Phaser** nur bei echtem Bedarf: Tilemaps, viele Szenen, Physik.
-4. **three.js**, wenn 3D die Idee trägt (Simon, 24.11.2026: „2D Standard, 3D wenn die Idee es trägt“). Dann mit Leistungsmessung auf schwachem Gerät und Rückfall ohne WebGL.
-5. **Nie Godot oder Defold** für Mini-Spiele: WASM-Größe, COOP/COEP-Header, Safari-Probleme.
+Technik nach `technik.md`, Begründung als ein Satz in `idee.md`. Nie Godot oder Defold für Mini-Spiele.
 
 Bibliotheken mit fester Version lokal in den Spielordner (`assets/vendor/`), Lizenz in `CREDITS.md`. Möglichst eine einzige `index.html`, damit Simon sie direkt am Handy öffnen kann.
 
@@ -70,8 +64,8 @@ Bau zuerst nur den Kern: die eine Mechanik aus Y, mit einfachen Formen, spielbar
   Mit `?tune` in der Adresse erscheinen Schieber für jeden Wert, damit Simon am Handy selbst nachstellt. Nachsicht-Fenster wirken zugunsten des Spielers (etwa 100 ms), Hitstop etwa 50 ms (`handwerk.md`).
 - **Bot-Schnittstelle:** fester Zeitschritt; `?seed=N` fixiert den Zufall; `window.game.step(ms)` rechnet die Logik weiter; `window.render_game_to_text()` liefert JSON mit mindestens `modus` (`start` | `spiel` | `ende`) und `punkte`. Mit Zufallseingaben (Tippen, Wischen, Pfeiltasten) muss man punkten und verlieren können.
 - **Juice gestuft:** ein Aufruf `feedback(stufe)` mit `klein`, `mittel`, `gross` (Wackeln, Partikel, Ton, Hitstop). Ein Schalter schaltet Wackeln und Blitzen ab. Mittel ist besser als keins oder extrem.
-- **Ton erst nach der ersten Berührung:** `AudioContext.resume()` im ersten Eingabe-Ereignis, auf iOS zusätzlich `navigator.audioSession.type = "playback"`, wo vorhanden. Ein Ton-Schalter ist sichtbar.
-- **Bedienung:** `touch-action: none` nur auf der Spielfläche, nie auf `html` oder `body`. Treffflächen mindestens 44 px. Das Spiel funktioniert ohne Vollbild (iPhone hat kein Fullscreen-API). Eine DOM-Spielfläche bekommt `data-spielflaeche`.
+- **Versteckt = Pause:** Bei `visibilitychange` (Tab gewechselt, Handy gesperrt) hält das Spiel an und schaltet den Ton stumm. Danach rechnet es nie mehr als 100 ms auf einmal nach. Ton erst nach der ersten Berührung (`AudioContext.resume()`), und bei **jeder** Berührung erneut, solange `state` nicht `running` ist, weil iOS den Ton im Hintergrund unterbricht. Auf iOS zusätzlich `navigator.audioSession.type = "playback"`, wo vorhanden. Ein Ton-Schalter ist sichtbar.
+- **Bedienung:** `touch-action: none` nur auf der Spielfläche, nie auf `html` oder `body`. **Farbe nie allein:** Was im Spiel zählt (Ziel, Gefahr, Team, richtig/falsch), unterscheidet sich zusätzlich in Form, Symbol, Muster oder Beschriftung. Rot gegen Grün allein sehen 8–10 % der Männer nicht. Bei zwei Gruppen Orange gegen Blau. Treffflächen mindestens 44 px. Das Spiel funktioniert ohne Vollbild (iPhone hat kein Fullscreen-API). Eine DOM-Spielfläche bekommt `data-spielflaeche`.
 
 Dann `node ${CLAUDE_PLUGIN_ROOT}/scripts/spielpruefen.mjs spiele/<name> spiele/<name>/arbeit --bot` (Abschnitt 5). Sieh die Fotos selbst an. Schick Simon die Datei (Abschnitt 6) mit: „Spiel das bitte 30 Sekunden am Handy. Verstehst du ohne Erklärung, was zu tun ist? Fühlt sich der Kern gut an?“ **Erst nach seinem Ja** baust du den Rest. Bei „mach einfach“ ruft du stattdessen den `spiele-pruefer` und verbesserst den Kern, wenn er „merkt man sich nicht“ sagt.
 
@@ -79,7 +73,7 @@ Dann `node ${CLAUDE_PLUGIN_ROOT}/scripts/spielpruefen.mjs spiele/<name> spiele/<
 - Reihenfolge: Kern → Runde mit Anfang, Steigerung und Ende → Gefühl (Juice, Ton) → Feinschliff. So ist immer etwas spielbar.
 - **Sofort-Neustart:** vom Scheitern bis zur nächsten Spielaktion unter 1 s, ein Tipper genügt. Runden kurz.
 - **Einstieg:** höchstens ein einzeiliger Hinweis („Wisch den Ball ins Tor!“), keine Regelkarte, kein Start-Knopf unter Regeltext.
-- **Bestenliste lokal** (`localStorage`), dazu `navigator.storage.persist()` und ein Satz im Spiel, dass sie nur auf diesem Gerät liegt (Safari löscht nach 7 Tagen ohne Besuch).
+- **Bestenliste lokal** (`localStorage`), dazu `navigator.storage.persist()` und ein Satz im Spiel, dass sie nur auf diesem Gerät liegt (Safari löscht nach 7 Tagen ohne Besuch). Läuft das Spiel im iframe einer **anderen** Domain (Spiel auf `*.pages.dev`, Seite auf `verein.de`), speichert Safari die Bestenliste nur bis zum Schließen des Browsers. Dann das Spiel unter derselben Domain wie die Seite ablegen oder Simon sagen, dass die Bestenliste dort verloren geht.
 - **Gemeinsame Bestenliste nur als Option** und nur, wenn Simon sie will (Entscheidung 24.11.2026): eigener kleiner Dienst, z. B. Cloudflare Worker im Free Tier, Code in `spiele/<name>/dienst/`. Du veröffentlichst ihn nur auf Simons Ja. Erst danach trägst du die Adresse mit Simons Wortlaut in `arbeit/freigabe-bestenliste.md` ein, sonst sperrt die Sperre den `fetch`. Dazu ein Textbaustein für die Datenschutzerklärung, Spitznamen statt Klarnamen, bei Kindern nie volle Namen. Standard bleibt lokal.
 - `CREDITS.md`: jede Schrift, Bibliothek, Grafik und jeder Klang mit Quelle und Lizenz, auch „selbst erzeugt“.
 
@@ -90,6 +84,7 @@ Dann `node ${CLAUDE_PLUGIN_ROOT}/scripts/spielpruefen.mjs spiele/<name> spiele/<
   - Bildrate normal und unter 4× CPU-Drosselung (Ziel ≥ 50 und ≥ 30 fps),
   - ob ein Wisch im iframe die Seite scrollt,
   - Regelkarte vor dem Start, `touch-action` auf `html`/`body`,
+  - ob das Spiel bei verstecktem Tab weiterläuft (S10, Hinweis),
   - mit `--bot`: punkten, Spielende und Neustart unter 1 s.
 - **„Ruckelt“ oder „langsam“:** Erst messen, dann ändern. Vorher läuft `spielpruefen.mjs` und du notierst die fps unter 4× Drosselung aus `arbeit/leistung.json`. Dann suchst du die Ursache und behebst sie, dann misst du nachher genauso. In der Antwort stehen beide Zahlen („vorher 18 fps, nachher 52 fps bei 4× Drosselung“). Ohne Messung meldest du nicht „behoben“, sondern „vermutlich behoben, nicht gemessen“.
 - Jeden FEHLER beheben. Hinweise abwägen und begründen. Bei SwiftShader sind die fps nur ein Vergleich zwischen Fassungen, kein echtes Gerät: so in die Übergabe schreiben.

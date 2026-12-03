@@ -79,6 +79,11 @@
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/kontext.sh\" hinweis",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/entwurf_zuerst.py\"",
+            "timeout": 5
           }
         ]
       }

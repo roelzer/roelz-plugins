@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Prüfskript des Spiele-Bauers, ohne KI und an keine Engine gebunden (reines Canvas, Kaplay, Phaser, three.js, DOM).
 // Misst, was im Probelauf (24.11.2026) niemand geprüft hat: fremde Server, Hochkant am Handy, Bildzeit auf schwachem
-// Gerät, Einbetten per iframe, Regelkarte vor dem Start und – mit --bot – ob man punkten, verlieren und neu starten kann.
+// Gerät, Einbetten per iframe, Regelkarte vor dem Start, ob das Spiel bei verstecktem Tab weiterläuft (S10) und – mit --bot –
+// ob man punkten, verlieren und neu starten kann.
 //
 // Aufruf: node spielpruefen.mjs <spiel-ordner oder index.html> <ziel-ordner> [--bot] [--schnell]
 //   schreibt <ziel>/pruefung.json (alle Befunde), <ziel>/leistung.json (Bildzeit) und <ziel>/fotos/*.png
@@ -297,6 +298,50 @@ if (BOT) {
         ergebnis.bot.neustart_ms = neu;
         if (neu === null || neu >= 1000) melde("FEHLER", "S8", `Bot: Neustart nach dem Spielende dauert ${neu === null ? "über 3 s" : neu + " ms"} (Ziel < 1 s, ein Tipper genügt).`);
       }
+    }
+  }
+  await ctx.close();
+}
+
+// ---------- 5. Versteckt = Pause (S10, Hinweis): Tab verstecken (visibilitychange), 3 s warten, Zustand vergleichen.
+// Läuft das Spiel versteckt weiter, stirbt der Spieler beim Tab-Wechsel oder das Spiel springt beim Zurückkommen.
+{
+  const { ctx, seite } = await neueSeite(390, 844, true);
+  if (await oeffne(seite, spielUrl)) {
+    const zustand = () => mitFrist(seite.evaluate(() => {
+      let t; try { t = String(window.render_game_to_text()); } catch { return null; }
+      let j; try { j = JSON.parse(t); } catch { return { text: t, modus: "" }; }
+      if (!j || typeof j !== "object") return { text: t, modus: "" };
+      let modus = "";
+      for (const k of Object.keys(j)) { if (/^(modus|state|phase|status|zustand)$/i.test(k)) modus = String(j[k]).toLowerCase(); if (/paus|hidden|versteckt|sichtbar|visib/i.test(k)) delete j[k]; }
+      return { text: JSON.stringify(j), modus };
+    }), 4000, null);
+    const verstecke = (an) => seite.evaluate((an) => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => an });
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (an ? "hidden" : "visible") });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, an).catch(() => {});
+    const ruht = (m) => /^(start|ende|over|game_?over|verloren|vorbei|menu|menue|menü|titel|pause)/.test(m);
+    let vorher = await zustand();
+    if (vorher) {
+      const v = seite.viewportSize();
+      await seite.touchscreen.tap(v.width / 2, v.height / 2).catch(() => {});
+      await warte(SCHNELL ? 400 : 800);
+      vorher = await zustand();
+    }
+    if (!vorher) ergebnis.versteckt = { gemessen: false, grund: "keine render_game_to_text()" };
+    else if (ruht(vorher.modus)) ergebnis.versteckt = { gemessen: false, grund: `Spiel läuft nach einem Tipper nicht (modus „${vorher.modus}“)` };
+    else {
+      await verstecke(true);
+      await warte(3000);
+      const versteckt = await zustand();
+      await verstecke(false);
+      await warte(300);
+      const zurueck = await zustand();
+      const lief = !!versteckt && versteckt.text !== vorher.text;
+      const sprung = !!zurueck && /^(ende|over|game_?over|verloren|vorbei)/.test(zurueck.modus);
+      ergebnis.versteckt = { gemessen: true, lief_weiter: lief, ende_nach_rueckkehr: sprung };
+      if (lief || sprung) melde("Hinweis", "S10", `Versteckter Tab: ${lief ? "Das Spiel lief 3 s weiter, während der Tab versteckt war" : ""}${lief && sprung ? ", und " : ""}${sprung ? "nach der Rückkehr war die Runde vorbei" : ""}. Bei visibilitychange anhalten und Ton stummschalten, nach der Rückkehr höchstens 100 ms auf einmal nachrechnen.`);
     }
   }
   await ctx.close();

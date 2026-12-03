@@ -1,5 +1,11 @@
 # Änderungsprotokoll Recherche
 
+## 0.6.0 – YouTube selbst auswerten, Archiv, Übergabe an den Agentenbauer (03.12.2026)
+Simon: „ich schick dir sicher keine YouTube-Transkripte mehr, weil ich will, dass du das machst. Und wenn du nicht weißt wie, dann recherchierst du so lange, bis du es weißt.“
+- `yt.py auswerten <Video> [--art kern|transkript]`: gesprochener Inhalt über die Gemini API, der Google offiziell einen YouTube-Link gibt (Google liest das Video selbst, wir laden nichts herunter). Schlüssel einmalig: Network secret für `generativelanguage.googleapis.com`, Header `x-goog-api-key`. Tests ohne Netz.
+- Skills `youtube`, `trends`, `profi`: Simon wird nie mehr um Transkripte gebeten; zuerst die schriftliche Fassung des Kanals, sonst `auswerten`.
+- `trends`: Modus `archiv` (ältere Videos der Kanäle nach und nach, Liste `wissen/youtube-archiv.md`) und Übergabe belastbarer Funde an `dev-team:agentenbauer`.
+
 ## 0.5.0 – Trend-Scout mit internem Auditor (03.12.2026)
 Simon: „ich bräuchte da wen, der die neuesten Trends auf YouTube und alles rauszieht und dann wie so ein interner Auditor alles anschaut und Verbesserungen vorschlägt“.
 - Neuer Skill `trends`: Hersteller, GitHub, YouTube (offizielle Schnittstelle; Transkripte nur von Simon), Communities und Forschung parallel lesen; ein Trend zählt erst mit zwei unabhängigen Quellen oder einer Messung. Danach prüft er wie ein Auditor: haben wir das schon (Fundstelle), nützt es Simon, lässt es sich messen; frische Gegenprobe; höchstens drei Vorschläge zum Anklicken, jeweils mit Messfall. Bericht in `docs/trends/<datum>.md`.

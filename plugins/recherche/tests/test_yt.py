@@ -35,3 +35,23 @@ class Hilfen(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Gemini(unittest.TestCase):
+    def test_anfrage_nimmt_youtube_link_und_auftrag(self):
+        url, kopf, koerper = yt.gemini_anfrage("https://youtu.be/hG0bOVupyto", "transkript", "gemini-2.5-flash")
+        self.assertIn("gemini-2.5-flash:generateContent", url)
+        teile = koerper["contents"][0]["parts"]
+        self.assertEqual(teile[0]["file_data"]["file_uri"], "https://www.youtube.com/watch?v=hG0bOVupyto")
+        self.assertIn("Mitschrift", teile[1]["text"])
+
+    def test_schluessel_nur_aus_umgebung(self):
+        alt = os.environ.pop("GEMINI_API_KEY", None)
+        try:
+            self.assertNotIn("x-goog-api-key", yt.gemini_anfrage("hG0bOVupyto", "kern", "m")[1])
+            os.environ["GEMINI_API_KEY"] = "dummy"
+            self.assertEqual(yt.gemini_anfrage("hG0bOVupyto", "kern", "m")[1]["x-goog-api-key"], "dummy")
+        finally:
+            os.environ.pop("GEMINI_API_KEY", None)
+            if alt:
+                os.environ["GEMINI_API_KEY"] = alt

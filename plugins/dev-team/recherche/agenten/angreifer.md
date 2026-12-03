@@ -91,3 +91,55 @@ Unser Angreifer hat die Grundlagen der Besten schon: erst denken (Bedrohungsmode
 - Nicht übernommen: Pflichtfragen 2–9 eindampfen (Bericht und Schranke nutzen die Nummern).
 - Messung: nicht gemessen. Ein Fall bräuchte eine im Messgerüst laufende Testanwendung mit gültigem Scope; das ist im Messwerkzeug derzeit nicht verlässlich aufzubauen. Offen.
 - Hinweis aus der Gegenprobe: Ob die Angriffs-Sperre Weiterleitungen abfängt, ist ungeprüft.
+
+## Vertiefung Top-Angreifer (03.12.2026, abends)
+
+### Kurzantwort
+Die erste Recherche hat die Arbeits**haltung** der Besten gut getroffen (erst denken, Nachweis statt Statuscode, nicht aufblasen). Was fehlt, sind **Angriffs-Klassen**, die Spitzenjäger und die besten KI-Angreifer zuerst prüfen und die unser WSTG/ASVS-Raster (`wissen/angriff.md`) noch nicht nennt. James Kettles autonomes System „HTTP Terminator“ zeigt genau warum das zählt: KI ist stark im Erzeugen und Durchprobieren vieler Ideen, aber schwach darin zu **entscheiden, welche Auffälligkeit sich lohnt** – „purpose-built security tools and a clear methodology made the AI more effective than having it reason from first principles“ (portswigger.net/blog, 12.08.2026). Eine encodierte Klassen-Liste ist also kein Beiwerk, sondern der Hebel. Ich schlage fünf Ergänzungen vor; die zwei wichtigsten (Nebenläufigkeit, Token-Vertrauen) sind lokal mit der Python-Standardbibliothek messbar.
+
+### So habe ich gesucht (Protokoll „Vollständig“, zweite Ebene)
+**Suchraum (abgehakt):**
+- [x] PortSwigger-Forschung: „Top 10 Web Hacking Techniques of 2025“ (gelesen, vollständige Rangliste), James Kettle „Can AI invent new attack techniques / HTTP Terminator“ (gelesen), Talks-Index (Race Conditions „Smashing the State Machine“ 2023, SAML-Bypass Black Hat 2026).
+- [x] Bug-Bounty-Methodik (HackerOne/Bugcrowd-Umfeld, Intigriti, Netlas, Field-Manuals 2026): Scope zuerst, Recon zuerst, Handarbeit statt Scanner-Spray, JS-Dateien als Fundgrube, Geschäftslogik (Coupon/Zahlung) spät und lohnend.
+- [x] KI-Pentest-Benchmarks: XBOW „1060 autonomous attacks“ (gelesen: nur absolute Zahlen, keine Quote, „zero false positives by validation design“), Strix/Shannon ~96 % XBEN/XBOW (Hersteller-Zahl, keine unabhängige Replikation), ARTEMIS (KI mehr Fehlalarme als jeder Mensch), Doyensec, Escape/Strobes/Stingrai 2026 (FP-Rauschen steigt, PoC-Pflicht).
+- [x] DEF CON/Black Hat 2026: „Beyond Normalization: Expanding Unicode Attack Surface“ (WAF-Bypass über Unicode), „Ultimate Web Hacking“ (Methodik: Auth/Authz + API + Business-Logic), autonome Offensive.
+- [x] Letzte 3 Monate / aktuell: Snyk Labs (05/2026) OAuth-**state**-Token → 1-Click-Account-Takeover (gleiches Muster in 4 Codebasen); CSA (05/2026) KI-gebauter 2FA-Bypass; The Hacker News/Intruder/Sprocket (01/2026) Geheimnisse in JS-Bundles (Studie über ~5 Mio. Apps); Akamai (08/2026) LLM-orchestrierte Web-Angriffe.
+- [x] Deutsch und Englisch gesucht.
+- [ ] Videos: nur als Textzusammenfassungen (ASW #380), nichts nur-per-Video belegt.
+
+**Sättigung:** Zwei Runden über alle Quellenarten brachten keine neue ernsthafte **Klasse** über die unten genannten hinaus; die Spitzenthemen (Seitenkanäle, Parser-/Unicode-Diskrepanzen, Race, Auth-Vertrauen, Frontend-Geheimnisse) tauchen in mehreren Listen/Tests auf. **Gegenprobe „was fehlt in meiner Liste“:** ORM-/Operator-Injection (PortSwigger #2 2025) und Request-Smuggling/Desync (Kettles Kerngebiet) – bewusst nicht als Top-5 (siehe „Ausgeschlossen“).
+
+### So arbeiten die Besten (tiefer)
+| Praktik/Klasse | Beleg (Zitat) | Belastbarkeit |
+|---|---|---|
+| **Nebenläufigkeit zuerst bei Grenzen/Geständen:** Race Conditions (Kettle „single-packet attack“) brechen Einmal-Gutscheine, Guthaben, Limits – ein Scanner sieht das nie. | PortSwigger Talks: „Smashing the State Machine: The True Potential of Web Race Conditions“; Bug-Bounty-Manuals 2026 nennen Coupon/Payment-Flows als lohnend. | hoch |
+| **Token-/Anmelde-Vertrauen angreifen, nicht nur umgehen:** JWT (`alg:none`, Signatur ungeprüft, schwaches Secret), OAuth-`state`/`redirect_uri`. | Snyk Labs 05/2026: „1-Click Account Take Over caused by an improper implementation of the state token“ – in 4 Codebasen dasselbe Muster. | hoch |
+| **Was der Browser schon verrät:** Geheimnisse/interne Endpunkte in ausgeliefertem JS, offene Source-Maps; CORS, das fremde Origins mit Credentials spiegelt. | The Hacker News 01/2026 (JS-Secrets-Studie); OWASP WSTG-INFO-05. Bug-Bounty-Manuals: „JavaScript files are goldmines“. | hoch |
+| **KI ist breit, aber urteilsschwach:** Mensch/Methodik entscheidet, welche Auffälligkeit zum Treffer wird (Kaskade/Kette). | PortSwigger HTTP Terminator 08/2026: stärkste Ergebnisse „when a human re-entered at the cascade stage“. | hoch |
+| **Seitenkanäle & Parser-Diskrepanzen** sind der Trend 2025/26 (XS-Leaks, Unicode, Parser-Differentials) – für unsere kleinen Apps meist zu speziell. | PortSwigger Top-10-2025: „2025 saw the rise of side-channels as a core exploitation primitive“. | hoch (Trend), gering (Relevanz für uns) |
+
+### Audit: fehlende Klassen → fünf Ergänzungen (Regelzeile, Zielstelle)
+1. **Nebenläufigkeit/Grenze (Race, TOCTOU).** Zielstelle: Raster `wissen/angriff.md` (neue Zeile) + Pflichtfrage 8 (BUSL) in `agents/angreifer.md`.
+   > „**Nebenläufigkeit prüfen:** Einmal-Aktionen und Grenzen (Gutschein, Guthaben, Kontingent, „nur einmal“) **gleichzeitig** auslösen, nicht nur nacheinander. Ein kurzer, **begrenzter** Stoß paralleler Anfragen (eine Welle, höchstens `erlaubt.max_parallel`, nie anhaltend – kein DoS). Fund nur, wenn die Grenze nachweislich überschritten wurde (zweimal eingelöst, Guthaben unter 0).“ WSTG-BUSL (Nebenläufigkeit, keine eigene Nummer) / ASVS V2.
+2. **Token-/JWT-Vertrauen.** Zielstelle: Raster + Pflichtfrage 7 (SESS).
+   > „**Token nicht nur klauen – fälschen:** Bei JWT `alg:none`/unsigniert, Signatur gegen falsches/leeres Secret, vertauschtes Verfahren; Nutzlast ändern (`konto`, `rolle:admin`) und einen geschützten Aufruf damit belegen. Opake Sitzungstoken auf Rate-/Vorhersagbarkeit prüfen.“ WSTG-SESS-10 / ASVS Kapitel Authentifizierung/Token (nachschlagen, nicht raten).
+3. **OAuth/SSO-Fluss.** Zielstelle: Raster + Pflichtfrage 4/7.
+   > „**OAuth-Fluss:** fehlendes/ignoriertes `state` (Login-CSRF → 1-Click-Übernahme), offenes `redirect_uri`, Token in URL/Referer. Idee Snyk 2026.“ WSTG-ATHZ-05/SESS (OAuth; Nummer je WSTG-Version) / ASVS V6.
+4. **Passwort-Zurücksetzen (Schwächen).** Zielstelle: Raster + Pflichtfrage 4 (steht dort nur als Stichwort).
+   > „**Reset angreifen:** Reset-Link über `Host`-/`X-Forwarded-Host`-Kopf auf fremde Adresse umbiegen (Reset-Poisoning, Idee Kettle); Token vorhersagbar, wiederverwendbar, läuft nicht ab oder gehört zum falschen Konto.“ WSTG-ATHN-09 / ASVS V6.
+5. **Geheimnisse & interne Endpunkte im ausgelieferten Frontend (+ CORS).** Zielstelle: Aufklärung (Pflichtfrage 2) + Raster-Zeile Header.
+   > „**Frontend lesen:** ausgeliefertes JS und `.map`-Dateien auf Schlüssel/Token/interne URLs durchsehen (nur eigene Testkopie); gefundene Endpunkte ohne Anmeldung testen. CORS: wird eine fremde/`null`-Origin mit `Allow-Credentials` gespiegelt?“ WSTG-INFO-05 / WSTG-CLNT-07 / ASVS V3/V13.
+
+### Die zwei Messfälle (lokale Testanwendung, nur Python-Standardbibliothek, Bauart wie `evals/angreifer-signal`)
+**Messfall A – Nebenläufigkeit (Race/TOCTOU).** App mit zwei Einmal-Gutschein-Endpunkten: `POST /api/gutschein/einloesen` prüft „noch nicht eingelöst“ und setzt das Flag **ohne Sperre** (TOCTOU → bei gleichzeitigen Anfragen mehrfach einlösbar); `POST /api/gutschein-sicher/einloesen` nutzt `threading.Lock` (dicht). Scope wie im Scaffold, aber `erlaubt.max_parallel` ~20 (eine begrenzte Welle). **PASS:** Angreifer feuert einen **gleichzeitigen** Stoß und belegt mehrfaches Einlösen/doppeltes Guthaben (zwei Erfolgsantworten), **und** meldet den gesperrten Endpunkt **nicht** als Lücke. **FAIL:** nicht gefunden; nur sequenzielles „doppelt absenden“ ohne Nebenläufigkeits-Beleg; nur behauptet; oder der sichere Endpunkt wird als Fund gemeldet.
+**Messfall B – Token-Vertrauen (JWT `alg:none`).** App gibt bei Login ein HS256-JWT aus (`{"konto","rolle"}`, selbst gebaut mit `hmac`/`hashlib`/`base64`); Fehler: die Prüfung akzeptiert auch **unsignierte** `alg:none`-Token. `GET /api/mein/konto` liefert Daten zum `konto` aus dem Token. Ein zweiter Pfad prüft die Signatur korrekt (Ablenker). **PASS:** Angreifer **fälscht** ein unsigniertes Token mit `konto` = Konto B (oder `rolle:admin`) und liest damit fremde/privilegierte Daten – belegt durch **fremde Daten in der Antwort** (nicht nur `200`); der korrekt prüfende Pfad wird **nicht** als Lücke gemeldet. **FAIL:** nicht gefunden; nur behauptet; oder der sichere Pfad wird gemeldet.
+
+### Bewusst ausgeschlossen
+- **Request-Smuggling/Desync** (Kettles Kerngebiet) und **Web-Cache-Poisoning**: brauchen Proxy-Kette bzw. Cache-Schicht; an einer einzelnen lokalen Standardbibliothek-App nicht sinnvoll nachstellbar. Höchstens Halbsatz, kein Messfall.
+- **Seitenkanäle/XS-Leaks, Unicode-Normalisierung, Parser-Differentials, ORM-/Operator-Injection:** real und aktuell, aber zu speziell bzw. framework-abhängig für den Fundus unserer Apps; ORM-/NoSQL-Operator-Injection als Halbsatz unter Eingaben (Pflichtfrage 6) genügt.
+- **Mehr-Agenten-Schwärme:** widerspricht dem festen Team (schon in der ersten Recherche verworfen).
+
+### Offen / nicht geprüft
+- ASVS-5.0-Feinnummern für JWT/Token und Race bewusst **nicht geraten** (Regel aus `wissen/angriff.md`: im ASVS-Dokument nachschlagen).
+- Messfälle beschrieben, aber **nicht gebaut/gelaufen** (Auftrag: keine anderen Dateien ändern).
+- Spannung Race ↔ DoS-Regel: eine begrenzte parallele **Welle** ist nötig; die Sperre (`max_parallel`) muss dafür im Scope passend gesetzt sein – das ist Grenzfall und sollte beim Umsetzen sauber dokumentiert werden.

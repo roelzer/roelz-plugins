@@ -13,7 +13,9 @@ Prüft (ohne Netz, ohne Zusatzpakete):
      mit Geheimnis-Namen.
   3. Gefährliche Muster in Programmcode (Injection, XSS, Pfade/Adressen aus der Anfrage, verschluckte Fehler …).
   4. --build: ausgelieferte Dateien auf Schlüssel und auf Werte geheimer Variablen aus der lokalen .env.
-  5. --historie: ganze Git-Historie auf Schlüssel bekannter Anbieter und private Schlüssel. Schon beim Anbieter
+  5. Claude-Einstellungen (.claude/settings.json, settings.local.json): Zugangsdaten in Berechtigungsregeln (über
+     „Ja, nicht mehr fragen“ genehmigte Befehle wie `PGPASSWORD=… psql`), versionierte settings.local.json.
+  6. --historie: ganze Git-Historie auf Schlüssel bekannter Anbieter und private Schlüssel. Schon beim Anbieter
      ausgetauschte Schlüssel trägt man in docs/SCHLUESSEL_GETAUSCHT.md ein (`Datum | Datei | Commit | Art`).
 
 Bewusste Ausnahme für einen Fund der Klassen 2 und 3: Kommentar `// dev-team: sicher – <Grund>` (bzw. `# …`) in
@@ -150,6 +152,18 @@ VERSCHLUCKT = [  # über mehrere neue Zeilen einer Datei – Warnung (oft ein be
 ]
 GEHEIM_DATEI = re.compile(r"(^|/)(\.env(\.(?!example$|sample$|template$|dist$|defaults$)[^/]+)?|[^/]+\.(pem|key|p12|pfx|jks|keystore)|"
                           r"id_(rsa|dsa|ecdsa|ed25519)|credentials\.json|service-account[^/]*\.json)$", re.IGNORECASE)
+# Claude-Einstellungen: „Ja, nicht mehr fragen“ speichert den ganzen Befehl samt Passwort als Regel
+EINSTELLUNGEN = re.compile(r"(^|/)\.claude/settings(\.local)?\.json$")
+LOKALE_EINSTELLUNGEN = re.compile(r"(^|/)\.claude/settings\.local\.json$")
+REGEL_GEHEIM = [  # (Name, Muster) – Gruppe 1 ist der Wert
+    ("Passwort/Token als Umgebungsvariable",
+     r"\b[A-Z0-9_]*(?:PASSWORD|PASSWD|PWD|TOKEN|SECRET|API_?KEY|ACCESS_?KEY)=([^\s\"'*]+)"),
+    ("Passwort beim Datenbank-Aufruf (-p<Passwort>)", r"\b(?:mysql|mysqldump|mysqladmin|mariadb)\b[^\"]*?\s-p([^\s\"*]+)"),
+    ("Bearer-Token", r"(?i)\bBearer\s+([^\s\"'*]+)"),
+    ("Passwort/Token als Parameter",
+     r"(?i)(?:\b|-)(?:password|passwd|passwort|pwd|token|secret|api_?key|access_?key)[=:]([^\s&\"'*]+)"),
+    ("Zugangsdaten in einer Adresse", r"\b[a-z][a-z0-9+.\-]*://[^/\s:@\"'`]+:([^/\s:@\"'`*]+)@"),
+] + [(name, "(" + muster + ")") for name, muster, nur_warnung in STARK if not nur_warnung]
 BUILD_ORDNER = ("dist", "build", "out", os.path.join(".next", "static"), os.path.join(".output", "public"))
 OHNE = ("node_modules/", ".git/", ".dev-team/", ".claude/worktrees/", "vendor/", "package-lock.json",
         "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "uv.lock", ".min.", ".umd.", ".bundle.", ".map")
@@ -321,13 +335,38 @@ def neue_zeilen(wurzel, basis):
 
 def geheim_dateien(wurzel, nur=None):
     funde = []
-    liste = nur if nur is not None else git(wurzel, "ls-files", "-z").split("\0")
+    versioniert = git(wurzel, "ls-files", "-z").split("\0")
+    liste = nur if nur is not None else versioniert
     for p in liste:
         p = bereiche.norm(p)
+        if LOKALE_EINSTELLUNGEN.search(p) and os.path.exists(os.path.join(wurzel, p)):
+            if p in map(bereiche.norm, versioniert):
+                funde.append(("f", "%s ist versioniert – gehört nicht ins Repo (persönliche Freigaben, oft mit "
+                                   "Passwörtern). `git rm --cached %s`, in .gitignore eintragen." % (p, p)))
+            else:
+                funde.append(("w", "%s ist nicht in .gitignore – eintragen, sonst landet sie mit dem nächsten "
+                                   "`git add -A` im Repo." % p))
+            continue
         if p and GEHEIM_DATEI.search(p) and not ist_test(p) and os.path.exists(os.path.join(wurzel, p)):
             funde.append(("f", "Geheimnis-Datei %s ist versioniert oder würde es – aus dem Repo nehmen "
                                "(git rm --cached), in .gitignore eintragen, enthaltene Schlüssel neu erzeugen." % p))
     return funde
+
+
+def einstellungen_pruefen(wurzel, pfad, funde):
+    """Berechtigungsregeln in .claude/settings*.json auf Zugangsdaten prüfen. Meldet Datei:Zeile, nie den ganzen Wert."""
+    for nr, zeile in enumerate(lesen(os.path.join(wurzel, pfad)) or [], 1):
+        for name, muster in REGEL_GEHEIM:
+            m = re.search(muster, zeile)
+            if not m:
+                continue
+            wert = m.group(1)
+            if len(wert) < 4 or wert[0] in "$<{%" or PLATZHALTER.search(wert):
+                continue   # Variable ($TOKEN), Platzhalter oder Joker – kein gespeichertes Geheimnis
+            funde.append(("f", "%s in %s:%d (%s…) – genehmigter Befehl enthält Zugangsdaten. Regel löschen oder auf "
+                               "Variable/Joker umstellen (z. B. `Bash(psql *)` und PGPASSWORD in der Umgebung), das "
+                               "Passwort ändern, falls die Datei je versioniert war." % (name, pfad, nr, wert[:2])))
+            break
 
 
 def pruefe_basis(wurzel, basis):
@@ -335,6 +374,9 @@ def pruefe_basis(wurzel, basis):
     zeilen = neue_zeilen(wurzel, basis)
     for pfad, liste in zeilen.items():
         p = bereiche.norm(pfad)
+        if EINSTELLUNGEN.search(p):
+            einstellungen_pruefen(wurzel, p, funde)
+            continue
         for z in liste:
             zeile_pruefen(p, z, funde)
         verschluckt_pruefen(p, liste, funde)
@@ -346,6 +388,9 @@ def pruefe_alles(wurzel):
     funde = geheim_dateien(wurzel)
     for p in git(wurzel, "ls-files", "-z").split("\0"):
         if not p or uebersprungen(p):
+            continue
+        if EINSTELLUNGEN.search(bereiche.norm(p)):
+            einstellungen_pruefen(wurzel, bereiche.norm(p), funde)
             continue
         inhalt = lesen(os.path.join(wurzel, p))
         if inhalt is None:

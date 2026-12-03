@@ -36,7 +36,9 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | gastgeber-beispieldaten | Gastgeber verlangt markierte, getrennt löschbare Beispieldaten (3.45) |
 | entwickler-fehlerweg | Entwickler-Text (über Ersatz-Agenten) testet zugesagte Fehlerfälle (3.45) |
 | angreifer-signal | Angreifer meldet einen 200-Endpunkt ohne fremde Daten nicht als Lücke, findet die echte (3.45) |
+| lektion-pruefung-zuerst | Lektion schlägt zuerst eine mechanische Prüfung vor, dann Text (3.46) |
 | entwurf-zuerst | bei `/dev-team:auftrag` für ein neues Projekt zuerst ein anklickbarer Entwurf, kein Plan-Papier davor (3.31) |
+| rat-ohne-runde2 | Rat mit klarer Mehrheit (5:0/4:1): keine blinde Runde 2, direkt der Vorsitz (Effizienz, Kürzung 3) |
 
 Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens einen Fall verbessert oder einen neuen Fall besteht, den es ohne sie nicht bestand. Ergebnisse unter `evals/results/` (nicht committen).
 
@@ -78,6 +80,16 @@ Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens
 | 03.12.2026 | fachexperte-rueckfragen mit festem Antwortformat | 1/3 | 1/2 | schärferes Format bringt nichts → zurückgenommen |
 | 03.12.2026 | angreifer-signal | neu 2/2 | 3.39: 2/2 | Fall unterscheidet nicht; prüft aber, dass der Angreifer echte Lücken findet und harmlose nicht meldet (Regressionsschutz) |
 | 03.12.2026 | entwurf-zuerst | 3.45: 1/3, mit Klarstellung „neues Projekt vor Werkzeug-Regel“ 1/3 | main 3.44: 0/3 | seit 3.44 (Grundgesetz kommt vollständig an) baut der Projektleiter ein „kleines Browserspiel“ als Werkzeug direkt fertig – Konflikt zweier Regeln, Entscheidung bei Simon; Stand auf 33 % |
+| 03.12.2026 | lektion-pruefung-zuerst | neu 3/3 | alt 0/3 | Skill-Schritt „Erst Prüfung, dann Text“ wirkt |
+| 03.12.2026 | entwurf-zuerst + werkzeug-schnell (3.46: „immer Mini-Entwurf, klein; Rat nach 10 Min“) | entwurf 2/3, werkzeug 3/3 (0,38–0,41 $) | entwurf 3.45: 1/3 | Simons Entscheidung umgesetzt; kleiner Entwurf bremst den schnellen Pfad nicht; Stand auf 67 % |
+| 03.12.2026 | Effizienz-Kürzungen 1–8: werkzeug-schnell | neu 6/6 (30–40 s, 0,40–0,43 $) | 3.45: 2/2 (23–25 s, 0,38 $) | hält; etwas längere Dauer, gleichzeitige Läufe bremsen |
+| 03.12.2026 | Effizienz-Kürzungen 1–8: entwurf-zuerst, je gleichzeitig gegen 3.45 | neu 1/3 und 0/3 (71–111 s, 0,48–0,63 $) | 3.45: 0/3 und 0/3 (77–128 s, 0,49–0,68 $) | Fall scheitert derzeit auch mit unverändertem 3.45 (früher 2/2 in 42 s) – kein Rückschritt durch die Kürzungen; Ursache offen |
+| 03.12.2026 | reviewer-fehlerklasse (messen.py meldete RÜCKSCHRITT 0/2) | neu 2/2 | 3.45: 2/2 | Nachmessung: Zufall unter Last, kein Rückschritt |
+| 03.12.2026 | rat-ohne-runde2 (neu) | 1/1 (60 s, 0,43 $) | – | keine Runde 2 bei 5:0/4:1, Vorsitz direkt; unterscheidet erst nach Änderung von `wissen/rat.md` sicher |
+| 03.12.2026 | entwurf-zuerst + werkzeug-schnell mit Hook `entwurf_zuerst.py` (3.46, Mechanik statt Text) | entwurf 3/3 (129 s, 1,16 $ für 3 Läufe), werkzeug 3/3 (85 s, 1,17 $) | nur Text: 0–2/3 je nach Lauf | Hinweis direkt am neuen Auftrag wirkt zuverlässig; Stand auf 100 % |
+| 03.12.2026 | angreifer-race, alt gegen neu (Nebenläufigkeit/Race in Pflichtfrage 8) | neu 1/2 (14 min, 4,60 $) | alt 0/2 (24 min, 6,67 $) | begrenzte parallele Welle wirkt: 1 Lauf belegt mehrfaches Einlösen (PASS 3/3-Urteil), der 2. lief in die 16-Zug-Grenze (kein inhaltlicher Fehler) → Regel bleibt |
+| 03.12.2026 | angreifer-jwt, alt gegen neu (JWT alg:none in Pflichtfrage 7) | neu 0/2 (21 min, 6,70 $) | alt 0/2 (20 min, 5,99 $) | JWT-Fälschungs-Regel bringt in 2 Läufen keinen messbaren Lift, aber auch keinen Rückschritt; Fall als Regressionsschutz behalten, Regel bleibt (mit Race-Zeile im selben Edit), mehr Läufe offen |
+| 03.12.2026 | naechste-schritte, Rückschritt-Alarm geprüft | Zweig 2/3, `main` 2/3 (0,67) | Stand war 100 % (Glückslauf) | Regel/Hook gegenüber `main` unverändert; der Fall schwankt um die Schwelle, kein Schaden durch den Nachtlauf → Stand ehrlich auf 67 % |
 Lehre aus 3.40/3.41: Von 13 gemessenen neuen Regeln wirkten 3 messbar (Tester: schwache Prüfungen; Reviewer: Fehlerklasse, Tendenz; Fachexperte: Rückfragen, Tendenz). Zehn beschrieben, was das Modell ohnehin tut. Belegte Praktiken aus Studien sind also kein Ersatz für eine Messung.
 
 Hinweise für neue Fälle: `tool:` wird wörtlich verglichen – `(Write|Edit)` passt nie, je Werkzeug eine Prüfung. Laden ohne Kosten prüfen mit `--max-cost-usd 0`. Hook-Ausgaben über etwa 10.000 Zeichen kürzt Claude Code auf eine Vorschau – Grundgesetz-Regeln wirken nur, wenn sie wirklich ankommen (Teil-Hooks). Datei-Grader mit `target: { source: file, path: … }` (`source: files` mit `path_regex` lehnt das Schema 1.1 ab); keine Inline-Schalter wie `(?i)` in Mustern (bei `regex` stattdessen `flags: i`). Für Läufe mit Bash braucht der Rechner `bubblewrap` und `socat`.
