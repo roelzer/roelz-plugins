@@ -141,3 +141,10 @@ Stand 03.12.2026. Ziel: Quellen finden, die in der Endliste oben fehlen, und nur
 **Nicht gefunden:** deutschsprachige Erfahrungsberichte mit eigener Praktik (nur Anbieter- und Übersichtsartikel); Primärtext zu Google Jules „Lessons learned“ (nur Seminar-Abstract); Amp/Kiro/Cline ohne neue Orchestrierungsregel über das hinaus, was wir haben.
 
 **Ergebnis:** Nichts Neues von Gewicht. Einziger echter Neuling ist die Kostenstudie zu günstigen, nur lesenden Helfern (2612.02273); sie widerspricht „Keine Helfer“ und ist zu frisch – vormerken für eine eigene Messung, nicht übernehmen.
+
+## Umsetzung und Messung (03.12.2026)
+- **Agentenauftrag in fünf Teilen** (Ziel, Pfade statt Code, Grenzen, Antwortform mit Längengrenze, Fertig-Kriterium): gemessen mit dem Fall `agentenauftrag-form`. Alt (main) 0/2 mit Längengrenze; neu mit der Regel mitten im Grundgesetz 0/3; neu mit der Regel oben unter „Haltung“ 0/2. Commit-Bereich statt eingefügtem Code machte das Modell schon vorher von selbst (alt 2/2). Folge: **nicht übernommen** – die Regel wirkt als Text nicht. Wenn gewollt, bräuchte es eine Mechanik (z. B. eine Vorlage, die der Projektleiter ausfüllt) – offen für die Besprechung mit Simon.
+- **Stillstand-Schalter** (drei Runden ohne neuen grünen Test oder Commit → anhalten und neu schneiden; bei halber Überschreitung Muss zuerst): übernommen in `wissen/grundgesetz.md`, Haltung Punkt 4. Nicht gemessen (lässt sich nur in langen Läufen beobachten).
+- **Geprüfte Meilensteine sofort nach `main`:** nicht übernommen, sondern zur Besprechung mit Simon (ändert den Ablauf, den er festgelegt hat).
+- **Kürzungsvorschläge** (Abwägungsrunde streichen, Weitermachen-Appelle zusammenfassen, Stufen-Abschnitt auf Verweis kürzen): nicht umgesetzt, zur Besprechung – mehrere davon sind Simons wörtliche Regeln.
+- Gegenprobe: nichts Neues von Gewicht. Vorgemerkt: billige Lese-Agenten für Suchaufträge (arXiv 2612.02273) erst messen.
