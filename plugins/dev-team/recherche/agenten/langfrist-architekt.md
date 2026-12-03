@@ -131,3 +131,4 @@ Weitere GitHub-Treffer (vosslab-skills, humanize-code, bmg-skill, let-him-grill 
 - Übernommen in `agents/langfrist-architekt.md`: **Lebensdauer zuerst** (Tiefe nach erwarteter Lebensdauer; feste Jahreszahlen im Auftrag und im Modus `rat` durch „erwartete Lebensdauer“ ersetzt), **Daten überleben das Programm** (offenes, ohne das Programm lesbares Format; ersetzt „Versionskennung“).
 - Gegenprobe: nichts Neues von Gewicht. Vorgemerkt: EU Cyber Resilience Act Art. 13(8) (Support-Zeitraum ≥ 5 Jahre), nur falls Simon Software als Produkt in der EU verkauft – zur Besprechung.
 - Messung: siehe `evals/README.md` (Fall `langfrist-lebensdauer`).
+- Nachtrag Messung: `langfrist-lebensdauer` (einmaliges Skript): alt 2/2, neu 2/2. „Lebensdauer zuerst“ wurde deshalb wieder **entfernt**, die festen Jahreszahlen stehen wieder wie vorher. Übernommen bleibt nur „Daten überleben das Programm“ (nicht gemessen).

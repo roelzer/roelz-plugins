@@ -92,3 +92,8 @@ Unser Pragmatiker hat den Kern schon: Nullvariante, Streichen mit den vier Yagni
 
 ## Gegenprobe „Finde, was fehlt“
 folgt
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/pragmatiker.md`: **Arbeitspapiere brauchen einen Leser**, „in der Breite kürzen, nicht in der Tiefe“ (an „Streichen mit benannten Kosten“), „Erst das Problem“ an die erste Stelle.
+- Gemessen und **nicht** übernommen: „Erst Abdeckung, dann Größe“ im Modus `rat`. Messfall `pragmatiker-rat-abdeckung` (billigste Option verletzt eine Muss-Anforderung): alt 2/2 – der Pragmatiker wählt schon richtig.
+- Behalten (Beleg FixedBench): „Keine Sparvorschläge“ ist erlaubt.
