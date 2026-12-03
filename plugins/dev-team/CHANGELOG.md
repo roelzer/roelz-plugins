@@ -1,5 +1,9 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.40.0 – Kürzere Antworten
+Simon, 03.12.2026: „deine Antworten allgemein kürzer und übersichtlicher“.
+- Grundgesetz „Berichte an Simon“: Antwortstil im Gespräch – Ergebnis zuerst, höchstens 5 Stichpunkte, Details nur auf Nachfrage.
+
 ## 3.39.0 – Agenten machen weiter, bis ihr Teilziel erreicht ist
 Simon, 03.12.2026: „sind alle Agenten so wie besprochen – weitermachen bis fertig, wenn Aufwand erschöpft, neu starten, wenn das Ziel noch nicht erreicht ist, recherchieren bis ‚Internet leer gesucht‘?“ – Antwort war: nur der Projektleiter; Helfer-Agenten hörten an ihrer Schrittgrenze einfach auf.
 - Jeder Agent meldet `UNVOLLSTÄNDIG – erledigt – offen – Zwischenstand`, wenn ihm die Schritte ausgehen, statt so zu tun, als wäre er fertig.
