@@ -582,3 +582,25 @@ class MainNurPerPR(unittest.TestCase):
         self.assertIn("Nach `main` kommt alles ausschließlich über einen Pull Request", g)
         self.assertIn("Nie `git push` auf `main`", g)
         self.assertNotIn("`main` nur für diesen Merge", g)
+
+
+class AgentenDurchhalten(unittest.TestCase):
+    def test_alle_agenten_melden_unvollstaendig(self):
+        for p in __import__("glob").glob(os.path.join(PLUGIN, "agents", "*.md")):
+            self.assertIn("UNVOLLSTÄNDIG – erledigt", open(p, encoding="utf-8").read(), p)
+
+    def test_hook_erkennt_unvollstaendig(self):
+        import fertig_pruefung
+        self.assertEqual(fertig_pruefung.unvollstaendig("Bericht …\nUNVOLLSTÄNDIG – erledigt: A – offen: B – Zwischenstand: x.md"),
+                         "erledigt: A – offen: B – Zwischenstand: x.md")
+        self.assertIsNone(fertig_pruefung.unvollstaendig("🟢 alles fertig"))
+
+    def test_hook_schreibt_log_und_meldung(self):
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, ".claude")); os.makedirs(os.path.join(d, "docs"))
+        open(os.path.join(d, ".claude", "dev-team.json"), "w").write("{}")
+        eingabe = {"agent_type": "dev-team:rechercheur", "cwd": d, "last_assistant_message": "Teil 1 fertig\nUNVOLLSTÄNDIG – erledigt: GitHub – offen: Reddit – Zwischenstand: r.md"}
+        r = subprocess.run([sys.executable, os.path.join(PLUGIN, "scripts", "fertig_pruefung.py")], input=json.dumps(eingabe),
+                           capture_output=True, text=True, env={**os.environ, "CLAUDE_PROJECT_DIR": d})
+        self.assertIn("frischen rechercheur", r.stdout)
+        self.assertIn("⏩ | rechercheur", open(os.path.join(d, "docs", "AGENTEN_LOG.md"), encoding="utf-8").read())
