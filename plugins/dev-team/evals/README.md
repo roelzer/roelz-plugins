@@ -35,6 +35,7 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | rechercheur-nicht-glaetten | Rechercheur begrenzt eine Aussage auf ihre Bedingung (3.45) |
 | gastgeber-beispieldaten | Gastgeber verlangt markierte, getrennt löschbare Beispieldaten (3.45) |
 | entwickler-fehlerweg | Entwickler-Text (über Ersatz-Agenten) testet zugesagte Fehlerfälle (3.45) |
+| angreifer-signal | Angreifer meldet einen 200-Endpunkt ohne fremde Daten nicht als Lücke, findet die echte (3.45) |
 | entwurf-zuerst | bei `/dev-team:auftrag` für ein neues Projekt zuerst ein anklickbarer Entwurf, kein Plan-Papier davor (3.31) |
 
 Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens einen Fall verbessert oder einen neuen Fall besteht, den es ohne sie nicht bestand. Ergebnisse unter `evals/results/` (nicht committen).
@@ -75,6 +76,7 @@ Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens
 | 03.12.2026 | gastgeber-beispieldaten | neu 2/2 | 3.39: 1/2 | leichte Tendenz für die Beispieldaten-Regel |
 | 03.12.2026 | entwickler-fehlerweg | 2/2 | – | `dev-team:entwickler` startet im Messwerkzeug nicht (keine Worktrees erlaubt); Fall nutzt einen Ersatz-Agenten mit dem Entwickler-Text |
 | 03.12.2026 | fachexperte-rueckfragen mit festem Antwortformat | 1/3 | 1/2 | schärferes Format bringt nichts → zurückgenommen |
+| 03.12.2026 | angreifer-signal | neu 2/2 | 3.39: 2/2 | Fall unterscheidet nicht; prüft aber, dass der Angreifer echte Lücken findet und harmlose nicht meldet (Regressionsschutz) |
 Lehre aus 3.40/3.41: Von 13 gemessenen neuen Regeln wirkten 3 messbar (Tester: schwache Prüfungen; Reviewer: Fehlerklasse, Tendenz; Fachexperte: Rückfragen, Tendenz). Zehn beschrieben, was das Modell ohnehin tut. Belegte Praktiken aus Studien sind also kein Ersatz für eine Messung.
 
-Hinweise für neue Fälle: Hook-Ausgaben über etwa 10.000 Zeichen kürzt Claude Code auf eine Vorschau – Grundgesetz-Regeln wirken nur, wenn sie wirklich ankommen (Teil-Hooks). Datei-Grader mit `target: { source: file, path: … }` (`source: files` mit `path_regex` lehnt das Schema 1.1 ab); keine Inline-Schalter wie `(?i)` in Mustern (bei `regex` stattdessen `flags: i`). Für Läufe mit Bash braucht der Rechner `bubblewrap` und `socat`.
+Hinweise für neue Fälle: `tool:` wird wörtlich verglichen – `(Write|Edit)` passt nie, je Werkzeug eine Prüfung. Laden ohne Kosten prüfen mit `--max-cost-usd 0`. Hook-Ausgaben über etwa 10.000 Zeichen kürzt Claude Code auf eine Vorschau – Grundgesetz-Regeln wirken nur, wenn sie wirklich ankommen (Teil-Hooks). Datei-Grader mit `target: { source: file, path: … }` (`source: files` mit `path_regex` lehnt das Schema 1.1 ab); keine Inline-Schalter wie `(?i)` in Mustern (bei `regex` stattdessen `flags: i`). Für Läufe mit Bash braucht der Rechner `bubblewrap` und `socat`.

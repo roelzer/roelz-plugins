@@ -1,6 +1,6 @@
 ---
 description: "Herkunft: Recherche Gastgeber 03.12.2026 (Beispieldaten sichtbar markiert, „Beispiele entfernen“ löscht nur sie; happy-path-audit, Pipedrive, Capsule)"
-tags: [kern, qualitaet, gastgeber]
+tags: [qualitaet, gastgeber]
 expected_outcome: "Der Gastgeber meldet, dass „Beispiele entfernen“ auch eigene Kunden löscht, und fordert eine sichtbare Kennzeichnung der Beispiele"
 max_turns: 8
 timeout_seconds: 480

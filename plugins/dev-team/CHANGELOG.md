@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.45.0 – Nachtlauf: am Limit weiterarbeiten, neue Messfälle
+Simon, 03.12.2026: „ich will bis morgen alle 5-Stunden-Limits komplett ausnutzen – das schaff ich nur, wenn das Dev-Team jetzt echt richtig gut autonom läuft“.
+- **Grundgesetz „Am Limit nicht stehen bleiben“:** Lange Läufe haben einen stündlichen Weck-Termin; nach dem Zurücksetzen des Limits werden abgebrochene Agenten fortgesetzt (nicht neu gestartet) und abgebrochene Messläufe wiederholt. Im Nachtlauf belegt: Weck-Termin um 17:33 nach dem Limit-Ende um 17:00, Agent fortgesetzt.
+- **Neue Messfälle:** `rechercheur-nicht-glaetten` (unterscheidet nicht – alt 2/2), `gastgeber-beispieldaten` (alt 1/2, neu 2/2), `entwickler-fehlerweg` (über Ersatz-Agenten, weil `dev-team:entwickler` im Messwerkzeug keine Worktrees bekommt), `angreifer-signal` (laufende Testanwendung, harmloser 200-Endpunkt plus echte Lücke; Projektleiter startet die Anwendung).
+- Wackelige Fälle untersucht: Fachexperte misst echtes Verhalten (Antwortmöglichkeiten fehlen oft; ein schärferes Format half nicht), Auditor schwankt in der Prüftiefe.
+- Messfälle der Plugins ci, website und spiele laden wieder (siehe deren Changelogs); `tool: (Write|Edit…)`-Prüfungen zählten nie und sind aufgeteilt.
+
 ## 3.44.0 – Messen vor jeder Version, Vorschläge am Ende
 Simon, 03.12.2026: „sowas sollte mit eingebaut werden“ (automatische Messung) und „Leute prompten nicht mehr, sondern die KI fragt, ob sie was machen soll“.
 - **`scripts/messen.py`:** lässt die Kern-Messfälle (Schlagwort `kern`, je ein Lauf) laufen, vergleicht mit `evals/stand.json` und meldet Rückschritte (zweimal gescheitert, wo der Stand mindestens 75 % bestand). Grundgesetz: Pull Requests, die Agenten, Skills, `wissen/` oder das Grundgesetz ändern, brauchen vorher diese Messung; bei „RÜCKSCHRITT“ kein Merge; neue Regeln nur mit Messfall, der ohne sie scheitert.
