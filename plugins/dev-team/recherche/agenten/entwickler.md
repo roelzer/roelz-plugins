@@ -132,3 +132,9 @@ Stand 03.12.2026. Geprüft gegen den aktuellen `agents/entwickler.md`; was er sc
    > Abdeckung nur für deinen Diff ansehen: Jede neue Codezeile, die kein Test ausführt, ist entweder ungetestetes Verhalten (Test nachziehen) oder überflüssig (löschen). Idee arXiv 2607.18057, 2611.34875.
 
 **Sättigung:** Die übrigen Treffer bestätigen vorhandene Regeln. Videos (AI Engineer 2026: Figma, Sonar, Pocock) nur über Seitentexte/Suchauszüge gesehen, nicht angeschaut.
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/entwickler.md`: „Tests prüfen Verhalten, nicht Wortlaut“, „Zugesagte Fehlerfälle direkt testen“ (aus der Gegenprobe), ungültige Eingabe an jeder Systemgrenze (Selbstprüfung 3), Attrappen nur an Außengrenzen (Schritt 4).
+- Gekürzt: Fehlersuche in Schritt 7 (steht ausführlicher unter „So arbeiten die Besten“), „ähnlichste Dateien öffnen“ (macht das Modell von selbst), der unbelegte Satz „Studien zeigen … drastisch“.
+- Nicht übernommen: „Code löschen und neu beginnen“ ersetzen (erst nach Messung), Diff-Abdeckung (früher verworfen, nur eine Studie).
+- Messung: nicht möglich. Der Entwickler arbeitet in einem eigenen Worktree (`isolation: worktree`); `claude plugin eval` sieht dessen Dateien nicht, ein Datei-Grader greift ins Leere. Offen für einen späteren Messfall, der den Bericht des Entwicklers bewertet.
