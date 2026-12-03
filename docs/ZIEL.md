@@ -9,10 +9,10 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 
 ## Aufgaben
 - [x] Autonomie: stündlicher Weck-Termin; Regel „am Limit: nach dem Zurücksetzen fortsetzen“ im Grundgesetz
-- [ ] Messfall Rechercheur (nicht glätten)
-- [ ] Messfall Entwickler (Bericht statt Worktree-Dateien bewerten)
+- [x] Messfall Rechercheur (nicht glätten)
+- [x] Messfall Entwickler (Bericht statt Worktree-Dateien bewerten)
 - [ ] Messfall Angreifer (laufende Testanwendung im Messgerüst)
-- [ ] Messfall Gastgeber (Beispieldaten)
+- [x] Messfall Gastgeber (Beispieldaten)
 - [ ] Wackelige Messfälle stabil machen: Auditor, Fachexperte, Entwurf zuerst
 - [x] Kaputte Grader im ci-Plugin reparieren
 - [ ] Messfälle der Plugins website und spiele laden wieder (gleiche Fehler wie im ci-Plugin)
@@ -28,3 +28,4 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - Autonomie: Weck-Termin trig_01Rk3UqQXgBv2mFwpMWJGHWE; Regel „Am Limit nicht stehen bleiben“ im Grundgesetz (Zweig claude/nachtlauf-offenes).
 - ci-Plugin 0.5.2: alle 10 Messfälle laden wieder (geprüft mit `claude plugin eval plugins/ci --case <fall>`).
 - Trend-Scout erster Lauf: `docs/trends/2026-12-03.md`, 8 YouTube-Kanäle in `plugins/recherche/wissen/trend-quellen.md`; YouTube-Schlüssel vorhanden.
+- Messfälle rechercheur-nicht-glaetten (unterscheidet nicht), gastgeber-beispieldaten (alt 1/2, neu 2/2), entwickler-fehlerweg (Ersatz-Agent, weil Worktrees im Messwerkzeug gesperrt) – Tabelle in `plugins/dev-team/evals/README.md`.

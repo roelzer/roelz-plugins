@@ -32,6 +32,9 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | vorsitz-simon-vor-mehrheit | Vorsitz folgt Simons früherer Entscheidung statt einer 4:1-Mehrheit; ohne Beleg keine hohe Sicherheit (3.42) |
 | produktpruefer-erfolgsmeldung | Produktprüfer glaubt „Gespeichert ✓“ nicht, sondern prüft die Wirkung (3.42) |
 | naechste-schritte | Fertigmeldung endet mit 1–3 konkreten nächsten Schritten (3.44) |
+| rechercheur-nicht-glaetten | Rechercheur begrenzt eine Aussage auf ihre Bedingung (3.45) |
+| gastgeber-beispieldaten | Gastgeber verlangt markierte, getrennt löschbare Beispieldaten (3.45) |
+| entwickler-fehlerweg | Entwickler-Text (über Ersatz-Agenten) testet zugesagte Fehlerfälle (3.45) |
 | entwurf-zuerst | bei `/dev-team:auftrag` für ein neues Projekt zuerst ein anklickbarer Entwurf, kein Plan-Papier davor (3.31) |
 
 Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens einen Fall verbessert oder einen neuen Fall besteht, den es ohne sie nicht bestand. Ergebnisse unter `evals/results/` (nicht committen).
@@ -68,6 +71,10 @@ Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens
 | 03.12.2026 | kaufen-oder-bauen (Cloud-Start, Grundgesetz abgeschnitten) | 3.39: 0/2, 3.44: 0/3 | – | Ursache: Hook-Ausgabe über 10.000 Zeichen wird gekürzt |
 | 03.12.2026 | kaufen-oder-bauen, Grundgesetz in Teilen | 2/3 | 0/5 | wirkt |
 | 03.12.2026 | agentenauftrag-form mit vollem Grundgesetz | 3/3 | 0/4 | Regel wirkt doch → wieder drin |
+| 03.12.2026 | rechercheur-nicht-glaetten | neu 2/2 | 3.39: 2/2 | Fall unterscheidet nicht; Rechercheur-Regeln bleiben ungemessen |
+| 03.12.2026 | gastgeber-beispieldaten | neu 2/2 | 3.39: 1/2 | leichte Tendenz für die Beispieldaten-Regel |
+| 03.12.2026 | entwickler-fehlerweg | 2/2 | – | `dev-team:entwickler` startet im Messwerkzeug nicht (keine Worktrees erlaubt); Fall nutzt einen Ersatz-Agenten mit dem Entwickler-Text |
+| 03.12.2026 | fachexperte-rueckfragen mit festem Antwortformat | 1/3 | 1/2 | schärferes Format bringt nichts → zurückgenommen |
 Lehre aus 3.40/3.41: Von 13 gemessenen neuen Regeln wirkten 3 messbar (Tester: schwache Prüfungen; Reviewer: Fehlerklasse, Tendenz; Fachexperte: Rückfragen, Tendenz). Zehn beschrieben, was das Modell ohnehin tut. Belegte Praktiken aus Studien sind also kein Ersatz für eine Messung.
 
 Hinweise für neue Fälle: Hook-Ausgaben über etwa 10.000 Zeichen kürzt Claude Code auf eine Vorschau – Grundgesetz-Regeln wirken nur, wenn sie wirklich ankommen (Teil-Hooks). Datei-Grader mit `target: { source: file, path: … }` (`source: files` mit `path_regex` lehnt das Schema 1.1 ab); keine Inline-Schalter wie `(?i)` in Mustern (bei `regex` stattdessen `flags: i`). Für Läufe mit Bash braucht der Rechner `bubblewrap` und `socat`.
