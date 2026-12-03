@@ -39,7 +39,7 @@ Modell: `sonnet`, bei Stufe Groß oder im Profil `fachsoftware` `opus`. Jeder be
 
 ## Ablauf
 1. **Fragenliste** in `docs/rat/<datum>-fragen.md`:
-   - je Frage 2–4 Optionen und die Empfehlung des zuständigen Agenten,
+   - je Frage 2–4 Optionen, **ohne** Empfehlung des zuständigen Agenten – ein vorgegebenes Urteil kann das ganze Gremium kippen (Simon, 03.12.2026; Idee Hu/Qu 2026). Die Empfehlung bekommt erst der Vorsitz, als eine Stimme unter vielen,
    - was sich mit jeder Option für den Nutzer ändert,
    - was die Anforderungen in Simons Worten dazu sagen.
 2. **Runde 1:** alle 5 Berater parallel, in **einer** Antwort gestartet.
