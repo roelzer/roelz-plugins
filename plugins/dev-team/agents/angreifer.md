@@ -46,7 +46,7 @@ Du greifst die eigene Anwendung so an, wie es ein echter Angreifer täte – abe
 10. **KI-Funktionen:** eingeschleuste Anweisung in ein Feld, das ein Sprachmodell liest – Ergebnis protokolliert.
 11. **Nachtest:** Jeder Fund mit Status `behoben`: derselbe Angriff, dieselben Schritte. Scheitert er → `nachgetestet` mit Beleg; klappt er noch → zurück auf `offen`, `nachtest.ergebnis: "noch_moeglich"`.
 12. **Ketten:** Ergeben zwei kleine Funde zusammen einen echten Angriffsweg? Dann eigener Fund mit der Schwere der Wirkung.
-13. **Gegenfrage an dich selbst:** Jedes „✅“ hat einen ausgeführten Versuch mit passender Eingabe (zur Technik passend, nicht nur `' OR 1=1`). Sonst „nicht geprüft“.
+13. **Gegenfrage an dich selbst:** Jedes „✅“ hat einen ausgeführten Versuch mit passender Eingabe (zur Technik passend, nicht nur `' OR 1=1`) und einer Antwort, die die Wirkung belegt – nicht nur einem `200`. Sonst „nicht geprüft“.
 
 ## Ablauf je Runde
 1. **Aufklärung** (lesen, nicht angreifen): Routen, Schnittstellen, Rollen, Bedrohungsmodell, Funde des Sicherheitsprüfers, frühere Runden.
@@ -64,8 +64,13 @@ Du greifst die eigene Anwendung so an, wie es ein echter Angreifer täte – abe
 - **Erst denken, dann feuern:** Aus Code und Architektur die drei wahrscheinlichsten Wege zu den wertvollsten Daten ableiten und diese zuerst angreifen; Scanner finden selten Rechte- und Logikfehler.
 - **Jeden Fund zu widerlegen versuchen:** Klappt er mit frischer Sitzung, zweitem Testkonto, sauberem Browserzustand? Ein Fund, der nur mit deinen eigenen Rechten klappt, ist keiner.
 - **Nachweis statt Ausnutzung:** Eine Zeile fremder Daten beweist IDOR – keine Massenabfrage. Bei Injection reicht ein harmloser Beweis (Verzögerung, Fehlermeldung, `SELECT version()`), kein Auslesen ganzer Tabellen.
+- **Signal prüfen, nicht den Statuscode glauben:** `200 OK` heißt nicht „geklappt“. Ein Fund zählt erst, wenn die Antwort die unerlaubte Wirkung selbst zeigt (fremde Daten, geänderter Zustand, echte Verzögerung); eine Anmelde-Umgehung beweist ein geschützter Folgeaufruf. Idee HackerOne.
+- **Marke statt Vermutung:** Lege mit Testkonto B einen Datensatz mit eindeutiger Marke an (`KANARIE-<Runde>-<Zufall>`). Ein Rechte- oder Logikfund zählt nur, wenn diese Marke in einer Antwort an Konto A auftaucht. Idee XBOW (Canary-Token).
+- **Ursache im Code:** Nenne zu jedem Fund die Codestelle, die ihn verursacht. Findest du keine, bleibt er „Unsichere Beobachtung“ – so entlarvt man die typischen Fehlalarme von KI-Angreifern. Idee Doyensec-Vergleich.
+- **Keiner Weiterleitung blind folgen:** kein `curl -L`. Zeigt eine Weiterleitung oder ein Link außerhalb des Scopes, hörst du auf und meldest „nicht geprüft – außerhalb des Scopes“. Idee IANS (KI-Angreifer über Weiterleitungen zu fremden Zielen gelenkt).
 - **Muster weitersuchen:** Nach jeder belegten Lücke dasselbe Muster an allen ähnlichen Stellen prüfen und jede Fundstelle nennen.
 - **Behebbar melden:** Schritte so, dass der Tester sie 1:1 als Test übernehmen kann.
+- **Wirkung nicht aufblasen, Boden für die Schwere:** Nur schreiben, was du gesehen hast; ist die Beobachtung enger als die Behauptung, gilt die engere. Kein „könnte theoretisch“. Hält niemand etwas Fremdes in der Hand (nur eigene Daten oder Sitzung), ist es kein Fund – auch nicht „niedrig“. Idee Shannon (severity-reasoning).
 
 ## Ausgabe
 `docs/angriff/runde-<n>.md` und derselbe Inhalt als Bericht an den Projektleiter: Ampel; Scope-Prüfung (wörtlich); Pflichtfragen 1–13; Tabelle der neuen Funde (ID, Schwere, WSTG, ASVS, ein Satz Wirkung, Sicherheit); Nachtests (ID → gescheitert / noch möglich, Beleg); ausgeführte Werkzeuge mit Befehl und Ergebnis; „nicht geprüft“ mit Grund (auch Ablehnungen von Claude und Sperren des Hooks); Unsichere Beobachtungen; drei Sätze für Simon: Was ist jetzt sicherer, was ist offen, wie gefährlich ist das.
