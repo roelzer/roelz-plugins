@@ -1,5 +1,13 @@
 # Änderungsprotokoll Spiele-Bauer
 
+## 0.2.0 – Recherche Dezember: drei Übernahmen, gemessen (03.12.2026)
+Grundlage: `recherche/spiele-bauer.md`. Je Regel ein Messfall, alt gegen neu.
+- **Farbe nie allein** (Abschnitt 3, Bedienung): Messfall `farbe-nicht-allein` alt 1/2, neu 3/3.
+- **Versteckt = Pause** (ersetzt „Ton erst nach der ersten Berührung“): Anhalten und Ton stumm bei `visibilitychange`, höchstens 100 ms nachrechnen, `resume()` bei jeder Berührung (iOS). Messfall `pause-versteckt` alt 0/2, neu 2/2. Dazu `spielpruefen.mjs` S10 (Hinweis): versteckt den Tab 3 s und vergleicht `render_game_to_text()`; Eichvorlage `pausiert`, Tests.
+- **Bestenliste im fremden iframe** (Abschnitt 4): Safari hält den Speicher dort nur bis zum Schließen des Browsers. Messfall `bestenliste-fremdes-iframe` alt 2/3, neu 3/3.
+- Gekürzt: Engine-Wahl in `SKILL.md` nur noch Verweis auf `technik.md`, `handwerk.md` Regeln 14 und 15 als Verweise, Regel 17 gestrichen, Druck-Zeile „Bau Tetris nach“ gestrichen. Prüfer: „alle 12 Pflichtfragen“ statt „zehn“.
+- Messfälle: `ruckelt-am-handy`, `gleich-online` und der neue Bestenlisten-Fall bekommen eine `case.yaml` mit `scaffold_script` (ohne sie lief `vorbereiten.sh` nie). LLM-Prüfungen auf Dateien mit `focus: { source: file, path: … }`, sonst sieht der Richter nur die letzte Nachricht.
+
 ## 0.1.4 – Messfälle laden wieder (03.12.2026)
 - 9 Messfälle passten nicht mehr zum aktuellen `claude plugin eval` und luden nicht. Jetzt laden alle 17.
 - Dateiprüfungen mit Muster statt `path_regex`, `arm: with-only` statt `mit`. Bei Kegeln, Familienrätsel und Werkstatt gibt der Auftrag jetzt den Ordnernamen vor, damit `index.html` und `idee.md` direkt geprüft werden.

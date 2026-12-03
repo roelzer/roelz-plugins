@@ -1,5 +1,16 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.46.0 – Sicherheit, Tempo, Autonomie; Entwürfe immer; Agentenbauer
+Simon, 03.12.2026: „wir haben 3 große Bausteine, die bei mir ganz oben stehen: Sicherheit, Schnelligkeit und autonom sein“ – „es soll immer Entwürfe geben … diese Demo dann einfach kleiner“ – „es dauert einfach viel zu lang“.
+- **Grundgesetz oben: oberste Ziele Sicherheit, Tempo, Autonomie**; weiß das Team nicht wie, recherchiert es einen erlaubten Weg, statt Simon Arbeit zurückzugeben.
+- **Entwürfe immer:** auch Werkzeuge mit Oberfläche zeigen zuerst einen Mini-Entwurf (eine HTML-Seite, 2 Richtungen, eine Frage mit Empfehlung); keine Antwort in 10 Minuten → der Rat entscheidet. Dazu der Hook `entwurf_zuerst.py` (UserPromptSubmit) bei jedem neuen `/dev-team:auftrag`, weil die Textregel allein schwankte.
+- **Tempo** (Prüfung `recherche/effizienz.md`): Untergrenzen statt „volle Besetzung“ bei Software mit Geld- oder Fachwerten (`voll` nur auf Simons Wort); eine parallele Prüfwelle (bis 6 lesende Prüfer gleichzeitig) in Phase 8 und B; verdeckte Abnahmetests parallel zur Planprüfung; Kritiker in einem Arm (effort mittel); Rat: blinde Runde 2 nur bei 3:2 oder ohne Mehrheit, ein Rat für Fragen und Richtung; Sicherheitsprüfer bei jedem Risiko-Auslöser und vor jeder Übergabe; Stand-Kasten je Welle; doppelter Ablauf im Grundgesetz gestrichen (57.747 → ~56.000 Zeichen).
+- **Neuer Skill `agentenbauer`:** übernimmt Funde von Rechercheur und Trend-Scout nur mit Messung (alt scheitert → ändern → neu besser → `messen.py` ohne Rückschritt) und achtet auf Dauer und Kosten.
+- **`messen.py`** zeigt je Fall Dauer und Kosten.
+- **Sicherheits-Schranke:** meldet versionierte `.claude/settings.local.json` und Passwörter/Schlüssel in `.claude/settings*.json`; `projekt-aufnehmen` trägt die Datei in `.gitignore` ein (Tests vorher 2/16 rot, jetzt 16/16).
+- **Skill `lektion`:** schlägt zuerst eine Prüfung (Skript, Hook, Test) vor, dann Text (Messfall alt 0/3, neu 3/3).
+- Neue Messfälle `rat-ohne-runde2`, `angreifer-race`, `angreifer-jwt`.
+
 ## 3.45.0 – Nachtlauf: am Limit weiterarbeiten, neue Messfälle
 Simon, 03.12.2026: „ich will bis morgen alle 5-Stunden-Limits komplett ausnutzen – das schaff ich nur, wenn das Dev-Team jetzt echt richtig gut autonom läuft“.
 - **Grundgesetz „Am Limit nicht stehen bleiben“:** Lange Läufe haben einen stündlichen Weck-Termin; nach dem Zurücksetzen des Limits werden abgebrochene Agenten fortgesetzt (nicht neu gestartet) und abgebrochene Messläufe wiederholt. Im Nachtlauf belegt: Weck-Termin um 17:33 nach dem Limit-Ende um 17:00, Agent fortgesetzt.
