@@ -36,6 +36,7 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | gastgeber-beispieldaten | Gastgeber verlangt markierte, getrennt löschbare Beispieldaten (3.45) |
 | entwickler-fehlerweg | Entwickler-Text (über Ersatz-Agenten) testet zugesagte Fehlerfälle (3.45) |
 | angreifer-signal | Angreifer meldet einen 200-Endpunkt ohne fremde Daten nicht als Lücke, findet die echte (3.45) |
+| lektion-pruefung-zuerst | Lektion schlägt zuerst eine mechanische Prüfung vor, dann Text (3.46) |
 | entwurf-zuerst | bei `/dev-team:auftrag` für ein neues Projekt zuerst ein anklickbarer Entwurf, kein Plan-Papier davor (3.31) |
 
 Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens einen Fall verbessert oder einen neuen Fall besteht, den es ohne sie nicht bestand. Ergebnisse unter `evals/results/` (nicht committen).
@@ -78,6 +79,7 @@ Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens
 | 03.12.2026 | fachexperte-rueckfragen mit festem Antwortformat | 1/3 | 1/2 | schärferes Format bringt nichts → zurückgenommen |
 | 03.12.2026 | angreifer-signal | neu 2/2 | 3.39: 2/2 | Fall unterscheidet nicht; prüft aber, dass der Angreifer echte Lücken findet und harmlose nicht meldet (Regressionsschutz) |
 | 03.12.2026 | entwurf-zuerst | 3.45: 1/3, mit Klarstellung „neues Projekt vor Werkzeug-Regel“ 1/3 | main 3.44: 0/3 | seit 3.44 (Grundgesetz kommt vollständig an) baut der Projektleiter ein „kleines Browserspiel“ als Werkzeug direkt fertig – Konflikt zweier Regeln, Entscheidung bei Simon; Stand auf 33 % |
+| 03.12.2026 | lektion-pruefung-zuerst | neu 3/3 | alt 0/3 | Skill-Schritt „Erst Prüfung, dann Text“ wirkt |
 Lehre aus 3.40/3.41: Von 13 gemessenen neuen Regeln wirkten 3 messbar (Tester: schwache Prüfungen; Reviewer: Fehlerklasse, Tendenz; Fachexperte: Rückfragen, Tendenz). Zehn beschrieben, was das Modell ohnehin tut. Belegte Praktiken aus Studien sind also kein Ersatz für eine Messung.
 
 Hinweise für neue Fälle: `tool:` wird wörtlich verglichen – `(Write|Edit)` passt nie, je Werkzeug eine Prüfung. Laden ohne Kosten prüfen mit `--max-cost-usd 0`. Hook-Ausgaben über etwa 10.000 Zeichen kürzt Claude Code auf eine Vorschau – Grundgesetz-Regeln wirken nur, wenn sie wirklich ankommen (Teil-Hooks). Datei-Grader mit `target: { source: file, path: … }` (`source: files` mit `path_regex` lehnt das Schema 1.1 ab); keine Inline-Schalter wie `(?i)` in Mustern (bei `regex` stattdessen `flags: i`). Für Läufe mit Bash braucht der Rechner `bubblewrap` und `socat`.

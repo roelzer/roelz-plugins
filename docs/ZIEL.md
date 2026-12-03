@@ -21,7 +21,7 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 
 ## Teil 2 (ab 19:00, Rat statt Simon – Simon will die Limits bis morgen ausnutzen; alles umkehrbar, jederzeit umlenkbar)
 - [x] Trend-Scout-Vorschlag 1: Sicherheits-Schranke meldet versionierte `settings.local.json` und Passwörter in `.claude/settings*.json`; `projekt-aufnehmen` trägt die Datei in `.gitignore` ein (Messfall vorher rot)
-- [ ] Trend-Scout-Vorschlag 2: Skill `lektion` schlägt zuerst eine Prüfung (Skript, Hook, Test) vor, dann Text – nur mit Messung
+- [x] Trend-Scout-Vorschlag 2: Skill `lektion` schlägt zuerst eine Prüfung (Skript, Hook, Test) vor, dann Text – nur mit Messung
 - [ ] Recherche „Vollständig“ für den Website-Bauer (Agenten und Skills), Übernahme nur mit Messung
 - [ ] Recherche „Vollständig“ für den Spiele-Bauer, Übernahme nur mit Messung
 - [ ] Offen für Simon (nicht vom Rat entschieden): Werkzeug-Regel oder „neues Projekt: erst Entwurf“ – welche gewinnt?
@@ -41,3 +41,4 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - Kern-Messung 3.45: RÜCKSCHRITT bei entwurf-zuerst gemeldet → Ursache gesucht: besteht schon auf main (0/3), Konflikt Werkzeug-Regel gegen „neues Projekt: erst Entwurf“; Klarstellung half nicht (1/3) und ist zurückgenommen. Frage an Simon.
 - Teil 1 auf `main`: Pull Request #72 (dev-team 3.45.0, ci 0.5.2, website 0.10.2, spiele 0.1.4).
 - Trend-Scout-Vorschlag 1 umgesetzt: neue Tests vorher rot (2/16), jetzt 16/16 grün; `projekt-aufnehmen` trägt `.claude/settings.local.json` in `.gitignore` ein.
+- Trend-Scout-Vorschlag 2 umgesetzt: Messfall lektion-pruefung-zuerst alt 0/3, neu 3/3.
