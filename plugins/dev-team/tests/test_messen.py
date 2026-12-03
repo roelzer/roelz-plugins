@@ -37,5 +37,39 @@ class TestMessen(unittest.TestCase):
         self.assertIn("neu", zeilen[0])
 
 
+import naechste_schritte  # noqa: E402
+
+
+class TestNaechsteSchritte(unittest.TestCase):
+    FERTIG = ("Das Skript `gesamtlaenge.py` liegt im Projektordner. Mit `beispiel.csv` gibt es 49,75 m aus. "
+              "Der Test läuft grün. Aufruf: python gesamtlaenge.py beispiel.csv. Es liest Semikolon und Komma, "
+              "die Summe läuft über Decimal, leere Werte werden übersprungen.")
+
+    def test_fertig_ohne_vorschlag_blockiert(self):
+        self.assertTrue(naechste_schritte.braucht_vorschlaege(self.FERTIG))
+
+    def test_mit_naechsten_schritten_frei(self):
+        self.assertFalse(naechste_schritte.braucht_vorschlaege(self.FERTIG + "\n\nNächste Schritte: 1. Excel-Import …"))
+
+    def test_rueckfrage_frei(self):
+        self.assertFalse(naechste_schritte.braucht_vorschlaege(self.FERTIG + " Welche Variante nehmen wir?"))
+
+    def test_kurze_antwort_frei(self):
+        self.assertFalse(naechste_schritte.braucht_vorschlaege("Erledigt."))
+
+    def test_zwischenstand_ohne_fertig_frei(self):
+        self.assertFalse(naechste_schritte.braucht_vorschlaege("Ich lese gerade die Dateien und plane die Pakete. " * 6))
+
+    def test_hook_gibt_block_json(self):
+        import subprocess
+        aus = subprocess.run([sys.executable, os.path.join(PLUGIN, "scripts", "naechste_schritte.py")],
+                             input=json.dumps({"last_assistant_message": self.FERTIG}).encode(), capture_output=True)
+        self.assertEqual(json.loads(aus.stdout)["decision"], "block")
+        aus = subprocess.run([sys.executable, os.path.join(PLUGIN, "scripts", "naechste_schritte.py")],
+                             input=json.dumps({"last_assistant_message": self.FERTIG, "stop_hook_active": True}).encode(),
+                             capture_output=True)
+        self.assertEqual(aus.stdout.strip(), b"")
+
+
 if __name__ == "__main__":
     unittest.main()
