@@ -10,6 +10,7 @@ Vorlagen in tests/werkzeug/vorlagen/:
 - gut: kleine gute Testseite mit Bot-Schnittstelle → kein FEHLER, Bot punktet, verliert, Neustart < 1 s.
 - scrollt: flache Spielfläche ohne touch-action → S2 und S4 (Wisch im iframe scrollt die Seite).
 - sperrt: touch-action: none auf html/body → S5.
+- gut läuft bei verstecktem Tab weiter → S10 (Hinweis); pausiert (gut + visibilitychange) → kein S10.
 Alle Läufe laufen parallel (je etwa 15 s). Braucht Node und Playwright mit Chromium.
 """
 
@@ -24,7 +25,7 @@ import pytest
 
 PLUGIN = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 VORLAGEN = os.path.join(PLUGIN, "tests", "werkzeug", "vorlagen")
-LAEUFE = {"elfmeter": [], "werkstatt": [], "raetsel": [], "gut": ["--bot"], "scrollt": ["--bot"], "sperrt": []}
+LAEUFE = {"elfmeter": [], "werkstatt": [], "raetsel": [], "gut": ["--bot"], "scrollt": ["--bot"], "sperrt": [], "pausiert": []}
 _ERGEBNIS = {}
 
 
@@ -100,6 +101,16 @@ class Eichung(unittest.TestCase):
 
     def test_touch_action_auf_body(self):
         self.assertTrue(fehler(ergebnis("sperrt"), "S5"))
+
+    def test_versteckt_laeuft_weiter(self):
+        j = ergebnis("gut")
+        self.assertTrue(hinweise(j, "S10"), j["befunde"])
+        self.assertTrue(j["versteckt"]["lief_weiter"])
+
+    def test_versteckt_pausiert(self):
+        j = ergebnis("pausiert")
+        self.assertFalse(hinweise(j, "S10"), j["befunde"])
+        self.assertTrue(j["versteckt"]["gemessen"])
 
 
 class Aufruf(unittest.TestCase):
