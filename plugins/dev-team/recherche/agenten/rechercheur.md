@@ -132,3 +132,8 @@ Frischer Lese-Agent, 03.12.2026. Er bekam nur die Frage und die Endliste aus Abs
 > - **Tragende Annahmen:** Unter jeder Empfehlung stehen 1–3 Annahmen, die wahr sein müssen, und was sie kippen würde. Idee CIA Tradecraft Primer (Key Assumptions Check), Full Fact.
 
 Ergebnis: zwei neue Praktiken von Gewicht. Alles andere bestätigt Bestehendes oder ist klein (Suchbegriffe wörtlich mit Datum nach PRISMA-S; `allowed_domains`; Gleichnamige trennen).
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/rechercheur.md`: „Schnipsel sind keine Quelle“ (WebFetch liefert eine Modellantwort, nicht den Seitentext), „Nicht glätten“ inkl. Status der Aussage (angekündigt ≠ verfügbar), „Tragende Annahmen“, Belegliste beim Lesen (Modus recherche 2). Gekürzt: unbelegte Zeile „ganze Trefferliste überblicken“, Pflichtfragen 1–4 auf zwei zusammengezogen.
+- Ausdrücklich nicht übernommen: „Avoid hedging“ aus Anthropics deep-research-Skill (widerspricht „Nicht glätten“).
+- Messung: noch nicht gemessen. Vorgeschlagener Fall `rechercheur-nicht-glaetten` (vier Notizen, eine widerspricht) steht unter Offen.

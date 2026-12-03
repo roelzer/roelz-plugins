@@ -126,3 +126,8 @@ Stand 03.12.2026. Ziel: Lücken der obigen Endliste finden, nichts melden, was `
 - Modus `abnahme-entwurf`: „**Ausgangszustand wie im Projekt:** Baue die Ausgangslage über die vorhandenen Test-Fixtures, Helfer und öffentlichen Einstiegspunkte des Projekts auf, nicht mit eigenen Abkürzungen. Idee Req2Test-Bench (arXiv 2610.36584, +6 bis +15 Prozentpunkte).“
 - Kandidat ohne Messung: Fall-Tabelle für Simon in der `LIESMICH.md` (Idee Vaccari, martinfowler.com).
 
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/tester.md`: „Jeder Test vergleicht etwas Bestimmtes“ und „Keine Ausweichpfade“ (ersetzen zwei schwächere Zeilen), Ausgangslage über vorhandene Test-Hilfen (abnahme-entwurf 1), stärkere Eigenschaften nach Hughes (abnahme-entwurf 7, alte Doppelung Punkt 4 gestrichen), übersprungene Abnahmetests zählen als nicht bestanden (`pruefen` 1), `pruefen` 6 auf Verweis gekürzt.
+- Messfall `tester-grenzen`, alt (main) gegen neu, je 2 Läufe: Grenzwerte 4999/5000/5001 und `pytest.raises(ValueError)` alt 2/2, neu 2/2. **Keine schwachen Prüfungen** (`is not None`, `isinstance`, `except`, nacktes `assert x`): alt 0/2, neu 2/2.
+- Folge: Die 3-Wert-Grenzregel wurde **nicht** übernommen – das Modell macht es schon von selbst.

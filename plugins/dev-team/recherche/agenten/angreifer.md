@@ -85,3 +85,9 @@ Unser Angreifer hat die Grundlagen der Besten schon: erst denken (Bedrohungsmode
 1. „**Marke statt Vermutung:** Lege mit Testkonto B einen eigenen Datensatz mit eindeutiger Marke an (z. B. `KANARIE-<Runde>-<Zufall>`); ein Rechte- oder Logikfund zählt nur, wenn diese Marke in einer Antwort an Konto A auftaucht (Idee XBOW Canary-Token).“
 2. „**Gegenprobe im Code:** Nenne zu jedem Fund die Codestelle, die ihn verursacht; findest du keine, bleibt es ‚Unsichere Beobachtung‘ (Idee Doyensec-Vergleich).“
 3. „**Keiner Weiterleitung blind folgen:** kein `curl -L`; zeigt eine Weiterleitung oder ein Link außerhalb des Scopes, aufhören und als ‚nicht geprüft – außerhalb des Scopes‘ melden (Idee IANS/AWS-KI-Pentester).“
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/angreifer.md`: „Signal prüfen, nicht den Statuscode glauben“ (auch in Pflichtfrage 13), „Marke statt Vermutung“ (Kanarie-Datensatz), „Ursache im Code“, „Keiner Weiterleitung blind folgen“, „Wirkung nicht aufblasen, Boden für die Schwere“.
+- Nicht übernommen: Pflichtfragen 2–9 eindampfen (Bericht und Schranke nutzen die Nummern).
+- Messung: nicht gemessen. Ein Fall bräuchte eine im Messgerüst laufende Testanwendung mit gültigem Scope; das ist im Messwerkzeug derzeit nicht verlässlich aufzubauen. Offen.
+- Hinweis aus der Gegenprobe: Ob die Angriffs-Sperre Weiterleitungen abfängt, ist ungeprüft.

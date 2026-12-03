@@ -135,3 +135,8 @@ Stand 03.12.2026. Geprüft gegen den aktuellen `agents/reviewer.md` und gegen Ü
 - Modus `nachpruefung`: Wurde ein Befund durch Löschen, Abschalten oder Umgehen der beanstandeten Funktion „behoben“ statt durch Reparatur, ist er **NICHT BEHOBEN**, außer der Bauplan verlangt das Entfernen. Idee „Fixed or Deleted?“ (arXiv 2611.29162).
 
 Sättigung: Die arXiv-Liste bis 01.12.2026 und die Repo-Suche der letzten 3 Monate brachten nach den zwei Funden oben nur noch Bestätigungen.
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/reviewer.md`: „Fehlerklasse statt Einzelfund“ mit Blick auf Verzweigungen außerhalb des Diffs (Vorgehen), „Erst rückübersetzen, dann abgleichen“ (Stufe 1), Befund in vier Teilen (So arbeiten die Besten), verdeckte Prüfungen (`noqa`, gelockerte Schwellen), Datenschutz nur bei personenbezogenen Daten, „gelöscht statt repariert = NICHT BEHOBEN“ (Nachprüfung). Gekürzt: „Leistung“ und „Testhelfer“ als Halbsätze unter Korrektheit bzw. Struktur.
+- Nicht übernommen: Pflichtfragen zusammenstreichen (andere Dateien verweisen auf ihre Nummern).
+- Messfall `reviewer-fehlerklasse` (Status „storniert“ außerhalb des Diffs vergessen, zweimal Abschneiden statt Runden), gültige Läufe: alt 2/3, neu 3/3 alle drei Fehler gefunden. Zwei Läufe gingen durch einen Bedienfehler (gelöschte Arbeitsordner) verloren und zählen nicht. Kleine Stichprobe – Tendenz, kein Beweis.
