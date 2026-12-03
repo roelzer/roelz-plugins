@@ -28,12 +28,17 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 
 ## Teil 3 (Simon, 03.12.2026, abends – wörtlich zusammengefasst, jede Anweisung ein Haken)
 > „es soll immer Entwürfe geben. Falls ich aber auf den nicht eingehe, weil ich eben nicht mehr da bin, dann soll der Rat es übernehmen. Grundsätzlich will ich das aber schon sehen, auch für so kleinere Sachen. Dementsprechend soll aber halt auch einfach diese Demo dann einfach kleiner ausfallen“ – „Zum Angreifer, der soll natürlich einfach top sein, der soll wie der beste Hacker versuchen da reinzukommen. … nochmal einfach recherchieren“ – „der Recherchierende … soll einfach YouTube komplett zerlegen, die ganzen Transkripte rausziehen und danach immer wieder jetzt halt die Agenten einfach updaten“ – „der Recherchierende gibt dem Agentenbauer die Infos und der baut danach die Agenten auf und der soll gleichzeitig auch gucken, wie wird das genutzt, aber so effizient wie möglich“ – „es dauert einfach viel zu lang. Wir sind überhaupt nicht effizient … wenn Arbeit parallel laufen kann, parallel machen … Effizienz und Tempo … sehr weit oben“ – „mir gerne auch sagen, wenn ich da sonst noch was einstellen muss“
-- [ ] Entwürfe immer, auch bei kleinen Tools – Demo dann klein und schnell; keine Antwort → nach 10 Minuten entscheidet der Rat (Grundgesetz, Messfall entwurf-zuerst)
+- [x] Entwürfe immer, auch bei kleinen Tools – Demo dann klein und schnell; keine Antwort → nach 10 Minuten entscheidet der Rat (Grundgesetz, Messfall entwurf-zuerst)
 - [ ] Angreifer auf Top-Niveau: neue Recherche „wie die besten Hacker“, Übernahme mit Messung
-- [ ] Rechercheur: YouTube gründlich und rückwirkend durcharbeiten (Archiv der Kanäle), Transkripte so weit erlaubt (Liste für Simon/Gemini), Ergebnisse regelmäßig in die Agenten
-- [ ] Agentenbauer: übernimmt die Funde des Rechercheurs, baut sie mit Messung in die Agenten ein und prüft dabei die Effizienz
+- [x] Rechercheur: YouTube gründlich und rückwirkend durcharbeiten (Archiv der Kanäle), Transkripte so weit erlaubt (Liste für Simon/Gemini), Ergebnisse regelmäßig in die Agenten
+- [x] Agentenbauer: übernimmt die Funde des Rechercheurs, baut sie mit Messung in die Agenten ein und prüft dabei die Effizienz
 - [ ] Effizienz und Tempo sehr weit oben: unnötige Runden und Wartezeiten im Ablauf finden und streichen, mehr parallel; messen.py misst auch Dauer und Kosten
 - [ ] Simon sagen, was er einstellen sollte (Einstellungen, Modelle, Limits)
+
+## Teil 4 (Simon, 03.12.2026, abends)
+> „wir haben 3 große Bausteine, die bei mir ganz oben stehen: Sicherheit, Schnelligkeit und autonom sein. Ich schick dir sicher keine YouTube-Transkripte mehr, weil ich will, dass du das machst. Und wenn du nicht weißt wie, dann recherchierst du so lange, bis du es weißt!! Oder einen Weg findest.“
+- [x] YouTube-Inhalte selbst holen, ohne Simon: `yt.py auswerten` über die Gemini API (offizieller Weg), Skills umgestellt, wöchentlicher Lauf angepasst – braucht einmalig den kostenlosen Gemini-Schlüssel
+- [ ] Sicherheit, Tempo, Autonomie als oberste Ziele im Grundgesetz verankern (nach den Effizienz-Kürzungen, mit Messung)
 
 ## Fertig heißt
 - alle Haken oben gesetzt, je mit Nachweis
@@ -41,6 +46,10 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - dann: `Status: erfüllt`, Weck-Termin löschen, Abschlussbericht
 
 ## Nachweise
+- Mini-Entwurf (3.46): entwurf-zuerst 2/3 (vorher 1/3), werkzeug-schnell 3/3 bei 0,38–0,41 $ je Lauf – kleiner Entwurf bremst nicht.
+- Agentenbauer: Skill `dev-team:agentenbauer`; Trend-Scout übergibt belastbare Funde (Abschnitt 4), wöchentlicher Lauf trig_01P9risNha68HJDJeUrKKFBt mit `woche` + `archiv`.
+- YouTube: `yt.py auswerten` (Tests 12/12); Gemini aus der Cloud erreichbar, ohne Schlüssel 403 – Schlüssel fehlt noch.
+- messen.py zeigt Dauer und Kosten je Fall.
 - Autonomie: Weck-Termin trig_01Rk3UqQXgBv2mFwpMWJGHWE; Regel „Am Limit nicht stehen bleiben“ im Grundgesetz (Zweig claude/nachtlauf-offenes).
 - ci-Plugin 0.5.2: alle 10 Messfälle laden wieder (geprüft mit `claude plugin eval plugins/ci --case <fall>`).
 - Trend-Scout erster Lauf: `docs/trends/2026-12-03.md`, 8 YouTube-Kanäle in `plugins/recherche/wissen/trend-quellen.md`; YouTube-Schlüssel vorhanden.
