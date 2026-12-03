@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.39.0 – Agenten machen weiter, bis ihr Teilziel erreicht ist
+Simon, 03.12.2026: „sind alle Agenten so wie besprochen – weitermachen bis fertig, wenn Aufwand erschöpft, neu starten, wenn das Ziel noch nicht erreicht ist, recherchieren bis ‚Internet leer gesucht‘?“ – Antwort war: nur der Projektleiter; Helfer-Agenten hörten an ihrer Schrittgrenze einfach auf.
+- Jeder Agent meldet `UNVOLLSTÄNDIG – erledigt – offen – Zwischenstand`, wenn ihm die Schritte ausgehen, statt so zu tun, als wäre er fertig.
+- Grundgesetz: Der Projektleiter startet dann sofort einen frischen Agenten derselben Rolle mit dem Zwischenstand (Rechercheur mit der Liste der schon durchsuchten Quellen), höchstens 3 Neustarts je Teilziel, danach Rat oder „Nur Simon“.
+- SubagentStop-Hook schreibt jedes `UNVOLLSTÄNDIG` ins Agenten-Log (⏩) und erinnert den Projektleiter.
+- Rechercheur: 90 statt 45 Schritte (Suche bis zur Sättigung).
+
 ## 3.38.0 – Nach main nur per Pull Request
 03.12.2026: Eine Sitzung wollte per `git push` auf main zusammenführen, scheiterte an der Sperre aus 3.30 (`zweig:main`) und bat Simon um Berechtigungen oder einen Klick auf GitHub. Der vorgesehene Weg (Pull Request anlegen und per API zusammenführen) stand nicht klar genug im Grundgesetz.
 - Grundgesetz „Arbeitsbranch“: Pushen nur auf Arbeitszweige; nach main ausschließlich per Pull Request (anlegen, Checks abwarten, per `gh api … /merge` zusammenführen), ohne zu fragen; nie `git push` auf main.

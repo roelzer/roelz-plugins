@@ -34,6 +34,26 @@ def log(projekt, text):
         pass
 
 
+def unvollstaendig(text):
+    """-> Rest der UNVOLLSTÄNDIG-Zeile (erledigt/offen/Zwischenstand) oder None."""
+    for zeile in reversed((text or "").strip().splitlines()[-8:]):
+        m = re.search(r"UNVOLLST(?:Ä|AE)NDIG\s*[–:-]?\s*(.*)", zeile, re.IGNORECASE)
+        if m:
+            return m.group(1).strip() or "Rest siehe Bericht"
+    return None
+
+
+def log_rolle(projekt, rolle, text):
+    datei = os.path.join(projekt, "docs", "AGENTEN_LOG.md")
+    if not os.path.isdir(os.path.dirname(datei)):
+        return
+    try:
+        with open(datei, "a", encoding="utf-8") as f:
+            f.write("| %s | ⏩ | %s | %s |\n" % (datetime.now().strftime("%Y-%m-%d %H:%M"), rolle, text))
+    except OSError:
+        pass
+
+
 def zaehle_zurueckweisung(projekt, eingabe):
     """Eigener Schutz gegen Endlosschleifen (falls stop_hook_active fehlt): höchstens 2 Zurückweisungen."""
     kennung = re.sub(r"[^A-Za-z0-9_-]", "", str(eingabe.get("agent_id") or eingabe.get("session_id") or "x"))[:64]
@@ -132,6 +152,15 @@ def main():
     if not isinstance(eingabe, dict):
         return 0
     agent = str(eingabe.get("agent_type") or "").split(":")[-1].strip().lower()
+    # Jeder Agent: „UNVOLLSTÄNDIG“ (Schritte aufgebraucht) kommt ins Agenten-Log, damit der Projektleiter
+    # einen frischen Agenten derselben Rolle mit dem Zwischenstand startet (Grundgesetz, 03.12.2026).
+    projekt0 = os.environ.get("CLAUDE_PROJECT_DIR") or eingabe.get("cwd") or ""
+    if agent and os.path.isfile(os.path.join(projekt0, ".claude", "dev-team.json")):
+        rest = unvollstaendig(letzte_nachricht.bericht(eingabe))
+        if rest is not None:
+            log_rolle(projekt0, agent, "UNVOLLSTÄNDIG – frischen %s mit Zwischenstand starten: %s" % (agent, rest[:160]))
+            print(json.dumps({"systemMessage": "%s ist nicht fertig geworden (Schritte aufgebraucht). Projektleiter: frischen %s mit dem Zwischenstand starten. %s" % (agent, agent, rest[:200])}, ensure_ascii=False))
+            return 0
     if agent != "entwickler":
         return 0
     projekt = os.environ.get("CLAUDE_PROJECT_DIR") or eingabe.get("cwd") or ""
