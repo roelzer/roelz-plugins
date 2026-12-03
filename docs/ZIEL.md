@@ -1,6 +1,6 @@
 # Ziel
 
-Status: offen (Teil 2)
+Status: offen (Teil 2 und 3)
 Gestartet: 03.12.2026, 15:40
 Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 
@@ -24,7 +24,16 @@ Weck-Termin: trig_01Rk3UqQXgBv2mFwpMWJGHWE (stündlich :33, in diese Sitzung)
 - [x] Trend-Scout-Vorschlag 2: Skill `lektion` schlägt zuerst eine Prüfung (Skript, Hook, Test) vor, dann Text – nur mit Messung
 - [ ] Recherche „Vollständig“ für den Website-Bauer (Agenten und Skills), Übernahme nur mit Messung
 - [ ] Recherche „Vollständig“ für den Spiele-Bauer, Übernahme nur mit Messung
-- [ ] Offen für Simon (nicht vom Rat entschieden): Werkzeug-Regel oder „neues Projekt: erst Entwurf“ – welche gewinnt?
+- [x] Offen für Simon: Werkzeug-Regel oder „neues Projekt: erst Entwurf“ – beantwortet (siehe Teil 3, Punkt 1)
+
+## Teil 3 (Simon, 03.12.2026, abends – wörtlich zusammengefasst, jede Anweisung ein Haken)
+> „es soll immer Entwürfe geben. Falls ich aber auf den nicht eingehe, weil ich eben nicht mehr da bin, dann soll der Rat es übernehmen. Grundsätzlich will ich das aber schon sehen, auch für so kleinere Sachen. Dementsprechend soll aber halt auch einfach diese Demo dann einfach kleiner ausfallen“ – „Zum Angreifer, der soll natürlich einfach top sein, der soll wie der beste Hacker versuchen da reinzukommen. … nochmal einfach recherchieren“ – „der Recherchierende … soll einfach YouTube komplett zerlegen, die ganzen Transkripte rausziehen und danach immer wieder jetzt halt die Agenten einfach updaten“ – „der Recherchierende gibt dem Agentenbauer die Infos und der baut danach die Agenten auf und der soll gleichzeitig auch gucken, wie wird das genutzt, aber so effizient wie möglich“ – „es dauert einfach viel zu lang. Wir sind überhaupt nicht effizient … wenn Arbeit parallel laufen kann, parallel machen … Effizienz und Tempo … sehr weit oben“ – „mir gerne auch sagen, wenn ich da sonst noch was einstellen muss“
+- [ ] Entwürfe immer, auch bei kleinen Tools – Demo dann klein und schnell; keine Antwort → nach 10 Minuten entscheidet der Rat (Grundgesetz, Messfall entwurf-zuerst)
+- [ ] Angreifer auf Top-Niveau: neue Recherche „wie die besten Hacker“, Übernahme mit Messung
+- [ ] Rechercheur: YouTube gründlich und rückwirkend durcharbeiten (Archiv der Kanäle), Transkripte so weit erlaubt (Liste für Simon/Gemini), Ergebnisse regelmäßig in die Agenten
+- [ ] Agentenbauer: übernimmt die Funde des Rechercheurs, baut sie mit Messung in die Agenten ein und prüft dabei die Effizienz
+- [ ] Effizienz und Tempo sehr weit oben: unnötige Runden und Wartezeiten im Ablauf finden und streichen, mehr parallel; messen.py misst auch Dauer und Kosten
+- [ ] Simon sagen, was er einstellen sollte (Einstellungen, Modelle, Limits)
 
 ## Fertig heißt
 - alle Haken oben gesetzt, je mit Nachweis
