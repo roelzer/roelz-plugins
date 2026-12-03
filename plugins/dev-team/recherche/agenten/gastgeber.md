@@ -98,4 +98,30 @@ Unser Gastgeber enthält fast alles, was Fachleute und die verbreiteten Skills e
 - Erwartung: Die alte Fassung findet den Datenverlust vermutlich schon (Code lesen), die Kennzeichnung eher nicht; die Regel bleibt nur, wenn der Fall sich verbessert.
 
 ## Gegenprobe „Finde, was fehlt“
-folgt
+Stand 03.12.2026. Nur gelesen, nichts installiert. Abgeglichen mit `agents/gastgeber.md`, `wissen/wow-prinzipien.md`, `agents/designer.md`.
+
+**Suchbegriffe (Web):** „Kathy Sierra Badass cognitive leaks perceptual exposure“, „UserOnboard Samuel Hulick teardown user's journey lessons“, „LLM product ideas homogeneity diversity study 2026 arXiv“, „Peak-end rule user experience study software retrospective evaluation“, „Dan Saffer microinteractions Don't start from zero bring the data forward“, „Leere Zustände Beispieldaten Onboarding UX deutsch Empty State“ (nur englische Treffer), „David Maister Psychology of Waiting Lines“, „Harrison Rethinking the progress bar perceived duration“, „time to value onboarding study 2026“, „Config 2026 talk first-run experience delight craft“.
+**Suchbegriffe (GitHub, `pushed:>2026-09-01`, nach Sternen):** „empty state skill claude“, „first-run experience agent skill“, „delight ux skill claude“, „hospitality product skill“, „onboarding audit claude skill“, „error message ux skill claude“.
+
+| Fund | Link | Zitat | Bewertung | neue Praktik? |
+|---|---|---|---|---|
+| Terwiesch/Meincke/Girotra/Mollick/Nave/Ulrich, arXiv 2607.27553 (30./31.07.2026; jetzt Abstract geöffnet) | [arxiv.org/abs/2607.27553](https://arxiv.org/abs/2607.27553) | „scaling the number of ideas steadily improves coverage of the idea space“ | ernsthaft; bestätigt: KI-Ideen weniger vielfältig, Abhilfe mehr Ideen, Chain-of-Thought, verschiedene Personas/Vorgaben, mehrere Modelle | nein – deckt Übernahme 1 (drei Nutzer, mehr Ideen je Etappe) ab; „mehrere Anbieter mischen“ ist für einen Einzelagenten nicht machbar |
+| David Maister „The Psychology of Waiting Lines“ (1985), Klassiker der Dienstleistungs-/Gastgeberforschung | [davidmaister.com/articles/1/52](https://davidmaister.com/articles/1/52/index.html) | „Uncertain Waits Are Longer than Known, Finite Waits“; „Unexplained Waits Are Longer than Explained Waits“; „People Want to Get Started.“ | ernsthaft, aber Essay ohne eigene Messung; im Gastgeber nur als Etappe „Fehler und Warten“, beim Designer nur Schwellen (Skeleton, Fortschritt ab 10 s) | **teilweise** – „sagen, warum und wie lange; schon anfangen lassen“ fehlt als Gastgeber-Blick; kleine Ergänzung möglich |
+| Gutwin u. a. „Peak-End Effects on Player Experience in Casual Games“ (CHI 2016, PDF geöffnet) | [cs.mcgill.ca/…/p5608-gutwin.pdf](https://www.cs.mcgill.ca/~jeromew/data/COMP766/CHI2016/p5608-gutwin.pdf) | „sometimes insignificant, but never against the hypothesis“ | ernsthaft; Peak-End wirkt zuverlässig auf Erinnerung, bei Spaß/Wiederholen gemischt | nein – W4 vorhanden; dämpft nur die Erwartung |
+| Kathy Sierra, Business of Software 2013 (Vortragszusammenfassung geöffnet) | [businessofsoftware.org/2013/03/…](http://businessofsoftware.org/2013/03/kathy-sierra-on-designing-for-badass/) | „Don’t make an impressive product, make your users impressive.“; „simplicity, smart defaults, and explicit labeling“ | Zweitquelle (Mitschrift), aber nah am Original | nein – Norman-Ebene „Erinnerung“ („das zeige ich meinem Chef“), W5 (Einstellungen merken), W7 decken es |
+| Dan Saffer, Microinteractions: „Don't start from zero“, „Bring the data forward“ | O'Reilly-Seite 403; nur [Creative Bloq](https://www.creativebloq.com/web-design/improve-your-site-microinteractions-10134906) per Suche | „Never start from zero.“ (nur Suchauszug, nicht geöffnet) | zählt nicht als Beleg | nein – W2/W5 |
+| Samuel Hulick (UserOnboard) | nur Zweitquellen (Autopilot, Chameleon, Intercom) per Suche | – | zählt nicht als Beleg | nein – „ganze Reise“, „Zeit bis zum ersten Erfolg“ vorhanden |
+| Time-to-Value-Zahlen 2026 (Visionary Marketing, Userpilot, Amplitude) | nur Suche | – | Anbieterdaten, Methode unklar | nein |
+| Config 2026 | nur Rückblicke per Suche | – | kein Vortrag zu Erstkontakt/Wow gefunden | nein |
+| GitHub, letzte 3 Monate | z. B. markj81/ux-writing (5 Sterne), DeanWsc/states (0), vkharlan-adapt/state-of-onboarding-2026-skill (8, Conversion) | – | kaum verbreitet, Designer-/Marketing-Themen | nein |
+
+Nicht gefunden: deutschsprachige Fachquelle mit eigener Arbeitsweise zu leeren Zuständen/Beispieldaten; neuer Gastgeber-/Hospitality-Skill mit Verbreitung.
+
+**Ergebnis:** Nichts Neues von großem Gewicht. Einzige mögliche Ergänzung (niedrige Priorität, vorher messen), an „Fehler wie ein Spitzengastronom“ anhängen:
+> Warten wie ein Gastgeber: Dauert etwas spürbar, sagt das Programm, was gerade passiert und ungefähr wie lange, und lässt den Nutzer, wo möglich, schon weiterarbeiten. Idee Maister.
+
+
+## Umsetzung und Messung (03.12.2026)
+- Übernommen in `agents/gastgeber.md`: **Ideen in drei Schritten** mit drei Nutzer-Sichten und Nachbar-Probe (ersetzt „Ideen je Etappe“); **Beispieldaten** sichtbar markiert und getrennt löschbar; „Klickbudget“ mit „Zeit bis zum ersten Erfolg“ zusammengelegt.
+- Gegenprobe: nichts Neues von Gewicht. Vorgemerkt, nicht übernommen: „Warten wie ein Gastgeber“ (Maister; Essay ohne Messung).
+- Nicht gemessen: Der Gastgeber arbeitet im Feinschliff mit Videobildern des Designers; die lassen sich im Messgerüst nicht sinnvoll bereitstellen.
