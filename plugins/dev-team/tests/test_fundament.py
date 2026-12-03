@@ -565,3 +565,12 @@ class WerkzeugOnlineRecherche(unittest.TestCase):
         self.assertIn("Vollständig suchen", r)
         p = open(os.path.join(PLUGIN, "..", "recherche", "skills", "profi", "SKILL.md"), encoding="utf-8").read()
         self.assertIn("Sättigung statt Obergrenze", p)
+
+
+class RatVertritt(unittest.TestCase):
+    def test_rat_vertritt_simon(self):
+        g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
+        self.assertIn("Der Rat vertritt ihn", g)
+        r = open(os.path.join(PLUGIN, "wissen", "rat.md"), encoding="utf-8").read()
+        for teil in ("Simon vertreten", "Was würde Simon wählen?", "Rat statt Simon"):
+            self.assertIn(teil, r)
