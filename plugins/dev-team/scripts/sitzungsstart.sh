@@ -180,7 +180,7 @@ if [ -f "$projekt/docs/SITZUNGSUEBERGABE.md" ]; then
   echo
   echo "## Sitzungsübergabe"
   if [ "$quelle" = "compact" ]; then
-    echo "Das Gespräch wurde eben automatisch zusammengefasst. Projektleiter: Lies docs/STATUS.md und die Übergabe unten, prüf den Stand kurz mit git (Branch, letzter Commit, Worktrees) und arbeite am nächsten Schritt weiter – ohne Simon zu fragen. Ein laufender Durchlauf (.dev-team/durchlauf) bleibt an. Wichtig: Nach dem Zusammenfassen ist der Text des Skills auftrag gekürzt (der Schluss fehlt). Lies den Abschnitt deiner aktuellen Phase aus ${plugin}/skills/auftrag/SKILL.md mit Read neu, bevor du den nächsten Agenten startest, und den Abschnitt „Fix-Schleife“ vor jeder Fix-Runde."
+    echo "Das Gespräch wurde eben automatisch zusammengefasst. Projektleiter: Lies docs/STATUS.md und die Übergabe unten, prüf den Stand kurz mit git (Branch, letzter Commit, Worktrees) und arbeite am nächsten Schritt weiter – ohne Simon zu fragen. Ein laufender Durchlauf (.dev-team/durchlauf) bleibt an. Wichtig: Nach dem Zusammenfassen fehlen Einzelheiten des Skills auftrag. Lies vor dem nächsten Agenten die Abschnitts-Datei deiner aktuellen Phase aus ${plugin}/skills/auftrag/abschnitte/ mit Read neu (Landkarte am Ende von ${plugin}/skills/auftrag/SKILL.md), vor jeder Fix-Runde bauen.md („Fix-Schleife“)."
   else
     echo "Projektleiter: Lies die Übergabe unten und docs/STATUS.md, prüf den Stand mit git (Branch, letzter Commit, Worktrees). Läuft ein Auftrag und steht dort „Durchlauf: an“, gilt Simons Freigabe weiter: Durchlauf wieder einschalten (mkdir -p .dev-team && date > .dev-team/durchlauf) und am nächsten Schritt weiterarbeiten. Ist der Auftrag abgeschlossen, die Datei löschen."
   fi

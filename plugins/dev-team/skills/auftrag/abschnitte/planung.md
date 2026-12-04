@@ -1,0 +1,48 @@
+# Skill `auftrag` – Phasen 1–4: verstehen, planen, prüfen, Rat (Abschnitt)
+
+Teil des Skills `auftrag` (Kern: `skills/auftrag/SKILL.md`). Gilt wie der Kern; du liest diese Datei, wenn du an die Stelle kommst (Landkarte im Kern). `${CLAUDE_PLUGIN_ROOT}` steht hier für den Plugin-Ordner – den echten Pfad nennt der Kern. Wo eine andere Phase gemeint ist: 1–4 `planung.md`, 5–6 `freigabe.md`, 7 `bauen.md`, 8–9 `pruefen-bericht.md`, Phase B `fertigstellung.md`, Kurzwörter `kunde-voll.md` (alle in diesem Ordner).
+
+## Phase 1 – Verstehen und Anforderungen festhalten
+1. `git status` (fremde Änderungen nie überschreiben), `CLAUDE.md`, `docs/lastenheft.md`, `docs/ARCHITEKTUR.md`, `docs/risiko-log.md`, `fachwissen/regeln.md`, Lessons-Datei, Fachwissen-Bibliothek (mit Gehirn: `<Gehirn>/02 Wissen/` und die Projektnotiz `<Gehirn>/01 Projekte/<Projekt>.md`).
+2. **Jede** Anforderung einzeln mit **Simons eigenen Worten**, Nummer (A1, A2 …) und messbarem Abnahmekriterium. Nebensätze zählen. Muss / Soll / Idee trennen. In `docs/lastenheft.md`.
+3. Daten, Rollen, Vertrauensgrenzen, externe Dienste, Betrieb, Risiko-Auslöser erfassen.
+4. Skill `baukasten`: gibt es passende Bausteine?
+5. Fragen nur, wenn die Antwort eine wesentliche Produkt-, Daten-, Kosten- oder Sicherheitsentscheidung ändert.
+
+**Kein eigener Stopp 1 mehr:** Anforderungen, Stufe, Profil und alle Verständnisfragen kommen gesammelt in die **Startfreigabe** (Phase 5) – Simon wird nur einmal gefragt. Ausnahme: Hängt der ganze Plan an einer Frage (zwei grundverschieden zu bauende Produkte), stellst du genau diese eine Frage sofort, mit Empfehlung.
+
+## Phase 2 – Plan und Architektur
+1. Technik offen (Web-App, .exe, Excel …)? Erst mit dem Skill `loesungsweg` klären.
+2. Schreibe `docs/plan.md` nach `${CLAUDE_PLUGIN_ROOT}/vorlagen/plan.md`: Ziel, Anforderungen, Ausgangslage, Absicherung, Risiken, harte Stopps.
+3. → `architekt` Modus `entwurf`. Er liefert: tragende Entscheidungen für Simon (mit Alternativen), Rückgrat in `docs/ARCHITEKTUR.md`, Architekturtests, Paketschnitt mit Parallelität, **Bauplan je Paket** (Dateien, Nutzt/Liefert-Schnittstellen, Tests, Randfälle) und den Prüf-Schwerpunkt. Trage Abschnitt 4, 5, die Baupläne und den Prüf-Schwerpunkt in den Plan ein. Laufen die Architekturtests nicht im Testbefehl mit, schlage Simon die Ergänzung der Zusatzbefehle vor (Änderungen an `.claude/dev-team.json` brauchen seine Freigabe).
+3b. **Hat das Projekt eine Oberfläche** (Web, Desktop-Fenster, Formulare, Berichte mit Layout, Excel-Menüband und -Dialoge, AutoCAD-Dialoge): → `designer` Modus `entwurf` mit Lastenheft, Zielgruppe/Einsatzort, Plan und Architektur-Entwurf; ohne Design-Vorgabe zusätzlich Modus `vorgabe`. Er legt `docs/DESIGN.md` und `design/` an (Abläufe, Bildschirme mit allen Zuständen für Desktop und Handy, Farben/Schrift/Abstände in `design/tokens.json`). Danach nimmt der `architekt` die Übergabe-Hinweise in die Baupläne auf (welche Bausteine, welche Zustände, Tests dafür). Kritiker und Rat bekommen `docs/DESIGN.md` mit.
+3c. **Stufe Groß und das Produkt hat Nutzer** (nicht bei Klein/Normal, nicht bei reinen Hintergrundskripten und Bibliotheken; Simon kann ihn jederzeit mit `/dev-team:wow` oder auf Zuruf dazuholen): → `gastgeber` Modus `ideen` mit Lastenheft (inkl. Gesprächsnotizen), Plan, `docs/DESIGN.md` falls vorhanden, Zielgruppe und Einsatzort. Er liefert „Lücken im Fundament“ (fehlende Grundanforderungen → in den Plan einarbeiten wie einen Kritiker-Befund) und höchstens drei Wow-Vorschläge mit Aufwand und Prüfkriterium. Die Wow-Vorschläge baust du **nicht** in den Plan ein – sie gehen an Simon in der Startfreigabe. Stufe Klein und Normal: entfällt.
+4. Jede Anforderung hat ein Paket mit Bauplan, sonst ist der Plan nicht fertig. **Höchstens 5 Pakete je Meilenstein**; mehr → weitere Meilensteine. Simons Startfreigabe gilt für **alle** Meilensteine des Plans: Zwischen den Meilensteinen wird nicht angehalten, du schreibst den Meilenstein-Bericht in `docs/STATUS.md` und baust weiter. Angehalten wird nur bei Rot nach der Fix-Schleife, bei harten Stopps oder wenn Simon ausdrücklich Stopps je Meilenstein will.
+5. **Kein einzelnes Vorab-Paket** (z. B. P1 „Grundgerüst“ allein vor allen anderen), außer wirklich alle anderen Pakete hängen davon ab – dann so klein wie möglich (Ziel: unter 30 Minuten). Gemeinsame Grundlagen lieber in das erste Paket jeder parallelen Gruppe legen.
+6. **Bestehende Tests und Testkonfiguration** (`vitest.config.*`, `conftest.py` …) ändert nur der `tester`. Verlangt ein Bauplan eine Änderung daran (auch „(+Test)“ an einer bestehenden Testdatei, umgestellte Bedienregel, die ein alter Test festschreibt), ist das **Tester-Vorarbeit** auf dem Paketzweig (Ablauf in Phase 7, Schritt 2); dasselbe gilt für Architekturtests (Architekt-Vorarbeit) und für neue Referenzdateien, die ein Paket braucht (legt der Tester an). Der Bauplan nennt das ausdrücklich, damit kein Entwickler daran scheitert. Neue Testfälle sieht der Bauplan als neue Testdatei vor. Anleitungen und Hilfetexte unter `docs/` (Markdown), die der Bauplan nennt, darf der Entwickler selbst schreiben; Testkonfiguration legt immer der Tester an.
+
+## Denkaufwand (Effort)
+Vorbild ist Promptgeflüster, nach seinen Messungen: Prüfer auf „mittel“ finden 99 % der Fehler, „hoch“ und „sehr hoch“ kosten dort nur mehr Tokens.
+- **Mittel** ist Standard für alle Rollen und steht im Steckbrief.
+- **Hoch:** keine Rolle als Standard.
+- **Sehr hoch** (`effort: "xhigh"` beim Aufruf), nur in zwei Fällen:
+  - frischer Entwickler ab Fix-Runde 3,
+  - Fehlersuche in bestehendem Code, wenn der erste Versuch die Ursache nicht gefunden hat.
+- Nie „max“. Dass ein Modell langsamer denkt, macht kein Paket fertig.
+
+## Phase 3 – Unabhängige Planprüfung (alle gleichzeitig, in einer Antwort)
+- `kritiker`: immer, **ein** Lauf mit Opus. Zwei Arme (zusätzlich `model: "sonnet"`, gleichzeitig, ohne den anderen) nur bei Stufe Groß mit Geldfolgen oder Kundendaten. Zusammenführen dann: **bestätigt** ist, was beide melden oder du am Plan nachvollziehst; **Verdacht** (nur einer) prüfst du am Plan und bestätigst oder verwirfst ihn mit einem Satz; die Rückfragen der Bauplan-Probe werden vereinigt.
+- `fachpruefer` Modus `plan`: bei fachlichen Folgen; im Profil `fachsoftware` bei jeder Berechnung.
+- `tester` Modus `abnahme-entwurf`, wenn der Teamplan verdeckte Tests vorsieht: in derselben Welle (Phase 6).
+- `sicherheitspruefer`: bei jedem Risiko-Auslöser in der Auslöser-Checkliste (Profil `web`: bei Anmeldung, Formularen, Kundendaten).
+- **Auslöser-Checkliste (Pflicht):** Vor der Planprüfung schreibst du in `docs/plan.md` für **jeden** Risiko-Auslöser aus dem Grundgesetz (`${CLAUDE_PLUGIN_ROOT}/wissen/grundgesetz/stufen.md`) eine Zeile `ja/nein – Begründung`. Der Kritiker prüft diese Liste gegen Plan und Lastenheft; ein falsches „nein“ ist ein Befund.
+- **Fachwissen-Inventur (Profil `fachsoftware`, Pflicht):** Vergleiche die Fachwissen-Bibliothek mit dem, was die Anforderungen berechnen: Welche Regeln sind nur „offen“ oder „vorgeschlagen", welche Grenzwerte fehlen, welche Rechenschritte haben gar keine Regel? Das Ergebnis geht als Liste „Fachwissen-Lücken“ an Simon (Startfreigabe); Jede Lücke geht **automatisch** an den `rechercheur` (Recherche + frische Gegenprüfung, Skill `recherche`); du wartest nicht auf Simon. Die Ergebnisse schreibst du sofort als **„Vorgeschlagen“** (mit Quelle und Sicherheit) ins Gehirn (`gehirn.py wissen`). Simon bekommt nur eine Bestätigungsliste; erst bestätigte Regeln zählen für Tests und Berechnung. Was Recherche nicht klärt (z. B. interne Grenzwerte), bleibt als Frage an Simon.
+- Wissenslücke: `rechercheur` Modus `recherche`, danach ein **frischer** `rechercheur` Modus `gegenpruefung` nur mit der Recherche-Datei (Skill `recherche`). Ergebnisse bleiben Vorschläge.
+- Punkte einarbeiten oder begründen, warum nicht (höchstens 2 Überarbeitungen, dann an den Entscheidungsrat bzw. bei „mit Freigabe“ an Simon). Strukturänderung → `architekt` erneut.
+- **Bauplan-Probe:** Die Rückfragen des Kritikers je Paket (Pflichtfrage 9) beantwortest du selbst im Bauplan, wenn die Antwort im Lastenheft, Plan oder Code steht. Nur Rückfragen zu Struktur, Datenmodell oder Schnittstellen gehen gesammelt in **einem** Auftrag an den `architekt`, vor dem ersten Paket. Ebenso ein Vorschlag „Schnittstelle zuerst“ (Pflichtfrage 10). Mitten im Bau gilt dann: eine neue Rückfrage eines Entwicklers ist ein Befund gegen den Bauplan und kommt in die Lektionen.
+- **Freigabe-Bedarf sammeln:** Prüfe mit Kritiker und Tester, welche **bestehenden** Abnahmetests, Referenzwerte oder Einstellungen der Plan verändert (alte Bedienregel, alter Fehlertext, geändertes Format). Für jede schreibst du die Freigabe-Zeile (`Datum | Stichwort | Geltung | Grund`) in `docs/plan.md`, Abschnitt „Freigaben“; du trägst sie in `.claude/freigaben.md` ein und baust weiter; der `reviewer` prüft sie im nächsten Review mit. Neue Abnahmetests und neue Referenzdateien brauchen keine Freigabe.
+
+## Phase 4 – Abwägung im Rat (seit 3.43, keine eigene Runde mehr)
+- Die frühere Abwägungsrunde entfällt (Simon, 03.12.2026). `fachexperte`, `pragmatiker` und `langfrist-architekt` sitzen im Entscheidungsrat (Phase 5) und bringen ihren Blick dort zu den offenen Fragen ein – eine zweite, gleich besetzte Runde davor bringt nichts Neues.
+- **Fachexperte** nur, wenn das Projekt Fachwissen braucht (Profil `fachsoftware`, Berechnungen, Fachabläufe): Er prüft den Plan aus Anwendersicht **gleichzeitig mit der Planprüfung** (gibt es einen Rat, sitzt er ohnehin dort); seine Fragen an Simon kommen in die Fragenliste des Rats bzw. unter „Nur Simon“.
+- Gibt es keine offene Frage für den Rat, entfällt die Abwägung ganz.

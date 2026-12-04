@@ -1,4 +1,4 @@
-# Grundgesetz des Dev-Teams (Version 3.47) – Kern
+# Grundgesetz des Dev-Teams (Version 3.48) – Kern
 
 Dieser Kern gilt in jeder Sitzung und wird immer geladen. Die Einzelheiten stehen in Abschnitts-Dateien unter `wissen/grundgesetz/` im Plugin-Ordner und gelten genauso: **Lies den passenden Abschnitt, bevor du in die Lage kommst** (Landkarte unten; nur die passende Datei).
 
@@ -39,7 +39,7 @@ Pfade relativ zum Plugin-Ordner.
 
 | Lage | lies |
 |---|---|
-| Auftrag planen und bauen (Phasen, Aufbau → Fertigstellung, Fix-Schleife, Bericht) | `skills/auftrag/SKILL.md` |
+| Auftrag planen und bauen (Phasen, Fix-Schleife, Bericht) | `skills/auftrag/SKILL.md` und seine Landkarte |
 | Prototyp-Einzelheiten, Stillstand-Schalter, Phase und Vorschau, Werkstatt, Entscheiden statt stehen, harte Stopps, A-Nummern, stiller Durchlauf, Berichte | `wissen/grundgesetz/ablauf.md` |
 | Teamplan, welche Rolle wann, Untergrenzen, Kurzwörter (`bedarf`, `kunde`, `voll`), Oberflächen-Standard, wer darf was schreiben, wer prüft was, Tester-/Architekt-Vorarbeit | `wissen/grundgesetz/team.md` |
 | Stufe (Klein/Normal/Groß), Risiko-Auslöser, Profile `fachsoftware`/`web` | `wissen/grundgesetz/stufen.md` |
