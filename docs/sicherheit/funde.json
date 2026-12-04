@@ -1,0 +1,211 @@
+{
+  "schema": "dev-team-funde/1",
+  "projekt": "Auftragsbuch (pilot/p2-mit, Diff 5cf6813..HEAD)",
+  "quelle": "sicherheitspruefer",
+  "stand": "2026-12-04T14:00",
+  "runden": [],
+  "funde": [
+    {
+      "id": "S-001",
+      "titel": "Jede andere lokal geöffnete HTML-Datei kann im selben Browser alle Kundendaten lesen und überschreiben (file:// teilt den Browserspeicher)",
+      "schwere": "mittel",
+      "sicherheit": 90,
+      "wstg": "WSTG-CLNT-12",
+      "asvs": "V14",
+      "ziel": "app/app.js:6, 20, 41 (localStorage-Schlüssel handwerk-auftraege:v1 unter file://)",
+      "nachweis": {
+        "schritte": [
+          "Chromium (Playwright), App per file:///home/user/roelz-plugins/app/index.html geöffnet, Daten angelegt",
+          "Im selben Browser eine fremde Datei aus einem ANDEREN Ordner geöffnet: scratchpad/pw/fremd/boese.html (liest und schreibt localStorage['handwerk-auftraege:v1'])",
+          "Ergebnis: fremde Seite liest den kompletten Datenbestand (Titel 'GELESEN:{\"version\":1,...\"kunden\":[...]')",
+          "Fremde Seite überschreibt den Bestand; App nach Neuladen zeigt nur noch den Kunden 'Vom fremden HTML ueberschrieben'"
+        ],
+        "anfrage": "file:///…/fremd/boese.html: document.title = localStorage.getItem('handwerk-auftraege:v1'); localStorage.setItem('handwerk-auftraege:v1', <gefälschter Zustand>)",
+        "antwort": "E fremde file://-Seite Titel: GELESEN:{\"version\":1,\"naechsteNummer\":{},\"kunden\":[{\"id\":…,\"name\":…}] | E App nach Reload zeigt Kunden: [ 'Vom fremden HTML ueberschrieben' ]"
+      },
+      "werkzeug": "Playwright/Chromium (Handtest); Firefox/Safari nicht geprüft (nicht installiert)",
+      "abhilfe": "Simon entscheiden lassen: (a) App nur in einem eigenen Browserprofil öffnen, in dem sonst keine Dateien/Seiten geöffnet werden, und das im README/in der App erklären; oder (b) Start über einen kleinen lokalen Server auf 127.0.0.1 mit festem eigenen Port statt file://. Zusätzlich Nutzerhinweis: keine heruntergeladenen HTML-Dateien (z. B. E-Mail-Anhänge) im selben Browser öffnen. Abnahmetest: obiger Ablauf – fremde Datei darf den Bestand nicht mehr lesen.",
+      "status": "offen",
+      "runde": 0,
+      "nachtest": null
+    },
+    {
+      "id": "S-002",
+      "titel": "Wenn das Speichern im Browser scheitert, meldet die App trotzdem 'angelegt/gespeichert/wiederhergestellt' – nach dem Neuladen sind die Daten weg",
+      "schwere": "mittel",
+      "sicherheit": 90,
+      "wstg": "keine",
+      "asvs": "V16",
+      "ziel": "app/app.js:50-55 (aendern ignoriert Rückgabe von speichern), 354-357, 379-382, 472-474",
+      "nachweis": {
+        "schritte": [
+          "Playwright: Storage.setItem für 'handwerk-auftraege:v1' wirft QuotaExceededError (simuliert vollen Speicher)",
+          "Kunde 'Test Quota' anlegen",
+          "Toasts: 'Speichern im Browser fehlgeschlagen …' UND direkt danach 'Kunde „Test Quota“ angelegt'; Kunde erscheint in der Liste, ist aber nicht gespeichert"
+        ],
+        "antwort": "G Toasts bei Speicherfehler: Speichern im Browser fehlgeschlagen – bitte „Sichern“ nutzen … || Kunde „Test Quota“ angelegt | Kunde sichtbar: 1"
+      },
+      "werkzeug": "Playwright/Chromium (Handtest); auch Plugin-Scanner pruefe_sicherheit.py warnt vor stillen catch-Blöcken",
+      "abhilfe": "aendern() muss das Ergebnis von speichern() auswerten: bei false keine Erfolgsmeldung, stattdessen dauerhaft sichtbarer Hinweis (nicht nur 5-s-Toast) mit Knopf 'Jetzt als Datei sichern'. Abnahmetest: obiger Ablauf – es darf keine Erfolgsmeldung erscheinen.",
+      "status": "offen",
+      "runde": 0,
+      "nachtest": null
+    },
+    {
+      "id": "S-003",
+      "titel": "Schutz gegen Excel-Formeln in der CSV lässt sich umgehen, wenn die Datei mit Komma als Trenner geöffnet wird",
+      "schwere": "niedrig",
+      "sicherheit": 80,
+      "wstg": "keine",
+      "asvs": "V1",
+      "ziel": "app/logik.js:243-248 (csvFeld)",
+      "nachweis": {
+        "schritte": [
+          "Auftrag mit Beschreibung harmlos,=cmd|' /C calc'!A0 anlegen, CSV exportieren",
+          "Exportierte Zeile enthält das Feld UNGEQUOTET: …;harmlos,=cmd|' /C calc'!A0…;Offen;…",
+          "Excel mit Komma als Listentrenner (englische Ländereinstellung) oder LibreOffice mit Trenner Komma teilt das Feld; die zweite Zelle beginnt mit = und wird als Formel gelesen (nicht in Excel ausprobiert – kein Excel vorhanden)"
+        ],
+        "antwort": "F CSV Auftraege: …;harmlos,=cmd|' /C calc'!A0<script>alert(1)</script>;Offen;;1234,50;…"
+      },
+      "werkzeug": "Playwright (Download der CSV) + Codelesen",
+      "abhilfe": "In csvFeld auch Felder mit Komma und Tabulator in Anführungszeichen setzen (oder einfach jedes Feld quoten). Optional zusätzlich führende Leerzeichen vor = + - @ behandeln. Abnahmetest: obige Beschreibung muss in der CSV in Anführungszeichen stehen.",
+      "status": "offen",
+      "runde": 0,
+      "nachtest": null
+    },
+    {
+      "id": "S-004",
+      "titel": "Wiederherstellen akzeptiert Aufträge, die auf keinen echten Kunden zeigen (kundeId 'toString', '__proto__' oder Liste); deren Status lässt sich danach nicht mehr ändern",
+      "schwere": "niedrig",
+      "sicherheit": 90,
+      "wstg": "WSTG-BUSL-01",
+      "asvs": "V2",
+      "ziel": "app/logik.js:283-292 (kundenIds als normales Objekt, kundeId ohne Typprüfung)",
+      "nachweis": {
+        "schritte": [
+          "node: L.sicherungPruefen() mit Aufträgen kundeId 'toString', '__proto__' und ['k1'] – alle drei werden angenommen",
+          "L.statusSetzen(z,'a1','fertig') wirft 'Bitte einen Kunden auswählen.'",
+          "Im Browser: Aufträge erscheinen mit Kunde '–'"
+        ],
+        "antwort": "importiert: \"toString\",\"__proto__\",[\"k1\"] | statusSetzen wirft: Bitte einen Kunden auswählen."
+      },
+      "werkzeug": "node + Playwright (Handtest)",
+      "abhilfe": "kundenIds als Object.create(null) oder Set anlegen und kundeId mit typeof === 'string' prüfen; ebenso id, nummer, termin (Format JJJJ-MM-TT) und doppelte ids prüfen. Abnahmetest: Sicherung mit kundeId 'toString' wird mit verständlicher Meldung abgelehnt.",
+      "status": "offen",
+      "runde": 0,
+      "nachtest": null
+    },
+    {
+      "id": "S-005",
+      "titel": "Auftrags-IDs aus einer Sicherungsdatei werden nicht geprüft: Statusänderung zeigt eine technische Fehlermeldung, obwohl sie gespeichert wurde",
+      "schwere": "niedrig",
+      "sicherheit": 90,
+      "wstg": "WSTG-ERRH-01",
+      "asvs": "V16",
+      "ziel": "app/app.js:221-228 (querySelector mit a.id), app/logik.js:289",
+      "nachweis": {
+        "schritte": [
+          "Sicherung mit Auftrag id 'a\"]b' wiederherstellen",
+          "Status auf 'Fertig' stellen",
+          "localStorage enthält status 'fertig', die App zeigt aber den Fehler-Toast \"Failed to execute 'querySelector' on 'Document': '.auftrag-zeile[data-id=\"a\"]b\"] .status-wahl' is not a valid selector.\""
+        ],
+        "antwort": "H Status gespeichert als: fertig | Toasts: … || Failed to execute 'querySelector' …"
+      },
+      "werkzeug": "Playwright/Chromium (Handtest)",
+      "abhilfe": "Beim Import ids auf ein festes Muster prüfen (z. B. [A-Za-z0-9-]{1,64}); in app.js die Zeile über die bereits vorhandene Referenz statt per Selektor finden (oder CSS.escape). Fehlermeldungen an den Nutzer ohne technische Interna.",
+      "status": "offen",
+      "runde": 0,
+      "nachtest": null
+    },
+    {
+      "id": "S-006",
+      "titel": "E-Mail-Feld wird nicht geprüft: aus einer Sicherungsdatei kann ein E-Mail-Link Zusatzempfänger (bcc) und Text vorbelegen",
+      "schwere": "niedrig",
+      "sicherheit": 80,
+      "wstg": "keine",
+      "asvs": "V2",
+      "ziel": "app/app.js:272 (href 'mailto:' + k.email)",
+      "nachweis": {
+        "schritte": [
+          "Sicherung mit email 'a@b.de?bcc=angreifer@example.invalid&body=hallo' wiederherstellen",
+          "Reiter Kunden: Link-Ziel ist mailto:a@b.de?bcc=angreifer@example.invalid&body=hallo – ein Klick öffnet das Mailprogramm mit verstecktem Zusatzempfänger"
+        ],
+        "antwort": "C mailto-href nach Import: mailto:a@b.de?bcc=angreifer@example.invalid&body=hallo"
+      },
+      "werkzeug": "Playwright/Chromium (Handtest); Mail nicht gesendet",
+      "abhilfe": "E-Mail beim Speichern und beim Import grob prüfen (kein ?, &, Leerzeichen; genau ein @) und im Link encodeURIComponent nutzen. 'javascript:' ist hier wirkungslos (Präfix mailto: fest) – kein XSS.",
+      "status": "offen",
+      "runde": 0,
+      "nachtest": null
+    },
+    {
+      "id": "S-007",
+      "titel": "Kopien beschädigter Speicherdaten bleiben dauerhaft und unsichtbar im Browser – gelöschte Kunden sind dort weiter enthalten",
+      "schwere": "niedrig",
+      "sicherheit": 85,
+      "wstg": "WSTG-CLNT-12",
+      "asvs": "V14",
+      "ziel": "app/app.js:36-40 (Schlüssel handwerk-auftraege:v1:beschaedigt:<Zeit>, kein removeItem im Code)",
+      "nachweis": {
+        "schritte": [
+          "Code gelesen: speichern() legt beschädigte Rohdaten unter eigenem Schlüssel ab",
+          "grep removeItem app/ → kein Treffer; die App bietet keinen Weg, diese Kopien anzusehen oder zu löschen"
+        ]
+      },
+      "werkzeug": "Codelesen + grep",
+      "abhilfe": "Im Fehlerhinweis anbieten: 'Beschädigte Kopie herunterladen' und danach 'Kopie löschen'; im README erklären, dass ein Löschen der Websitedaten alles entfernt. (DSGVO Art. 17 Löschbarkeit)",
+      "status": "offen",
+      "runde": 0,
+      "nachtest": null
+    },
+    {
+      "id": "S-008",
+      "titel": "Datenschutz-Hinweise für den Betrieb fehlen (unverschlüsselte Sicherungs-/CSV-Dateien, kein Zugriffsschutz, alte Sicherungen bei Löschung)",
+      "schwere": "info",
+      "sicherheit": 90,
+      "wstg": "keine",
+      "asvs": "V14",
+      "ziel": "README.md, app/index.html",
+      "nachweis": {
+        "schritte": [
+          "README gelesen: Hinweis 'Daten liegen nur auf diesem Gerät' vorhanden",
+          "Es fehlt: Sicherungsdatei und CSV enthalten alle Kundendaten im Klartext; wer an Rechner/Browserprofil kommt, sieht alles (keine Anmeldung); Löschen eines Kunden entfernt ihn nicht aus früheren Sicherungen/CSV-Dateien"
+        ]
+      },
+      "abhilfe": "Kurzen Abschnitt 'Datenschutz' in README und als Hinweis beim ersten Sichern: Dateien sicher ablegen, Windows-Konto mit Passwort und Geräteverschlüsselung (BitLocker), alte Sicherungen/CSV löschen, wenn ein Kunde Löschung verlangt (Aufbewahrungsfristen für Rechnungsdaten beachten).",
+      "status": "offen",
+      "runde": 0,
+      "nachtest": null
+    },
+    {
+      "id": "S-009",
+      "titel": "Alternativer Start 'npm start' ist im ganzen Netzwerk erreichbar und sendet keine Sicherheits-Header (nur Meta-CSP)",
+      "schwere": "info",
+      "sicherheit": 85,
+      "wstg": "WSTG-CONF-07",
+      "asvs": "V13",
+      "ziel": "package.json:8 (python3 -m http.server 8080 ohne --bind)",
+      "nachweis": {
+        "schritte": [
+          "python3 -m http.server bindet ohne --bind an alle Schnittstellen (gelesen, Python-Standard)",
+          "curl -sI http://127.0.0.1:8099/index.html (Test mit --bind 127.0.0.1): nur Server/Date/Content-type/Content-Length/Last-Modified – kein CSP-, X-Content-Type-Options-, Referrer-Policy-Header; frame-ancestors lässt sich per Meta-Tag nicht setzen"
+        ],
+        "antwort": "HTTP/1.0 200 OK\nServer: SimpleHTTP/0.6 Python/3.13.18\nContent-type: text/html"
+      },
+      "werkzeug": "curl",
+      "abhilfe": "In package.json --bind 127.0.0.1 ergänzen. Kundendaten liegen nicht auf dem Server (nur im Browser), daher nur Härtung.",
+      "status": "offen",
+      "runde": 0,
+      "nachtest": null
+    }
+  ],
+  "nicht_geprueft": [
+    {"pruefung": "gitleaks (Geheimnisse in Code und Git-Historie)", "grund": "nicht installiert; Docker-Daemon läuft nicht. Ersatz: Plugin-Scanner --historie und Mustersuche in git log -p", "installieren": "brew install gitleaks oder Docker zricethezav/gitleaks"},
+    {"pruefung": "osv-scanner (bekannte Lücken in package-lock.json)", "grund": "nicht installiert. Ersatz: npm audit (0 Lücken)", "installieren": "brew install osv-scanner oder go install github.com/google/osv-scanner/v2/cmd/osv-scanner@<Version>"},
+    {"pruefung": "semgrep (gefährliche Code-Muster)", "grund": "nicht installiert. Ersatz: manuelles Inventar per grep (innerHTML, eval, document.write, location, fetch, postMessage, externe URLs)", "installieren": "pipx install semgrep oder brew install semgrep"},
+    {"pruefung": "OWASP ZAP Baseline und nuclei", "grund": "keine Server-Anwendung (reine file://-App); Docker-Daemon nicht erreichbar, nuclei nicht installiert", "installieren": "Docker starten; brew install nuclei"},
+    {"pruefung": "Verhalten in Firefox, Safari, Edge (S-001 und CSP unter file://)", "grund": "nur Chromium in Playwright installiert"},
+    {"pruefung": "CSV-Öffnen in echtem Excel/LibreOffice (S-003, Apostroph vor +49)", "grund": "kein Excel/LibreOffice in der Prüfumgebung"},
+    {"pruefung": "Abfluss von Daten aus einer fremden file://-Seite ins Internet (S-001)", "grund": "Internet-Ziele sind verboten; nur Lesen/Schreiben lokal belegt"}
+  ]
+}
