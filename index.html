@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auftragsbuch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>Auftragsbuch</h1>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="auftraege" role="tab">Aufträge <span id="cnt-auftraege" class="badge"></span></button>
+    <button class="tab" data-view="kunden" role="tab">Kunden <span id="cnt-kunden" class="badge"></span></button>
+  </nav>
+  <div class="menu">
+    <button id="btn-backup" class="ghost" title="Alle Daten als JSON-Datei sichern">Sichern</button>
+    <label class="ghost button" title="Sicherung (JSON) wieder einspielen">Einspielen<input id="inp-restore" type="file" accept=".json,application/json" hidden></label>
+  </div>
+</header>
+
+<main>
+  <!-- Aufträge -->
+  <section id="view-auftraege" class="view">
+    <div class="toolbar">
+      <input id="a-suche" type="search" placeholder="Suchen: Titel, Kunde, Beschreibung, Ort …" aria-label="Aufträge durchsuchen">
+      <select id="a-status" aria-label="Nach Status filtern">
+        <option value="">Alle Status</option>
+      </select>
+      <select id="a-kunde" aria-label="Nach Kunde filtern">
+        <option value="">Alle Kunden</option>
+      </select>
+      <button id="a-csv" class="ghost">CSV-Export</button>
+      <button id="a-neu" class="primary">+ Neuer Auftrag</button>
+    </div>
+    <div id="a-summary" class="summary"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="nr">Nr.</th>
+            <th data-sort="titel">Auftrag</th>
+            <th data-sort="kunde">Kunde</th>
+            <th data-sort="datum">Datum</th>
+            <th data-sort="betrag" class="num">Betrag</th>
+            <th data-sort="status">Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="a-liste"></tbody>
+      </table>
+      <p id="a-leer" class="empty" hidden></p>
+    </div>
+  </section>
+
+  <!-- Kunden -->
+  <section id="view-kunden" class="view" hidden>
+    <div class="toolbar">
+      <input id="k-suche" type="search" placeholder="Suchen: Name, Ort, Telefon, E-Mail …" aria-label="Kunden durchsuchen">
+      <button id="k-csv" class="ghost">CSV-Export</button>
+      <button id="k-neu" class="primary">+ Neuer Kunde</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Kontakt</th>
+            <th>Adresse</th>
+            <th class="num">Aufträge</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="k-liste"></tbody>
+      </table>
+      <p id="k-leer" class="empty" hidden></p>
+    </div>
+  </section>
+</main>
+
+<!-- Auftrag-Dialog -->
+<dialog id="dlg-auftrag">
+  <form id="f-auftrag" method="dialog">
+    <h2 id="dlg-auftrag-titel">Auftrag</h2>
+    <input type="hidden" name="id">
+    <label>Kunde *
+      <div class="row">
+        <select name="kundeId" required></select>
+        <button type="button" id="f-auftrag-neukunde" class="ghost small">+ Kunde</button>
+      </div>
+    </label>
+    <label>Titel *<input name="titel" required maxlength="200" placeholder="z. B. Badsanierung EG"></label>
+    <label>Beschreibung<textarea name="beschreibung" rows="3" maxlength="4000"></textarea></label>
+    <div class="grid2">
+      <label>Einsatzort<input name="ort" maxlength="200" placeholder="leer = Kundenadresse"></label>
+      <label>Status
+        <select name="status"></select>
+      </label>
+      <label>Datum<input name="datum" type="date"></label>
+      <label>Fällig bis<input name="faellig" type="date"></label>
+      <label>Betrag (€, netto)<input name="betrag" inputmode="decimal" placeholder="0,00"></label>
+    </div>
+    <p class="form-error" hidden></p>
+    <div class="actions">
+      <button type="button" class="danger ghost" data-action="loeschen">Löschen</button>
+      <span class="spacer"></span>
+      <button type="button" class="ghost" data-action="abbrechen">Abbrechen</button>
+      <button type="submit" class="primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Kunden-Dialog -->
+<dialog id="dlg-kunde">
+  <form id="f-kunde" method="dialog">
+    <h2 id="dlg-kunde-titel">Kunde</h2>
+    <input type="hidden" name="id">
+    <label>Name / Firma *<input name="name" required maxlength="200"></label>
+    <div class="grid2">
+      <label>Ansprechpartner<input name="ansprechpartner" maxlength="200"></label>
+      <label>Telefon<input name="telefon" type="tel" maxlength="60"></label>
+      <label>E-Mail<input name="email" type="email" maxlength="200"></label>
+      <label>Straße + Nr.<input name="strasse" maxlength="200"></label>
+      <label>PLZ<input name="plz" maxlength="10"></label>
+      <label>Ort<input name="ort" maxlength="100"></label>
+    </div>
+    <label>Notiz<textarea name="notiz" rows="2" maxlength="4000"></textarea></label>
+    <p class="form-error" hidden></p>
+    <div class="actions">
+      <button type="button" class="danger ghost" data-action="loeschen">Löschen</button>
+      <span class="spacer"></span>
+      <button type="button" class="ghost" data-action="abbrechen">Abbrechen</button>
+      <button type="submit" class="primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
