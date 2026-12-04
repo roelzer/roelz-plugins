@@ -86,7 +86,7 @@ test('Ende-zu-Ende im Browser', { skip: chromium ? false : 'playwright nicht ins
       const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#order-export')]);
       assert.match(dl.suggestedFilename(), /^auftraege_\d{4}-\d{2}-\d{2}\.csv$/);
       const text = fs.readFileSync(await dl.path(), 'utf8');
-      assert.ok(text.startsWith('﻿Auftrag;'));
+      assert.ok(text.startsWith('\uFEFF"Auftrag";'));
       assert.match(text, /"'=HYPERLINK\(""http:\/\/böse""\)"/);
       assert.match(text, /"Straße 1\nFreiburg"/);
     });

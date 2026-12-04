@@ -109,6 +109,11 @@
     return (neg ? '-' : '') + euros + ',' + c;
   }
 
+  /** Nur echte ISO-Zeitstempel (wie von toISOString erzeugt) aus dem Speicher übernehmen. */
+  function cleanTimestamp(s) {
+    return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/.test(s) && isValidDate(s.slice(0, 10)) ? s : '';
+  }
+
   function isValidDate(s) {
     if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
     const [y, m, d] = s.split('-').map(Number);
@@ -182,7 +187,7 @@
       const { value } = validateCustomer(c);
       if (!value.name) continue;
       seen.add(c.id);
-      state.customers.push({ id: c.id, ...value, createdAt: typeof c.createdAt === 'string' ? c.createdAt : '' });
+      state.customers.push({ id: c.id, ...value, createdAt: cleanTimestamp(c.createdAt) });
     }
     const seenO = new Set();
     for (const o of Array.isArray(raw.orders) ? raw.orders : []) {
@@ -197,8 +202,8 @@
         status: STATUS_IDS.includes(o.status) ? o.status : 'offen',
         date: isValidDate(o.date) ? o.date : '',
         amountCents: cents,
-        createdAt: typeof o.createdAt === 'string' ? o.createdAt : '',
-        updatedAt: typeof o.updatedAt === 'string' ? o.updatedAt : '',
+        createdAt: cleanTimestamp(o.createdAt),
+        updatedAt: cleanTimestamp(o.updatedAt),
       };
       if (!order.title) continue;
       seenO.add(o.id);
@@ -354,17 +359,16 @@
 
   /**
    * Ein CSV-Feld absichern:
-   * - Formel-Injection: Werte, die mit = + - @ Tab oder CR beginnen, bekommen ein ' vorangestellt
-   *   (OWASP-Empfehlung), damit Excel/LibreOffice sie nicht als Formel ausführt.
-   * - Felder mit Trennzeichen, Anführungszeichen oder Zeilenumbruch werden in "…" gesetzt, " verdoppelt.
+   * - Formel-Injection: Jede Zeile des Werts, die mit = + - @ Tab oder CR (auch Vollbreit-Varianten)
+   *   beginnt, bekommt ein ' vorangestellt (OWASP-Empfehlung) – auch nach eingebetteten Zeilenumbrüchen.
+   * - Jedes Feld wird in "…" gesetzt, " verdoppelt. Dadurch bleiben Komma, Tab und Zeilenumbrüche auch dann
+   *   im Feld, wenn das Programm die Datei mit einem anderen Trenner (Komma, Tab) einliest.
    */
-  function csvField(value, sep) {
+  const FORMULA_START = /(^|[\r\n])([=+\-@\t\uFF1D\uFF0B\uFF0D\uFF20])/g;
+  function csvField(value) {
     let s = value === null || value === undefined ? '' : String(value);
-    if (/^[=+\-@\t\r＝＋－＠]/.test(s)) s = "'" + s;
-    if (s.includes(sep) || /["\r\n]/.test(s) || /^\s|\s$/.test(s)) {
-      s = '"' + s.replace(/"/g, '""') + '"';
-    }
-    return s;
+    s = s.replace(FORMULA_START, "$1'$2");
+    return '"' + s.replace(/"/g, '""') + '"';
   }
 
   /**
@@ -392,14 +396,14 @@
         o.updatedAt ? o.updatedAt.slice(0, 10) : '',
       ]);
     }
-    return '﻿' + rows.map((r) => r.map((v) => csvField(v, sep)).join(sep)).join('\r\n') + '\r\n';
+    return '﻿' + rows.map((r) => r.map((v) => csvField(v)).join(sep)).join('\r\n') + '\r\n';
   }
 
   function customersToCsv(customers, opts) {
     const sep = (opts && opts.separator) || ';';
     const rows = [['Name', 'Telefon', 'E-Mail', 'Adresse', 'Notiz']];
     for (const c of customers) rows.push([c.name, c.phone, c.email, c.address, c.note]);
-    return '﻿' + rows.map((r) => r.map((v) => csvField(v, sep)).join(sep)).join('\r\n') + '\r\n';
+    return '﻿' + rows.map((r) => r.map((v) => csvField(v)).join(sep)).join('\r\n') + '\r\n';
   }
 
   /** Dateiname ohne Pfad- oder Sonderzeichen. */
@@ -418,6 +422,7 @@
     parseAmount,
     formatAmount,
     isValidDate,
+    cleanTimestamp,
     formatDate,
     todayIso,
     validateCustomer,

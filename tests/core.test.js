@@ -12,6 +12,27 @@ function memBackend(initial) {
   };
 }
 
+/** Minimaler RFC-4180-Parser (Quotes, "" als Escape, Zeilenumbruch in Quotes). */
+function parseCsv(text, sep) {
+  const rows = [[]];
+  let cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === sep) { rows.at(-1).push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      rows.at(-1).push(cell); cell = ''; rows.push([]);
+    } else cell += ch;
+  }
+  rows.at(-1).push(cell);
+  return rows;
+}
+
 function seeded() {
   let s = C.emptyState();
   let r = C.addCustomer(s, { name: 'Müller GmbH', phone: '0761 123', address: 'Hauptstraße 1\n79098 Freiburg' });
@@ -154,33 +175,69 @@ test('Filter: Status und Kunde, sortiert nach Datum absteigend', () => {
 test('CSV: BOM, Semikolon, CRLF, Quoting, Umlaute', () => {
   const { s } = seeded();
   const csv = C.ordersToCsv(s, C.filterOrders(s, {}));
-  assert.ok(csv.startsWith('﻿Auftrag;Kunde;'));
+  assert.ok(csv.startsWith('\uFEFF"Auftrag";"Kunde";'));
   const lines = csv.slice(1).split('\r\n');
   assert.equal(lines.at(-1), '');
-  assert.match(csv, /Heizung warten;Müller GmbH;0761 123;;"Hauptstraße 1\n79098 Freiburg";Offen;01\.03\.2026;1\.234,50;/);
-  assert.match(csv, /Dachrinne;Ölbaum, Jörg;/, 'Komma braucht bei Semikolon-Trenner keine Quotes');
-  const csvComma = C.ordersToCsv(s, s.orders, { separator: ',' });
-  assert.match(csvComma, /"Ölbaum, Jörg"/);
+  assert.match(csv, /"Heizung warten";"Müller GmbH";"0761 123";"";"Hauptstraße 1\n79098 Freiburg";"Offen";"01\.03\.2026";"1\.234,50";/);
+  assert.match(csv, /"Dachrinne";"Ölbaum, Jörg";/);
+  assert.match(C.ordersToCsv(s, s.orders, { separator: ',' }), /"Dachrinne","Ölbaum, Jörg",/);
 });
 
 test('CSV: Formel-Injection wird entschärft', () => {
-  assert.equal(C.csvField('=HYPERLINK("http://x")', ';'), '"\'=HYPERLINK(""http://x"")"');
-  assert.equal(C.csvField('+49 761', ';'), "'+49 761");
-  assert.equal(C.csvField('-1+1', ';'), "'-1+1");
-  assert.equal(C.csvField('@SUM(A1)', ';'), "'@SUM(A1)");
-  assert.equal(C.csvField('\t=1', ';'), "'\t=1");
-  assert.equal(C.csvField('＝1', ';'), "'＝1");
-  assert.equal(C.csvField('a"b', ';'), '"a""b"');
-  assert.equal(C.csvField('a;b', ';'), '"a;b"');
-  assert.equal(C.csvField(' x', ';'), '" x"');
-  assert.equal(C.csvField(null, ';'), '');
-  assert.equal(C.csvField('Normal', ';'), 'Normal');
+  assert.equal(C.csvField('=HYPERLINK("http://x")'), '"\'=HYPERLINK(""http://x"")"');
+  assert.equal(C.csvField('+49 761'), '"\'+49 761"');
+  assert.equal(C.csvField('-1+1'), '"\'-1+1"');
+  assert.equal(C.csvField('@SUM(A1)'), '"\'@SUM(A1)"');
+  assert.equal(C.csvField('\t=1'), '"\'\t=1"');
+  assert.equal(C.csvField('＝1'), '"\'＝1"');
+  assert.equal(C.csvField('a"b'), '"a""b"');
+  assert.equal(C.csvField('a;b'), '"a;b"');
+  assert.equal(C.csvField(null), '""');
+  assert.equal(C.csvField('Normal'), '"Normal"');
+  assert.equal(C.csvField('5-3'), '"5-3"', 'Minus mitten im Text bleibt');
+});
+
+// Befund Sicherheits-Review: Bei Import mit Komma/Tab als Trenner entstand aus "Rabatt,=1+1" eine Formelzelle,
+// ebenso aus Formeln nach eingebettetem Zeilenumbruch.
+test('CSV: kein Formelanfang bei fremdem Trenner oder nach Zeilenumbruch', () => {
+  let s = C.emptyState();
+  for (const note of ['Rabatt,=1+1', 'Rabatt\t=1+1', 'Zeile1\n=1+1', 'Zeile1\n@SUM(1;1)', 'Zeile1\n-1+2', 'a\r\n+1']) {
+    s = C.addCustomer(s, { name: 'K', note }).state;
+  }
+  const csv = C.customersToCsv(s.customers);
+  // Mit Semikolon, Komma oder Tab als Trenner gelesen (RFC 4180 wie Excel/LibreOffice) beginnt keine Zelle mit = + - @.
+  for (const sep of [';', ',', '\t']) {
+    for (const row of parseCsv(csv.slice(1), sep)) {
+      for (const cell of row) assert.doesNotMatch(cell, /^[=+\-@]/, JSON.stringify({ sep, cell }));
+    }
+  }
+  // … und jede Zeile innerhalb eines Felds ist entschärft.
+  assert.match(csv, /"Zeile1\n'=1\+1"/);
+  assert.match(csv, /"a\n'\+1"/);
+});
+
+// Befund Sicherheits-Review: manipulierte Zeitstempel im Speicher gelangten ungeprüft in die CSV.
+test('Laden: nur echte ISO-Zeitstempel werden übernommen', () => {
+  const raw = {
+    customers: [{ id: 'a', name: 'A', createdAt: '\n=1+1' }],
+    orders: [
+      { id: 'o1', customerId: 'a', title: 'T', createdAt: '\n=1+1', updatedAt: '2026-01-02T03:04:05.678Z' },
+      { id: 'o2', customerId: 'a', title: 'U', createdAt: '2026-02-30T00:00:00Z', updatedAt: ' -1+5' },
+    ],
+  };
+  const st = C.normalizeState(raw);
+  assert.equal(st.customers[0].createdAt, '');
+  assert.equal(st.orders[0].createdAt, '');
+  assert.equal(st.orders[0].updatedAt, '2026-01-02T03:04:05.678Z');
+  assert.equal(st.orders[1].createdAt, '');
+  assert.equal(st.orders[1].updatedAt, '');
+  assert.doesNotMatch(C.ordersToCsv(st, st.orders), /=1\+1|-1\+5/);
 });
 
 test('CSV Kunden', () => {
   const { s } = seeded();
   const csv = C.customersToCsv(C.filterCustomers(s, ''));
-  assert.equal(csv.split('\r\n')[0], '﻿Name;Telefon;E-Mail;Adresse;Notiz');
+  assert.equal(csv.split('\r\n')[0], '\uFEFF"Name";"Telefon";"E-Mail";"Adresse";"Notiz"');
   // Kopf + Müller + Ölbaum + leeres Ende; der Zeilenumbruch in der Adresse ist \n (gequotet), kein Datensatztrenner
   assert.equal(csv.split('\r\n').length, 4);
 });
