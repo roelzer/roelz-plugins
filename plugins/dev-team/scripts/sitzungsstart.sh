@@ -184,6 +184,9 @@ if [ -f "$projekt/docs/SITZUNGSUEBERGABE.md" ]; then
   else
     echo "Projektleiter: Lies die Übergabe unten und docs/STATUS.md, prüf den Stand mit git (Branch, letzter Commit, Worktrees). Läuft ein Auftrag und steht dort „Durchlauf: an“, gilt Simons Freigabe weiter: Durchlauf wieder einschalten (mkdir -p .dev-team && date > .dev-team/durchlauf) und am nächsten Schritt weiterarbeiten. Ist der Auftrag abgeschlossen, die Datei löschen."
   fi
+  # Seit 3.48 steht der Ablauf in Abschnitts-Dateien; ohne diesen Hinweis wurde vor Phase B nicht immer nachgelesen
+  # (Messfall abschnitt-fertigstellung 2/3, 04.12.2026).
+  echo "Vor dem nächsten Schritt mit Read die passende Abschnitts-Datei aus $plugin_fwd/skills/auftrag/abschnitte/ lesen: Fix-Runde oder Entwickler-Paket → bauen.md, Phase B (Fertigstellung) → fertigstellung.md, Prüfen je Meilenstein oder Abschlussbericht → pruefen-bericht.md, Planung → planung.md, Freigabe → freigabe.md."
   echo
   head -n 80 "$projekt/docs/SITZUNGSUEBERGABE.md" 2>/dev/null
 fi

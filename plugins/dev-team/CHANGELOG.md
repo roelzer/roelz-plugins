@@ -1,5 +1,9 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.48.3 – Messfälle: werden die Abschnitte des Skills auftrag gelesen?
+- Neue Kern-Messfälle `abschnitt-fixrunde` (laufender Auftrag in Phase 7, Reviewer 🔴 → liest er `abschnitte/bauen.md`?) und `abschnitt-fertigstellung` (Phase A fertig → liest er `abschnitte/fertigstellung.md`?), geprüft per `tool_used: Read` mit `input_match` auf den Pfad.
+- Erste Messung: Fix-Runde 3/3, Fertigstellung 2/3. Darum nennt der Sitzungsstart bei einer Sitzungsübergabe jetzt je Schritt die Abschnitts-Datei (Fix-Runde → `bauen.md`, Phase B → `fertigstellung.md`, Prüfen/Bericht → `pruefen-bericht.md` …). Danach 3/3 und 3/3.
+
 ## 3.48.2 – Wächter erkennt die häufigsten Umwege über die Shell
 Anlass: externe Bewertung „Schutz ist nur teilweise technisch erzwungen … Änderungen über die Shell fallen erst später auf“. Ziel (Sicherheit, Tempo, Autonomie): mehr Schutz schon beim Aufruf, ohne die Arbeit zu bremsen.
 - **Bash beim Entwickler:** gesperrt wird das Ändern bestehender Tests, Testkonfiguration und Referenzwerte über `sed -i`, `perl -pi`, `>`/`>>`/`>|`, `tee`, `cp`/`mv`/`install` darüber (auch in einen Ordner), `mv`/`rm`/`git rm` weg, `truncate`, `dd of=`, `git checkout [rev] --`/`git restore`, `python -c`/`node -e` mit Schreibzugriff, Heredoc in eine Testdatei – auch mit `cd tests && …`, absolutem Pfad und Glob. Eigene neue Tests bleiben frei (Maßstab wie bei Write/Edit: Stand zu Paketbeginn).
