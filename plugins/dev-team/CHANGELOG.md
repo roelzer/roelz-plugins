@@ -1,5 +1,8 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.48.1 – Große Prüfdateien aufgeteilt (ohne Verhaltensänderung)
+Anlass: externe Bewertung („große zentrale Prüfdateien brauchen besonders sorgfältige Wartung“). Test-Schranke `scripts/pruefe_tests.py` (56 KB) und Scope-Sperre `scripts/angriff_scope.py` (61 KB) sind jetzt Pakete mit einem Modul je Prüfungsart: `scripts/schranke/` (grundlagen, testinhalt, freigabe, teamkonfig, diff, abnahme, teamplan, sicherheit, testlauf) und `scripts/angriff/` (listen, rechner, scope, zerlegen, ziele, werkzeugpruefung, analyse, hook, funde). Größte Datei jetzt 12,3 KB. Einstiege, Aufrufe, Ausgaben und Exit-Codes unverändert; der Code wurde Wort für Wort verschoben. Beleg: alle 337 Tests unverändert grün, Ausgabe und Exit-Code aller 143 Aufrufe der beiden Skripte in der Testsuite vorher/nachher gleich, dazu ein Abbild der Prüffunktionen über rund 6.000 Eingaben gleich. Neue Tests `tests/test_pruefpakete.py` (Einstiege bieten alle Namen, Module klein und beschrieben, je Modul eine Kernprüfung).
+
 ## 3.48.0 – Schlanker Skill `auftrag`: Kern plus Abschnitte
 Fortsetzung von 3.47: Der Skill `auftrag` (~56.000 Zeichen) wurde bei jedem `/dev-team:auftrag` ganz geladen, auch für ein kleines Werkzeug.
 - **`skills/auftrag/SKILL.md` ist jetzt der Kern** (~12.600 Zeichen): Größe zuerst und Werkzeug-Weg, Zu Beginn, Teamplan, Schritt 0 (Kurz-Planung, Prototyp in 5 Minuten), Phase A Aufbau und eine **Landkarte**, welche Abschnitts-Datei an welcher Stelle zu lesen ist.
