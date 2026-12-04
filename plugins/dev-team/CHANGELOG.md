@@ -1,5 +1,8 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.46.2 – Brücke zum Chef per Nachricht
+- `wissen/jack-baumeister.md`: Die Routine schickt Bauaufträge mit `send_message` an „Jack (Chef)“. Der Weg über eine geplante Aufgabe („Jack-Chef-Eingang“) ist verworfen: Manuell ausgelöst startet sie eine neue Sitzung statt in den Chef zu schreiben (getestet 04.12.2026). Eine Nachricht kostet keinen weiteren Routine-Lauf.
+
 ## 3.46.1 – Jack als Chef-Sitzung
 Simon, 04.12.2026: „eine eigene Sitzung im jack-zentrale-Repo, und aus der Repo-Sitzung soll dann in andere Repo-Sitzungen verteilt werden“.
 - `wissen/jack-baumeister.md`: Die Routine „Jack-Bauauftrag“ reicht Bauaufträge über die geplante Aufgabe „Jack-Chef-Eingang“ an die Sitzung „Jack (Chef)“ im Repo `jack-zentrale` weiter (Regeln dort in `docs/CHEF.md`); ohne Chef baut sie wie bisher selbst. Dazu oberste Ziele, Entwürfe immer, YouTube selbst auswerten.
