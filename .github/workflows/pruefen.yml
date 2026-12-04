@@ -37,6 +37,7 @@ jobs:
             browser: true
           - plugin: video
             apt: ffmpeg
+            pip: numpy
           - plugin: website
             pip: pillow
             browser: true
