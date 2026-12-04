@@ -56,11 +56,20 @@
       <div>
         <strong>Gespeicherte Daten konnten nicht gelesen werden.</strong>
         <p id="speicher-fehler-text"></p>
-        <p>Die beschädigten Daten bleiben unverändert im Browser, bis Sie etwas Neues speichern. Am besten jetzt eine Sicherung wiederherstellen.</p>
+        <p>Nichts geht verloren: Die beschädigten Daten werden vor dem nächsten Speichern als Kopie im Browser abgelegt und lassen sich hier jederzeit herunterladen. Am besten jetzt eine Sicherung wiederherstellen.</p>
         <div class="zeile-knoepfe">
           <button class="knopf klein" type="button" id="rohdaten-laden">Beschädigte Daten herunterladen</button>
           <button class="knopf klein geist" type="button" id="fehler-verstanden">Mit leerem Auftragsbuch weiter</button>
         </div>
+      </div>
+    </div>
+
+    <div class="hinweis-fehler" id="speicher-warnung" hidden role="alert">
+      <svg class="ic"><use href="#i-alert"/></svg>
+      <div>
+        <strong>Der Browser speichert gerade nicht.</strong>
+        <p>Änderungen gehen beim Schließen verloren (z. B. privates Fenster, Speicher voll oder gesperrt). Bitte jetzt eine Sicherungsdatei speichern.</p>
+        <div class="zeile-knoepfe"><button class="knopf klein" type="button" id="warnung-sichern">Jetzt sichern</button></div>
       </div>
     </div>
 

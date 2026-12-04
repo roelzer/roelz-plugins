@@ -12,6 +12,7 @@
   var STATUS = ['offen', 'in_arbeit', 'fertig', 'abgerechnet'];
   var STATUS_TEXT = { offen: 'Offen', in_arbeit: 'In Arbeit', fertig: 'Fertig', abgerechnet: 'Abgerechnet' };
   var KUNDEN_FELDER = ['name', 'telefon', 'email', 'adresse', 'notiz'];
+  var HOECHSTBETRAG_CENT = Number.MAX_SAFE_INTEGER; // darüber rechnet JavaScript nicht mehr centgenau
 
   function leererZustand() {
     return { version: 1, naechsteNummer: {}, kunden: [], auftraege: [] };
@@ -91,7 +92,7 @@
     if (wert === undefined || wert === null) return null;
     if (typeof wert === 'number') {
       if (!isFinite(wert) || wert < 0) throw new Error('Bitte einen gültigen Betrag eingeben (z. B. 1.250,00).');
-      return Math.round(wert * 100);
+      return hoechstens(Math.round(wert * 100));
     }
     var s = String(wert).replace(/€|EUR/gi, '').replace(/\s/g, '');
     if (s === '') return null;
@@ -108,7 +109,12 @@
       euro = teile[0]; cent = teile[1] || '';
     }
     cent = (cent + '00').slice(0, 2);
-    return parseInt(euro, 10) * 100 + parseInt(cent, 10);
+    return hoechstens(parseInt(euro, 10) * 100 + parseInt(cent, 10));
+  }
+
+  function hoechstens(cent) {
+    if (cent > HOECHSTBETRAG_CENT) throw new Error('Der Betrag ist zu hoch.');
+    return cent;
   }
 
   function betragText(betragCent) {
@@ -127,7 +133,8 @@
   function terminPruefen(wert) {
     var t = text(wert);
     if (t === '') return '';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(t) || isNaN(new Date(t + 'T00:00:00Z').getTime())) {
+    var d = new Date(t + 'T00:00:00Z');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(t) || isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== t) {
       throw new Error('Bitte ein gültiges Datum für den Termin eingeben.');
     }
     return t;
@@ -243,7 +250,8 @@
   function csvFeld(wert) {
     var s = wert === undefined || wert === null ? '' : String(wert);
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-    if (/[;"\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    // Komma ebenfalls maskieren (Schutz, falls ein Programm Komma als Trenner liest) – außer bei reinen Beträgen.
+    if (/[;"\r\n]/.test(s) || (s.indexOf(',') >= 0 && !/^\d+,\d{2}$/.test(s))) s = '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
 
@@ -280,23 +288,28 @@
     if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('Die Datei enthält keine Auftragsbuch-Daten.');
     if (d.version !== 1) throw new Error('Unbekannte Datenversion – die Datei stammt nicht aus diesem Auftragsbuch.');
     if (!Array.isArray(d.kunden) || !Array.isArray(d.auftraege)) throw new Error('Die Datei enthält keine Auftragsbuch-Daten.');
-    var kundenIds = {};
+    var kundenIds = Object.create(null);
     d.kunden.forEach(function (k) {
       if (!k || !istText(k.id) || !istText(k.name) || !k.name.trim()) throw new Error('Ein Kunde in der Datei ist unvollständig.');
+      if (kundenIds[k.id]) throw new Error('Die Datei enthält einen Kunden doppelt.');
       kundenIds[k.id] = true;
     });
+    var auftragIds = Object.create(null), nummern = Object.create(null);
     d.auftraege.forEach(function (a) {
       if (!a || !istText(a.id) || !istText(a.nummer) || !istText(a.titel) || STATUS.indexOf(a.status) < 0) {
         throw new Error('Ein Auftrag in der Datei ist unvollständig.');
       }
-      if (!kundenIds[a.kundeId]) throw new Error('Ein Auftrag in der Datei verweist auf einen unbekannten Kunden.');
+      if (auftragIds[a.id] || nummern[a.nummer]) throw new Error('Die Datei enthält einen Auftrag doppelt.');
+      auftragIds[a.id] = true;
+      nummern[a.nummer] = true;
+      if (!istText(a.kundeId) || !kundenIds[a.kundeId]) throw new Error('Ein Auftrag in der Datei verweist auf einen unbekannten Kunden.');
       if (a.betragCent !== null && a.betragCent !== undefined && !(Number.isInteger(a.betragCent) && a.betragCent >= 0)) {
         throw new Error('Ein Auftrag in der Datei hat einen ungültigen Betrag.');
       }
     });
     var z = {
       version: 1,
-      naechsteNummer: d.naechsteNummer && typeof d.naechsteNummer === 'object' && !Array.isArray(d.naechsteNummer) ? Object.assign({}, d.naechsteNummer) : {},
+      naechsteNummer: zaehlerPruefen(d.naechsteNummer),
       kunden: d.kunden.map(function (k) {
         var n = { id: k.id, angelegt: istText(k.angelegt) ? k.angelegt : '' };
         KUNDEN_FELDER.forEach(function (f) { n[f] = istText(k[f]) ? k[f] : ''; });
@@ -312,6 +325,17 @@
       })
     };
     return z;
+  }
+
+  // Nur Einträge „JJJJ“ → positive ganze Zahl übernehmen; alles andere wird verworfen
+  // (die Nummernvergabe überspringt vorhandene Nummern ohnehin).
+  function zaehlerPruefen(z) {
+    var erg = {};
+    if (!z || typeof z !== 'object' || Array.isArray(z)) return erg;
+    Object.keys(z).forEach(function (jahr) {
+      if (/^\d{4}$/.test(jahr) && Number.isInteger(z[jahr]) && z[jahr] >= 1) erg[jahr] = z[jahr];
+    });
+    return erg;
   }
 
   function zustandLaden(textWert) {
@@ -343,7 +367,7 @@
     auftragAnlegen: auftragAnlegen, auftragAendern: auftragAendern, statusSetzen: statusSetzen,
     auftragLoeschen: auftragLoeschen,
     auftraegeFiltern: auftraegeFiltern, kundenFiltern: kundenFiltern,
-    betragText: betragText, betragZuCent: betragZuCent,
+    betragText: betragText, betragZuCent: betragZuCent, datumDe: datumDe,
     csvAuftraege: csvAuftraege, csvKunden: csvKunden,
     zustandLaden: zustandLaden, sicherungPruefen: sicherungPruefen
   };

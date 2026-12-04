@@ -11,14 +11,18 @@
 
   // ---------- Zustand und Speicher ----------
   var zustand = L.leererZustand();
-  var beschaedigtRoh = null; // unlesbare Speicherdaten, bis sie gesichert sind
+  var beschaedigtRoh = null; // unlesbare Speicherdaten (bleiben zum Herunterladen verfügbar)
+  var beschaedigtAbgelegt = false; // schon als Kopie unter eigenem Schlüssel abgelegt?
   var ansicht = 'auftraege';
   var suche = { auftraege: '', kunden: '' };
   var filter = { status: 'alle', kundeId: 'alle' };
 
   function speicherLesen() {
-    try { return window.localStorage.getItem(SCHLUESSEL); } catch (e) { return null; }
+    try { return window.localStorage.getItem(SCHLUESSEL); } catch (e) { speicherWarnung(true); return null; }
   }
+
+  // Dauerhinweis, solange der Browserspeicher nicht schreibbar ist.
+  function speicherWarnung(an) { $('#speicher-warnung').hidden = !an; }
 
   function laden() {
     var roh = speicherLesen();
@@ -33,25 +37,38 @@
 
   function speichern() {
     try {
-      if (beschaedigtRoh !== null) {
+      if (beschaedigtRoh !== null && !beschaedigtAbgelegt) {
         // Beschädigte Daten nie stillschweigend überschreiben: vorher unter eigenem Schlüssel ablegen.
         window.localStorage.setItem(SCHLUESSEL + ':beschaedigt:' + new Date().toISOString(), beschaedigtRoh);
-        beschaedigtRoh = null;
+        beschaedigtAbgelegt = true;
       }
       window.localStorage.setItem(SCHLUESSEL, JSON.stringify(zustand));
+      speicherWarnung(false);
       return true;
     } catch (e) {
+      speicherWarnung(true);
       toast('Speichern im Browser fehlgeschlagen – bitte „Sichern“ nutzen, damit nichts verloren geht.', 'fehler');
       return false;
     }
   }
 
-  // Änderung anwenden: Logik ausführen, speichern, neu zeichnen. Fehler → Meldung, Zustand bleibt.
+  // Änderung anwenden: Logik ausführen (wirft bei ungültigen Daten, Zustand bleibt dann unverändert),
+  // speichern, neu zeichnen. Ergebnis: true nur, wenn auch im Browser gespeichert wurde.
   function aendern(funktion) {
-    var neu = funktion(zustand);
-    zustand = neu;
-    speichern();
+    zustand = funktion(zustand);
+    var gespeichert = speichern();
     zeichnen();
+    return gespeichert;
+  }
+
+  // Für Bestätigungsdialoge: Fehler sichtbar machen statt verschlucken.
+  function sicherAendern(funktion, erfolgsText, art) {
+    try {
+      if (aendern(funktion) && erfolgsText) toast(erfolgsText, art);
+    } catch (e) {
+      toast(e.message, 'fehler');
+      zeichnen();
+    }
   }
 
   // Andere Registerkarte hat gespeichert → übernehmen, damit nichts überschrieben wird.
@@ -103,10 +120,7 @@
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
 
-  function datumDe(iso) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
-    return m ? m[3] + '.' + m[2] + '.' + m[1] : '';
-  }
+  var datumDe = L.datumDe;
 
   function kundeName(id) {
     for (var i = 0; i < zustand.kunden.length; i++) if (zustand.kunden[i].id === id) return zustand.kunden[i].name;
@@ -221,10 +235,10 @@
       wahl.addEventListener('change', function () {
         var neu = wahl.value;
         try {
-          aendern(function (z) { return L.statusSetzen(z, a.id, neu); });
-          var feld = $('.auftrag-zeile[data-id="' + a.id + '"] .status-wahl');
-          if (feld) feld.classList.add('geaendert');
-          toast(neu === 'abgerechnet' ? 'Auftrag ' + a.nummer + ' abgerechnet – erledigt!' : a.nummer + ': ' + L.STATUS_TEXT[neu], neu === 'abgerechnet' ? 'fest' : '');
+          var ok = aendern(function (z) { return L.statusSetzen(z, a.id, neu); });
+          var zeile = Array.prototype.find.call(document.querySelectorAll('.auftrag-zeile'), function (z) { return z.getAttribute('data-id') === a.id; });
+          if (zeile) zeile.querySelector('.status-wahl').classList.add('geaendert');
+          if (ok) toast(neu === 'abgerechnet' ? 'Auftrag ' + a.nummer + ' abgerechnet – erledigt!' : a.nummer + ': ' + L.STATUS_TEXT[neu], neu === 'abgerechnet' ? 'fest' : '');
         } catch (e) { toast(e.message, 'fehler'); zeichnen(); }
       });
       return el('article', { class: 'karte auftrag-zeile', 'data-testid': 'auftrag-zeile', 'data-id': a.id }, [
@@ -269,7 +283,7 @@
           el('div', { class: 'meta' }, [
             k.adresse ? el('span', { title: 'Adresse' }, [icon('pin'), k.adresse]) : null,
             k.telefon ? el('span', { title: 'Telefon' }, [icon('phone'), el('a', { href: 'tel:' + k.telefon.replace(/[^\d+]/g, ''), text: k.telefon })]) : null,
-            k.email ? el('span', { title: 'E-Mail' }, [el('a', { href: 'mailto:' + k.email, text: k.email })]) : null
+            k.email ? el('span', { title: 'E-Mail' }, [/^[^\s@?&#]+@[^\s@?&#]+$/.test(k.email) ? el('a', { href: 'mailto:' + encodeURIComponent(k.email).replace('%40', '@'), text: k.email }) : k.email]) : null
           ]),
           k.notiz ? el('p', { class: 'beschreibung', text: k.notiz, title: k.notiz }) : null
         ]),
@@ -351,10 +365,10 @@
       feld('Adresse', 'adresse', k.adresse, { breit: true, platzhalter: 'Straße, PLZ Ort' }),
       feld('Notiz', 'notiz', k.notiz, { art: 'textarea', breit: true, platzhalter: 'z. B. Schlüssel beim Nachbarn, nur vormittags erreichbar' })
     ], function (daten) {
-      if (k.id) { aendern(function (z) { return L.kundeAendern(z, k.id, daten); }); return 'Kunde gespeichert'; }
+      if (k.id) return aendern(function (z) { return L.kundeAendern(z, k.id, daten); }) ? 'Kunde gespeichert' : null;
       var neuerKunde;
-      aendern(function (z) { var r = L.kundeAnlegen(z, daten); neuerKunde = r.kunde; return r.zustand; });
-      return 'Kunde „' + neuerKunde.name + '“ angelegt';
+      var ok = aendern(function (z) { var r = L.kundeAnlegen(z, daten); neuerKunde = r.kunde; return r.zustand; });
+      return ok ? 'Kunde „' + neuerKunde.name + '“ angelegt' : null;
     });
   }
 
@@ -376,10 +390,10 @@
     ];
     if (a.id) felder.push(feld('Status', 'status', a.status, { art: 'select', auswahl: L.STATUS.map(function (s) { return [s, L.STATUS_TEXT[s]]; }) }));
     formularOeffnen(a.id ? 'Auftrag ' + a.nummer + ' bearbeiten' : 'Neuer Auftrag', felder, function (daten) {
-      if (a.id) { aendern(function (z) { return L.auftragAendern(z, a.id, daten); }); return 'Auftrag ' + a.nummer + ' gespeichert'; }
+      if (a.id) return aendern(function (z) { return L.auftragAendern(z, a.id, daten); }) ? 'Auftrag ' + a.nummer + ' gespeichert' : null;
       var neu;
-      aendern(function (z) { var r = L.auftragAnlegen(z, daten); neu = r.auftrag; return r.zustand; });
-      return 'Auftrag ' + neu.nummer + ' angelegt';
+      var ok = aendern(function (z) { var r = L.auftragAnlegen(z, daten); neu = r.auftrag; return r.zustand; });
+      return ok ? 'Auftrag ' + neu.nummer + ' angelegt' : null;
     });
   }
 
@@ -406,8 +420,7 @@
   function auftragLoeschen(a) {
     bestaetigen('Auftrag löschen?', 'Auftrag ' + a.nummer + ' „' + a.titel + '“ wird endgültig gelöscht.').then(function (ja) {
       if (!ja) return;
-      aendern(function (z) { return L.auftragLoeschen(z, a.id); });
-      toast('Auftrag ' + a.nummer + ' gelöscht');
+      sicherAendern(function (z) { return L.auftragLoeschen(z, a.id); }, 'Auftrag ' + a.nummer + ' gelöscht');
     });
   }
 
@@ -418,8 +431,7 @@
       : '„' + k.name + '“ wird endgültig gelöscht.';
     bestaetigen(n ? 'Kunde mit Aufträgen löschen?' : 'Kunde löschen?', text, n ? 'Kunde und Aufträge löschen' : 'Löschen').then(function (ja) {
       if (!ja) return;
-      aendern(function (z) { return L.kundeLoeschen(z, k.id, { mitAuftraegen: true }); });
-      toast('Kunde „' + k.name + '“ gelöscht');
+      sicherAendern(function (z) { return L.kundeLoeschen(z, k.id, { mitAuftraegen: true }); }, 'Kunde „' + k.name + '“ gelöscht');
     });
   }
 
@@ -447,13 +459,15 @@
     }
   });
 
+  $('#warnung-sichern').addEventListener('click', function () { tid('sicherung-speichern').click(); });
   tid('sicherung-speichern').addEventListener('click', function () {
     datei('auftragsbuch-sicherung-' + heute() + '.json', JSON.stringify(zustand, null, 2), 'application/json');
     toast('Sicherung gespeichert – Datei gut aufbewahren');
   });
 
   $('#rohdaten-laden').addEventListener('click', function () {
-    if (beschaedigtRoh !== null) datei('auftragsbuch-beschaedigt-' + heute() + '.txt', beschaedigtRoh, 'text/plain');
+    if (beschaedigtRoh === null) { toast('Keine beschädigten Daten vorhanden.'); return; }
+    datei('auftragsbuch-beschaedigt-' + heute() + '.txt', beschaedigtRoh, 'text/plain');
   });
   $('#fehler-verstanden').addEventListener('click', function () { $('#speicher-fehler').hidden = true; });
 
@@ -469,9 +483,8 @@
         ' Aufträge. Die aktuellen Daten (' + zustand.kunden.length + ' Kunden, ' + zustand.auftraege.length + ' Aufträge) werden ersetzt.';
       bestaetigen('Sicherung wiederherstellen?', hinweis, 'Wiederherstellen').then(function (ja) {
         if (!ja) return;
-        aendern(function () { return neu; });
         $('#speicher-fehler').hidden = true;
-        toast('Sicherung wiederhergestellt', 'fest');
+        sicherAendern(function () { return neu; }, 'Sicherung wiederhergestellt', 'fest');
       });
     };
     leser.onerror = function () { toast('Die Datei konnte nicht gelesen werden.', 'fehler', 'sicherung-fehler'); };
