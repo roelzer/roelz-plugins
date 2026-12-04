@@ -65,6 +65,7 @@
   function sicherAendern(funktion, erfolgsText, art) {
     try {
       if (aendern(funktion) && erfolgsText) toast(erfolgsText, art);
+      $('#suche').focus({ preventScroll: true }); // Fokus nach dem Schließen nicht verlieren
     } catch (e) {
       toast(e.message, 'fehler');
       zeichnen();
@@ -167,6 +168,24 @@
     fk.value = filter.kundeId;
   }
 
+  var alteZahlen = null;
+  var ruhig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Zahl weich zum neuen Wert zählen (Erfolgsmoment), ohne Bewegungswunsch sofort.
+  function hochzaehlen(knoten, von, bis) {
+    if (ruhig || von === bis || von === undefined) { knoten.textContent = String(bis); return; }
+    var start = null;
+    knoten.classList.add('zaehlt');
+    function schritt(t) {
+      if (start === null) start = t;
+      var p = Math.min(1, (t - start) / 450);
+      var e = 1 - Math.pow(1 - p, 3);
+      knoten.textContent = String(Math.round(von + (bis - von) * e));
+      if (p < 1) requestAnimationFrame(schritt); else knoten.classList.remove('zaehlt');
+    }
+    requestAnimationFrame(schritt);
+  }
+
   function kennzahlenZeichnen() {
     var box = $('#kennzahlen');
     var zahlen = {}, summe = {};
@@ -189,10 +208,15 @@
         }
       }, [
         el('span', { class: 'kennzahl-kopf' }, [el('span', { class: 'punkt ' + st }), L.STATUS_TEXT[st]]),
-        el('span', { class: 'kennzahl-wert', text: String(zahlen[st]) }),
+        (function () {
+          var w = el('span', { class: 'kennzahl-wert', text: String(zahlen[st]) });
+          if (alteZahlen) hochzaehlen(w, alteZahlen[st], zahlen[st]);
+          return w;
+        })(),
         el('span', { class: 'kennzahl-unter', text: unter[st] })
       ]);
     }));
+    alteZahlen = zahlen;
   }
 
   function leerHinweis(titel, text, knopfText, aktion, iconName) {
@@ -206,7 +230,27 @@
 
   function anzahlText(n, gesamt, einzahl, mehrzahl) {
     var w = n === 1 ? einzahl : mehrzahl;
-    return n === gesamt ? n + ' ' + w : n + ' von ' + gesamt + ' ' + (gesamt === 1 ? einzahl : mehrzahl);
+    // Dativ nach „von“: „1 von 2 Aufträgen“, „1 von 3 Kunden“
+    var dativ = gesamt === 1 ? einzahl : (/n$/.test(mehrzahl) ? mehrzahl : mehrzahl + 'n');
+    return n === gesamt ? n + ' ' + w : n + ' von ' + gesamt + ' ' + dativ;
+  }
+
+  var bekannteIds = null; // Zeilen, die schon zu sehen waren – nur neue gleiten ein
+
+  function neuMarkieren(karten) {
+    var jetzt = {};
+    karten.forEach(function (k) {
+      var id = k.getAttribute('data-id');
+      jetzt[id] = true;
+      if (bekannteIds && !bekannteIds[id]) k.classList.add('neu');
+    });
+    bekannteIds = Object.assign(bekannteIds || {}, jetzt);
+    return karten;
+  }
+
+  function tageSeit(iso) {
+    var a = new Date(iso + 'T00:00:00'), b = new Date(heute() + 'T00:00:00');
+    return Math.round((b - a) / 86400000);
   }
 
   function auftraegeZeichnen() {
@@ -226,7 +270,7 @@
       return;
     }
     var h = heute();
-    box.replaceChildren.apply(box, liste.map(function (a) {
+    box.replaceChildren.apply(box, neuMarkieren(liste.map(function (a) {
       var ueberfaellig = a.termin && a.termin < h && (a.status === 'offen' || a.status === 'in_arbeit');
       var wahl = el('select', {
         class: 'status-wahl', 'data-testid': 'auftrag-status', 'data-status': a.status, 'aria-label': 'Status von Auftrag ' + a.nummer
@@ -241,7 +285,7 @@
           if (ok) toast(neu === 'abgerechnet' ? 'Auftrag ' + a.nummer + ' abgerechnet – erledigt!' : a.nummer + ': ' + L.STATUS_TEXT[neu], neu === 'abgerechnet' ? 'fest' : '');
         } catch (e) { toast(e.message, 'fehler'); zeichnen(); }
       });
-      return el('article', { class: 'karte auftrag-zeile', 'data-testid': 'auftrag-zeile', 'data-id': a.id }, [
+      return el('article', { class: 'karte auftrag-zeile st-' + a.status, 'data-testid': 'auftrag-zeile', 'data-id': a.id }, [
         el('div', { class: 'karte-haupt' }, [
           el('div', { class: 'karte-titel' }, [
             el('span', { class: 'nummer', 'data-testid': 'auftrag-nummer', text: a.nummer }),
@@ -249,7 +293,10 @@
           ]),
           el('div', { class: 'meta' }, [
             el('span', { title: 'Kunde' }, [icon('pin'), kundeName(a.kundeId)]),
-            a.termin ? el('span', { class: ueberfaellig ? 'faellig' : null, title: ueberfaellig ? 'Termin überschritten' : 'Termin' }, [icon('cal'), datumDe(a.termin)]) : null
+            a.termin ? el('span', { class: ueberfaellig ? 'faellig' : null, title: ueberfaellig ? 'Termin überschritten' : 'Termin' }, [
+              icon(ueberfaellig ? 'alert' : 'cal'), datumDe(a.termin),
+              ueberfaellig ? el('em', { class: 'etikett', text: (function (t) { return t === 1 ? 'seit 1 Tag überfällig' : 'seit ' + t + ' Tagen überfällig'; })(tageSeit(a.termin)) }) : null
+            ]) : null
           ]),
           a.beschreibung ? el('p', { class: 'beschreibung', text: a.beschreibung, title: a.beschreibung }) : null
         ]),
@@ -260,7 +307,7 @@
           el('button', { type: 'button', class: 'knopf icon loesch', 'data-testid': 'loeschen', 'aria-label': 'Auftrag ' + a.nummer + ' löschen', title: 'Löschen', onclick: function () { auftragLoeschen(a); } }, [icon('trash')])
         ])
       ]);
-    }));
+    })));
   }
 
   function kundenZeichnen() {
@@ -275,7 +322,7 @@
       box.replaceChildren(leerHinweis('Nichts gefunden', 'Kein Kunde passt zur Suche.', 'Suche zurücksetzen', function () { suche.kunden = ''; zeichnen(); }, 'search'));
       return;
     }
-    box.replaceChildren.apply(box, liste.map(function (k) {
+    box.replaceChildren.apply(box, neuMarkieren(liste.map(function (k) {
       var anzahl = L.auftraegeVonKunde(zustand, k.id).length;
       return el('article', { class: 'karte kunde-zeile', 'data-testid': 'kunde-zeile', 'data-id': k.id }, [
         el('div', { class: 'karte-haupt' }, [
@@ -297,7 +344,7 @@
           el('button', { type: 'button', class: 'knopf icon loesch', 'data-testid': 'loeschen', 'aria-label': k.name + ' löschen', title: 'Löschen', onclick: function () { kundeLoeschen(k); } }, [icon('trash')])
         ])
       ]);
-    }));
+    })));
   }
 
   // ---------- Formular ----------
@@ -349,6 +396,12 @@
       var f = $('#formular-fehler');
       f.hidden = false;
       f.textContent = e.message;
+      // Betroffenes Feld markieren und dorthin springen
+      var feldName = /Namen/.test(e.message) ? 'name' : /Kunden/.test(e.message) ? 'kundeId' : /Titel/.test(e.message) ? 'titel'
+        : /Betrag/.test(e.message) ? 'betrag' : /Datum/.test(e.message) ? 'termin' : null;
+      Array.prototype.forEach.call($('#formular').elements, function (x) { x.removeAttribute('aria-invalid'); });
+      var ziel = feldName && $('#formular').elements[feldName];
+      if (ziel) { ziel.setAttribute('aria-invalid', 'true'); ziel.setAttribute('aria-describedby', 'formular-fehler'); ziel.focus(); }
       // Neustart der Wackel-Animation
       f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
     }
