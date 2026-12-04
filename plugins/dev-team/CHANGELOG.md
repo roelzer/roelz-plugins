@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.46.1 – Jack als Chef-Sitzung
+Simon, 04.12.2026: „dass ich über ihn bestmöglich mit dem allen arbeiten kann“ – gewählt: Jack als Chef-Sitzung.
+- Neu `wissen/jack-chef.md`: Die Sitzung „Jack (Chef)“ verteilt Aufträge auf **je Projekt eine feste Sitzung**, schickt Rückfragen und Antworten in dieselbe Sitzung, behält alle im Blick (höchstens 4 gleichzeitig) und meldet Simon den Stand.
+- `wissen/jack-baumeister.md`: Die Routine „Jack-Bauauftrag“ reicht Bauaufträge an „Jack (Chef)“ weiter (ohne Chef wie bisher selbst); dazu oberste Ziele, Entwürfe immer, YouTube selbst auswerten.
+- Keine Änderung an Regeln, die in Sitzungen geladen werden (Grundgesetz, Agenten, Skills, Hooks).
+
 ## 3.46.0 – Sicherheit, Tempo, Autonomie; Entwürfe immer; Agentenbauer
 Simon, 03.12.2026: „wir haben 3 große Bausteine, die bei mir ganz oben stehen: Sicherheit, Schnelligkeit und autonom sein“ – „es soll immer Entwürfe geben … diese Demo dann einfach kleiner“ – „es dauert einfach viel zu lang“.
 - **Grundgesetz oben: oberste Ziele Sicherheit, Tempo, Autonomie**; weiß das Team nicht wie, recherchiert es einen erlaubten Weg, statt Simon Arbeit zurückzugeben.
