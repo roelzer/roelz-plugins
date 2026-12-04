@@ -2,14 +2,15 @@
 
 Claude-Code-Marktplatz mit diesen Plugins:
 
-- `plugins/dev-team` – festes Senior-Entwicklungsteam (Version 3): Projektleitung, Architekt, Entwickler (auch parallel), unabhängige Prüfer, verdeckte Abnahmetests, Teamzwang und Test-Schranke technisch erzwungen
+- `plugins/dev-team` – festes Senior-Entwicklungsteam (Version 3.48): Projektleitung, Architekt, Entwickler (auch parallel), unabhängige Prüfer, verdeckte Abnahmetests, Test-Schranke technisch erzwungen, Reverse Engineering (`zerlegen`), Agentenbauer; jede Regeländerung gemessen (`plugins/dev-team/evals/README.md`)
 - `plugins/dev-team-tafel` – Tafel neben dem Chat: wer im Dev-Team gerade arbeitet, Ergebnisse, Sperren, Teststand
 - `plugins/tool-scout` – prüft fertige Skills/Agenten/Plugins vor der Installation
 - `plugins/website` – **in Probearbeit**, der Website-Bauer: Vereins-, Firmen-, Muster- und Projektseiten mit 3D auf Spitzenniveau, nur kostenlose Werkzeuge, kein KI-Look
 - `plugins/ci` – **in Probearbeit**, der CI-Bauer: Erscheinungsbild für kleine Unternehmen und Vereine (Routen in Anwendungen, Logo-Satz, Farbe, Schrift, Brandbook, Design-Tokens für den Website-Bauer), nur kostenlose Werkzeuge, keine Bildgeneratoren
 - `plugins/spiele` – **in Probearbeit**, der Spiele-Bauer: eigene kleine Browserspiele für Handy und Laptop (2D/3D), Mini-Spiele für Vereins- und Firmenseiten, nur kostenlose Werkzeuge, keine fremden Server
-- `plugins/recherche` – Profi-Recherche (wie die Besten arbeiten, was es auf GitHub schon gibt) und YouTube-Recherche über die offizielle Schnittstelle
+- `plugins/recherche` – Profi-Recherche (wie die Besten arbeiten, GitHub-Suche mit viralen Repos und Kopien-Erkennung), YouTube über die offizielle Schnittstelle mit wörtlicher Mitschrift (Gemini) und der wöchentliche Nachtlauf Rechercheur → Trend-Scout → Agentenbauer
 - `plugins/video` – **zurückgestellt bis bessere Hardware**, der Video-Editor: Erklär-, Produkt- und Vorführvideos, Reels, Trailer und Schnitte auf Profi-Niveau, nur mit kostenlosen lokalen Werkzeugen
+- `plugins/rat` – KI-Rat: mehrere Mitglieder mit eigenem Blickwinkel antworten unabhängig, bewerten sich anonym, ein Vorsitz entscheidet und schreibt ein Protokoll; läuft über das Abo
 - `plugins/personal` – der Personaler: stellt neue Agenten, Skills und Plugins ein (Profi-Recherche, Stellenausschreibung, gemessene Probearbeit) und schult bestehende nach
 
 Keines enthält Firmen- oder Kundenwissen.
