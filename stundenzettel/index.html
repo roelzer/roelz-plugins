@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:">
+<title>Stundenzettel-Auswertung</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 1.5rem; max-width: 1000px; color: #222; background: #fff; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: .3rem .5rem; text-align: left; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .fehler td { background: #fff4f4; }
+  #drop { border: 2px dashed #999; padding: 1.5rem; text-align: center; border-radius: 8px; }
+  #drop.over { background: #eef; }
+  .hinweis { color: #666; font-size: .9rem; }
+  pre { white-space: pre-wrap; word-break: break-all; margin: 0; }
+</style>
+</head>
+<body>
+<h1>Stundenzettel-Auswertung</h1>
+<p class="hinweis">Format: <code>Mitarbeiter;Datum;Beginn;Ende;Pause_min</code>. Die Datei verlässt den Rechner nicht.</p>
+<div id="drop">
+  <input type="file" id="datei" accept=".csv,.txt,text/csv">
+  <p>oder CSV-Datei hierher ziehen</p>
+</div>
+<p id="status" class="hinweis"></p>
+<div id="ausgabe"></div>
+<script src="auswertung.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
