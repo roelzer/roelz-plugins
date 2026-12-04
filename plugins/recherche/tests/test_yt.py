@@ -56,3 +56,16 @@ class Gemini(unittest.TestCase):
             os.environ.pop("GEMINI_API_KEY", None)
             if alt:
                 os.environ["GEMINI_API_KEY"] = alt
+
+
+class Modellreihe(unittest.TestCase):
+    def test_gewuenschtes_zuerst_ohne_doppelte(self):
+        r = yt.modell_reihe("gemini-3.1-flash-lite")
+        self.assertEqual(r[0], "gemini-3.1-flash-lite")
+        self.assertEqual(len(r), len(set(r)))
+        self.assertEqual(set(r), set(yt.MODELLE))
+
+    def test_unbekanntes_modell_vorne_dran(self):
+        r = yt.modell_reihe("eigenes-modell")
+        self.assertEqual(r[0], "eigenes-modell")
+        self.assertEqual(r[1:], yt.MODELLE)

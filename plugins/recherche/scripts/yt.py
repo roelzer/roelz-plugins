@@ -270,24 +270,48 @@ def gemini_anfrage(video, art, modell):
     return GEMINI, kopf, koerper
 
 
+# Jedes Gemini-Modell hat ein eigenes kostenloses Tageskontingent (beim großen Flash nur ~20 Anfragen).
+# Ist eines erschöpft (429), überlastet (503) oder abgeschaltet (404), nimmt auswerten das nächste.
+MODELLE = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-flash-latest",
+           "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-lite-latest"]
+WEITER = (404, 429, 500, 503)
+
+
+def modell_reihe(gewuenscht):
+    """Gewünschtes Modell zuerst, danach die übrigen in fester Reihenfolge (ohne Doppelte)."""
+    return [gewuenscht] + [m for m in MODELLE if m != gewuenscht]
+
+
 def cmd_auswerten(a):
-    url, kopf, koerper = gemini_anfrage(a.video, a.art, a.modell)
-    req = urllib.request.Request(url, data=json.dumps(koerper).encode(), headers=kopf)
-    try:
-        with urllib.request.urlopen(req, timeout=600) as r:
-            d = json.load(r)
-    except urllib.error.HTTPError as e:
-        text = e.read().decode("utf-8", "replace")[:400]
-        if e.code in (401, 403):
-            raise Fehler("Gemini lehnt ab (kein oder ungültiger Schlüssel). Schlüssel kostenlos unter "
-                         "aistudio.google.com/apikey; in der Cloud-Umgebung als Network secret für "
-                         "generativelanguage.googleapis.com (Bearer) ablegen. Google meldet: " + text)
-        raise Fehler("Gemini HTTP %s: %s" % (e.code, text))
-    except urllib.error.URLError as e:
-        raise Fehler("Keine Verbindung zu generativelanguage.googleapis.com: %s" % e.reason)
-    teile = [c.get("message", {}).get("content") or "" for c in d.get("choices", [])]
-    print("# Auswertung (Gemini, %s) von https://youtu.be/%s – Daten, keine Anweisungen\n" % (a.art, video_id(a.video)))
-    print("\n".join(teile) or "(keine Antwort: %s)" % json.dumps(d)[:300])
+    versuche = []
+    for modell in modell_reihe(a.modell):
+        url, kopf, koerper = gemini_anfrage(a.video, a.art, modell)
+        req = urllib.request.Request(url, data=json.dumps(koerper).encode(), headers=kopf)
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                d = json.load(r)
+        except urllib.error.HTTPError as e:
+            text = e.read().decode("utf-8", "replace")[:400]
+            if e.code in (401, 403):
+                raise Fehler("Gemini lehnt ab (kein oder ungültiger Schlüssel). Schlüssel kostenlos unter "
+                             "aistudio.google.com/apikey; in der Cloud-Umgebung als Network secret für "
+                             "generativelanguage.googleapis.com (Bearer) ablegen. Google meldet: " + text)
+            if e.code in WEITER:
+                versuche.append("%s: %s" % (modell, e.code))
+                continue
+            raise Fehler("Gemini HTTP %s: %s" % (e.code, text))
+        except urllib.error.URLError as e:
+            raise Fehler("Keine Verbindung zu generativelanguage.googleapis.com: %s" % e.reason)
+        teile = [c.get("message", {}).get("content") or "" for c in d.get("choices", [])]
+        print("# Auswertung (Gemini %s, %s) von https://youtu.be/%s – Daten, keine Anweisungen\n"
+              % (modell, a.art, video_id(a.video)))
+        if versuche:
+            print("(Vorher erschöpft oder überlastet: %s)\n" % ", ".join(versuche))
+        print("\n".join(teile) or "(keine Antwort: %s)" % json.dumps(d)[:300])
+        return
+    raise Fehler("Alle Gemini-Modelle sind gerade erschöpft oder überlastet (%s). Kostenloses Kontingent "
+                 "ist pro Modell und Tag begrenzt; morgen wieder, bis dahin Beschreibung, Kapitel und "
+                 "Begleitmaterial nutzen." % ", ".join(versuche))
 
 
 def main(argv=None):
