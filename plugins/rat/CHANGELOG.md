@@ -1,5 +1,8 @@
 # Änderungsprotokoll Rat
 
+## 0.1.1 – Lizenzangabe (04.12.2026)
+- `plugin.json` hat jetzt das Feld `license` (`UNLICENSED`: wie bisher keine Lizenz erteilt, alle Rechte beim Autor). Der Prüflauf verlangt die Angabe für jedes Plugin.
+
 ## 0.1.0 – Erster Rat (02.12.2026)
 Anlass: Simon wollte einen „Rat“ aus mehreren KI-Mitgliedern, der Themen bespricht und entscheidet, mit einer Oberfläche, in der er Mitglieder an- und ausschalten kann. Sein Vater hat so etwas als App gebaut.
 

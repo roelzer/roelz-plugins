@@ -1,5 +1,8 @@
 # Änderungsprotokoll Website-Bauer
 
+## 0.10.4 – Lizenzangabe (04.12.2026)
+- `plugin.json` hat jetzt das Feld `license` (`UNLICENSED`: wie bisher keine Lizenz erteilt, alle Rechte beim Autor). Der Prüflauf verlangt die Angabe für jedes Plugin.
+
 ## 0.10.3 – Betriebsdaten als JSON-LD, drei neue Messfälle (03.12.2026)
 - **Skill 4:** Betriebsseiten bekommen auf der Startseite JSON-LD `LocalBusiness` (oder Untertyp) mit genau den sichtbaren Angaben, ohne Platzhalter und ohne `aggregateRating`. Idee Google Search Central, Front-End-Checklist. Gemessen mit `l1-betriebsdaten`: ohne Regel 0/2, mit Regel 2/2.
 - Neue Messfälle aus `recherche/website-bauer.md`: `l1-betriebsdaten`, `e1-erster-blick`, `a4-druck` (feste Ordner, Dateiprüfungen mit festem Pfad).
