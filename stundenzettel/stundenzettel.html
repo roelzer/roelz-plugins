@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stundenzettel-Auswertung</title>
+<style>
+  :root { --bg:#f7f7f5; --fg:#1d1d1b; --muted:#6b6b66; --card:#fff; --line:#deded8; --accent:#2f6fde; --err:#b3261e; --errbg:#fdecea; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161615; --fg:#ececea; --muted:#a3a39d; --card:#20201f; --line:#383836; --accent:#7aa5f5; --err:#f2b8b5; --errbg:#3a1f1d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 28px 0 8px; }
+  p.sub { color: var(--muted); margin: 0 0 20px; }
+  #drop { border: 2px dashed var(--line); border-radius: 10px; background: var(--card); padding: 22px; text-align: center; }
+  #drop.over { border-color: var(--accent); }
+  textarea { width: 100%; min-height: 120px; margin-top: 12px; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace;
+    background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+  button, label.btn { font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  input[type=file] { display: none; }
+  .wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th { font-weight: 600; background: var(--bg); position: sticky; top: 0; }
+  th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+  tr.sum td { font-weight: 600; background: var(--bg); }
+  td.bad { color: var(--err); font-weight: 600; }
+  #fehler td, #fehler th { text-align: left; white-space: normal; }
+  #fehler td:last-child { min-width: 180px; }
+  #fehler td:first-child { text-align: right; white-space: nowrap; }
+  #fehler code { font-size: 12px; background: var(--errbg); padding: 1px 4px; border-radius: 3px; word-break: break-all; }
+  .info { color: var(--muted); margin: 8px 0; }
+  details { margin-top: 28px; color: var(--muted); }
+  details li { margin: 3px 0; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Stundenzettel-Auswertung</h1>
+  <p class="sub">CSV mit <code>Mitarbeiter;Datum;Beginn;Ende;Pause_min</code> laden – Auswertung je Mitarbeiter und Monat. Alles läuft lokal im Browser, keine Daten verlassen den Rechner.</p>
+
+  <div id="drop">
+    <div>CSV-Datei hierher ziehen oder</div>
+    <div class="row">
+      <label class="btn">Datei wählen …<input type="file" id="datei" accept=".csv,.txt,text/csv"></label>
+      <button id="beispiel" type="button">Beispieldaten</button>
+    </div>
+    <textarea id="text" placeholder="… oder CSV-Inhalt hier einfügen"></textarea>
+    <div class="row"><button class="primary" id="los" type="button">Auswerten</button></div>
+  </div>
+
+  <section id="ausgabe" class="hidden">
+    <h2>Ergebnis je Mitarbeiter und Monat</h2>
+    <p class="info" id="zusammenfassung"></p>
+    <div class="wrap"><table id="ergebnis"><thead><tr>
+      <th>Mitarbeiter</th><th>Monat</th><th>Arbeitstage</th><th>Arbeitsstunden</th><th>Überstunden</th><th>Wochenendstunden</th><th>Fehlerhafte Zeilen</th>
+    </tr></thead><tbody></tbody></table></div>
+    <div class="row" style="justify-content:flex-start"><button id="exportErg" type="button">Ergebnis als CSV</button><button id="exportFehler" type="button">Fehlerliste als CSV</button></div>
+
+    <div id="fehlerBlock">
+      <h2>Fehlerhafte Zeilen</h2>
+      <p class="info">Diese Zeilen sind in den Summen oben nicht enthalten.</p>
+      <div class="wrap"><table id="fehler"><thead><tr><th>Zeile</th><th>Mitarbeiter</th><th>Grund</th><th>Inhalt</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <details>
+    <summary>Rechenregeln</summary>
+    <ul>
+      <li>Arbeitsstunden = Ende − Beginn − Pause. Pause leer = 0 Minuten.</li>
+      <li>Überstunden: je Mitarbeiter und Kalendertag alles über 8 h (mehrere Zeilen am selben Tag werden addiert). Nachtschichten zählen zum Tag ihres Beginns.</li>
+      <li>Wochenendstunden: Anteil der Arbeitszeit, der auf Samstag/Sonntag fällt (Pause anteilig).</li>
+      <li>Ende vor Beginn = Nachtschicht über Mitternacht; Schichten über 16 h gelten als fehlerhaft.</li>
+      <li>Datum als JJJJ-MM-TT oder TT.MM.JJJJ, Zeiten als HH:MM (24:00 als Ende erlaubt).</li>
+      <li>Fehlerhaft: falsche Spaltenzahl, fehlender Mitarbeiter, ungültiges Datum/Uhrzeit, ungültige Pause, Pause ≥ Anwesenheit, Überschneidung mit einer anderen Zeile desselben Mitarbeiters.</li>
+    </ul>
+  </details>
+</main>
+
+<script src="stundenzettel-core.js"></script>
+<script>
+(function () {
+  const S = window.Stundenzettel;
+  const $ = id => document.getElementById(id);
+  let letztes = null;
+
+  const BEISPIEL = [
+    'Mitarbeiter;Datum;Beginn;Ende;Pause_min',
+    'Anna Berg;2026-11-02;08:00;16:30;30',
+    'Anna Berg;2026-11-03;07:30;18:00;45',
+    'Anna Berg;2026-11-07;09:00;13:00;0',
+    'Anna Berg;2026-11-10;08:00;12:00;0',
+    'Anna Berg;2026-11-10;13:00;19:00;0',
+    'Anna Berg;31.11.2026;08:00;16:00;30',
+    'Ben Kurz;06.11.2026;22:00;06:00;30',
+    'Ben Kurz;2026-11-09;08:00;16:00;30',
+    'Ben Kurz;2026-11-09;15:00;17:00;0',
+    'Ben Kurz;2026-11-13;08:00;09:00;90',
+    'Ben Kurz;2026-12-01;08:00;17:00;60',
+  ].join('\n');
+
+  function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+  function zeigen(res) {
+    letztes = res;
+    const tb = $('ergebnis').tBodies[0]; tb.replaceChildren();
+    const sum = { a: 0, u: 0, w: 0, f: 0, t: 0 };
+    res.ergebnisse.forEach(r => {
+      const tr = el('tr');
+      tr.append(el('td', r.mitarbeiter), el('td', r.monat), el('td', r.arbeitstage), el('td', S.zahlDE(r.arbeitsstunden)),
+        el('td', S.zahlDE(r.ueberstunden)), el('td', S.zahlDE(r.wochenendstunden)),
+        el('td', r.fehlerhafteZeilen, r.fehlerhafteZeilen ? 'bad' : null));
+      tb.append(tr);
+      sum.a += r.arbeitsstunden; sum.u += r.ueberstunden; sum.w += r.wochenendstunden; sum.f += r.fehlerhafteZeilen; sum.t += r.arbeitstage;
+    });
+    if (res.ohneZuordnung.length) {
+      const tr = el('tr');
+      tr.append(el('td', '(ohne gültigen Mitarbeiter/Monat)'), el('td', '–'), el('td', '–'), el('td', '–'), el('td', '–'), el('td', '–'),
+        el('td', res.ohneZuordnung.length, 'bad'));
+      tb.append(tr); sum.f += res.ohneZuordnung.length;
+    }
+    if (res.ergebnisse.length > 1) {
+      const tr = el('tr', null, 'sum');
+      tr.append(el('td', 'Gesamt'), el('td', ''), el('td', sum.t), el('td', S.zahlDE(sum.a)), el('td', S.zahlDE(sum.u)),
+        el('td', S.zahlDE(sum.w)), el('td', sum.f, sum.f ? 'bad' : null));
+      tb.append(tr);
+    }
+    $('zusammenfassung').textContent = `${res.zeilenGesamt} Datenzeilen gelesen, ${res.zeilenOk} gültig, ${res.fehler.length} fehlerhaft.`;
+
+    const fb = $('fehler').tBodies[0]; fb.replaceChildren();
+    res.fehler.forEach(f => {
+      const tr = el('tr'); const code = el('td'); code.append(el('code', f.zeile));
+      tr.append(el('td', f.nr), el('td', f.ma || '–'), el('td', f.grund), code); fb.append(tr);
+    });
+    $('fehlerBlock').classList.toggle('hidden', !res.fehler.length);
+    $('exportFehler').classList.toggle('hidden', !res.fehler.length);
+    $('ausgabe').classList.remove('hidden');
+  }
+
+  function auswerten() { zeigen(S.auswerten($('text').value)); }
+
+  function ladeDatei(file) {
+    const r = new FileReader();
+    r.onload = () => {
+      let t = r.result;
+      // Excel speichert CSV oft als Windows-1252: bei Ersatzzeichen neu einlesen.
+      if (t.includes('�')) { const r2 = new FileReader(); r2.onload = () => { $('text').value = r2.result; auswerten(); }; r2.readAsText(file, 'windows-1252'); return; }
+      $('text').value = t; auswerten();
+    };
+    r.readAsText(file, 'utf-8');
+  }
+
+  function download(name, inhalt) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + inhalt], { type: 'text/csv;charset=utf-8' }));
+    a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  $('datei').addEventListener('change', e => { if (e.target.files[0]) ladeDatei(e.target.files[0]); });
+  $('los').addEventListener('click', auswerten);
+  $('beispiel').addEventListener('click', () => { $('text').value = BEISPIEL; auswerten(); });
+  $('exportErg').addEventListener('click', () => letztes && download('auswertung.csv', S.ergebnisAlsCsv(letztes)));
+  $('exportFehler').addEventListener('click', () => letztes && download('fehlerhafte_zeilen.csv', S.fehlerAlsCsv(letztes)));
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) ladeDatei(f); });
+})();
+</script>
+</body>
+</html>
