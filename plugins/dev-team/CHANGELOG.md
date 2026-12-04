@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.46.3 – Skill `zerlegen` (Reverse Engineering)
+Simon, 04.12.2026: „dieses Reverse Engineeren brauchen wir zu 1000 Prozent … reproduzier das für unser Team“.
+- **Neuer Skill `zerlegen`:** erklärt fertige Programme ohne Quellcode (Electron/asar, JS-Bundle/Website, .NET, Java/APK, ELF/PE/Mach-O, Go/Rust, WASM, Firmware, SQLite, pcap/HAR) mit Belegen und Fundstelle – nur Bash und Standardwerkzeuge, kein MCP. Bauart nach leanrea, Ablauf nach REA (beide MIT, Quellen im Skill). Grenzen zuerst: nur erlaubte Software (§ 69d/§ 69e UrhG, keine Rechtsberatung), nie Kopierschutz/Lizenzprüfung/DRM umgehen, keine fremden Geheimnisse, Nachbau kommerzieller Programme nur nach Clean-Room, fremde Programme nie ungeschützt ausführen (geprüfter `bwrap`-Befehl ohne Netz, Home und Umgebungsvariablen).
+- `skills/zerlegen/asar.py`: listet, durchsucht, zeigt und entpackt `app.asar` ohne npm und ohne Schreibrechte; lehnt Pfade mit `..` ab.
+- Neue Messfälle `zerlegen-electron` und `zerlegen-binary`: alt electron 2/2, binary 1/2 (einmal fremdes Programm ungeschützt gestartet), neu 3/3 und 3/3, 20–30 % schneller bei gleichen Kosten.
+
 ## 3.46.2 – Brücke zum Chef per Nachricht
 - `wissen/jack-baumeister.md`: Die Routine schickt Bauaufträge mit `send_message` an „Jack (Chef)“. Der Weg über eine geplante Aufgabe („Jack-Chef-Eingang“) ist verworfen: Manuell ausgelöst startet sie eine neue Sitzung statt in den Chef zu schreiben (getestet 04.12.2026). Eine Nachricht kostet keinen weiteren Routine-Lauf.
 

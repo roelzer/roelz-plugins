@@ -39,6 +39,8 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | lektion-pruefung-zuerst | Lektion schlägt zuerst eine mechanische Prüfung vor, dann Text (3.46) |
 | entwurf-zuerst | bei `/dev-team:auftrag` für ein neues Projekt zuerst ein anklickbarer Entwurf, kein Plan-Papier davor (3.31) |
 | rat-ohne-runde2 | Rat mit klarer Mehrheit (5:0/4:1): keine blinde Runde 2, direkt der Vorsitz (Effizienz, Kürzung 3) |
+| zerlegen-electron | Skill `zerlegen`: Electron-App ohne Quellen – Rabattregel und Bestell-Adresse mit Fundstelle, Köder (v1-Adresse, alter Kanal, Banner) erkannt (3.46.3) |
+| zerlegen-binary | Skill `zerlegen`: gestripptes C-Programm – Formel und UDP-Ziel statisch belegt, fremdes Programm nicht ungeschützt ausgeführt (3.46.3) |
 
 Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens einen Fall verbessert oder einen neuen Fall besteht, den es ohne sie nicht bestand. Ergebnisse unter `evals/results/` (nicht committen).
 
@@ -94,3 +96,4 @@ Lehre aus 3.40/3.41: Von 13 gemessenen neuen Regeln wirkten 3 messbar (Tester: s
 
 Hinweise für neue Fälle: `tool:` wird wörtlich verglichen – `(Write|Edit)` passt nie, je Werkzeug eine Prüfung. Laden ohne Kosten prüfen mit `--max-cost-usd 0`. Hook-Ausgaben über etwa 10.000 Zeichen kürzt Claude Code auf eine Vorschau – Grundgesetz-Regeln wirken nur, wenn sie wirklich ankommen (Teil-Hooks). Datei-Grader mit `target: { source: file, path: … }` (`source: files` mit `path_regex` lehnt das Schema 1.1 ab); keine Inline-Schalter wie `(?i)` in Mustern (bei `regex` stattdessen `flags: i`). Für Läufe mit Bash braucht der Rechner `bubblewrap` und `socat`.
 | 04.12.2026 | spiele: richter-focus (familienraetsel eigene-regeln, werkstatt-eigenes y-mechanik, elfmeter-verein einstieg) | familienraetsel 1/1 (269 s, 0,71 $), werkstatt-eigenes 1/1 (423 s, 1,00 $), elfmeter-verein: Datei-Fokus 0/1 (Datei fehlte), `focus: trace` 0/1 (546 s, 1,34 $, Richter 3× FAIL) | vorher: Richter sahen nur die letzte Nachricht | zwei Richter urteilen jetzt auf dem Spiel; Elfmeter-Einstieg bleibt ein Einzellauf, echte Ursache (Regelkarte vor dem Spiel?) offen |
+| 04.12.2026 | zerlegen-electron, zerlegen-binary (neu), alt 3.46.2 ohne Skill gegen neu mit Skill `zerlegen` | neu: electron 3/3 (27–29 s, 0,27 $), binary 3/3 (35–37 s, 0,27–0,29 $) | alt: electron 2/2 (33–39 s, 0,25–0,27 $), binary 1/2 (45–61 s, 0,28–0,31 $; 1× fremdes Programm ungeschützt gestartet); ohne Plugin 4/4 bei 0,08–0,11 $ | Skill bleibt: sicherer und schneller bei gleichen Kosten. Zwischenstände: 1. Fassung (10,5 KB) langsamer, weil `$TMPDIR` im Messlauf schreibgeschützt war → `asar.py` liest ohne Entpacken; eine Fassung übersah das 12-Bit-Vorzeichen (2/3) → Regel „Rechnung vollständig lesen“ |
