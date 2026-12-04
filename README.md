@@ -4,7 +4,7 @@ Browser-App für einen kleinen Handwerksbetrieb: Kunden und Aufträge anlegen, S
 
 ## Starten
 - **Einfach:** `app/index.html` doppelklicken. Es öffnet sich im Browser (Chrome, Edge, Firefox). Nichts installieren, kein Internet nötig.
-- **Alternativ über einen kleinen Webserver:** `npm start`, dann http://localhost:8080 öffnen.
+- **Alternativ über einen kleinen Webserver (empfohlen, wenn auf dem Rechner noch andere HTML-Dateien geöffnet werden):** `npm start`, dann http://127.0.0.1:8080 öffnen. Der Server ist nur auf diesem Rechner erreichbar.
 
 ## Bedienung
 - **Kunden** (Reiter „Kunden“): „Neuer Kunde“ – nur der Name ist Pflicht. Bei jedem Kunden: „Aufträge“ zeigt seine Aufträge, „+ Auftrag“ legt direkt einen an.
@@ -14,11 +14,15 @@ Browser-App für einen kleinen Handwerksbetrieb: Kunden und Aufträge anlegen, S
 - **CSV:** exportiert genau die gerade angezeigte Liste (Aufträge oder Kunden), öffnet sich in Excel direkt richtig.
 - **Sichern / Wiederherstellen:** Die Daten liegen im Browser dieses Geräts. Bitte regelmäßig „Sichern“ (Datei aufbewahren) – wird der Browserverlauf samt Websitedaten gelöscht, holt „Wiederherstellen“ alles zurück.
 
-## Wichtig zu wissen
-- Die Daten liegen nur auf diesem Gerät und in diesem Browser – nicht in der Cloud, kein Abgleich zwischen Geräten.
-- Im privaten/Inkognito-Fenster werden Daten beim Schließen gelöscht.
+## Wichtig zu wissen (Datenschutz)
+- Die Daten liegen nur auf diesem Gerät und in diesem Browser – nicht in der Cloud, kein Abgleich zwischen Geräten, nichts wird ins Internet gesendet.
+- Es gibt keinen Passwortschutz: Wer an den Rechner kommt, sieht die Kundendaten. Rechner mit eigenem Benutzerkonto und Sperre nutzen.
+- Beim Start per Doppelklick teilen sich alle lokal geöffneten HTML-Dateien den Browserspeicher. Keine fremden HTML-Dateien im selben Browser öffnen – oder über `npm start` bzw. ein eigenes Browserprofil starten.
+- Sicherungsdateien und CSV-Exporte enthalten die Kundendaten im Klartext: sicher aufbewahren, nicht per unverschlüsselter E-Mail verschicken. Ein gelöschter Kunde bleibt in alten Sicherungen enthalten.
+- Waren gespeicherte Daten einmal beschädigt, legt die App eine Kopie im Browser ab. Endgültig entfernen: in den Browser-Einstellungen die Websitedaten dieser Seite löschen (vorher sichern!).
+- Im privaten/Inkognito-Fenster werden Daten beim Schließen gelöscht – die App warnt dann mit „Der Browser speichert gerade nicht“.
 
 ## Entwicklung
-- Tests: `npm test` (Logik und Ende-zu-Ende mit Playwright), Prüfung: `npm run lint`
+- Tests: `npm test` – Logik-, Abnahme- und Ende-zu-Ende-Tests (letztere brauchen Playwright mit Chromium, `require('playwright')`), Prüfung: `npm run lint`
 - Aufbau: `app/logik.js` (reine Logik, getestet), `app/app.js` (Oberfläche), `app/styles.css`
 - Unterlagen: `docs/lastenheft.md`, `docs/SCHNITTSTELLE.md`, `docs/ENTSCHEIDUNGEN.md`

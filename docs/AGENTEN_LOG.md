@@ -12,3 +12,4 @@
 | 2026-12-04 13:54 | ■ 🟡 | sicherheitspruefer | **Ampel: 🟡 GELB.** Keine kritische oder hohe Lücke gefunden. Zwei mittlere Befunde sollten vor der ersten echten Nutzung entschieden oder behoben werden: An ([Bericht](docs/pruefberichte/20261204-135410-sicherheitspruefer-a730cd1b5690dc83d.md)) |
 | 2026-12-04 13:59 | ■ 🟡 | designer | 🟡 GELB – Designer-Treue „Auftragsbuch“  ([Bericht](docs/pruefberichte/20261204-135914-designer-a052e8e4e16b5169b.md)) |
 | 2026-12-04 14:36 | ■ 🟡 | tester | 🟡 **124 Tests, 123 grün, 1 bewusst rot.** Der rote Test zeigt einen neuen, echten Fehler: Eine Sicherungsdatei mit einem riesigen Nummernzähler lässt die  ([Bericht](docs/pruefberichte/20261204-143648-tester-abe173f713739c217.md)) |
+| 2026-12-04 14:39 | ▶ | reviewer | Nachprüfung der Behebungen |
