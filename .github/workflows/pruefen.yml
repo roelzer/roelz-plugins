@@ -1,0 +1,100 @@
+# Automatischer Prüflauf bei jedem Pull Request gegen main und bei jedem Push auf main.
+# Für den Zweigschutz auf GitHub reicht der Check "Alles grün" (er wartet auf alle anderen).
+# Keine Geheimnisse, keine Anmeldung, keine claude-plugin-eval-Läufe.
+name: Prüfen
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.plugin }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - plugin: ci
+            pip: pillow numpy scipy fonttools cairosvg uharfbuzz
+            browser: true
+          - plugin: dev-team
+          - plugin: personal
+          - plugin: rat
+          - plugin: recherche
+          - plugin: spiele
+            browser: true
+          - plugin: video
+          - plugin: website
+            pip: pillow
+            browser: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Git-Name für Test-Commits
+        run: |
+          git config --global user.name "Pruefen"
+          git config --global user.email "pruefen@example.invalid"
+      - name: Python-Pakete
+        run: python -m pip install --disable-pip-version-check -q pytest ${{ matrix.pip }}
+      - name: Playwright mit Chromium
+        if: matrix.browser
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Tests
+        run: python -m pytest -q -rs plugins/${{ matrix.plugin }}/tests
+
+  plugins:
+    name: Plugin-Prüfung
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Selbstprüfung dev-team
+        run: bash plugins/dev-team/scripts/pruefe-plugin.sh
+      - name: Claude Code (ohne Anmeldung)
+        run: npm install -g --no-audit --no-fund @anthropic-ai/claude-code@2.1.336
+      - name: claude plugin validate (alle Plugins und Marktplatz)
+        run: |
+          fehler=0
+          for p in plugins/*/ .; do
+            echo "::group::$p"
+            claude plugin validate "$p" || { echo "::error::claude plugin validate $p fehlgeschlagen"; fehler=1; }
+            echo "::endgroup::"
+          done
+          exit $fehler
+
+  gesamt:
+    name: Alles grün
+    if: always()
+    needs: [tests, plugins]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ergebnis
+        run: |
+          echo "tests: ${{ needs.tests.result }}, plugins: ${{ needs.plugins.result }}"
+          [ "${{ needs.tests.result }}" = success ] && [ "${{ needs.plugins.result }}" = success ]
