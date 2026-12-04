@@ -1,5 +1,8 @@
 # Änderungsprotokoll Recherche
 
+## 0.8.1 – YouTube-Mitschrift weicht auf andere Modelle aus (04.12.2026)
+- `yt.py auswerten`: Jedes Gemini-Modell hat ein eigenes kostenloses Tageskontingent (großes Flash nur etwa 20 Anfragen). Ist eines erschöpft (429), überlastet (503) oder abgeschaltet (404), nimmt das Skript das nächste aus einer festen Reihe und schreibt dazu, welches Modell die Mitschrift gemacht hat. Echt geprüft: nach fünf erschöpften oder überlasteten Modellen lieferte das sechste die Mitschrift.
+
 ## 0.8.0 – GitHub gründlich durchforsten (04.12.2026)
 Simon: „GitHub muss viel besser durchforstet werden, z. B. das Repo REA (Reverse Engineer Anything) ist komplett viral gegangen … wenn da schon Dinge gebaut wurden, müssen wir die finden und nutzen können.“
 - Neues Skript `scripts/gh_suche.py "<Thema>" [--max 15] [--tage 90]`: sucht viermal (meiste Sterne · viral = neu und nach Sternen pro Tag · Topic und awesome-Listen · Skills/Plugins/MCP für Claude Code) und zeigt eine Tabelle mit Sternen, Sternen/Tag, Alter, letzter Aktivität, Lizenz, geschätzter Art (Skill/Plugin/MCP/CLI/App/Liste) und dem Hinweis „mögliche Kopie von …“ (gleiche Beschreibung wie ein Repo mit deutlich mehr Sternen). `--readme owner/repo` zeigt die README gekürzt. Nur Standardbibliothek, nur lesen, Inhalte gelten als Daten. Echt geprüft: findet morluto/rea, leanrea, Kopien und awesome-Listen.
