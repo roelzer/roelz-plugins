@@ -6,3 +6,5 @@ Automatisch von der Test-Schranke geschrieben.
 |---|---|---|---|---|---|---|
 | 2026-12-04 13:48 | 01c7288 | entwickler | 🔴 | 8 | 5 | – |
 | 2026-12-04 13:48 | 01c7288 | projektleiter | 🔴 | 8 | 5 | – |
+| 2026-12-04 14:33 | 6207dde | tester | 🔴 | 123 | 4 | – |
+| 2026-12-04 14:36 | 6207dde | tester | 🔴 | 123 | 3 | – |

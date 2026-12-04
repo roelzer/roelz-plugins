@@ -12,6 +12,7 @@
   var STATUS = ['offen', 'in_arbeit', 'fertig', 'abgerechnet'];
   var STATUS_TEXT = { offen: 'Offen', in_arbeit: 'In Arbeit', fertig: 'Fertig', abgerechnet: 'Abgerechnet' };
   var KUNDEN_FELDER = ['name', 'telefon', 'email', 'adresse', 'notiz'];
+  var HOECHSTE_NUMMER = 1000000; // Zählerobergrenze je Jahr – größere Werte aus Dateien werden verworfen
   var HOECHSTBETRAG_CENT = Number.MAX_SAFE_INTEGER; // darüber rechnet JavaScript nicht mehr centgenau
 
   function leererZustand() {
@@ -234,7 +235,11 @@
       var k = kundeZu(zustand, a.kundeId) || {};
       return passt([a.nummer, a.titel, a.beschreibung, k.name, k.adresse], w);
     }).sort(function (x, y) {
-      if (x.angelegt === y.angelegt) return x.nummer < y.nummer ? 1 : -1;
+      if (x.angelegt === y.angelegt) {
+        var nx = x.nummer.split('-'), ny = y.nummer.split('-');
+        if (nx[0] !== ny[0]) return nx[0] < ny[0] ? 1 : -1;
+        return (parseInt(ny[1], 10) || 0) - (parseInt(nx[1], 10) || 0);
+      }
       return x.angelegt < y.angelegt ? 1 : -1;
     });
   }
@@ -333,7 +338,7 @@
     var erg = {};
     if (!z || typeof z !== 'object' || Array.isArray(z)) return erg;
     Object.keys(z).forEach(function (jahr) {
-      if (/^\d{4}$/.test(jahr) && Number.isInteger(z[jahr]) && z[jahr] >= 1) erg[jahr] = z[jahr];
+      if (/^\d{4}$/.test(jahr) && Number.isInteger(z[jahr]) && z[jahr] >= 1 && z[jahr] <= HOECHSTE_NUMMER) erg[jahr] = z[jahr];
     });
     return erg;
   }
