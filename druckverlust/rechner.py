@@ -7,7 +7,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-# Stoffwerte von flüssigem Wasser bei 1 bar (Tabellenwerte, z. B. VDI-Wärmeatlas / IAPWS-95).
+# Stoffwerte von flüssigem Wasser bei 1 bar (Tabellenwerte, z. B. VDI-Wärmeatlas / IAPWS-95);
+# der 100-°C-Wert gilt für Sättigung bei 1,013 bar.
 # Temperatur °C: (Dichte kg/m³, dynamische Viskosität mPa·s)
 WASSER_TABELLE: tuple[tuple[float, float, float], ...] = (
     (0.0, 999.84, 1.7914),
@@ -44,6 +45,8 @@ class Eingabefehler(ValueError):
 
 
 def _endlich(name: str, wert: float) -> float:
+    if isinstance(wert, bool):
+        raise Eingabefehler(f"{name}: keine Zahl")
     try:
         wert = float(wert)
     except (TypeError, ValueError) as exc:
@@ -135,6 +138,8 @@ def berechne(
         raise Eingabefehler("Rauheit darf nicht negativ sein")
     if k_mm >= d_mm:
         raise Eingabefehler("Rauheit muss kleiner als der Innendurchmesser sein")
+    if not isinstance(verfahren, str):
+        raise Eingabefehler(f"unbekanntes Verfahren: {verfahren!r}")
     verfahren = verfahren.lower()
     if verfahren not in ("colebrook", "swamee-jain"):
         raise Eingabefehler(f"unbekanntes Verfahren: {verfahren!r}")
@@ -152,6 +157,8 @@ def berechne(
     if not (math.isfinite(v) and math.isfinite(re)):
         raise Eingabefehler("Eingaben führen zu nicht darstellbaren Werten (zu extrem)")
 
+    if q > 0 and (v == 0.0 or re == 0.0):
+        raise Eingabefehler("Eingaben führen zu nicht darstellbaren Werten (zu extrem)")
     if re == 0.0:
         return Ergebnis(rho, mu, 0.0, 0.0, 0.0, 0.0, "keine Strömung", "-")
 

@@ -1,6 +1,10 @@
 import io
 import math
+import os
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 from contextlib import redirect_stderr, redirect_stdout
 
 from druckverlust import berechne, reibungszahl_colebrook, reibungszahl_swamee_jain, wasser_eigenschaften
@@ -126,12 +130,70 @@ class CliTest(unittest.TestCase):
         self.assertNotIn("\x1b", err)
         self.assertIn("\\x1b[2J", err)
 
+    def test_mehrdeutige_tausender_abgelehnt(self):
+        import argparse
+        for t in ("1.000", "1,000", "250.000", "-1.000"):
+            with self.subTest(t=t), self.assertRaises(argparse.ArgumentTypeError):
+                zahl(t)
+        self.assertEqual(zahl("0,050"), 0.05)
+        self.assertEqual(zahl("1,00"), 1.0)
+        self.assertEqual(zahl("1000"), 1000.0)
+
+    def test_negative_mit_komma_oder_exponent(self):
+        code, _, err = self.run_cli("--q", "10", "--d", "50", "--l", "1", "--k", "0", "--t", "-0,5")
+        self.assertEqual(code, 2)
+        self.assertIn("außerhalb der Tabelle", err)
+        code, _, err = self.run_cli("--q", "-1e3", "--d", "50", "--l", "1", "--k", "0")
+        self.assertIn("nicht negativ", err)
+
+    def test_kleine_werte_nicht_als_null(self):
+        _, out, _ = self.run_cli("--q", "0.01", "--d", "50", "--l", "10", "--k", "0.05")
+        self.assertIn("0,0018137 mbar", out)
+        _, out, _ = self.run_cli("--q", "1e-300", "--d", "50", "--l", "1", "--k", "0")
+        self.assertTrue(all(len(z) < 80 for z in out.splitlines()))
+
+    def test_rauheitshinweis(self):
+        _, out, _ = self.run_cli("--q", "10", "--d", "50", "--l", "1", "--k", "3")
+        self.assertIn("k/d > 0,05", out)
+
+
+class KodierungTest(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parent.parent
+
+    def run_enc(self, enc, *args):
+        env = dict(os.environ, PYTHONIOENCODING=enc)
+        return subprocess.run([sys.executable, "-m", "druckverlust", *args], cwd=self.ROOT,
+                              env=env, capture_output=True)
+
+    def test_nicht_utf8_terminals(self):
+        for enc in ("ascii", "latin-1", "cp1252", "cp850"):
+            with self.subTest(enc=enc):
+                r = self.run_enc(enc, "--q", "0.5", "--d", "50", "--l", "100", "--k", "0,05")
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertIn(b"mbar", r.stdout)
+                self.assertNotIn(b"Traceback", r.stderr)
+                r = self.run_enc(enc, "--help")
+                self.assertEqual(r.returncode, 0, r.stderr)
+                r = self.run_enc(enc, "--q", "1", "--d", "0", "--l", "1", "--k", "0")
+                self.assertEqual(r.returncode, 2)
+                self.assertNotIn(b"Traceback", r.stderr)
+
 
 class BibliothekSicherheitTest(unittest.TestCase):
     def test_verfahren_meldung_entschaerft(self):
         with self.assertRaises(Eingabefehler) as ctx:
             berechne(1, 50, 1, 0, 20, "\x1b[31mx")
         self.assertNotIn("\x1b", str(ctx.exception))
+
+    def test_typpruefung(self):
+        with self.assertRaises(Eingabefehler):
+            berechne(10, 50, 100, 0.05, 20, None)
+        with self.assertRaises(Eingabefehler):
+            berechne(True, 50, 100, 0.05, 20)
+
+    def test_riesiger_durchmesser_keine_falsche_nullstroemung(self):
+        with self.assertRaises(Eingabefehler):
+            berechne(10, 1e300, 1, 0, 20)
 
 
 if __name__ == "__main__":
