@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const {
-  berechne, wasserStoffwerte, reibungszahl, reibungszahlColebrook,
+  WASSER_TABELLE, berechne, wasserStoffwerte, reibungszahl, reibungszahlColebrook,
   reibungszahlSwameeJain, EingabeFehler, DURCHFLUSS_EINHEITEN,
 } = createRequire(import.meta.url)('../src/rechner.js');
 
@@ -117,4 +117,21 @@ test('Ungültige Eingaben werden mit Feldname abgelehnt', () => {
     assert.throws(() => berechne({ ...ok, [feld]: wert }),
       (e) => e instanceof EingabeFehler && e.feld === feld, `${feld}=${wert}`);
   }
+});
+
+test('Stofftabelle: physikalisch plausibel und weitere Festwerte (IAPWS)', () => {
+  assert.equal(WASSER_TABELLE.length, 21);
+  WASSER_TABELLE.forEach(([t], i) => assert.equal(t, 5 * i));
+  for (let i = 1; i < WASSER_TABELLE.length; i++) {
+    assert.ok(WASSER_TABELLE[i][2] < WASSER_TABELLE[i - 1][2], `μ fällt bei ${WASSER_TABELLE[i][0]} °C`);
+    if (WASSER_TABELLE[i][0] > 5) assert.ok(WASSER_TABELLE[i][1] < WASSER_TABELLE[i - 1][1], `ρ fällt bei ${WASSER_TABELLE[i][0]} °C`);
+  }
+  // Dichtemaximum bei ca. 4 °C
+  assert.ok(WASSER_TABELLE[1][1] > WASSER_TABELLE[0][1] && WASSER_TABELLE[1][1] > WASSER_TABELLE[2][1]);
+  for (const [t, rho, mu] of [[10, 999.70, 1.3059], [40, 992.22, 0.6527], [80, 971.79, 0.3540], [85, 968.61, 0.3330]]) {
+    nah(wasserStoffwerte(t).dichte, rho, 2e-4, `ρ(${t})`);
+    nah(wasserStoffwerte(t).dynViskositaet, mu * 1e-3, 1e-3, `μ(${t})`);
+  }
+  assert.ok(berechne({ durchfluss: 0.001, durchmesser: 0.05, laenge: 1, rauheit: 0, temperatur: 99.8 })
+    .hinweise.some((h) => h.includes('siedet')));
 });

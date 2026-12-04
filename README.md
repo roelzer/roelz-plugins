@@ -22,3 +22,8 @@ Rechner für den Druckverlust in einer Rohrleitung nach Darcy-Weisbach (Colebroo
 - `src/rechner.js` – Rechenkern (ohne Oberfläche, in Node testbar)
 - `index.html` – Oberfläche
 - `test/rechner.test.mjs` – Tests mit unabhängig gerechneten Referenzwerten und Literaturwerten (Moody, Prandtl-Kármán, Hagen-Poiseuille)
+
+## Offen für Simon
+
+- Die Referenzwerte der Tests sind unabhängig nachgerechnet (Fachprüfer: Bisektion statt Newton, Stofftabelle gegen die Bibliothek `iapws` – Abweichung höchstens 0,023 %). Eine veröffentlichte Beispielrechnung, etwa aus dem VDI-Wärmeatlas, ist noch nicht als Testfall hinterlegt. Bitte die Rechenregeln freigeben.
+- Bei k/D > 0,05 und im Übergangsbereich rechnet der Rechner weiter und gibt einen Hinweis aus, statt abzulehnen.

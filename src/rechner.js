@@ -146,6 +146,7 @@ function berechne({ durchfluss, durchmesser, laenge, rauheit, temperatur }) {
     hinweise.push('Außerhalb des Gültigkeitsbereichs von Swamee-Jain (5000 ≤ Re ≤ 10⁸, 10⁻⁶ ≤ k/D ≤ 10⁻²); maßgebend ist Colebrook-White.');
   }
   if (relRauheit > 0.05) hinweise.push('Sehr große relative Rauheit (k/D > 0,05) – außerhalb des Moody-Diagramms.');
+  if (Number(temperatur) > 99.6) hinweise.push('Über 99,6 °C siedet Wasser bei 1 bar – Werte gelten nur bei leichtem Überdruck.');
   if (v > 3) hinweise.push('Fließgeschwindigkeit über 3 m/s – für Wasserleitungen ungewöhnlich hoch (Geräusche, Erosion).');
 
   return {
