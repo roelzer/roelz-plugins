@@ -15,6 +15,7 @@
 | Datum | was | warum |
 |---|---|---|
 | 04.12.2026 | `tester` vorab lief durch das Nutzungslimit unterbrochen, nach Reset fortgesetzt | Limit 13:40 UTC |
+| 04.12.2026 | `reviewer` Nachprüfung ergänzt | Befunde „hoch“ im Gesamt-Review |
 
 ## Bilanz am Ende
 (siehe Abschlussbericht in `docs/STATUS.md`)
