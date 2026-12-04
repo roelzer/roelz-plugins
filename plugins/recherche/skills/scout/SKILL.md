@@ -18,7 +18,7 @@ Was genau soll besser werden? Was kann das Dev-Team schon (Plugin „dev-team“
 ## 2. Suchen (in dieser Reihenfolge)
 1. Offizielle Quellen von Anthropic (Claude-Code-Dokumentation, offizielle Plugin-Verzeichnisse, Repos unter github.com/anthropics).
 2. Verbreitete Community-Marktplätze und Sammlungen.
-3. Einzelne GitHub-Repos: über `gh_suche.py` aus dem Plugin recherche (`python3 <recherche>/scripts/gh_suche.py "<thema>"`, zeigt meiste Sterne, virale Neulinge, awesome-Listen, Skills/MCP, Art und „mögliche Kopie von …“); ohne das Plugin dieselben Suchen per `gh api -X GET search/repositories`. Geprüft wird danach wie unten – Kopien fallen raus, das Original zählt.
+3. Einzelne GitHub-Repos: über `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gh_suche.py" "<thema>"` (zeigt meiste Sterne, virale Neulinge, awesome-Listen, Skills/MCP, Art und „mögliche Kopie von …“; `--readme owner/repo` für Details); geht das Skript nicht, dieselben Suchen per `gh api -X GET search/repositories`. Geprüft wird danach wie unten – Kopien fallen raus, das Original zählt.
 
 ## Vollständig suchen (Simon, 02.12.2026: „es kann nicht sein, dass man dann noch was findet, das er nicht gefunden hat“)
 Bei „die besten …“ und „was gibt es alles“: Suchraum vorher aufschreiben (offizielle Kataloge, GitHub mit Topics und `awesome`-Listen, Marktplätze, Communities wie Reddit/Hacker News, Tests, Videos, Neuheiten der letzten 3 Monate, Deutsch und Englisch), jedem Fund nachgehen („Alternativen zu …“, „… vs …“), aufhören erst, wenn zwei volle Runden nichts Neues bringen, dann eine frische Gegenprobe „Finde, was fehlt“. Im Ergebnis: „So habe ich gesucht“ und „Bewusst ausgeschlossen“.

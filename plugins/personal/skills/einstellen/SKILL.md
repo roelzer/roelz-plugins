@@ -29,7 +29,7 @@ Eine Nachricht mit höchstens 5 Fragen, jeweils mit deinem Vorschlag als Standar
 
 **Maßstab und Machbarkeit prüfen:** Lass dir für „Spitzenniveau“ ein echtes Vorbild zeigen (Link, Bild, Beispiel) und zerlege es: Was genau macht es gut? Prüf dann sofort mit einem kleinen Test, ob das mit Simons Rechner und kostenlosen Werkzeugen überhaupt geht (z. B. Renderzeit pro Bild, Speicher, Laufzeit). Geht es nicht, sag es jetzt, nicht erst an Stopp 2. Anlass: Beim Video-Editor zeigte sich erst nach der Probearbeit, dass Wow 3D braucht und ohne Grafikkarte etwa 55 s pro Bild dauert.
 
-**Nullvariante prüfen:** Gibt es das schon? Überfliege alle `plugins/*/agents/*.md` und `plugins/*/skills/*/SKILL.md` und lies `plugins/tool-scout/wissen/gepruefte-tools.md`. Bei Bedarf schlägst du Simon `/tool-scout:scout <wofür>` vor. Reicht eine Erweiterung (eine Regel, eine Wissensdatei, ein Modus), ist das deine Empfehlung.
+**Nullvariante prüfen:** Gibt es das schon? Überfliege alle `plugins/*/agents/*.md` und `plugins/*/skills/*/SKILL.md` und lies `plugins/recherche/wissen/gepruefte-tools.md`. Bei Bedarf schlägst du Simon `/recherche:scout <wofür>` vor. Reicht eine Erweiterung (eine Regel, eine Wissensdatei, ein Modus), ist das deine Empfehlung.
 
 *Erfolgskriterium:* Aufgabe, Auslösesätze, Gütekriterium mit Vorbild, ein Machbarkeitsbefund und mindestens zwei echte Fälle liegen vor. Dazu gibt es eine begründete Entscheidung: „neu“, „Erweiterung von X“ oder „brauchen wir nicht“. Fehlen echte Fälle, schreibst du Beispielfälle, markierst sie als erfunden und lässt sie an Stopp 1 bestätigen.
 

@@ -4,16 +4,17 @@ Claude-Code-Marktplatz mit diesen Plugins:
 
 - `plugins/dev-team` – festes Senior-Entwicklungsteam (Version 3.48): Projektleitung, Architekt, Entwickler (auch parallel), unabhängige Prüfer, verdeckte Abnahmetests, Test-Schranke technisch erzwungen, Reverse Engineering (`zerlegen`), Agentenbauer; jede Regeländerung gemessen (`plugins/dev-team/evals/README.md`)
 - `plugins/dev-team-tafel` – Tafel neben dem Chat: wer im Dev-Team gerade arbeitet, Ergebnisse, Sperren, Teststand
-- `plugins/tool-scout` – prüft fertige Skills/Agenten/Plugins vor der Installation
 - `plugins/website` – **in Probearbeit**, der Website-Bauer: Vereins-, Firmen-, Muster- und Projektseiten mit 3D auf Spitzenniveau, nur kostenlose Werkzeuge, kein KI-Look
 - `plugins/ci` – **in Probearbeit**, der CI-Bauer: Erscheinungsbild für kleine Unternehmen und Vereine (Routen in Anwendungen, Logo-Satz, Farbe, Schrift, Brandbook, Design-Tokens für den Website-Bauer), nur kostenlose Werkzeuge, keine Bildgeneratoren
 - `plugins/spiele` – **in Probearbeit**, der Spiele-Bauer: eigene kleine Browserspiele für Handy und Laptop (2D/3D), Mini-Spiele für Vereins- und Firmenseiten, nur kostenlose Werkzeuge, keine fremden Server
-- `plugins/recherche` – Profi-Recherche (wie die Besten arbeiten, GitHub-Suche mit viralen Repos und Kopien-Erkennung), YouTube über die offizielle Schnittstelle mit wörtlicher Mitschrift (Gemini) und der wöchentliche Nachtlauf Rechercheur → Trend-Scout → Agentenbauer
+- `plugins/recherche` – Profi-Recherche (wie die Besten arbeiten, GitHub-Suche mit viralen Repos und Kopien-Erkennung), Tool-Scout `recherche:scout` (prüft fertige Skills/Agenten/Plugins vor der Installation, installiert nie selbst), YouTube über die offizielle Schnittstelle mit wörtlicher Mitschrift (Gemini) und der wöchentliche Nachtlauf Rechercheur → Trend-Scout → Agentenbauer
 - `plugins/video` – **zurückgestellt bis bessere Hardware**, der Video-Editor: Erklär-, Produkt- und Vorführvideos, Reels, Trailer und Schnitte auf Profi-Niveau, nur mit kostenlosen lokalen Werkzeugen
 - `plugins/rat` – KI-Rat: mehrere Mitglieder mit eigenem Blickwinkel antworten unabhängig, bewerten sich anonym, ein Vorsitz entscheidet und schreibt ein Protokoll; läuft über das Abo
 - `plugins/personal` – der Personaler: stellt neue Agenten, Skills und Plugins ein (Profi-Recherche, Stellenausschreibung, gemessene Probearbeit) und schult bestehende nach
 
 Keines enthält Firmen- oder Kundenwissen.
+
+**Umzug:** tool-scout ist jetzt `recherche:scout`; tool-scout deinstallieren (`claude plugin uninstall tool-scout@roelz-plugins`), recherche aktualisieren bzw. installieren (`claude plugin install recherche@roelz-plugins`). Der letzte Stand des alten Plugins liegt in der Git-Historie.
 
 Einrichtung und Nutzung: siehe [ANLEITUNG.md](ANLEITUNG.md). Prüfberichte: [3.5.0](docs/AUDIT-3.5.0.md), [Systemaudit 3.4.0](docs/AUDIT-SYSTEM-3.4.0.md), [3.3.0](docs/AUDIT-3.3.0.md), [3.1.0](docs/AUDIT-3.1.0.md), [3.0.0](docs/AUDIT-3.0.0.md), [2.4.0](docs/AUDIT-2.4.0.md). Woher die Agentenregeln stammen: [docs/VORBILDER.md](docs/VORBILDER.md).
 

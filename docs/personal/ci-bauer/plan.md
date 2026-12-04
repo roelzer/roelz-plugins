@@ -8,7 +8,7 @@ Der CI-Bauer entwickelt für kleine Unternehmen (Handwerk, Mittelstand, Gründer
 **Auslösesätze:** „mach mir ein Logo für …“, „die Schreinerei braucht ein neues Erscheinungsbild“, „Corporate Design für meine Firma“, „unser Logo ist alt, mach was Modernes, aber erkennbar“ (Überarbeitung), „Visitenkarten und Briefpapier für …“.
 **Nicht für:** reine Website (Website-Bauer), Video (Video-Editor), Namensfindung allein (kann als Vorstufe angeboten werden, siehe Stufe 0), Markenanmeldung und Rechtsprüfung (Anwalt).
 
-**Nullvariante:** Der Website-Bauer übernimmt vorhandene Hausfarben und -schriften, entwickelt aber keine. Andere Konto-Skills für Logos gibt es nicht (Stand dieses Laufs nicht geprüft, vor der Ausschreibung `/tool-scout` fragen). → **neues Plugin `ci`**, eng an den Website-Bauer gekoppelt.
+**Nullvariante:** Der Website-Bauer übernimmt vorhandene Hausfarben und -schriften, entwickelt aber keine. Andere Konto-Skills für Logos gibt es nicht (Stand dieses Laufs nicht geprüft, vor der Ausschreibung `/recherche:scout` fragen). → **neues Plugin `ci`**, eng an den Website-Bauer gekoppelt.
 
 ## 2. Dateien
 
