@@ -293,3 +293,86 @@ test('Speicher wirft (voll / gesperrt) → saubere Fehlermeldung statt Absturz',
   assert.equal(r.ok, false);
   assert.match(r.error, /Speichern fehlgeschlagen/);
 });
+
+// ---------- Befunde aus dem Code-Review ----------
+
+// Befund 1: Zwei Tabs – veralteter Dialog darf neuere Änderungen nicht überschreiben.
+test('Bearbeiten mit veraltetem Stand → Konflikt statt Überschreiben', () => {
+  const { s, mueller } = seeded();
+  const o = s.orders[0];
+  const elsewhere = C.setOrderStatus(s, o.id, 'abgerechnet', new Date(2030, 0, 1)).state;
+  const r = C.updateOrder(elsewhere, o.id, { ...o, description: 'neu' }, undefined, o);
+  assert.equal(r.conflict, true);
+  assert.equal(r.state, elsewhere);
+  const ok = C.updateOrder(s, o.id, { ...o, description: 'neu' }, undefined, o);
+  assert.deepEqual(ok.errors, []);
+  const c2 = C.updateCustomer(s, mueller.id, { name: 'X' }, mueller).state;
+  assert.equal(C.updateCustomer(c2, mueller.id, { name: 'Y' }, mueller).conflict, true);
+  assert.match(C.updateOrder(C.deleteOrder(s, o.id).state, o.id, o, undefined, o).errors[0], /nicht gefunden/);
+});
+
+// Befund 2: Sicherung schlägt fehl → nichts überschreiben, Meldung ehrlich.
+test('Sicherung nicht möglich → Nur-Lese-Modus, Original bleibt', () => {
+  const be = memBackend({ [C.STORAGE_KEY]: '{kaputt' });
+  const set = be.setItem;
+  be.setItem = (k, v) => {
+    if (k.includes('defekt')) throw new Error('QuotaExceededError');
+    return set(k, v);
+  };
+  const st = C.createStorage(be);
+  const r = st.load();
+  assert.equal(r.readOnly, true);
+  assert.match(r.warning, /Nur-Lese-Modus/);
+  assert.doesNotMatch(r.warning, /gesichert/);
+  assert.equal(r.rawBackup, '{kaputt');
+  assert.equal(st.save(C.emptyState()).ok, false);
+  assert.equal(be.m.get(C.STORAGE_KEY), '{kaputt');
+  // Erfolgreiche Sicherung → normal weiter
+  const be2 = memBackend({ [C.STORAGE_KEY]: '{kaputt' });
+  const st2 = C.createStorage(be2);
+  assert.equal(st2.load().readOnly, false);
+  assert.ok(st2.save(C.emptyState()).ok);
+});
+
+// Befund 7: gültiges JSON mit fremdem Aufbau / neuer Version / verworfenen Einträgen → Warnung + Sicherung.
+test('Unverständliche gültige Daten werden gesichert und gemeldet', () => {
+  for (const raw of [{ version: 2, customers: [], orders: [] }, { customers: {}, orders: [] }, [], 42,
+    { customers: [{ id: 'a', name: 'A' }], orders: [{ id: 'o', customerId: 'fehlt', title: 'T' }] },
+    { customers: [{ id: 'a', name: 'A' }], orders: [{ id: 'o', customerId: 'a', title: 'T', amountCents: 12.5 }] }]) {
+    const be = memBackend({ [C.STORAGE_KEY]: JSON.stringify(raw) });
+    const r = C.createStorage(be).load();
+    assert.ok(r.warning, JSON.stringify(raw));
+    assert.ok([...be.m.keys()].some((k) => k.includes('defekt')), JSON.stringify(raw));
+  }
+  const { s } = seeded();
+  assert.deepEqual(C.inspectState(JSON.parse(JSON.stringify(s))).problems, [], 'eigene Daten sind problemlos');
+});
+
+// Befund 6: Angelegt/Geändert im lokalen Datum und Format TT.MM.JJJJ.
+test('CSV: Zeitstempel als lokales Datum TT.MM.JJJJ', () => {
+  const local = new Date(2026, 11, 4, 0, 30); // 04.12.2026 00:30 Ortszeit
+  assert.equal(C.formatTimestampDate(local.toISOString()), '04.12.2026');
+  assert.equal(C.formatTimestampDate('kaputt'), '');
+  let st = C.addCustomer(C.emptyState(), { name: 'K' }).state;
+  st = C.addOrder(st, { customerId: st.customers[0].id, title: 'T' }, local).state;
+  assert.match(C.ordersToCsv(st, st.orders), /"04\.12\.2026";"04\.12\.2026"\r\n$/);
+});
+
+// Befund 8: Fremdzeichen im Betrag nicht stillschweigend entfernen.
+test('Betrag: € / EUR nur am Rand, Leerzeichen nur als Tausendertrenner', () => {
+  for (const bad of ['1€2', '1eur5', '1 5', '12 34,00', '€ 1 €2']) assert.throws(() => C.parseAmount(bad), Error, bad);
+  assert.equal(C.parseAmount('€ 12,50'), 1250);
+  assert.equal(C.parseAmount('12,50 EUR'), 1250);
+  assert.equal(C.parseAmount('1 234 567,89'), 123456789);
+  assert.equal(C.parseAmount('1 234,00'), 123400);
+});
+
+// Befund 10: Kürzen an Zeichengrenzen und danach trimmen.
+test('Kürzen zerreißt keine Emoji-Sequenzen oder Akzente', () => {
+  const family = '\u{1F468}‍\u{1F469}‍\u{1F467}';
+  const r = C.cleanText('x'.repeat(195) + family, 200);
+  assert.equal(r, 'x'.repeat(195));
+  assert.equal(C.cleanText('x'.repeat(199) + 'é', 200), 'x'.repeat(199) + 'é', 'NFC macht daraus ein Zeichen');
+  assert.equal(C.cleanText('x'.repeat(199) + 'q́', 200), 'x'.repeat(199));
+  assert.equal(C.cleanText('aa ' + 'b'.repeat(10), 3), 'aa');
+});

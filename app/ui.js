@@ -20,6 +20,14 @@
   const ui = { view: 'orders', orderQuery: '', orderStatus: 'alle', orderCustomer: '', customerQuery: '' };
 
   const $ = (sel) => document.querySelector(sel);
+  const MAX_ROWS = 500;
+  function debounce(fn, ms) {
+    let t = null;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), ms);
+    };
+  }
   function el(tag, props, children) {
     const n = document.createElement(tag);
     if (props) {
@@ -35,13 +43,26 @@
   }
 
   let noticeTimer = null;
-  function notice(msg, kind) {
+  function notice(msg, kind, action) {
     const n = $('#notice');
-    n.textContent = msg;
+    n.replaceChildren(document.createTextNode(msg));
+    if (action) {
+      const b = el('button', { type: 'button', class: 'secondary notice-action', text: action.label });
+      b.addEventListener('click', action.run);
+      n.append(' ', b);
+    }
     n.className = 'notice ' + (kind || 'info');
     n.hidden = false;
     clearTimeout(noticeTimer);
     if (kind !== 'error') noticeTimer = setTimeout(() => (n.hidden = true), 4000);
+  }
+
+  function showLoadWarning(result) {
+    if (!result.warning) return;
+    const action = result.rawBackup
+      ? { label: 'Rohdaten herunterladen', run: () => download(result.rawBackup, C.exportFileName('auftragsbuch_rohdaten').replace(/\.csv$/, '.json'), 'application/json') }
+      : null;
+    notice(result.warning, 'error', action);
   }
 
   function commit(result, okMsg) {
@@ -103,8 +124,11 @@
     const list = currentOrders();
     const byId = new Map(state.customers.map((c) => [c.id, c]));
     const tbody = $('#order-table tbody');
+    const more = $('#order-more');
+    more.hidden = list.length <= MAX_ROWS;
+    more.textContent = 'Es werden die ersten ' + MAX_ROWS + ' von ' + list.length + ' Aufträgen angezeigt. Suche oder Filter verfeinern. Der CSV-Export enthält alle ' + list.length + '.';
     tbody.replaceChildren(
-      ...list.map((o) => {
+      ...list.slice(0, MAX_ROWS).map((o) => {
         const c = byId.get(o.customerId);
         const statusSel = el('select', { class: 'status-select status-' + o.status, 'aria-label': 'Status von ' + o.title, dataset: { action: 'status', id: o.id } });
         fillStatusOptions(statusSel, false);
@@ -140,10 +164,13 @@
 
   function renderCustomers() {
     const list = C.filterCustomers(state, ui.customerQuery);
+    const moreC = $('#customer-more');
+    moreC.hidden = list.length <= MAX_ROWS;
+    moreC.textContent = 'Es werden die ersten ' + MAX_ROWS + ' von ' + list.length + ' Kunden angezeigt. Suche verfeinern.';
     const counts = new Map();
     for (const o of state.orders) counts.set(o.customerId, (counts.get(o.customerId) || 0) + 1);
     $('#customer-table tbody').replaceChildren(
-      ...list.map((c) =>
+      ...list.slice(0, MAX_ROWS).map((c) =>
         el('tr', null, [
           el('td', { class: 'title', text: c.name }),
           el('td', { text: c.phone || '–' }),
@@ -188,12 +215,14 @@
   }
 
   let editingCustomerId = null;
+  let editingCustomerSnapshot = null;
   function openCustomerDialog(id) {
     const form = $('#customer-form');
     form.reset();
     showErrors(form, []);
     editingCustomerId = id || null;
     const c = id ? state.customers.find((x) => x.id === id) : null;
+    editingCustomerSnapshot = c;
     $('#customer-dialog-title').textContent = c ? 'Kunde bearbeiten' : 'Neuer Kunde';
     if (c) for (const f of ['name', 'phone', 'email', 'address', 'note']) form.elements[f].value = c[f] || '';
     openDialog($('#customer-dialog'));
@@ -201,6 +230,7 @@
   }
 
   let editingOrderId = null;
+  let editingOrderSnapshot = null;
   function openOrderDialog(id, presetCustomerId) {
     if (!state.customers.length) {
       notice('Bitte zuerst einen Kunden anlegen.', 'error');
@@ -215,6 +245,7 @@
     fillStatusOptions(form.elements.status, false);
     editingOrderId = id || null;
     const o = id ? state.orders.find((x) => x.id === id) : null;
+    editingOrderSnapshot = o;
     $('#order-dialog-title').textContent = o ? 'Auftrag bearbeiten' : 'Neuer Auftrag';
     if (o) {
       form.elements.customerId.value = o.customerId;
@@ -242,7 +273,7 @@
     ev.preventDefault();
     const form = ev.currentTarget;
     const data = formData(form, ['name', 'phone', 'email', 'address', 'note']);
-    const result = editingCustomerId ? C.updateCustomer(state, editingCustomerId, data) : C.addCustomer(state, data);
+    const result = editingCustomerId ? C.updateCustomer(state, editingCustomerId, data, editingCustomerSnapshot) : C.addCustomer(state, data);
     const errors = commit(result, editingCustomerId ? 'Kunde gespeichert.' : 'Kunde angelegt.');
     if (errors.length) return showErrors(form, errors);
     closeDialog($('#customer-dialog'));
@@ -254,7 +285,7 @@
     const data = formData(form, ['customerId', 'title', 'description', 'status', 'date', 'amount']);
     // Browser liefert bei ungültiger Datumseingabe '' – das wäre sonst stilles Löschen des Datums.
     if (form.elements.date.validity && form.elements.date.validity.badInput) return showErrors(form, ['Datum ist ungültig.']);
-    const result = editingOrderId ? C.updateOrder(state, editingOrderId, data) : C.addOrder(state, data);
+    const result = editingOrderId ? C.updateOrder(state, editingOrderId, data, undefined, editingOrderSnapshot) : C.addOrder(state, data);
     const errors = commit(result, editingOrderId ? 'Auftrag gespeichert.' : 'Auftrag angelegt.');
     if (errors.length) return showErrors(form, errors);
     closeDialog($('#order-dialog'));
@@ -264,8 +295,8 @@
 
   // ---------- Export ----------
 
-  function download(text, filename) {
-    const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+  function download(text, filename, type) {
+    const blob = new Blob([text], { type: (type || 'text/csv') + ';charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = el('a', { href: url, download: filename });
     document.body.append(a);
@@ -297,10 +328,13 @@
   );
 
   fillStatusOptions($('#order-status-filter'), true);
-  $('#order-search').addEventListener('input', (e) => {
-    ui.orderQuery = e.target.value;
-    renderOrders();
-  });
+  $('#order-search').addEventListener(
+    'input',
+    debounce((e) => {
+      ui.orderQuery = e.target.value;
+      renderOrders();
+    }, 150)
+  );
   $('#order-status-filter').addEventListener('change', (e) => {
     ui.orderStatus = e.target.value;
     renderOrders();
@@ -309,10 +343,13 @@
     ui.orderCustomer = e.target.value;
     renderOrders();
   });
-  $('#customer-search').addEventListener('input', (e) => {
-    ui.customerQuery = e.target.value;
-    renderCustomers();
-  });
+  $('#customer-search').addEventListener(
+    'input',
+    debounce((e) => {
+      ui.customerQuery = e.target.value;
+      renderCustomers();
+    }, 150)
+  );
   $('#order-new').addEventListener('click', () => openOrderDialog(null));
   $('#customer-new').addEventListener('click', () => openCustomerDialog(null));
 
@@ -365,12 +402,14 @@
   // Änderungen aus einem anderen Tab übernehmen, statt sie später zu überschreiben.
   window.addEventListener('storage', (e) => {
     if (e.key !== C.STORAGE_KEY) return;
-    state = storage.load().state;
+    const r = storage.load();
+    state = r.state;
     render();
-    notice('Daten wurden in einem anderen Fenster geändert und neu geladen.', 'info');
+    if (r.warning) showLoadWarning(r);
+    else notice('Daten wurden in einem anderen Fenster geändert und neu geladen.', 'info');
   });
 
-  if (loaded.warning) notice(loaded.warning, 'error');
+  if (loaded.warning) showLoadWarning(loaded);
   else if (!storageBackend) notice('Browser-Speicher nicht verfügbar – Daten gehen beim Schließen verloren.', 'error');
   render();
 })();

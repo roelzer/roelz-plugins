@@ -49,12 +49,23 @@
     s = s.replace(multiline ? /[\u0000-\u0008\u000B-\u001F\u007F]/g : /[\u0000-\u001F\u007F]/g, multiline ? '' : ' ');
     s = s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
     s = s.trim();
-    if (max && s.length > max) {
-      s = s.slice(0, max);
-      // nicht mitten in einem Surrogatpaar abschneiden
-      if (/[\uD800-\uDBFF]$/.test(s)) s = s.slice(0, -1);
-    }
+    if (max && s.length > max) s = truncateGraphemes(s, max).trim();
     return s;
+  }
+
+  /** Auf höchstens max UTF-16-Einheiten kürzen, ohne ein sichtbares Zeichen (Emoji-Sequenz, Akzent) zu zerreißen. */
+  function truncateGraphemes(s, max) {
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      let out = '';
+      for (const { segment } of new Intl.Segmenter('de', { granularity: 'grapheme' }).segment(s)) {
+        if (out.length + segment.length > max) break;
+        out += segment;
+      }
+      return out;
+    }
+    let out = s.slice(0, max);
+    if (/[\uD800-\uDBFF]$/.test(out)) out = out.slice(0, -1);
+    return out.replace(/[\u200D\uFE0F\u0300-\u036f]+$/, '');
   }
 
   /**
@@ -63,8 +74,17 @@
    */
   function parseAmount(input) {
     if (input === null || input === undefined) return null;
-    let s = String(input).trim().replace(/\s|€|EUR/gi, '');
+    let s = String(input)
+      .trim()
+      .replace(/^(€|EUR)\s*/i, '')
+      .replace(/\s*(€|EUR)$/i, '')
+      .trim();
     if (s === '') return null;
+    if (/\s/.test(s)) {
+      // Leerzeichen nur als Tausendertrenner zulassen: „1 234,50“
+      if (!/^\d{1,3}([ \u00A0\u202F]\d{3})+([.,]\d*)?$/.test(s)) throw new Error('Betrag ungültig (Leerzeichen an falscher Stelle).');
+      s = s.replace(/[ \u00A0\u202F]/g, '');
+    }
     if (!/^\d[\d.,]*$/.test(s)) throw new Error('Betrag ungültig (nur Ziffern, Punkt und Komma, nicht negativ).');
     let intPart;
     let frac = '';
@@ -127,6 +147,12 @@
     return d + '.' + m + '.' + y;
   }
 
+  /** ISO-Zeitstempel (UTC) → TT.MM.JJJJ in lokaler Zeit. */
+  function formatTimestampDate(ts) {
+    if (!cleanTimestamp(ts)) return '';
+    return formatDate(todayIso(new Date(ts)));
+  }
+
   function todayIso(now) {
     const d = now || new Date();
     const p = (n) => String(n).padStart(2, '0');
@@ -179,20 +205,46 @@
 
   /** Gespeicherte Daten robust einlesen. Unbrauchbare Einträge werden verworfen statt die App zu sprengen. */
   function normalizeState(raw) {
+    return inspectState(raw).state;
+  }
+
+  /**
+   * Wie normalizeState, meldet aber zusätzlich, ob dabei etwas verworfen oder repariert wurde.
+   * problems leer ⇔ Daten wurden 1:1 übernommen.
+   */
+  function inspectState(raw) {
     const state = emptyState();
-    if (!raw || typeof raw !== 'object') return state;
+    const problems = [];
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      problems.push('unbekanntes Format');
+      return { state, problems };
+    }
+    if (raw.version !== undefined && raw.version !== SCHEMA_VERSION) problems.push('Datenversion ' + String(raw.version).slice(0, 20) + ' wird nicht unterstützt');
+    for (const k of ['customers', 'orders']) {
+      if (raw[k] !== undefined && !Array.isArray(raw[k])) problems.push('Liste „' + k + '“ unlesbar');
+    }
+    let dropped = 0;
+    let repaired = 0;
     const seen = new Set();
     for (const c of Array.isArray(raw.customers) ? raw.customers : []) {
-      if (!c || typeof c !== 'object' || typeof c.id !== 'string' || !c.id || seen.has(c.id)) continue;
+      if (!c || typeof c !== 'object' || typeof c.id !== 'string' || !c.id || seen.has(c.id)) {
+        dropped++;
+        continue;
+      }
       const { value } = validateCustomer(c);
-      if (!value.name) continue;
+      if (!value.name) {
+        dropped++;
+        continue;
+      }
       seen.add(c.id);
       state.customers.push({ id: c.id, ...value, createdAt: cleanTimestamp(c.createdAt) });
     }
     const seenO = new Set();
     for (const o of Array.isArray(raw.orders) ? raw.orders : []) {
-      if (!o || typeof o !== 'object' || typeof o.id !== 'string' || !o.id || seenO.has(o.id)) continue;
-      if (!seen.has(o.customerId)) continue;
+      if (!o || typeof o !== 'object' || typeof o.id !== 'string' || !o.id || seenO.has(o.id) || !seen.has(o.customerId)) {
+        dropped++;
+        continue;
+      }
       const cents = Number.isSafeInteger(o.amountCents) && o.amountCents >= 0 && o.amountCents <= LIMITS.maxCents ? o.amountCents : null;
       const order = {
         id: o.id,
@@ -205,45 +257,80 @@
         createdAt: cleanTimestamp(o.createdAt),
         updatedAt: cleanTimestamp(o.updatedAt),
       };
-      if (!order.title) continue;
+      if (!order.title) {
+        dropped++;
+        continue;
+      }
+      if (
+        order.status !== o.status ||
+        order.amountCents !== (o.amountCents === undefined ? null : o.amountCents) ||
+        order.date !== (o.date === undefined ? '' : o.date)
+      ) {
+        repaired++;
+      }
       seenO.add(o.id);
       state.orders.push(order);
     }
-    return state;
+    if (dropped) problems.push(dropped + ' unlesbare(r) Eintrag/Einträge verworfen');
+    if (repaired) problems.push(repaired + ' Auftrag/Aufträge mit ungültigen Werten repariert');
+    return { state, problems };
   }
 
   /**
    * Speicher-Adapter um localStorage (oder ein Ersatzobjekt in Tests).
-   * load() liefert { state, warning }. Kaputte Daten werden gesichert, nicht stillschweigend gelöscht.
+   * load() liefert { state, warning, readOnly, rawBackup }.
+   * Kaputte oder unverständliche Daten werden vor dem ersten Überschreiben gesichert. Gelingt die Sicherung
+   * nicht (z. B. Speicher voll), geht die App in den Nur-Lese-Modus: save() verweigert dann, damit die
+   * Originaldaten nicht verloren gehen.
    */
   function createStorage(backend, key) {
     key = key || STORAGE_KEY;
+    let readOnly = false;
+    function backup(text, reason, state) {
+      const backupKey = key + '-defekt-' + Date.now();
+      try {
+        backend.setItem(backupKey, text);
+        if (backend.getItem(backupKey) !== text) throw new Error('Sicherung unvollständig');
+      } catch (e) {
+        readOnly = true;
+        return {
+          state,
+          readOnly: true,
+          rawBackup: text,
+          warning:
+            'Gespeicherte Daten sind ' + reason + '. Eine Sicherung war nicht möglich (Speicher voll?). ' +
+            'Die App ist im Nur-Lese-Modus und überschreibt nichts. Bitte „Rohdaten herunterladen“ und Hilfe holen.',
+        };
+      }
+      return {
+        state,
+        readOnly: false,
+        rawBackup: text,
+        warning: 'Gespeicherte Daten sind ' + reason + '. Der Originalinhalt wurde unter „' + backupKey + '“ im Browser gesichert.',
+      };
+    }
     return {
       load() {
+        readOnly = false;
         let text;
         try {
           text = backend.getItem(key);
         } catch (e) {
-          return { state: emptyState(), warning: 'Speicher nicht verfügbar – Daten werden nicht dauerhaft gesichert.' };
+          return { state: emptyState(), readOnly: false, warning: 'Speicher nicht verfügbar – Daten werden nicht dauerhaft gesichert.' };
         }
-        if (text === null || text === undefined || text === '') return { state: emptyState(), warning: null };
+        if (text === null || text === undefined || text === '') return { state: emptyState(), readOnly: false, warning: null };
+        let parsed;
         try {
-          const parsed = JSON.parse(text);
-          return { state: normalizeState(parsed), warning: null };
+          parsed = JSON.parse(text);
         } catch (e) {
-          const backupKey = key + '-defekt-' + Date.now();
-          try {
-            backend.setItem(backupKey, text);
-          } catch (_) {
-            /* ignorieren */
-          }
-          return {
-            state: emptyState(),
-            warning: 'Gespeicherte Daten waren beschädigt und wurden unter „' + backupKey + '“ gesichert. Die App startet leer.',
-          };
+          return backup(text, 'beschädigt (kein gültiges JSON); die App startet leer', emptyState());
         }
+        const { state, problems } = inspectState(parsed);
+        if (problems.length) return backup(text, 'unvollständig lesbar (' + problems.join('; ') + ')', state);
+        return { state, readOnly: false, warning: null };
       },
       save(state) {
+        if (readOnly) return { ok: false, error: 'Nur-Lese-Modus: Änderungen werden nicht gespeichert, um die alten Daten zu schützen.' };
         try {
           backend.setItem(key, JSON.stringify(state));
           return { ok: true };
@@ -251,6 +338,7 @@
           return { ok: false, error: 'Speichern fehlgeschlagen (Speicher voll oder gesperrt). Bitte CSV exportieren.' };
         }
       },
+      isReadOnly: () => readOnly,
     };
   }
 
@@ -263,9 +351,14 @@
     return { state: { ...state, customers: [...state.customers, customer] }, errors: [], item: customer };
   }
 
-  function updateCustomer(state, id, input) {
+  const CONFLICT = 'Dieser Datensatz wurde inzwischen in einem anderen Fenster geändert. Bitte Dialog schließen und erneut bearbeiten.';
+  const sameRecord = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  /** expected: der Stand des Datensatzes beim Öffnen des Dialogs. Weicht der aktuelle ab → Konflikt statt Überschreiben. */
+  function updateCustomer(state, id, input, expected) {
     const existing = state.customers.find((c) => c.id === id);
-    if (!existing) return { state, errors: ['Kunde nicht gefunden.'] };
+    if (!existing) return { state, errors: ['Kunde nicht gefunden (evtl. in anderem Fenster gelöscht).'] };
+    if (expected && !sameRecord(existing, expected)) return { state, errors: [CONFLICT], conflict: true };
     const { value, errors } = validateCustomer(input);
     if (errors.length) return { state, errors };
     const updated = { ...existing, ...value };
@@ -289,9 +382,10 @@
     return { state: { ...state, orders: [...state.orders, order] }, errors: [], item: order };
   }
 
-  function updateOrder(state, id, input, now) {
+  function updateOrder(state, id, input, now, expected) {
     const existing = state.orders.find((o) => o.id === id);
-    if (!existing) return { state, errors: ['Auftrag nicht gefunden.'] };
+    if (!existing) return { state, errors: ['Auftrag nicht gefunden (evtl. in anderem Fenster gelöscht).'] };
+    if (expected && !sameRecord(existing, expected)) return { state, errors: [CONFLICT], conflict: true };
     const { value, errors } = validateOrder(input, state.customers);
     if (errors.length) return { state, errors };
     const updated = { ...existing, ...value, updatedAt: (now || new Date()).toISOString() };
@@ -392,8 +486,8 @@
         formatDate(o.date),
         formatAmount(o.amountCents),
         o.description,
-        o.createdAt ? o.createdAt.slice(0, 10) : '',
-        o.updatedAt ? o.updatedAt.slice(0, 10) : '',
+        formatTimestampDate(o.createdAt),
+        formatTimestampDate(o.updatedAt),
       ]);
     }
     return '﻿' + rows.map((r) => r.map((v) => csvField(v)).join(sep)).join('\r\n') + '\r\n';
@@ -429,6 +523,9 @@
     validateOrder,
     emptyState,
     normalizeState,
+    inspectState,
+    truncateGraphemes,
+    formatTimestampDate,
     createStorage,
     addCustomer,
     updateCustomer,
