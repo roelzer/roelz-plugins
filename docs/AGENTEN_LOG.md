@@ -13,3 +13,4 @@
 | 2026-12-04 13:59 | ■ 🟡 | designer | 🟡 GELB – Designer-Treue „Auftragsbuch“  ([Bericht](docs/pruefberichte/20261204-135914-designer-a052e8e4e16b5169b.md)) |
 | 2026-12-04 14:36 | ■ 🟡 | tester | 🟡 **124 Tests, 123 grün, 1 bewusst rot.** Der rote Test zeigt einen neuen, echten Fehler: Eine Sicherungsdatei mit einem riesigen Nummernzähler lässt die  ([Bericht](docs/pruefberichte/20261204-143648-tester-abe173f713739c217.md)) |
 | 2026-12-04 14:39 | ▶ | reviewer | Nachprüfung der Behebungen |
+| 2026-12-04 14:58 | ■ 🔴 | reviewer | 🟡 **Nachprüfung: Alle früheren Befunde sind behoben. Zwei neue Punkte blockieren aber noch, dazu ein dritter, kleinerer.**  ([Bericht](docs/pruefberichte/20261204-145801-reviewer-a46d365605874bd0a.md)) |

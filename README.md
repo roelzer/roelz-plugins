@@ -20,9 +20,9 @@ Browser-App für einen kleinen Handwerksbetrieb: Kunden und Aufträge anlegen, S
 - Beim Start per Doppelklick teilen sich alle lokal geöffneten HTML-Dateien den Browserspeicher. Keine fremden HTML-Dateien im selben Browser öffnen – oder über `npm start` bzw. ein eigenes Browserprofil starten.
 - Sicherungsdateien und CSV-Exporte enthalten die Kundendaten im Klartext: sicher aufbewahren, nicht per unverschlüsselter E-Mail verschicken. Ein gelöschter Kunde bleibt in alten Sicherungen enthalten.
 - Waren gespeicherte Daten einmal beschädigt, legt die App eine Kopie im Browser ab. Endgültig entfernen: in den Browser-Einstellungen die Websitedaten dieser Seite löschen (vorher sichern!).
-- Im privaten/Inkognito-Fenster werden Daten beim Schließen gelöscht – die App warnt dann mit „Der Browser speichert gerade nicht“.
+- Im privaten/Inkognito-Fenster werden Daten beim Schließen gelöscht – das kann die App nicht erkennen. Dort vor dem Schließen „Sichern“. Nur wenn der Browser das Speichern ganz verweigert (z. B. Speicher voll), warnt die App mit „Der Browser speichert gerade nicht“.
 
 ## Entwicklung
-- Tests: `npm test` – Logik-, Abnahme- und Ende-zu-Ende-Tests (letztere brauchen Playwright mit Chromium, `require('playwright')`), Prüfung: `npm run lint`
+- Tests: `npm test` – Logik-, Abnahme- und Ende-zu-Ende-Tests (Playwright ist eingetragen; einmalig `npx playwright install chromium`), Prüfung: `npm run lint`
 - Aufbau: `app/logik.js` (reine Logik, getestet), `app/app.js` (Oberfläche), `app/styles.css`
 - Unterlagen: `docs/lastenheft.md`, `docs/SCHNITTSTELLE.md`, `docs/ENTSCHEIDUNGEN.md`

@@ -235,16 +235,17 @@
     return n === gesamt ? n + ' ' + w : n + ' von ' + gesamt + ' ' + dativ;
   }
 
-  var bekannteIds = null; // Zeilen, die schon zu sehen waren – nur neue gleiten ein
+  var bekannteIds = {}; // je Ansicht: Zeilen, die schon zu sehen waren – nur neue gleiten ein
 
   function neuMarkieren(karten) {
-    var jetzt = {};
+    var bekannt = bekannteIds[ansicht];
+    var jetzt = bekannt || Object.create(null);
     karten.forEach(function (k) {
       var id = k.getAttribute('data-id');
+      if (bekannt && !bekannt[id]) k.classList.add('neu');
       jetzt[id] = true;
-      if (bekannteIds && !bekannteIds[id]) k.classList.add('neu');
     });
-    bekannteIds = Object.assign(bekannteIds || {}, jetzt);
+    bekannteIds[ansicht] = jetzt;
     return karten;
   }
 
