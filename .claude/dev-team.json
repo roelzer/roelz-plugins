@@ -3,7 +3,9 @@
   "setup": "npm install",
   "testbefehl": "npm test",
   "testzahl_muster": "# pass (\\d+)|(\\d+) passing|(\\d+) passed",
-  "zusatzbefehle": [],
+  "zusatzbefehle": [
+    "npx eslint --max-warnings 0 ."
+  ],
   "sicherheitsbefehl": "npm audit --audit-level=high",
   "plugin_stand": "",
   "meilensteinbefehle": [],

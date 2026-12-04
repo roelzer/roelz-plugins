@@ -1,6 +1,6 @@
 'use strict';
-const test = require('node:test');
-const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const { strict: assert } = require('node:assert');
 const L = require('../app/logik.js');
 
 const JAN = new Date('2026-01-15T10:00:00Z');
