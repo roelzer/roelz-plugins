@@ -1,0 +1,12 @@
+{
+  "name": "handwerk-auftraege",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-App für kleine Handwerksbetriebe: Kunden, Aufträge, Status, Suche, Filter, CSV-Export",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:logik": "node --test tests/logik.test.js",
+    "start": "python3 -m http.server 8080 --directory app"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,5 @@
+.claude/agents/dev-team-*.md
+.claude/skills/dev-team-*/
+.dev-team/
+node_modules/
+test-results/
