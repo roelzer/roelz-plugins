@@ -561,6 +561,19 @@ class AuftragSchlank(unittest.TestCase):
         s = open(os.path.join(PLUGIN, "scripts", "sitzungsstart.sh"), encoding="utf-8").read()
         self.assertIn("skills/auftrag/abschnitte/", s)
 
+    def test_uebergabe_nennt_abschnitt_je_schritt(self):
+        # Messfall abschnitt-fertigstellung (3.48.3): ohne den Hinweis wurde vor Phase B nicht immer nachgelesen.
+        projekt, heim = tempfile.mkdtemp(), tempfile.mkdtemp()
+        os.makedirs(os.path.join(projekt, "docs"))
+        open(os.path.join(projekt, "docs", "SITZUNGSUEBERGABE.md"), "w").write("- **Durchlauf:** an\n")
+        env = dict(os.environ, HOME=heim, CLAUDE_PLUGIN_ROOT=PLUGIN, CLAUDE_PROJECT_DIR=projekt)
+        env.pop("CLAUDE_CODE_REMOTE", None)
+        aus = subprocess.run(["bash", os.path.join(PLUGIN, "scripts", "sitzungsstart.sh")], input='{"source":"startup"}',
+                             env=env, capture_output=True, text=True, timeout=60).stdout
+        zeile = next(z for z in aus.splitlines() if "skills/auftrag/abschnitte/" in z)
+        for teil in ("Fix-Runde", "bauen.md", "Phase B", "fertigstellung.md", "pruefen-bericht.md"):
+            self.assertIn(teil, zeile)
+
 
 class NieZurueckschreiben(unittest.TestCase):
     def test_neueres_projekt_bleibt_unberuehrt(self):
