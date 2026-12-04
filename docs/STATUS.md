@@ -1,6 +1,6 @@
 # Status – Stundenzettel-Auswertung
 
-> **Jetzt:** Nachprüfung der Review-Behebungen läuft
+> **Jetzt:** fertig – Reviewer hat freigegeben
 > **Zuletzt fertig:** Werkzeug (Browser + Kommandozeile), 92 Tests grün, Review-Befunde behoben
 > **Als Nächstes:** Abschluss, Zweig `pilot/p1-mit` bleibt zur Durchsicht (kein Merge nach main, laut Auftrag)
 > **Geschätzt fertig:** 13:30 UTC

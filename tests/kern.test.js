@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { auswerten, formatStunden, formatDezimal, alsCsv } from '../src/stundenzettel.js';
 
 test('Beispieldatei: Summen je Mitarbeiter und Monat (von Hand nachgerechnet)', () => {
@@ -60,7 +61,9 @@ test('Kopfzeile nur am Anfang; mitten in der Datei ist sie fehlerhaft', () => {
 });
 
 test('CSV-Export schützt vor Formeln', () => {
-  assert.match(alsCsv(auswerten('=1+1;01.12.2026;08:00;09:00;0')), /\n'=1\+1;2026-12/);
+  for (const z of ['=', '+', '-', '@']) {
+    assert.ok(alsCsv(auswerten(`${z}1;01.12.2026;08:00;09:00;0`)).includes(`\n'${z}1;2026-12`), z);
+  }
 });
 
 test('Kommandozeile liest Windows-1252 (Excel) mit Umlauten richtig', async () => {
@@ -70,7 +73,7 @@ test('Kommandozeile liest Windows-1252 (Excel) mit Umlauten richtig', async () =
   const { join } = await import('node:path');
   const datei = join(mkdtempSync(join(tmpdir(), 'sz-')), 'w.csv');
   writeFileSync(datei, Buffer.from('M\xfcller;02.12.2026;08:00;16:00;0\nM\xe4ller;02.12.2026;08:00;16:00;0\n', 'latin1'));
-  const aus = execFileSync(process.execPath, [new URL('../stundenzettel.mjs', import.meta.url).pathname, datei, '--csv'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const aus = execFileSync(process.execPath, [fileURLToPath(new URL('../stundenzettel.mjs', import.meta.url)), datei, '--csv'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   assert.match(aus, /^Mäller;2026-12;1;8:00/m);
   assert.match(aus, /^Müller;2026-12;1;8:00/m);
 });

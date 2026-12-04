@@ -241,9 +241,9 @@ function auswerten(csvText) {
 
 /** CSV-Export der Auswertung (Trennzeichen ';', deutsches Dezimalkomma). */
 function alsCsv({ ergebnisse }) {
-  // Formelschutz: Excel würde =, +, -, @ am Anfang als Formel ausführen.
+  // Formelschutz: Excel würde =, +, -, @, Tab, CR am Anfang als Formel ausführen.
   const q = (roh) => {
-    const s = /^[=+\-@]/.test(roh) ? `'${roh}` : roh;
+    const s = /^[=+\-@\t\r]/.test(roh) ? `'${roh}` : roh;
     return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const kopf = 'Mitarbeiter;Monat;Arbeitstage;Arbeitsstunden;Arbeitsstunden_dez;Ueberstunden;Ueberstunden_dez;Wochenendstunden;Wochenendstunden_dez';
