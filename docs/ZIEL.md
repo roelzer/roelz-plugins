@@ -1,8 +1,8 @@
 # Ziel: 10/10 in 12 Stunden
 
 Status: offen
-Gestartet: 04.12.2026, abends (nach Simons Limit-Reset)
-Weck-Termin: siehe unten (stündlich, löscht sich am Ende)
+Gestartet: 04.12.2026, 22:00 UTC (23:00 Berlin) – Ende spätestens 05.12.2026, 10:00 UTC
+Weck-Termin: trig_01CjqnLhb4C9RE8boK5z5zz4 (stündlich, in diese Sitzung; löschen am Ende)
 
 ## Simons Auftrag (wörtlich)
 > „die nächsten 12 Stunden wirst du alles ausbauen dürfen und auf ne 10/10 Bewertung bringen“
@@ -25,7 +25,13 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 
 ## Welle 2 – Schlanker und schneller (Stunde 3–7)
 - [ ] Leicht-Modus als Standard für kleine Aufträge, falls die Messung es trägt (sonst begründet nicht)
-- [ ] Zusammenlegen nach der Prüfung: Fach-Plugins (Website, Corporate Identity, Spiele, Video …) als Skills, die das Dev-Team nutzt; doppelte Abläufe/Prüfer streichen; Rat nur einmal (Dev-Team oder Plugin `rat`) – je Schritt mit Messung vorher/nachher
+- [ ] Zusammenlegen (Simon, 04.12.2026: Fach-Skills „ins Dev-Team“, Video „drinlassen“) – Zielbild 3 Plugins + video: **dev-team** (+ Skills website, ci, spiel, rat, einstellen; Fachprüfer als Agenten), **recherche** (+ scout), **dev-team-tafel**; video bleibt als „zurückgestellt“. Reihenfolge mit Messung je Schritt:
+  - [ ] tool-scout → `recherche:scout` (Messfall „Gibt es dafür schon ein Plugin?“ vorher/nachher)
+  - [ ] rat → ein einziger Rat im Dev-Team (Fälle rat-ohne-runde2, vorsitz-simon-vor-mehrheit + neu „Rat mit zugeschaltetem Mitglied“; 27 rat-Tests ziehen mit)
+  - [ ] personal → `dev-team:einstellen`, `nachschulen` mit `agentenbauer` vereint (8 personal-Messfälle vorher/nachher)
+  - [ ] website, ci, spiele → Skills im Dev-Team mit ihren Prüfern, Weiche: Fach-Auftrag läuft direkt über den Fach-Skill + Prüfer, nie das volle Team (Kernfälle je Plugin vorher/nachher, 3 neue Weichen-Fälle, Start-Tokens höchstens +3.500)
+  - [ ] vier Veröffentlichen-Sperren → eine (Prüfung grün + Simons Satz)
+  - [ ] Nebenfund: synchronisierter claude.ai-Skill `anthropic-skills:website-bauen` doppelt `website:bauen` – Simon fragen, welcher gilt
 - [ ] Rollen verdichten, wo die Messung keinen Nutzen zeigt (z. B. Langfrist-Architekt als Modus des Kritikers) – nur mit Gegenprobe
 
 ## Welle 3 – Übergabe und Betrieb (Stunde 5–9)
