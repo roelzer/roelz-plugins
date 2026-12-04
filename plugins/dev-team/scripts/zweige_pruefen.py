@@ -120,7 +120,7 @@ def main():
         print(f"- `{name}`: {anzahl} Commits – {stand}")
     print("Projektleiter: Sag Simon das als Erstes in einfachen Worten. Bevor du auf derselben Basis weiterbaust: "
           "klären, ob diese Arbeit dazugehört (übernehmen, als Entwurfs-PR sichern oder bewusst verwerfen). "
-          "Zweige ohne PR sofort als Entwurfs-PR anlegen (Grundgesetz „Nichts geht verloren“).")
+          "Zweige ohne PR sofort als Entwurfs-PR anlegen (Grundgesetz „Nichts geht verloren“, wissen/grundgesetz/autonomie.md).")
     return 0
 
 

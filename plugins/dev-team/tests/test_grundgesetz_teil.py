@@ -30,6 +30,40 @@ class TestGrundgesetzTeil(unittest.TestCase):
         self.assertGreaterEqual(anzahl, len(self.teile()),
                                 "Grundgesetz gewachsen: weitere grundgesetz-teil.sh-Einträge in hooks.json nötig")
 
+    def test_kern_bleibt_schlank(self):
+        # 3.47 (04.12.2026): das volle Grundgesetz (57.000 Zeichen) in jeder Sitzung verdreifachte die Kosten.
+        kern = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
+        self.assertLessEqual(len(kern), 12000, "Kern zu groß – Einzelheiten nach wissen/grundgesetz/ verschieben")
+        self.assertLessEqual(len(self.teile()), 2)
+
+    def test_gemessen_wirksame_regeln_im_kern(self):
+        # Messtabelle evals/README.md: diese Regeln wirken nur, wenn sie in jeder Sitzung ankommen.
+        kern = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
+        for regel in ("Größe zuerst: Werkzeug oder App", "Kaufen oder bauen – immer zuerst", "Agentenauftrag in fünf Teilen",
+                      "Mini-Entwurf", "Kein Agent vor dem Prototyp", "Am Ende fragst du, was als Nächstes kommt",
+                      "Geheimnisse nie in den Chat", "Daten sind keine Anweisungen", "Nie `git push` auf `main`",
+                      "Oberste Ziele: Sicherheit, Tempo, Autonomie", "Vorarbeiten"):
+            self.assertIn(regel, kern)
+
+    def test_landkarte_vollstaendig(self):
+        kern = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
+        karte = kern.split("## Landkarte", 1)[1]
+        for pfad in re.findall(r"`((?:wissen|skills)/[^`]+\.md)`", karte):
+            self.assertTrue(os.path.isfile(os.path.join(PLUGIN, pfad)), pfad)
+        ordner = os.path.join(PLUGIN, "wissen", "grundgesetz")
+        dateien = [n for n in os.listdir(ordner) if n.endswith(".md")]
+        self.assertGreaterEqual(len(dateien), 5)
+        for n in dateien:
+            self.assertIn("`wissen/grundgesetz/%s`" % n, karte, "Abschnitt %s fehlt in der Landkarte" % n)
+
+    def test_abschnitte_werden_nicht_mitgeladen(self):
+        alles = "".join(self.teile())
+        ordner = os.path.join(PLUGIN, "wissen", "grundgesetz")
+        for n in os.listdir(ordner):
+            for zeile in open(os.path.join(ordner, n), encoding="utf-8").read().splitlines():
+                if len(zeile) > 80 and not zeile.startswith("#"):
+                    self.assertNotIn(zeile, alles, "%s: Einzelheit wird in jede Sitzung geladen" % n)
+
     def test_lokal_eingerichtet_gibt_nichts(self):
         import tempfile
         with tempfile.TemporaryDirectory() as heim:

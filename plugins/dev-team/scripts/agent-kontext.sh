@@ -34,5 +34,5 @@ p="$(saeubern "$plugin_fwd")"; l="$(saeubern "$lessons")"; w="$(saeubern "$wisse
 zusatz=""
 [ -n "$gehirn_text" ] && zusatz=" Dev-Team-Lektionen aus dem Gehirn (gelten für dich, auch die vorläufigen): $(saeubern "$gehirn_text")"
 
-printf '{"hookSpecificOutput":{"hookEventName":"SubagentStart","additionalContext":"Dev-Team-Pfade: Plugin-Ordner = %s ; Lessons-Datei = %s ; Fachwissen-Bibliothek = %s . Wo deine Anweisungen auf den Block dev-team in ~/.claude/CLAUDE.md verweisen, gelten diese Pfade. Berichte an Simon mit Ampel und in einfacher Sprache.%s"}}\n' "$p" "$l" "$w" "$zusatz"
+printf '{"hookSpecificOutput":{"hookEventName":"SubagentStart","additionalContext":"Dev-Team-Pfade: Plugin-Ordner = %s ; Lessons-Datei = %s ; Fachwissen-Bibliothek = %s ; Grundgesetz = Plugin-Ordner/wissen/grundgesetz.md (Kern) und wissen/grundgesetz/ (Abschnitte, z. B. stufen.md für Risiko-Auslöser) – lies nur, was dein Auftrag braucht. Wo deine Anweisungen auf den Block dev-team in ~/.claude/CLAUDE.md verweisen, gelten diese Pfade. Berichte an Simon mit Ampel und in einfacher Sprache.%s"}}\n' "$p" "$l" "$w" "$zusatz"
 exit 0

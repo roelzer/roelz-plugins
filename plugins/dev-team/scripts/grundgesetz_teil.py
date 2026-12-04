@@ -6,6 +6,10 @@ Rest in eine Datei, die der Agent oft nicht liest. 03.12.2026: In Cloud-Sitzunge
 Grundgesetz nur der Anfang an – „Kaufen oder bauen“ und alles danach fehlte (Messfall kaufen-oder-bauen: 0/5).
 Darum wird es an Abschnittsgrenzen in Teile unter GRENZE Zeichen geteilt; jeder Teil ist ein eigener Hook-Befehl.
 
+Seit 3.47 (04.12.2026) ist wissen/grundgesetz.md nur noch der Kern (etwa 12.000 Zeichen statt 57.000): Das volle
+Grundgesetz in jeder Sitzung verdreifachte die Kosten. Die Einzelheiten stehen in wissen/grundgesetz/*.md und werden
+bei Bedarf gelesen (Landkarte im Kern) – sie werden hier bewusst NICHT ausgegeben.
+
 Aufruf: grundgesetz_teil.py <plugin-ordner> <n>   (n ab 1; gibt nichts aus, wenn es Teil n nicht gibt)
         grundgesetz_teil.py <plugin-ordner> --anzahl
 Lokal eingerichtete Sitzungen (Grundgesetz über ~/.claude/CLAUDE.md) bekommen nichts: das prüft der Aufrufer.
