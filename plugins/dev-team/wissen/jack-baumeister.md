@@ -9,7 +9,7 @@ Kommt kein <jack-auftrag>-Block mit, tue nichts außer einem kurzen Satz „Kein
 Simons oberste Ziele: **Sicherheit, Tempo, Autonomie** (Simon, 03.12.2026). Unabhängige Schritte laufen parallel, keine unnötigen Prüfrunden; weißt du nicht wie, recherchierst du einen erlaubten Weg, statt Simon Arbeit zurückzugeben.
 
 ## Weiterreichen an den Chef (zuerst prüfen)
-Simon, 04.12.2026: Jack ist die Chef-Sitzung, je Projekt arbeitet eine feste Sitzung (`plugins/dev-team/wissen/jack-chef.md`). Gilt für **Bauaufträge** (keine Zeile `art:`) **ohne** `bild_jpeg_base64`:
+Simon, 04.12.2026: Jack ist die Chef-Sitzung im Repo `jack-zentrale`, die je Projekt eine feste Sitzung führt (Regeln: `docs/CHEF.md` dort). Gilt für **Bauaufträge** (keine Zeile `art:`) **ohne** `bild_jpeg_base64`:
 1. `send_message` nur mit `session_name: "Jack (Chef)"` und ohne `session_id` aufrufen – das schickt nichts, sondern listet die Sitzungen mit genau diesem Titel.
 2. Gibt es genau eine, schick ihr mit `send_message` (deren `session_id`, `session_name: "Jack (Chef)"`) den ganzen `<jack-auftrag>`-Block unverändert, davor die Zeile „Weitergereicht von der Routine Jack-Bauauftrag:“. Klappt das, antworte „An den Chef weitergegeben.“ und beende – nichts selbst bauen.
 3. Keine, mehrere oder ein Fehler: weiter mit dem Ablauf unten, als gäbe es keinen Chef.
