@@ -1,5 +1,10 @@
 # Änderungsprotokoll Recherche
 
+## 0.6.1 – YouTube-Auswertung läuft, wörtliche Mitschrift (04.12.2026)
+Simon: „nur 1:1 das Transkript … das musst du so formulieren, dass es auf keinen Fall was erfindet“.
+- `yt.py auswerten` über die OpenAI-kompatible Gemini-Schnittstelle mit Bearer-Schlüssel (die Hauptschnittstelle nimmt Schlüssel nur in einem eigenen Header, den das Formular für Zugangsdaten nicht speichern kann); Modell `gemini-3.5-flash`, Temperatur 0.
+- Standard ist jetzt die wörtliche Mitschrift mit Zeitmarken: nur Gesprochenes, nichts zusammenfassen, ergänzen oder glätten, Unverständliches als [unverständlich], ohne Sprache [kein gesprochener Text]. Echt geprüft.
+
 ## 0.6.0 – YouTube selbst auswerten, Archiv, Übergabe an den Agentenbauer (03.12.2026)
 Simon: „ich schick dir sicher keine YouTube-Transkripte mehr, weil ich will, dass du das machst. Und wenn du nicht weißt wie, dann recherchierst du so lange, bis du es weißt.“
 - `yt.py auswerten <Video> [--art kern|transkript]`: gesprochener Inhalt über die Gemini API, der Google offiziell einen YouTube-Link gibt (Google liest das Video selbst, wir laden nichts herunter). Schlüssel einmalig: Network secret für `generativelanguage.googleapis.com`, Header `x-goog-api-key`. Tests ohne Netz.

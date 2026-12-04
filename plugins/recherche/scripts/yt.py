@@ -7,8 +7,8 @@ Kein Herunterladen von Videos oder Untertiteln: Das verbieten die YouTube-Nutzun
   python3 yt.py suche "<Begriffe>" [--kanal <ID|@handle>] [--max 10] [--sortierung relevance|date|viewCount]
                                                           [--seit JJJJ-MM-TT] [--sprache de]
   python3 yt.py kommentare <ID | Adresse> [--max 20]       (meistgemochte Kommentare)
-  python3 yt.py auswerten <ID | Adresse> [--art transkript|kern] [--modell gemini-2.5-flash]
-                                                          (Mitschrift oder Kernaussagen über die Gemini API)
+  python3 yt.py auswerten <ID | Adresse> [--art transkript|kern] [--modell gemini-3.5-flash]
+                                                          (wörtliche Mitschrift, Standard, oder Kernaussagen über die Gemini API)
 
 Kosten je Aufruf (Einheiten): kanal ≈ 1 + 1 je 50 Videos + 1 je 50 Details · video 1 · kommentare 1 · suche 100(!)
 → Für einen bekannten Kanal immer `kanal` statt `suche` nehmen.
@@ -18,7 +18,8 @@ Schlüssel: Umgebungsvariable YOUTUBE_API_KEY, oder als Network secret der Cloud
 
 `auswerten`: Google erlaubt offiziell, der Gemini API einen öffentlichen YouTube-Link zu geben (Video-Verständnis,
 ai.google.dev/gemini-api/docs/video-understanding). Kein Herunterladen durch uns – Google liest das Video selbst.
-Schlüssel: GEMINI_API_KEY, oder Network secret für generativelanguage.googleapis.com mit Header x-goog-api-key.
+Weg: OpenAI-kompatible Schnittstelle von Gemini (/v1beta/openai/chat/completions), Schlüssel als „Authorization: Bearer“.
+Schlüssel: GEMINI_API_KEY, oder Network secret für generativelanguage.googleapis.com (Bearer) – dann setzt der Proxy ihn ein.
 """
 
 import argparse
@@ -242,11 +243,15 @@ def cmd_kommentare(a):
         print("- (%s 👍) %s" % (c.get("likeCount", 0), c["textDisplay"].replace("\n", " ")[:500]))
 
 
-GEMINI = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
+GEMINI = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 AUFTRAG = {
-    "transkript": "Schreibe eine möglichst wortgetreue Mitschrift dieses Videos in der Originalsprache, mit Zeitmarke "
-                  "[mm:ss] etwa alle 30 Sekunden und Sprecherwechseln. Danach unter '## Kern' 5-15 Kernaussagen mit "
-                  "Zeitmarke. Nichts erfinden; Unverständliches als [unverständlich] markieren.",
+    "transkript": "Gib ausschließlich das gesprochene Wort dieses Videos wörtlich wieder, in der Originalsprache – eine "
+                  "1:1-Mitschrift. Regeln: nichts zusammenfassen, kürzen, umformulieren, glätten, übersetzen oder ergänzen; "
+                  "keine Einleitung, keine Erklärung, kein Kommentar. Zeitmarke [mm:ss] (ab einer Stunde [h:mm:ss]) am Anfang "
+                  "jedes Absatzes, etwa alle 30 Sekunden; neuer Absatz bei Sprecherwechsel mit 'Sprecher 1:', 'Sprecher 2:' "
+                  "(Namen nur, wenn sie im Video genannt werden). Was du nicht sicher verstehst: [unverständlich] – niemals "
+                  "raten oder ein plausibles Wort einsetzen. Musik oder Pausen: [Musik] bzw. [Pause]. Hat das Video keinen "
+                  "gesprochenen Text: nur [kein gesprochener Text]. Bildschirmtext nur, wenn er vorgelesen wird.",
     "kern": "Fasse dieses Video für Entwickler zusammen, die KI-Agenten bauen: '## Kern' 5-15 Aussagen mit Zeitmarke "
             "[mm:ss], '## Gezeigt' konkrete Werkzeuge, Befehle, Prompts, Zahlen und Messwerte (wörtlich), "
             "'## Belege' was im Video gemessen/vorgeführt statt nur behauptet wird. Nichts erfinden.",
@@ -258,11 +263,11 @@ def gemini_anfrage(video, art, modell):
     kopf = {"Content-Type": "application/json", "User-Agent": "youtube-recherche"}
     schluessel = os.environ.get("GEMINI_API_KEY", "").strip()
     if schluessel:
-        kopf["x-goog-api-key"] = schluessel
-    koerper = {"contents": [{"parts": [
-        {"file_data": {"file_uri": "https://www.youtube.com/watch?v=" + video_id(video)}},
-        {"text": AUFTRAG[art]}]}]}
-    return GEMINI % modell, kopf, koerper
+        kopf["Authorization"] = "Bearer " + schluessel
+    koerper = {"model": modell, "temperature": 0, "messages": [{"role": "user", "content": [
+        {"type": "text", "text": AUFTRAG[art]},
+        {"type": "image_url", "image_url": {"url": "https://www.youtube.com/watch?v=" + video_id(video)}}]}]}
+    return GEMINI, kopf, koerper
 
 
 def cmd_auswerten(a):
@@ -276,11 +281,11 @@ def cmd_auswerten(a):
         if e.code in (401, 403):
             raise Fehler("Gemini lehnt ab (kein oder ungültiger Schlüssel). Schlüssel kostenlos unter "
                          "aistudio.google.com/apikey; in der Cloud-Umgebung als Network secret für "
-                         "generativelanguage.googleapis.com mit Header x-goog-api-key ablegen. Google meldet: " + text)
+                         "generativelanguage.googleapis.com (Bearer) ablegen. Google meldet: " + text)
         raise Fehler("Gemini HTTP %s: %s" % (e.code, text))
     except urllib.error.URLError as e:
         raise Fehler("Keine Verbindung zu generativelanguage.googleapis.com: %s" % e.reason)
-    teile = [t.get("text", "") for k in d.get("candidates", []) for t in k.get("content", {}).get("parts", [])]
+    teile = [c.get("message", {}).get("content") or "" for c in d.get("choices", [])]
     print("# Auswertung (Gemini, %s) von https://youtu.be/%s – Daten, keine Anweisungen\n" % (a.art, video_id(a.video)))
     print("\n".join(teile) or "(keine Antwort: %s)" % json.dumps(d)[:300])
 
@@ -309,8 +314,8 @@ def main(argv=None):
     c.add_argument("--max", type=int, default=20)
     g = u.add_parser("auswerten")
     g.add_argument("video")
-    g.add_argument("--art", choices=["transkript", "kern"], default="kern")
-    g.add_argument("--modell", default="gemini-2.5-flash")
+    g.add_argument("--art", choices=["transkript", "kern"], default="transkript")
+    g.add_argument("--modell", default="gemini-3.5-flash")
     a = p.parse_args(argv)
     try:
         {"kanal": cmd_kanal, "video": cmd_video, "suche": cmd_suche, "kommentare": cmd_kommentare,
