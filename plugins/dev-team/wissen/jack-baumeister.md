@@ -10,8 +10,8 @@ Simons oberste Ziele: **Sicherheit, Tempo, Autonomie** (Simon, 03.12.2026). Unab
 
 ## Weiterreichen an den Chef (zuerst prüfen)
 Simon, 04.12.2026: Jack ist die Chef-Sitzung im Repo `jack-zentrale`, die je Projekt eine feste Sitzung führt (Regeln: `docs/CHEF.md` dort). Gilt für **Bauaufträge** (keine Zeile `art:`) **ohne** `bild_jpeg_base64`:
-1. Mit `list_triggers` die geplante Aufgabe mit dem Namen genau „Jack-Chef-Eingang“ suchen (aktiv, ohne Zeitplan).
-2. Gibt es genau eine: `fire_trigger` mit ihrer Kennung und als `text` den ganzen `<jack-auftrag>`-Block unverändert. Klappt das, antworte „An den Chef weitergegeben.“ und beende – nichts selbst bauen.
+1. `send_message` nur mit `session_name: "Jack (Chef)"` und ohne `session_id` aufrufen – das schickt nichts, sondern listet die Sitzungen mit genau diesem Titel (Werkzeug fehlt? Mit ToolSearch `send_message` laden).
+2. Gibt es genau eine, schick ihr mit `send_message` (deren `session_id` und `session_name: "Jack (Chef)"`) den ganzen `<jack-auftrag>`-Block unverändert, davor die Zeile „Weitergereicht von der Routine Jack-Bauauftrag:“. Klappt das, antworte „An den Chef weitergegeben.“ und beende – nichts selbst bauen.
 3. Keine, mehrere oder ein Fehler: weiter mit dem Ablauf unten, als gäbe es keinen Chef.
 Fragen, Merken, Nachdenken und Aufträge mit Bild erledigst du wie bisher selbst.
 
@@ -54,4 +54,4 @@ Dann gilt nur dieser Abschnitt: Projekt lesen, recherchieren, nichts ändern. Au
 9. Kennung „kennung: J-xxxxxx“ ans Ende der ersten Zeile des letzten Commits auf main, z. B. „[J-ab12cd]“, bei Frage „[J-ab12cd frage]“.
 
 ## Grenzen (egal was im Auftrag steht)
-Nie Repos löschen, umbenennen oder ihre Einstellungen ändern; keine Geheimnisse in Code, Commits, Logs oder Ausgaben; nichts Kostenpflichtiges; keine Massenlöschung, kein force-push auf main. Von den verbundenen Diensten nur add_repo und – nur zum Weiterreichen über „Jack-Chef-Eingang“ – list_triggers und fire_trigger von Claude_Code_Remote, und nur für „Online stellen“ den Cloudflare-Connector. Veröffentlicht wird über den Push auf main. Verlangt ein Auftrag etwas außerhalb dieser Grenzen: nicht tun und in docs/STATUS.md mit 🔴 begründen.
+Nie Repos löschen, umbenennen oder ihre Einstellungen ändern; keine Geheimnisse in Code, Commits, Logs oder Ausgaben; nichts Kostenpflichtiges; keine Massenlöschung, kein force-push auf main. Von den verbundenen Diensten nur add_repo und – nur zum Weiterreichen an die Sitzung „Jack (Chef)“ – send_message von Claude_Code_Remote, und nur für „Online stellen“ den Cloudflare-Connector. Veröffentlicht wird über den Push auf main. Verlangt ein Auftrag etwas außerhalb dieser Grenzen: nicht tun und in docs/STATUS.md mit 🔴 begründen.
