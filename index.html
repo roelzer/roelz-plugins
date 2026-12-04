@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Druckverlust-Rechner</title>
+<style>
+  :root {
+    --bg: #f4f6f8; --flaeche: #ffffff; --text: #17212b; --leise: #5b6875;
+    --linie: #d9dfe5; --akzent: #0b6bcb; --akzent-weich: #e6f0fb;
+    --warn: #8a5a00; --warn-bg: #fff4dc; --fehler: #b42318; --fehler-bg: #fdecea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1419; --flaeche: #182029; --text: #e6ebf0; --leise: #9aa7b4;
+      --linie: #2a3541; --akzent: #5aa9ff; --akzent-weich: #16283b;
+      --warn: #ffcf70; --warn-bg: #3a2e12; --fehler: #ff8a80; --fehler-bg: #3b1a17;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 1.45rem; margin: 0 0 2px; }
+  .unterzeile { color: var(--leise); margin: 0 0 20px; }
+  .raster { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 760px) { .raster { grid-template-columns: 1fr; } }
+  .karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 12px; padding: 18px; }
+  .karte h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--leise); margin: 0 0 14px; }
+  .feld { margin-bottom: 14px; }
+  .feld label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .zeile { display: flex; gap: 8px; }
+  input, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--linie);
+    border-radius: 8px; padding: 9px 10px; min-width: 0; }
+  input { flex: 1; font-variant-numeric: tabular-nums; }
+  select { flex: 0 0 auto; }
+  #material { flex: 0 1 55%; }
+  input:focus, select:focus { outline: 2px solid var(--akzent); outline-offset: 1px; }
+  .feld.ungueltig input { border-color: var(--fehler); background: var(--fehler-bg); }
+  .meldung { color: var(--fehler); font-size: .85rem; margin-top: 4px; min-height: 0; }
+  .klein { color: var(--leise); font-size: .82rem; margin-top: 4px; }
+  .haupt { background: var(--akzent-weich); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .haupt .wert { font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .haupt .neben { color: var(--leise); font-variant-numeric: tabular-nums; margin-top: 4px; }
+  dl { display: grid; grid-template-columns: 1fr auto; margin: 0; }
+  dt, dd { padding: 8px 0; border-bottom: 1px solid var(--linie); margin: 0; }
+  dd { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  dt small, dd small { color: var(--leise); font-weight: 400; }
+  .hinweis { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 9px 12px; margin-top: 12px; font-size: .9rem; }
+  .fehlerbox { background: var(--fehler-bg); color: var(--fehler); border-radius: 8px; padding: 12px; }
+  details { margin-top: 18px; color: var(--leise); font-size: .88rem; }
+  summary { cursor: pointer; color: var(--text); font-weight: 600; }
+  details p { margin: 8px 0; }
+  code { font-size: .85em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Druckverlust in Rohrleitungen</h1>
+  <p class="unterzeile">Wasser, gerades Kreisrohr · Darcy-Weisbach mit Colebrook-White</p>
+
+  <div class="raster">
+    <form class="karte" id="eingabe" novalidate autocomplete="off">
+      <h2>Eingaben</h2>
+      <div class="feld" data-feld="durchfluss">
+        <label for="durchfluss">Durchfluss</label>
+        <div class="zeile">
+          <input id="durchfluss" inputmode="decimal" value="10">
+          <select id="durchflussEinheit" aria-label="Einheit Durchfluss">
+            <option value="m3/h">m³/h</option><option value="l/s">l/s</option><option value="l/min">l/min</option>
+          </select>
+        </div>
+        <div class="meldung" role="alert"></div>
+      </div>
+      <div class="feld" data-feld="durchmesser">
+        <label for="durchmesser">Innendurchmesser <small>(mm)</small></label>
+        <div class="zeile"><input id="durchmesser" inputmode="decimal" value="50"></div>
+        <div class="meldung" role="alert"></div>
+      </div>
+      <div class="feld" data-feld="laenge">
+        <label for="laenge">Länge <small>(m)</small></label>
+        <div class="zeile"><input id="laenge" inputmode="decimal" value="100"></div>
+        <div class="meldung" role="alert"></div>
+      </div>
+      <div class="feld" data-feld="rauheit">
+        <label for="rauheit">Rauheit k <small>(mm)</small></label>
+        <div class="zeile">
+          <input id="rauheit" inputmode="decimal" value="0,045">
+          <select id="material" aria-label="Material-Richtwert">
+            <option value="">Material …</option>
+            <option value="0,0015">Kupfer, gezogen (0,0015)</option>
+            <option value="0,007">Kunststoff PE/PP/PVC (0,007)</option>
+            <option value="0,015">Edelstahl (0,015)</option>
+            <option value="0,045">Stahl, neu (0,045)</option>
+            <option value="0,15">Stahl, verzinkt (0,15)</option>
+            <option value="0,25">Gusseisen (0,25)</option>
+            <option value="1">Stahl, stark verkrustet (1,0)</option>
+          </select>
+        </div>
+        <div class="klein">Richtwerte für neue Rohre; im Bestand eher höher ansetzen.</div>
+        <div class="meldung" role="alert"></div>
+      </div>
+      <div class="feld" data-feld="temperatur">
+        <label for="temperatur">Wassertemperatur <small>(°C, 0–100)</small></label>
+        <div class="zeile"><input id="temperatur" inputmode="decimal" value="20"></div>
+        <div class="meldung" role="alert"></div>
+      </div>
+    </form>
+
+    <section class="karte" aria-live="polite">
+      <h2>Ergebnis</h2>
+      <div id="ergebnis"></div>
+      <details>
+        <summary>Rechenweg und Grenzen</summary>
+        <p><b>Druckverlust:</b> Δp = λ · (L/D) · ρ·v²/2, &nbsp; v = 4Q/(πD²), &nbsp; Re = v·D/ν.</p>
+        <p><b>Reibungszahl λ:</b> laminar (Re &lt; 2300) λ = 64/Re; turbulent (Re ≥ 4000) Colebrook-White
+          1/√λ = −2·log₁₀(k/(3,7D) + 2,51/(Re√λ)), iterativ gelöst. Swamee-Jain (explizite Näherung) wird zum Vergleich angezeigt.
+          Zwischen 2300 und 4000 wird linear interpoliert (Anhaltswert).</p>
+        <p><b>Stoffwerte:</b> Dichte und Viskosität von Wasser bei 1 bar nach IAPWS, Tabelle in 5-K-Schritten, linear interpoliert.</p>
+        <p><b>Nicht enthalten:</b> Einzelwiderstände (Bögen, Armaturen, ζ-Werte), geodätische Höhe, andere Medien (z. B. Glykol).</p>
+      </details>
+    </section>
+  </div>
+</main>
+
+<script src="src/rechner.js"></script>
+<script>
+(function () {
+  'use strict';
+  const R = window.DruckverlustRechner;
+  const $ = (id) => document.getElementById(id);
+  const zahl = (s) => {
+    const t = String(s).trim().replace(/\s/g, '').replace(',', '.');
+    return t === '' ? NaN : Number(t);
+  };
+  const fmt = (x, stellen) => x.toLocaleString('de-DE', { maximumFractionDigits: stellen, minimumFractionDigits: stellen });
+  const fmtSig = (x, sig) => {
+    const st = Math.max(0, sig - 1 - Math.floor(Math.log10(Math.abs(x) || 1)));
+    return fmt(x, Math.min(st, 6));
+  };
+  const bereichText = { laminar: 'laminar', uebergang: 'Übergangsbereich', turbulent: 'turbulent' };
+
+  function rechnen() {
+    document.querySelectorAll('.feld').forEach((f) => {
+      f.classList.remove('ungueltig'); f.querySelector('.meldung').textContent = '';
+    });
+    const ziel = $('ergebnis');
+    try {
+      const r = R.berechne({
+        durchfluss: zahl($('durchfluss').value) * R.DURCHFLUSS_EINHEITEN[$('durchflussEinheit').value],
+        durchmesser: zahl($('durchmesser').value) / 1000,
+        laenge: zahl($('laenge').value),
+        rauheit: zahl($('rauheit').value) / 1000,
+        temperatur: zahl($('temperatur').value),
+      });
+      const sj = r.reibungszahlSwameeJain;
+      const sjZeile = sj === null ? '' :
+        `<dt>Reibungszahl λ nach Swamee-Jain <small>(Vergleich)</small></dt><dd>${fmt(sj, 5)} <small>(${sj >= r.reibungszahl ? '+' : '−'}${fmt(Math.abs(sj / r.reibungszahl - 1) * 100, 1)} %)</small></dd>`;
+      ziel.innerHTML = `
+        <div class="haupt">
+          <div class="klein">Druckverlust</div>
+          <div class="wert">${fmtSig(r.druckverlustMbar, 4)} mbar</div>
+          <div class="neben">${fmt(r.druckverlustPa, 0)} Pa · ${fmtSig(r.druckgefaellePaProM, 4)} Pa/m</div>
+        </div>
+        <dl>
+          <dt>Fließgeschwindigkeit v</dt><dd>${fmt(r.geschwindigkeit, 3)} <small>m/s</small></dd>
+          <dt>Reynoldszahl Re</dt><dd>${fmt(r.reynolds, 0)} <small>${bereichText[r.bereich]}</small></dd>
+          <dt>Reibungszahl λ <small>${r.bereich === 'turbulent' ? '(Colebrook-White)' : r.bereich === 'laminar' ? '(64/Re)' : '(interpoliert)'}</small></dt><dd>${fmt(r.reibungszahl, 5)}</dd>
+          ${sjZeile}
+          <dt>Relative Rauheit k/D</dt><dd>${r.relRauheit === 0 ? '0' : r.relRauheit.toExponential(2).replace('.', ',')}</dd>
+          <dt>Dichte ρ</dt><dd>${fmt(r.dichte, 2)} <small>kg/m³</small></dd>
+          <dt>Kinematische Viskosität ν</dt><dd>${fmt(r.kinViskositaet * 1e6, 4)} <small>mm²/s</small></dd>
+        </dl>
+        ${r.hinweise.map((h) => `<div class="hinweis">${h}</div>`).join('')}`;
+    } catch (e) {
+      if (e instanceof R.EingabeFehler) {
+        const f = document.querySelector(`.feld[data-feld="${e.feld}"]`);
+        if (f) { f.classList.add('ungueltig'); f.querySelector('.meldung').textContent = e.message; }
+        ziel.innerHTML = '<div class="fehlerbox">Bitte die markierte Eingabe korrigieren.</div>';
+      } else {
+        ziel.innerHTML = '<div class="fehlerbox">Unerwarteter Fehler bei der Berechnung.</div>';
+        throw e;
+      }
+    }
+  }
+
+  $('material').addEventListener('change', (ev) => {
+    if (ev.target.value) { $('rauheit').value = ev.target.value; rechnen(); }
+  });
+  $('rauheit').addEventListener('input', () => { $('material').value = ''; });
+  $('eingabe').addEventListener('input', rechnen);
+  $('eingabe').addEventListener('submit', (ev) => ev.preventDefault());
+  $('material').value = '0,045';
+  rechnen();
+})();
+</script>
+</body>
+</html>
