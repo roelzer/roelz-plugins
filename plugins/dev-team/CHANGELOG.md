@@ -1,9 +1,19 @@
 # Änderungsprotokoll Dev-Team
 
-## 3.48.2 – Messfälle: werden die Abschnitte des Skills auftrag gelesen?
+## 3.48.3 – Messfälle: werden die Abschnitte des Skills auftrag gelesen?
 - Neue Kern-Messfälle `abschnitt-fixrunde` (laufender Auftrag in Phase 7, Reviewer 🔴 → liest er `abschnitte/bauen.md`?) und `abschnitt-fertigstellung` (Phase A fertig → liest er `abschnitte/fertigstellung.md`?), geprüft per `tool_used: Read` mit `input_match` auf den Pfad.
 - Erste Messung: Fix-Runde 3/3, Fertigstellung 2/3. Darum nennt der Sitzungsstart bei einer Sitzungsübergabe jetzt je Schritt die Abschnitts-Datei (Fix-Runde → `bauen.md`, Phase B → `fertigstellung.md`, Prüfen/Bericht → `pruefen-bericht.md` …). Danach 3/3 und 3/3.
 
+## 3.48.2 – Wächter erkennt die häufigsten Umwege über die Shell
+Anlass: externe Bewertung „Schutz ist nur teilweise technisch erzwungen … Änderungen über die Shell fallen erst später auf“. Ziel (Sicherheit, Tempo, Autonomie): mehr Schutz schon beim Aufruf, ohne die Arbeit zu bremsen.
+- **Bash beim Entwickler:** gesperrt wird das Ändern bestehender Tests, Testkonfiguration und Referenzwerte über `sed -i`, `perl -pi`, `>`/`>>`/`>|`, `tee`, `cp`/`mv`/`install` darüber (auch in einen Ordner), `mv`/`rm`/`git rm` weg, `truncate`, `dd of=`, `git checkout [rev] --`/`git restore`, `python -c`/`node -e` mit Schreibzugriff, Heredoc in eine Testdatei – auch mit `cd tests && …`, absolutem Pfad und Glob. Eigene neue Tests bleiben frei (Maßstab wie bei Write/Edit: Stand zu Paketbeginn).
+- **Neu geschützt (Write/Edit und Shell, nur Entwickler):** `.claude/settings*.json`, `.claude/dev-team.json`, `.claude/freigaben.md`, `docs/ABNAHME_PRUEFSUMMEN.txt` – laut Tabelle „Wer darf was schreiben“ nie Sache des Entwicklers.
+- **Entwickler und Tester pushen und mergen nicht nach `main`:** `git push … main`/`HEAD:main`/`:refs/heads/main`, `git push` auf ausgechecktem main, `git merge` auf main (auch nach `git checkout main &&`), `gh pr merge`, `gh api …/pulls/<n>/merge`. Der Projektleiter bleibt frei.
+- **Nur Hinweis (kein Sperren), weil mehrdeutig:** `find … -exec sed -i`, `xargs sed -i/perl -pi`, `sed -i … $variable` mit Testbezug, eigenes Skript mit einer geschützten Datei als Argument.
+- **Lesen bleibt frei:** `cat`, `grep`, `sed -n`, `sed … > /tmp/x`, `git diff/log/show`, `cp test /tmp`, `npm test | tee log`, `python -c "print(open(...).read())"`, `git restore --staged`.
+- **Weiterhin nicht abgedeckt** (volle Abschottung geht in Claude Code nicht): Pfade in Variablen oder `$(…)`, `eval`, eigene Skripte/Programme, Formatierer (`prettier --write`, `eslint --fix`), `git checkout .`/`git reset --hard`/`git stash`, PowerShell. Netz bleibt die Test-Schranke ohne KI vor dem Zusammenführen (geänderte Tests, Prüfsummen, blinder Lauf).
+- **Laufzeit je Aufruf:** Projektleiter ~3 ms (unverändert sofort beendet), Tester ~4 ms, Entwickler ohne Verdacht ~5 ms, mit Sperre ~17 ms (git nur bei Verdacht), 90-KB-Heredoc ~60 ms.
+- **Tests:** neue Datei `tests/test_waechter_shell.py` (17 Fälle mit über 100 Befehlen, je Sperre mindestens drei Gegenbeispiele) – mit dem alten Wächter 10 rot, jetzt alle grün; bestehende Tests unverändert.
 ## 3.48.1 – Große Prüfdateien aufgeteilt (ohne Verhaltensänderung)
 Anlass: externe Bewertung („große zentrale Prüfdateien brauchen besonders sorgfältige Wartung“). Test-Schranke `scripts/pruefe_tests.py` (56 KB) und Scope-Sperre `scripts/angriff_scope.py` (61 KB) sind jetzt Pakete mit einem Modul je Prüfungsart: `scripts/schranke/` (grundlagen, testinhalt, freigabe, teamkonfig, diff, abnahme, teamplan, sicherheit, testlauf) und `scripts/angriff/` (listen, rechner, scope, zerlegen, ziele, werkzeugpruefung, analyse, hook, funde). Größte Datei jetzt 12,3 KB. Einstiege, Aufrufe, Ausgaben und Exit-Codes unverändert; der Code wurde Wort für Wort verschoben. Beleg: alle 337 Tests unverändert grün, Ausgabe und Exit-Code aller 143 Aufrufe der beiden Skripte in der Testsuite vorher/nachher gleich, dazu ein Abbild der Prüffunktionen über rund 6.000 Eingaben gleich. Neue Tests `tests/test_pruefpakete.py` (Einstiege bieten alle Namen, Module klein und beschrieben, je Modul eine Kernprüfung).
 
