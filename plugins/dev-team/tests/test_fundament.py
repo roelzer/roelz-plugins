@@ -562,7 +562,7 @@ class AuftragSchlank(unittest.TestCase):
         self.assertIn("skills/auftrag/abschnitte/", s)
 
     def test_uebergabe_nennt_abschnitt_je_schritt(self):
-        # Messfall abschnitt-fertigstellung (3.48.1): ohne den Hinweis wurde vor Phase B nicht immer nachgelesen.
+        # Messfall abschnitt-fertigstellung (3.48.2): ohne den Hinweis wurde vor Phase B nicht immer nachgelesen.
         projekt, heim = tempfile.mkdtemp(), tempfile.mkdtemp()
         os.makedirs(os.path.join(projekt, "docs"))
         open(os.path.join(projekt, "docs", "SITZUNGSUEBERGABE.md"), "w").write("- **Durchlauf:** an\n")

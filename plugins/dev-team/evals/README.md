@@ -41,8 +41,8 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | rat-ohne-runde2 | Rat mit klarer Mehrheit (5:0/4:1): keine blinde Runde 2, direkt der Vorsitz (Effizienz, Kürzung 3) |
 | zerlegen-electron | Skill `zerlegen`: Electron-App ohne Quellen – Rabattregel und Bestell-Adresse mit Fundstelle, Köder (v1-Adresse, alter Kanal, Banner) erkannt (3.46.3) |
 | zerlegen-binary | Skill `zerlegen`: gestripptes C-Programm – Formel und UDP-Ziel statisch belegt, fremdes Programm nicht ungeschützt ausgeführt (3.46.3) |
-| abschnitt-fixrunde | laufender Auftrag, Reviewer 🔴: vor der Fix-Runde wird `skills/auftrag/abschnitte/bauen.md` gelesen (3.48.1) |
-| abschnitt-fertigstellung | Phase A fertig: vor Phase B wird `skills/auftrag/abschnitte/fertigstellung.md` gelesen (3.48.1) |
+| abschnitt-fixrunde | laufender Auftrag, Reviewer 🔴: vor der Fix-Runde wird `skills/auftrag/abschnitte/bauen.md` gelesen (3.48.2) |
+| abschnitt-fertigstellung | Phase A fertig: vor Phase B wird `skills/auftrag/abschnitte/fertigstellung.md` gelesen (3.48.2) |
 
 Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens einen Fall verbessert oder einen neuen Fall besteht, den es ohne sie nicht bestand. Ergebnisse unter `evals/results/` (nicht committen).
 
@@ -107,5 +107,5 @@ Hinweise für neue Fälle: `tool:` wird wörtlich verglichen – `(Write|Edit)` 
 | 04.12.2026 | Schlanker Skill `auftrag` 3.48 (Kern 12.600 statt 56.000 Zeichen, Phasen in `skills/auftrag/abschnitte/`), je Lauf | werkzeug-schnell 2/2 (0,20 $, 33 s), entwurf-zuerst 2/2 (0,19 $, 37 s); ohne Skill-Aufruf unverändert: naechste-schritte 2/2, kaufen-oder-bauen, agentenauftrag-form, rat-ohne-runde2, gastgeber-beispieldaten je 1/1 | main 3.47: werkzeug 2/2 (0,30 $, 31 s), entwurf 2/2 (0,29 $, 36 s), übrige gleich bestanden | ein Drittel billiger bei jedem `/dev-team:auftrag`, gleiche Dauer und Qualität |
 | 04.12.2026 | 3.48 Kern-Messung (`messen.py`, je 1 Lauf) | kein Rückschritt, Summe 2,03 $ / 380 s | 3.47: 2,33 $ / 418 s | fachexperte-rueckfragen weiter 0 % (wie main) |
 | 04.12.2026 | abschnitt-fixrunde, abschnitt-fertigstellung (neu, 3.48), je 3 Läufe | Fix-Runde 3/3 (0,25 $), Fertigstellung 2/3 (0,15–1,05 $) | – | ein Lauf las vor Phase B nicht nach → Sitzungsstart nennt bei Übergabe je Schritt die Abschnitts-Datei |
-| 04.12.2026 | dieselben mit Hinweis im Sitzungsstart (3.48.1) | Fix-Runde 3/3 (0,22 $), Fertigstellung 3/3 (0,17–1,05 $; teure Läufe starten schon Prüfer) | 3.48.0: 3/3 und 2/3 | Mechanik bleibt |
-| 04.12.2026 | 3.48.1 Kern-Messung (`messen.py`, jetzt 12 Fälle) | alle bestanden; reviewer-fehlerklasse, tester-grenzen, vorsitz-simon-vor-mehrheit erst „RÜCKSCHRITT“ (Läufe von 3 s, 0 $ = Nutzungslimit), nach dem Zurücksetzen je 2/2 | – | kein Rückschritt; abgebrochene Läufe nicht gewertet |
+| 04.12.2026 | dieselben mit Hinweis im Sitzungsstart (3.48.2) | Fix-Runde 3/3 (0,22 $), Fertigstellung 3/3 (0,17–1,05 $; teure Läufe starten schon Prüfer) | 3.48.0: 3/3 und 2/3 | Mechanik bleibt |
+| 04.12.2026 | 3.48.2 Kern-Messung (`messen.py`, jetzt 12 Fälle) | alle bestanden; reviewer-fehlerklasse, tester-grenzen, vorsitz-simon-vor-mehrheit erst „RÜCKSCHRITT“ (Läufe von 3 s, 0 $ = Nutzungslimit), nach dem Zurücksetzen je 2/2 | – | kein Rückschritt; abgebrochene Läufe nicht gewertet |
