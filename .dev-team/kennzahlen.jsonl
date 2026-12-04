@@ -1,2 +1,3 @@
 {"ereignis":"start","ts":1796388303,"agent":"tester"}
 {"ereignis":"start","ts":1796388479,"agent":"reviewer"}
+{"ereignis":"ende","zeit":"2026-12-04 12:49","ts":1796388573,"agent":"tester","id":"a1e0b39f96b3f9325","modell":"","ampel":"🟢","zeichen":4605,"kritisch":0,"wichtig":0}

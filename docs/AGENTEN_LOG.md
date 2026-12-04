@@ -6,3 +6,4 @@ Wird automatisch geschrieben. Jede Zeile: Zeit, Agent, was er bekommen bzw. geme
 |---|---|---|---|
 | 2026-12-04 12:45 | ▶ | tester | Verdeckte Abnahmetests schreiben |
 | 2026-12-04 12:47 | ▶ | reviewer | Code-Review Stundenzettel-Werkzeug |
+| 2026-12-04 12:49 | ■ 🟢 | tester | 🟢 Die verdeckten Abnahmetests sind geschrieben. Den Produktcode habe ich nicht angesehen.  ([Bericht](docs/pruefberichte/20261204-124933-tester-a1e0b39f96b3f9325.md)) |
