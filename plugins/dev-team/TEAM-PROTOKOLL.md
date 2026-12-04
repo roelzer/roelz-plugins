@@ -49,7 +49,7 @@ Grenzen der Autonomie, Belegpflicht und Schleifenlimits stehen im Grundgesetz un
 11. **Lernen mit Kontrolle:** Lektionen sind Vorschläge, bis Simon sie bestätigt.
 
 ## Qualitätsstufen
-Verbindlich ist die Tabelle im Grundgesetz (`wissen/grundgesetz.md`, Abschnitt „Stufen“). Hier steht bewusst keine zweite Definition.
+Verbindlich ist die Tabelle im Grundgesetz (`wissen/grundgesetz/stufen.md`). Hier steht bewusst keine zweite Definition.
 
 ## Definition eines belastbaren Abschlusses
 Ein Abschlussbericht enthält: Abnahmeliste aller Anforderungen mit Nachweis; grüne Test-Schranke mit Eintrag in `docs/TESTNACHWEIS.md`; Teamnachweis (jede Pflichtprüfung im Agenten-Log beim richtigen Agenten); nicht geprüfte Bereiche; Befunde nach Schwere; bekannte Risiken; Daten-/Update-/Rollback-Hinweise bei Relevanz; nächster Betriebsschritt. „Funktioniert auf meinem Rechner“ ist kein Abschluss.

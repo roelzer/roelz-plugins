@@ -9,6 +9,13 @@ from unittest import mock
 
 PLUGIN = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(PLUGIN, "scripts"))
+# Seit 3.47: wissen/grundgesetz.md ist der immer geladene Kern, die Einzelheiten stehen in wissen/grundgesetz/*.md.
+GRUNDGESETZ_ABSCHNITTE = sorted("wissen/grundgesetz/" + n for n in os.listdir(os.path.join(PLUGIN, "wissen", "grundgesetz"))
+                                if n.endswith(".md"))
+
+
+def grundgesetz_abschnitt(name):
+    return open(os.path.join(PLUGIN, "wissen", "grundgesetz", name + ".md"), encoding="utf-8").read()
 import deploy_sperre  # noqa: E402
 import versionspruefung  # noqa: E402
 
@@ -470,9 +477,9 @@ class KeineFreigabeZeilen(unittest.TestCase):
         self.assertEqual((r.returncode, r.stdout), (0, ""))
 
     def test_fachliche_freigabe_ueber_chat(self):
-        g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
-        self.assertIn("Simon tippt dafür keine Zeilen", g)
+        g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()   # Kern
         self.assertIn("Keine Freigabe-Zeilen für Simon", g)
+        self.assertIn("Simon tippt dafür keine Zeilen", grundgesetz_abschnitt("pruefen"))
         b = open(os.path.join(PLUGIN, "vorlagen", "freigaben-beispiel.md"), encoding="utf-8").read()
         self.assertNotIn("Claude kann sie nicht schreiben", b)
 
@@ -498,16 +505,18 @@ class ErstZeigen(unittest.TestCase):
         haltung = g.split("## Haltung", 1)[1].lstrip("\n")
         self.assertTrue(haltung.startswith("- **Größe zuerst: Werkzeug oder App"), haltung[:80])
         self.assertLess(haltung.index("Erst zeigen, dann bauen"), 4000)   # gleich danach, nicht tief unten
-        for satz in ("Größe zuerst: Werkzeug oder App", "Kurz planen, in 5 Minuten zeigen, dann allein bauen", "höchstens 4 Fragen", "Kein Agent vor dem Prototyp", "Schätzung immer als Uhrzeit", "Prototyp = du allein",
-                     "Alle 30 Minuten etwas Sichtbares", "Nachprüfung höchstens einmal"):
-            self.assertIn(satz, g)
+        for satz in ("Größe zuerst: Werkzeug oder App", "Kurz planen, in 5 Minuten zeigen, dann allein bauen", "höchstens 4 Fragen", "Kein Agent vor dem Prototyp", "Schätzung immer als Uhrzeit", "Prototyp = du allein"):
+            self.assertIn(satz, g)   # im Kern, der in jeder Sitzung geladen wird
+        a = grundgesetz_abschnitt("ablauf")
+        for satz in ("Alle 30 Minuten etwas Sichtbares", "Nachprüfung höchstens einmal", "Stillstand-Schalter"):
+            self.assertIn(satz, a)
 
     def test_auftrag_beginnt_mit_entwurf(self):
         a = open(os.path.join(PLUGIN, "skills", "auftrag", "SKILL.md"), encoding="utf-8").read()
         self.assertLess(a.index("### Schritt 0: Größe, dann kurz planen"), a.index("### Ablauf: Aufbau → Fertigstellung"))
 
     def test_kein_kritiker_lauf_je_freigabe(self):
-        for datei in ("wissen/grundgesetz.md", "skills/auftrag/SKILL.md"):
+        for datei in ["wissen/grundgesetz.md", "skills/auftrag/SKILL.md"] + GRUNDGESETZ_ABSCHNITTE:
             t = open(os.path.join(PLUGIN, datei), encoding="utf-8").read()
             self.assertNotIn("frischer `kritiker` Modus `freigabe`", t)
             self.assertNotIn("frischen `kritiker` Modus `freigabe`", t)
@@ -542,8 +551,7 @@ class PhaseUndVorschau(unittest.TestCase):
         self.assertIn("**Vorschau:**", zeile)
 
     def test_regel_und_wissen(self):
-        g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
-        self.assertIn("Phase und Vorschau sichtbar", g)
+        self.assertIn("Phase und Vorschau sichtbar", grundgesetz_abschnitt("ablauf"))
         w = open(os.path.join(PLUGIN, "wissen", "vorschau.md"), encoding="utf-8").read()
         self.assertIn("Selbst-Update beim Start", w)
         self.assertIn("Kopie der Daten", w)
@@ -581,6 +589,8 @@ class MainNurPerPR(unittest.TestCase):
         g = open(os.path.join(PLUGIN, "wissen", "grundgesetz.md"), encoding="utf-8").read()
         self.assertIn("Nach `main` kommt alles ausschließlich über einen Pull Request", g)
         self.assertIn("Nie `git push` auf `main`", g)
+        for datei in GRUNDGESETZ_ABSCHNITTE:
+            self.assertNotIn("`main` nur für diesen Merge", open(os.path.join(PLUGIN, datei), encoding="utf-8").read())
         self.assertNotIn("`main` nur für diesen Merge", g)
 
 
