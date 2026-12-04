@@ -1,5 +1,9 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.48.1 – Messfälle: werden die Abschnitte des Skills auftrag gelesen?
+- Neue Kern-Messfälle `abschnitt-fixrunde` (laufender Auftrag in Phase 7, Reviewer 🔴 → liest er `abschnitte/bauen.md`?) und `abschnitt-fertigstellung` (Phase A fertig → liest er `abschnitte/fertigstellung.md`?), geprüft per `tool_used: Read` mit `input_match` auf den Pfad.
+- Erste Messung: Fix-Runde 3/3, Fertigstellung 2/3. Darum nennt der Sitzungsstart bei einer Sitzungsübergabe jetzt je Schritt die Abschnitts-Datei (Fix-Runde → `bauen.md`, Phase B → `fertigstellung.md`, Prüfen/Bericht → `pruefen-bericht.md` …). Danach 3/3 und 3/3.
+
 ## 3.48.0 – Schlanker Skill `auftrag`: Kern plus Abschnitte
 Fortsetzung von 3.47: Der Skill `auftrag` (~56.000 Zeichen) wurde bei jedem `/dev-team:auftrag` ganz geladen, auch für ein kleines Werkzeug.
 - **`skills/auftrag/SKILL.md` ist jetzt der Kern** (~12.600 Zeichen): Größe zuerst und Werkzeug-Weg, Zu Beginn, Teamplan, Schritt 0 (Kurz-Planung, Prototyp in 5 Minuten), Phase A Aufbau und eine **Landkarte**, welche Abschnitts-Datei an welcher Stelle zu lesen ist.
