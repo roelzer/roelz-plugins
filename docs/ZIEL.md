@@ -10,6 +10,7 @@ Weck-Termin: trig_01CjqnLhb4C9RE8boK5z5zz4 (stündlich, in diese Sitzung; lösch
 Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt korrekte, wartbare Software mit vertretbarem Aufwand – und kann jemand anderes sie übernehmen?“ Simons oberste Ziele: Sicherheit, Tempo, Autonomie. Nur das Abo kostet.
 
 ## Spielregeln für die 12 Stunden
+- **Fachfragen entscheide ich selbst mit meiner Empfehlung** und sage Simon danach in einem Satz, was und warum (Simon, 04.12.2026: „Bei solchen Fragen, mach einfach deine Empfehlung, du kennst dich viel besser aus“). Gefragt wird nur noch bei Geld, Rechtlichem, Daten Dritter oder Dingen, die nur Simon kann.
 - Jede Änderung: eigener Zweig, Tests, Prüflauf „Alles grün“, Kern-Messung (`messen.py`) ohne Rückschritt, dann zusammenführen. Nichts ohne Messung.
 - Höchstens 4 Arbeitsstränge gleichzeitig, jeder in eigener Arbeitskopie (Worktree), damit sich nichts stört.
 - Am Limit: pausieren, nach dem Zurücksetzen fortsetzen (Weck-Termin), abgebrochene Messläufe wiederholen.
@@ -25,11 +26,11 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 
 ## Welle 2 – Schlanker und schneller (Stunde 3–7)
 - [ ] Leicht-Modus als Standard für kleine Aufträge, falls die Messung es trägt (sonst begründet nicht)
-- [ ] Zusammenlegen (Simon, 04.12.2026: Fach-Skills „ins Dev-Team“, Video „drinlassen“) – Zielbild 3 Plugins + video: **dev-team** (+ Skills website, ci, spiel, rat, einstellen; Fachprüfer als Agenten), **recherche** (+ scout), **dev-team-tafel**; video bleibt als „zurückgestellt“. Reihenfolge mit Messung je Schritt:
+- [ ] Zusammenlegen (Simon, 04.12.2026: Fach-Skills „ins Dev-Team“, „auch den Video-Skill“, Struktur „nur eine Idee“ – Entscheidung: umsetzen, weil weniger Pflege und Doppelungen bei kaum Mehrkosten) – Zielbild 3 Plugins: **dev-team** (+ Skills website, ci, spiel, video (Hinweis: bei schwacher Hardware zurückgestellt), rat, einstellen; Fachprüfer als Agenten), **recherche** (+ scout), **dev-team-tafel**. Reihenfolge mit Messung je Schritt:
   - [ ] tool-scout → `recherche:scout` (Messfall „Gibt es dafür schon ein Plugin?“ vorher/nachher)
   - [ ] rat → ein einziger Rat im Dev-Team (Fälle rat-ohne-runde2, vorsitz-simon-vor-mehrheit + neu „Rat mit zugeschaltetem Mitglied“; 27 rat-Tests ziehen mit)
   - [ ] personal → `dev-team:einstellen`, `nachschulen` mit `agentenbauer` vereint (8 personal-Messfälle vorher/nachher)
-  - [ ] website, ci, spiele → Skills im Dev-Team mit ihren Prüfern, Weiche: Fach-Auftrag läuft direkt über den Fach-Skill + Prüfer, nie das volle Team (Kernfälle je Plugin vorher/nachher, 3 neue Weichen-Fälle, Start-Tokens höchstens +3.500)
+  - [ ] website, ci, spiele, video → Skills im Dev-Team mit ihren Prüfern, Weiche: Fach-Auftrag läuft direkt über den Fach-Skill + Prüfer, nie das volle Team (Kernfälle je Plugin vorher/nachher, 3 neue Weichen-Fälle, Start-Tokens höchstens +3.500)
   - [ ] vier Veröffentlichen-Sperren → eine (Prüfung grün + Simons Satz)
   - [ ] Nebenfund: synchronisierter claude.ai-Skill `anthropic-skills:website-bauen` doppelt `website:bauen` – Simon fragen, welcher gilt
 - [ ] Rollen verdichten, wo die Messung keinen Nutzen zeigt (z. B. Langfrist-Architekt als Modus des Kritikers) – nur mit Gegenprobe
