@@ -1,0 +1,3 @@
+# Testdateien mit Absicht: BOM und CRLF-Zeilenenden müssen erhalten bleiben.
+p1_t2.csv -text
+p1_t2_de.csv -text
