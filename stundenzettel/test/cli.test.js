@@ -28,3 +28,14 @@ test('CLI entfernt Steuerzeichen aus der Terminalausgabe', () => {
   const out = execFileSync('node', [CLI, f], { encoding: 'utf8' });
   assert.ok(!out.includes('\u001b'));
 });
+
+test('R5: CLI-Tabelle mit sehr vielen Gruppen läuft ohne Stack-Überlauf', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sz-'));
+  const f = path.join(dir, 'viele.csv');
+  let s = '';
+  for (let i = 0; i < 150000; i++) s += 'MA' + i + ';02.12.2026;08:00;16:00;30\n';
+  fs.writeFileSync(f, s);
+  const r = spawnSync('node', [CLI, f], { encoding: 'utf8', maxBuffer: 1 << 28 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /MA149999/);
+});

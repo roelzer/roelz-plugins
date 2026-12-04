@@ -37,7 +37,7 @@
       r.ergebnis.map(function (g) { return [g.mitarbeiter, g.monat, S.stunden(g.arbeitMin), S.stunden(g.ueberMin), S.stunden(g.wochenendeMin), g.fehler]; }),
       [2, 3, 4, 5]));
     if (r.ergebnis.length) {
-      var blob = new Blob(['﻿' + S.alsCsv(r)], { type: 'text/csv;charset=utf-8' });
+      var blob = new Blob(['\uFEFF' + S.alsCsv(r)], { type: 'text/csv;charset=utf-8' });
       var a = el('a', 'Ergebnis als CSV herunterladen');
       a.href = URL.createObjectURL(blob);
       a.download = 'auswertung.csv';

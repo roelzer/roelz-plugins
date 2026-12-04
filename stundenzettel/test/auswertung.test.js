@@ -70,8 +70,8 @@ test('fehlerhafte Zeilen werden erkannt und dem Mitarbeiter/Monat zugeordnet', (
     'A;10.12.2026;08:00;16:00;0;x',  // zu viele Spalten
   ].join('\n'));
   assert.equal(r.fehler.length, 10);
-  assert.equal(ein(r, 'A', '2026-12').fehler, 6);
-  assert.equal(r.fehlerOhneZuordnung, 4);
+  assert.equal(ein(r, 'A', '2026-12').fehler, 8); // inkl. falscher Spaltenzahl
+  assert.equal(r.fehlerOhneZuordnung, 2);         // Name fehlt, Datum ungültig
   assert.equal(ein(r, 'A', '2026-12').arbeitMin, 450);
   assert.deepEqual(r.fehler.map((f) => f.zeile), [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 });
@@ -104,7 +104,7 @@ test('Anführungszeichen im CSV', () => {
   assert.ok(ein(r, 'Anna "Ann" B', '2026-12'));
   const k = S.auswerten('"offen;01.12.2026;08:00;12:00;0\nB;01.12.2026;08:00;12:00;0');
   assert.equal(k.fehler.length, 1);
-  assert.equal(k.ergebnis.length, 0);
+  assert.equal(ein(k, 'B', '2026-12').arbeitMin, 240);
 });
 
 test('Zeichenkodierung: UTF-8 mit/ohne BOM, Windows-1252, UTF-16', () => {
@@ -153,4 +153,62 @@ test('Stundenformat', () => {
   assert.equal(S.stunden(450), '7,50');
   assert.equal(S.stunden(0), '0,00');
   assert.equal(S.stunden(20), '0,33');
+});
+
+// --- Regressionstests zu Review-Befunden ---
+
+test('R1: Namen wie constructor/__proto__/toString stürzen nicht ab', () => {
+  for (const n of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf']) {
+    const r = S.auswerten(n + ';02.12.2026;08:00;16:00;30\n' + n + ';02.12.2026;08:00;09:00;0\n');
+    assert.equal(ein(r, n, '2026-12').arbeitMin, 450, n);
+    assert.equal(ein(r, n, '2026-12').fehler, 1, n);
+  }
+  assert.equal({}.arbeitMin, undefined);
+});
+
+test('R2: Strukturfehler mit lesbarem Namen und Datum werden dem Mitarbeiter/Monat zugeordnet', () => {
+  const r = S.auswerten('Anna;01.12.2026;08:00;16:00;30\nAnna;02.12.2026;08:00;16:00;30;\nAnna;03.12.2026;08:00;16:00;3"0\nAnna;04.12.2026;08:00\nAnna;05.12.2026;08:00;16:00;30\n');
+  assert.equal(ein(r, 'Anna', '2026-12').fehler, 3);
+  assert.match(S.alsCsv(r), /Anna;2026-12;15,00;0,00;7,50;3/);
+});
+
+test('R3: offenes Anführungszeichen betrifft nur die eigene Zeile', () => {
+  const r = S.auswerten('Anna;"02.12.2026;08:00;16:00;30\nAnna;03.12.2026;08:00;16:00;0\nBernd;03.12.2026;08:00;16:00;30\n');
+  assert.deepEqual(r.fehler.map((f) => f.zeile), [1]);
+  assert.equal(ein(r, 'Anna', '2026-12').arbeitMin, 480);
+  assert.equal(ein(r, 'Bernd', '2026-12').arbeitMin, 450);
+});
+
+test('R4: bei Überschneidung ist die spätere Zeile der Datei fehlerhaft', () => {
+  const r = S.auswerten('Anna;02.12.2026;10:00;18:00;0\nAnna;02.12.2026;08:00;12:00;0\n');
+  assert.equal(r.fehler.length, 1);
+  assert.equal(r.fehler[0].zeile, 2);
+  assert.match(r.fehler[0].grund, /Zeile 1/);
+  assert.equal(ein(r, 'Anna', '2026-12').arbeitMin, 480);
+  // Überschneidung über Mitternacht in umgekehrter Reihenfolge
+  const r2 = S.auswerten('A;02.12.2026;01:00;03:00;0\nA;01.12.2026;22:00;02:00;0\n');
+  assert.equal(r2.fehler[0].zeile, 2);
+});
+
+test('R6: UTF-8-BOM mit einzelnen ungültigen Bytes bleibt UTF-8', () => {
+  const bytes = Buffer.concat([Buffer.from([0xEF, 0xBB, 0xBF]),
+    Buffer.from('Mitarbeiter;Datum;Beginn;Ende;Pause_min\nAnna Müller;02.12.2026;08:00;16:00;30\nBernd;02.12.2026;08:00;16:00;30;'), Buffer.from([0xFF, 0x0A])]);
+  const d = S.dekodiere(bytes);
+  assert.equal(d.kodierung, 'UTF-8');
+  const r = S.auswerten(d.text);
+  assert.ok(ein(r, 'Anna Müller', '2026-12'));
+  assert.deepEqual(r.fehler.map((f) => f.zeile), [3]);
+});
+
+test('R7: Kopfzeile nach führenden Leerzeilen wird erkannt', () => {
+  const r = S.auswerten('\n \nMitarbeiter;Datum;Beginn;Ende;Pause_min\nAnna;02.12.2026;08:00;16:00;30\n');
+  assert.equal(r.fehler.length, 0);
+  assert.equal(r.ergebnis.length, 1);
+});
+
+test('R8: Text nach schließendem Anführungszeichen ist ein Fehler', () => {
+  const r = S.auswerten('"Anna"X;02.12.2026;08:00;16:00;30\n"Bernd" ;02.12.2026;08:00;16:00;30\n');
+  assert.equal(r.fehler.length, 1);
+  assert.equal(r.fehler[0].zeile, 1);
+  assert.ok(ein(r, 'Bernd', '2026-12'));
 });

@@ -30,7 +30,7 @@ function main(argv) {
   // Steuerzeichen nicht ins Terminal durchreichen
   const sauber = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f]/g, '?');
   const tab = [kopf, ...zeilen].map((z) => z.map(sauber));
-  const breiten = kopf.map((_, i) => Math.max(...tab.map((z) => z[i].length)));
+  const breiten = kopf.map((_, i) => tab.reduce((m, z) => Math.max(m, z[i].length), 0));
   const out = [];
   out.push('Kodierung: ' + kodierung);
   tab.forEach((z, i) => {

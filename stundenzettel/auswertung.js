@@ -17,9 +17,13 @@
       var le = u8[0] === 0xFF;
       return { text: new TextDecoder(le ? 'utf-16le' : 'utf-16be').decode(u8.subarray(2)), kodierung: le ? 'UTF-16LE' : 'UTF-16BE' };
     }
+    if (u8.length >= 3 && u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) {
+      // BOM erklärt die Datei zu UTF-8; einzelne kaputte Bytes werden zu U+FFFD.
+      return { text: new TextDecoder('utf-8').decode(u8.subarray(3)), kodierung: 'UTF-8' };
+    }
     try {
       var t = new TextDecoder('utf-8', { fatal: true }).decode(u8);
-      return { text: t.replace(/^﻿/, ''), kodierung: 'UTF-8' };
+      return { text: t.replace(/^\uFEFF/, ''), kodierung: 'UTF-8' };
     } catch (e) {
       return { text: new TextDecoder('windows-1252').decode(u8), kodierung: 'Windows-1252' };
     }
@@ -31,41 +35,49 @@
     var felder = [];
     var feld = '';
     var inQuote = false;
+    var nachQuote = false; // Feld wurde mit " geschlossen, es darf nur ; oder Zeilenende folgen
     var zeileNr = 1;
-    var startNr = 1;
     var roh = '';
     var kaputt = null;
+    function zeileFertig() {
+      felder.push(feld);
+      zeilen.push({ nr: zeileNr, felder: felder, roh: roh, kaputt: kaputt });
+      felder = []; feld = ''; roh = ''; kaputt = null; inQuote = false; nachQuote = false;
+      zeileNr++;
+    }
     for (var i = 0; i < text.length; i++) {
       var c = text[i];
+      var umbruch = c === '\n' || c === '\r';
+      if (umbruch) {
+        // Mehrzeilige Felder gibt es in Stundenzetteln nicht: ein offenes " endet an der Zeile,
+        // damit ein einzelnes Zeichen nicht den Rest der Datei verschluckt.
+        if (inQuote && !kaputt) kaputt = 'Anführungszeichen nicht geschlossen';
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        zeileFertig();
+        continue;
+      }
       if (inQuote) {
         if (c === '"') {
           if (text[i + 1] === '"') { feld += '"'; roh += '""'; i++; continue; }
-          inQuote = false; roh += c; continue;
+          inQuote = false; nachQuote = true; roh += c; continue;
         }
-        if (c === '\n') zeileNr++;
         feld += c; roh += c; continue;
+      }
+      if (c === ';') { felder.push(feld); feld = ''; nachQuote = false; roh += c; continue; }
+      roh += c;
+      if (nachQuote) {
+        if (c !== ' ' && c !== '\t' && !kaputt) kaputt = 'Text nach schließendem Anführungszeichen';
+        continue;
       }
       if (c === '"') {
         if (feld.trim() === '') { feld = ''; inQuote = true; }
         else if (!kaputt) kaputt = 'Anführungszeichen mitten im Feld';
-        roh += c; continue;
-      }
-      if (c === ';') { felder.push(feld); feld = ''; roh += c; continue; }
-      if (c === '\r' && text[i + 1] === '\n') continue;
-      if (c === '\n' || c === '\r') {
-        felder.push(feld);
-        zeilen.push({ nr: startNr, felder: felder, roh: roh, kaputt: kaputt });
-        felder = []; feld = ''; roh = ''; kaputt = null;
-        zeileNr++; startNr = zeileNr;
         continue;
       }
-      feld += c; roh += c;
+      feld += c;
     }
-    if (inQuote) kaputt = 'Anführungszeichen nicht geschlossen';
-    if (feld !== '' || felder.length > 0 || kaputt) {
-      felder.push(feld);
-      zeilen.push({ nr: startNr, felder: felder, roh: roh, kaputt: kaputt });
-    }
+    if (inQuote && !kaputt) kaputt = 'Anführungszeichen nicht geschlossen';
+    if (feld !== '' || felder.length > 0 || kaputt) zeileFertig();
     return zeilen;
   }
 
@@ -95,7 +107,7 @@
   }
 
   function istKopfzeile(felder) {
-    return felder.length > 0 && felder[0].trim().replace(/^﻿/, '').toLowerCase() === 'mitarbeiter';
+    return felder.length > 0 && felder[0].trim().replace(/^\uFEFF/, '').toLowerCase() === 'mitarbeiter';
   }
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -113,22 +125,23 @@
 
     if (zeilen.length > MAX_ZEILEN) { zeilen = zeilen.slice(0, MAX_ZEILEN); gekappt = true; }
 
-    zeilen.forEach(function (z, idx) {
+    var ersteInhaltszeile = true;
+    zeilen.forEach(function (z) {
       var f = z.felder.map(function (x) { return x.trim(); });
-      if (f.every(function (x) { return x === ''; })) return; // Leerzeile
-      if (idx === 0 && istKopfzeile(f)) return;
-      var name = f[0] || '';
-      var monatSchl = null;
+      if (!z.kaputt && f.every(function (x) { return x === ''; })) return; // Leerzeile
+      if (ersteInhaltszeile) { ersteInhaltszeile = false; if (!z.kaputt && istKopfzeile(f)) return; }
+      var name = (f[0] || '').slice(0, MAX_FELD_LAENGE);
+      // Mitarbeiter und Monat möglichst früh bestimmen, damit auch Strukturfehler zugeordnet werden.
+      var d = f.length > 1 ? parseDatum(f[1]) : null;
+      var monatSchl = d && name ? d.jahr + '-' + pad2(d.monat) : null;
       function fehl(grund) {
         fehler.push({ zeile: z.nr, mitarbeiter: name, monat: monatSchl, grund: grund, roh: z.roh.slice(0, 300) });
       }
       if (z.kaputt) return fehl(z.kaputt);
       if (f.length !== 5) return fehl('Erwartet 5 Spalten, gefunden ' + f.length);
       if (name === '') return fehl('Mitarbeiter fehlt');
-      if (name.length > MAX_FELD_LAENGE) { name = name.slice(0, MAX_FELD_LAENGE); return fehl('Mitarbeitername zu lang'); }
-      var d = parseDatum(f[1]);
+      if (f[0].length > MAX_FELD_LAENGE) { monatSchl = null; return fehl('Mitarbeitername zu lang'); }
       if (!d) return fehl('Ungültiges Datum: "' + f[1].slice(0, 40) + '"');
-      monatSchl = d.jahr + '-' + pad2(d.monat);
       var b = parseZeit(f[2], false);
       if (b === null) return fehl('Ungültiger Beginn: "' + f[2].slice(0, 40) + '"');
       var e = parseZeit(f[3], true);
@@ -146,36 +159,43 @@
         start: tagIndex(d) * 1440 + b, ende: tagIndex(d) * 1440 + ende, netto: dauer - pause, roh: z.roh });
     });
 
-    // Überlappungen je Mitarbeiter erkennen (doppelte Einträge)
-    var proMa = {};
-    gueltig.forEach(function (g) { (proMa[g.mitarbeiter] = proMa[g.mitarbeiter] || []).push(g); });
+    // Überlappungen je Mitarbeiter erkennen (Dubletten). Geprüft wird in Dateireihenfolge:
+    // die spätere Zeile ist die fehlerhafte. Eine Schicht dauert < 24 h, darum reichen Nachbartage.
+    var belegt = new Map(); // Mitarbeiter -> Map(Tagindex -> [Einträge])
     var akzeptiert = [];
-    Object.keys(proMa).forEach(function (ma) {
-      var liste = proMa[ma].slice().sort(function (a, b) { return a.start - b.start || a.zeile - b.zeile; });
-      var letztesEnde = -Infinity, letzteZeile = 0;
-      liste.forEach(function (g) {
-        if (g.start < letztesEnde) {
-          fehler.push({ zeile: g.zeile, mitarbeiter: ma, monat: g.monat,
-            grund: 'Überschneidet sich mit Zeile ' + letzteZeile, roh: g.roh.slice(0, 300) });
-          return;
-        }
-        letztesEnde = g.ende; letzteZeile = g.zeile;
-        akzeptiert.push(g);
-      });
+    gueltig.forEach(function (g) {
+      var tage = belegt.get(g.mitarbeiter);
+      if (!tage) { tage = new Map(); belegt.set(g.mitarbeiter, tage); }
+      var t0 = Math.floor(g.start / 1440);
+      var konflikt = null;
+      for (var t = t0 - 1; t <= t0 + 1 && !konflikt; t++) {
+        (tage.get(t) || []).some(function (h) {
+          if (g.start < h.ende && h.start < g.ende) { konflikt = h; return true; }
+          return false;
+        });
+      }
+      if (konflikt) {
+        fehler.push({ zeile: g.zeile, mitarbeiter: g.mitarbeiter, monat: g.monat,
+          grund: 'Überschneidet sich mit Zeile ' + konflikt.zeile, roh: g.roh.slice(0, 300) });
+        return;
+      }
+      if (!tage.has(t0)) tage.set(t0, []);
+      tage.get(t0).push(g);
+      akzeptiert.push(g);
     });
 
     // Aggregation
-    var gruppen = {};
+    var gruppen = new Map();
     function gruppe(ma, monat) {
       var k = ma + '\u0000' + monat;
-      if (!gruppen[k]) gruppen[k] = { mitarbeiter: ma, monat: monat, arbeitMin: 0, ueberMin: 0, wochenendeMin: 0, tage: {}, fehler: 0, eintraege: 0 };
-      return gruppen[k];
+      if (!gruppen.has(k)) gruppen.set(k, { mitarbeiter: ma, monat: monat, arbeitMin: 0, ueberMin: 0, wochenendeMin: 0, tage: new Map(), fehler: 0, eintraege: 0 });
+      return gruppen.get(k);
     }
     akzeptiert.forEach(function (g) {
       var gr = gruppe(g.mitarbeiter, g.monat);
       gr.arbeitMin += g.netto;
       gr.eintraege++;
-      gr.tage[g.datum.schluessel] = (gr.tage[g.datum.schluessel] || 0) + g.netto;
+      gr.tage.set(g.datum.schluessel, (gr.tage.get(g.datum.schluessel) || 0) + g.netto);
       if (g.datum.wochentag === 0 || g.datum.wochentag === 6) gr.wochenendeMin += g.netto;
     });
     var ohneZuordnung = 0;
@@ -183,9 +203,8 @@
       if (f.mitarbeiter && f.monat) gruppe(f.mitarbeiter, f.monat).fehler++;
       else ohneZuordnung++;
     });
-    var ergebnis = Object.keys(gruppen).map(function (k) {
-      var gr = gruppen[k];
-      Object.keys(gr.tage).forEach(function (t) { gr.ueberMin += Math.max(0, gr.tage[t] - TAGES_SOLL_MIN); });
+    var ergebnis = Array.from(gruppen.values()).map(function (gr) {
+      gr.tage.forEach(function (min) { gr.ueberMin += Math.max(0, min - TAGES_SOLL_MIN); });
       delete gr.tage;
       return gr;
     }).sort(function (a, b) {
