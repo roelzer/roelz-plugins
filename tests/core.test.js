@@ -1,0 +1,238 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const C = require('../app/core.js');
+
+function memBackend(initial) {
+  const m = new Map(Object.entries(initial || {}));
+  return {
+    m,
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+  };
+}
+
+function seeded() {
+  let s = C.emptyState();
+  let r = C.addCustomer(s, { name: 'Müller GmbH', phone: '0761 123', address: 'Hauptstraße 1\n79098 Freiburg' });
+  s = r.state;
+  const mueller = r.item;
+  r = C.addCustomer(s, { name: 'Ölbaum, Jörg' });
+  s = r.state;
+  const oel = r.item;
+  s = C.addOrder(s, { customerId: mueller.id, title: 'Heizung warten', status: 'offen', date: '2026-03-01', amount: '1.234,50' }).state;
+  s = C.addOrder(s, { customerId: mueller.id, title: 'Bad fliesen', status: 'in_arbeit', date: '2026-04-01' }).state;
+  s = C.addOrder(s, { customerId: oel.id, title: 'Dachrinne', description: 'Straße reinigen', status: 'abgerechnet', date: '2026-02-01', amount: '99' }).state;
+  return { s, mueller, oel };
+}
+
+test('Kunde: Pflichtfeld und Bereinigung', () => {
+  const s = C.emptyState();
+  assert.deepEqual(C.addCustomer(s, { name: '   ' }).errors, ['Name ist ein Pflichtfeld.']);
+  assert.equal(C.addCustomer(s, {}).errors.length, 1);
+  const r = C.addCustomer(s, { name: '  A\u0000B\u0007  ', email: 'x' });
+  assert.ok(r.errors.includes('E-Mail-Adresse ist ungültig.'));
+  const ok = C.addCustomer(s, { name: '  A\u0000B  ' });
+  assert.equal(ok.item.name, 'A B');
+  assert.equal(ok.state.customers.length, 1);
+  assert.equal(s.customers.length, 0, 'Ursprungszustand bleibt unverändert');
+});
+
+test('Kunde: sehr lange Eingaben werden gekürzt, Emoji nicht zerrissen', () => {
+  const name = 'x'.repeat(199) + '😀😀';
+  const r = C.addCustomer(C.emptyState(), { name });
+  assert.equal(r.item.name, 'x'.repeat(199));
+  const r2 = C.addCustomer(C.emptyState(), { name: 'a'.repeat(100000) });
+  assert.equal(r2.item.name.length, C.LIMITS.name);
+});
+
+test('Unicode: NFD-Eingabe wird zu NFC, einsame Surrogate entfernt', () => {
+  const r = C.addCustomer(C.emptyState(), { name: 'Müller\uD800' });
+  assert.equal(r.item.name, 'Müller');
+});
+
+test('Auftrag: Validierung', () => {
+  const { s, mueller } = seeded();
+  const r = C.addOrder(s, { customerId: 'gibtsnicht', title: '', status: 'quatsch', date: '2026-02-30', amount: '-5' });
+  assert.equal(r.errors.length, 5);
+  assert.equal(r.state, s);
+  const ok = C.addOrder(s, { customerId: mueller.id, title: 'X' });
+  assert.deepEqual(ok.errors, []);
+  assert.equal(ok.item.status, 'offen');
+  assert.equal(ok.item.amountCents, null);
+});
+
+test('Betrag: deutsche und internationale Schreibweisen', () => {
+  const cases = {
+    '': null, '  ': null, '0': 0, '12': 1200, '12,5': 1250, '12,50': 1250, '1.234,56': 123456, '1234.56': 123456,
+    '1.234': 123400, '1.234.567': 123456700, '1 234,00 €': 123400, '0,01': 1, '007': 700, ',5': undefined,
+  };
+  for (const [input, cents] of Object.entries(cases)) {
+    if (cents === undefined) assert.throws(() => C.parseAmount(input), Error, input);
+    else assert.equal(C.parseAmount(input), cents, input);
+  }
+  for (const bad of ['-1', 'abc', '1,2,3', '1,234', '12.345,6.7', '1e5', '12,345', '1.23.4', 'NaN', 'Infinity', '9'.repeat(20), '1.0000']) {
+    if (bad === '1,234') continue; // 1,234 → drei Nachkommastellen
+    assert.throws(() => C.parseAmount(bad), Error, bad);
+  }
+  assert.throws(() => C.parseAmount('1,234'));
+  assert.equal(C.parseAmount('1000000000'), 100000000000);
+  assert.throws(() => C.parseAmount('1000000000,01'));
+});
+
+test('Betrag formatieren', () => {
+  assert.equal(C.formatAmount(123456), '1.234,56');
+  assert.equal(C.formatAmount(5), '0,05');
+  assert.equal(C.formatAmount(null), '');
+  assert.equal(C.formatAmount(100000000000), '1.000.000.000,00');
+});
+
+test('Datum', () => {
+  assert.ok(C.isValidDate('2024-02-29'));
+  assert.ok(!C.isValidDate('2023-02-29'));
+  assert.ok(!C.isValidDate('2023-13-01'));
+  assert.ok(!C.isValidDate('01.02.2023'));
+  assert.equal(C.formatDate('2026-03-01'), '01.03.2026');
+  assert.equal(C.formatDate(''), '');
+  assert.equal(C.todayIso(new Date(2026, 0, 5)), '2026-01-05');
+});
+
+test('Status ändern und Aufträge löschen', () => {
+  const { s } = seeded();
+  const id = s.orders[0].id;
+  const r = C.setOrderStatus(s, id, 'fertig');
+  assert.equal(r.item.status, 'fertig');
+  assert.equal(C.setOrderStatus(s, id, 'kaputt').errors.length, 1);
+  assert.equal(C.setOrderStatus(s, 'nope', 'fertig').errors.length, 1);
+  assert.equal(C.deleteOrder(s, id).state.orders.length, 2);
+});
+
+test('Kunde mit Aufträgen kann nicht gelöscht werden, ohne schon', () => {
+  const { s, mueller } = seeded();
+  assert.match(C.deleteCustomer(s, mueller.id).errors[0], /2 Auftrag/);
+  const r = C.addCustomer(s, { name: 'Leer' });
+  assert.equal(C.deleteCustomer(r.state, r.item.id).state.customers.length, 2);
+});
+
+test('Kunde und Auftrag bearbeiten', () => {
+  const { s, mueller } = seeded();
+  const r = C.updateCustomer(s, mueller.id, { name: 'Müller & Söhne' });
+  assert.equal(r.state.customers.find((c) => c.id === mueller.id).name, 'Müller & Söhne');
+  assert.equal(C.updateCustomer(s, mueller.id, { name: '' }).errors.length, 1);
+  const o = s.orders[0];
+  const r2 = C.updateOrder(s, o.id, { ...o, amount: '10', title: 'Neu' });
+  assert.equal(r2.item.title, 'Neu');
+  assert.equal(r2.item.amountCents, 1000);
+  assert.equal(r2.item.createdAt, o.createdAt);
+});
+
+test('Suche: Groß/klein, Umlaute, ß, mehrere Begriffe, Kunde und Adresse', () => {
+  const { s } = seeded();
+  const titles = (q) => C.filterOrders(s, { query: q }).map((o) => o.title);
+  assert.deepEqual(titles('MÜLLER'), ['Bad fliesen', 'Heizung warten']);
+  assert.deepEqual(titles('muller heiz'), ['Heizung warten']);
+  assert.deepEqual(titles('strasse'), ['Bad fliesen', 'Heizung warten', 'Dachrinne']);
+  assert.deepEqual(titles('freiburg'), ['Bad fliesen', 'Heizung warten']);
+  assert.deepEqual(titles('abgerechnet'), ['Dachrinne']);
+  assert.deepEqual(titles('gibtsnicht'), []);
+  assert.equal(titles('   ').length, 3);
+  assert.equal(titles('.*(').length, 0, 'Regex-Sonderzeichen sind harmlos');
+});
+
+test('Filter: Status und Kunde, sortiert nach Datum absteigend', () => {
+  const { s, mueller, oel } = seeded();
+  assert.deepEqual(C.filterOrders(s, {}).map((o) => o.date), ['2026-04-01', '2026-03-01', '2026-02-01']);
+  assert.deepEqual(C.filterOrders(s, { status: 'offen' }).map((o) => o.title), ['Heizung warten']);
+  assert.equal(C.filterOrders(s, { status: 'alle' }).length, 3);
+  assert.equal(C.filterOrders(s, { customerId: mueller.id }).length, 2);
+  assert.equal(C.filterOrders(s, { customerId: oel.id, status: 'offen' }).length, 0);
+  assert.deepEqual(C.countByStatus(s), { offen: 1, in_arbeit: 1, fertig: 0, abgerechnet: 1 });
+  assert.deepEqual(C.filterCustomers(s, '').map((c) => c.name), ['Müller GmbH', 'Ölbaum, Jörg']);
+  assert.deepEqual(C.filterCustomers(s, 'jorg').map((c) => c.name), ['Ölbaum, Jörg']);
+});
+
+test('CSV: BOM, Semikolon, CRLF, Quoting, Umlaute', () => {
+  const { s } = seeded();
+  const csv = C.ordersToCsv(s, C.filterOrders(s, {}));
+  assert.ok(csv.startsWith('﻿Auftrag;Kunde;'));
+  const lines = csv.slice(1).split('\r\n');
+  assert.equal(lines.at(-1), '');
+  assert.match(csv, /Heizung warten;Müller GmbH;0761 123;;"Hauptstraße 1\n79098 Freiburg";Offen;01\.03\.2026;1\.234,50;/);
+  assert.match(csv, /Dachrinne;Ölbaum, Jörg;/, 'Komma braucht bei Semikolon-Trenner keine Quotes');
+  const csvComma = C.ordersToCsv(s, s.orders, { separator: ',' });
+  assert.match(csvComma, /"Ölbaum, Jörg"/);
+});
+
+test('CSV: Formel-Injection wird entschärft', () => {
+  assert.equal(C.csvField('=HYPERLINK("http://x")', ';'), '"\'=HYPERLINK(""http://x"")"');
+  assert.equal(C.csvField('+49 761', ';'), "'+49 761");
+  assert.equal(C.csvField('-1+1', ';'), "'-1+1");
+  assert.equal(C.csvField('@SUM(A1)', ';'), "'@SUM(A1)");
+  assert.equal(C.csvField('\t=1', ';'), "'\t=1");
+  assert.equal(C.csvField('＝1', ';'), "'＝1");
+  assert.equal(C.csvField('a"b', ';'), '"a""b"');
+  assert.equal(C.csvField('a;b', ';'), '"a;b"');
+  assert.equal(C.csvField(' x', ';'), '" x"');
+  assert.equal(C.csvField(null, ';'), '');
+  assert.equal(C.csvField('Normal', ';'), 'Normal');
+});
+
+test('CSV Kunden', () => {
+  const { s } = seeded();
+  const csv = C.customersToCsv(C.filterCustomers(s, ''));
+  assert.equal(csv.split('\r\n')[0], '﻿Name;Telefon;E-Mail;Adresse;Notiz');
+  // Kopf + Müller + Ölbaum + leeres Ende; der Zeilenumbruch in der Adresse ist \n (gequotet), kein Datensatztrenner
+  assert.equal(csv.split('\r\n').length, 4);
+});
+
+test('Dateiname enthält keine Pfadzeichen', () => {
+  assert.equal(C.exportFileName('../../etc/x', new Date(2026, 0, 2)), '______etc_x_2026-01-02.csv');
+  assert.equal(C.exportFileName('', new Date(2026, 0, 2)), 'export_2026-01-02.csv');
+});
+
+test('Speichern und Laden (Rundreise)', () => {
+  const be = memBackend();
+  const st = C.createStorage(be);
+  const { s } = seeded();
+  assert.ok(st.save(s).ok);
+  const { state, warning } = st.load();
+  assert.equal(warning, null);
+  assert.deepEqual(state, s);
+});
+
+test('Laden: leer, kaputtes JSON wird gesichert, falsche Typen verworfen', () => {
+  assert.deepEqual(C.createStorage(memBackend()).load().state, C.emptyState());
+  const be = memBackend({ [C.STORAGE_KEY]: '{kaputt' });
+  const r = C.createStorage(be).load();
+  assert.deepEqual(r.state, C.emptyState());
+  assert.match(r.warning, /beschädigt/);
+  const backupKey = [...be.m.keys()].find((k) => k.includes('defekt'));
+  assert.equal(be.m.get(backupKey), '{kaputt');
+
+  for (const raw of ['null', '42', '"x"', '[]', '{"customers":"nein","orders":{}}']) {
+    assert.deepEqual(C.createStorage(memBackend({ [C.STORAGE_KEY]: raw })).load().state, C.emptyState(), raw);
+  }
+  const mixed = {
+    customers: [{ id: 'a', name: 'A' }, { id: 'a', name: 'Dup' }, { id: 5, name: 'X' }, null, { id: 'b', name: '' }],
+    orders: [
+      { id: 'o1', customerId: 'a', title: 'T', status: 'weird', amountCents: -5, date: 'gestern' },
+      { id: 'o2', customerId: 'fehlt', title: 'T' },
+      { id: 'o3', customerId: 'a', title: '' },
+    ],
+  };
+  const st = C.createStorage(memBackend({ [C.STORAGE_KEY]: JSON.stringify(mixed) })).load().state;
+  assert.equal(st.customers.length, 1);
+  assert.equal(st.orders.length, 1);
+  assert.equal(st.orders[0].status, 'offen');
+  assert.equal(st.orders[0].amountCents, null);
+  assert.equal(st.orders[0].date, '');
+});
+
+test('Speicher wirft (voll / gesperrt) → saubere Fehlermeldung statt Absturz', () => {
+  const be = { getItem() { throw new Error('SecurityError'); }, setItem() { throw new Error('QuotaExceededError'); } };
+  const st = C.createStorage(be);
+  assert.match(st.load().warning, /nicht verfügbar/);
+  const r = st.save(C.emptyState());
+  assert.equal(r.ok, false);
+  assert.match(r.error, /Speichern fehlgeschlagen/);
+});

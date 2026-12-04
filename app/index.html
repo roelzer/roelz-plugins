@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+  <title>Auftragsbuch</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Auftragsbuch</h1>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-orders" aria-selected="true" data-view="orders">Aufträge</button>
+      <button type="button" role="tab" id="tab-customers" aria-selected="false" data-view="customers">Kunden</button>
+    </nav>
+  </header>
+
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+  <main>
+    <!-- Aufträge -->
+    <section id="view-orders" class="view" aria-labelledby="tab-orders">
+      <div class="toolbar">
+        <input type="search" id="order-search" placeholder="Suchen (Titel, Kunde, Adresse …)" aria-label="Aufträge durchsuchen" maxlength="200">
+        <select id="order-status-filter" aria-label="Nach Status filtern">
+          <option value="alle">Alle Status</option>
+        </select>
+        <select id="order-customer-filter" aria-label="Nach Kunde filtern">
+          <option value="">Alle Kunden</option>
+        </select>
+        <button type="button" id="order-export" class="secondary">CSV exportieren</button>
+        <button type="button" id="order-new" class="primary">+ Neuer Auftrag</button>
+      </div>
+      <div id="status-summary" class="summary"></div>
+      <p id="order-empty" class="empty" hidden></p>
+      <div class="table-wrap">
+        <table id="order-table">
+          <thead>
+            <tr><th>Datum</th><th>Auftrag</th><th>Kunde</th><th class="num">Betrag €</th><th>Status</th><th><span class="sr">Aktionen</span></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Kunden -->
+    <section id="view-customers" class="view" aria-labelledby="tab-customers" hidden>
+      <div class="toolbar">
+        <input type="search" id="customer-search" placeholder="Kunden suchen" aria-label="Kunden durchsuchen" maxlength="200">
+        <button type="button" id="customer-export" class="secondary">CSV exportieren</button>
+        <button type="button" id="customer-new" class="primary">+ Neuer Kunde</button>
+      </div>
+      <p id="customer-empty" class="empty" hidden></p>
+      <div class="table-wrap">
+        <table id="customer-table">
+          <thead>
+            <tr><th>Name</th><th>Telefon</th><th>E-Mail</th><th>Adresse</th><th class="num">Aufträge</th><th><span class="sr">Aktionen</span></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dialog Kunde -->
+  <dialog id="customer-dialog">
+    <form id="customer-form" method="dialog" novalidate>
+      <h2 id="customer-dialog-title">Kunde</h2>
+      <label>Name *<input name="name" required maxlength="200" autocomplete="off"></label>
+      <label>Telefon<input name="phone" type="tel" maxlength="200" autocomplete="off"></label>
+      <label>E-Mail<input name="email" type="email" maxlength="200" autocomplete="off"></label>
+      <label>Adresse<textarea name="address" rows="2" maxlength="5000"></textarea></label>
+      <label>Notiz<textarea name="note" rows="2" maxlength="5000"></textarea></label>
+      <ul class="errors" aria-live="assertive"></ul>
+      <div class="actions">
+        <button type="button" class="secondary" data-close>Abbrechen</button>
+        <button type="submit" class="primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog Auftrag -->
+  <dialog id="order-dialog">
+    <form id="order-form" method="dialog" novalidate>
+      <h2 id="order-dialog-title">Auftrag</h2>
+      <label>Kunde *<select name="customerId" required></select></label>
+      <label>Titel *<input name="title" required maxlength="200" autocomplete="off"></label>
+      <label>Beschreibung<textarea name="description" rows="3" maxlength="5000"></textarea></label>
+      <div class="row">
+        <label>Status<select name="status"></select></label>
+        <label>Datum<input name="date" type="date"></label>
+        <label>Betrag (€)<input name="amount" inputmode="decimal" placeholder="z. B. 1.234,50" maxlength="30" autocomplete="off"></label>
+      </div>
+      <ul class="errors" aria-live="assertive"></ul>
+      <div class="actions">
+        <button type="button" class="secondary" data-close>Abbrechen</button>
+        <button type="submit" class="primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="core.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
