@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Druckverlust Rohrleitung</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --fg:#1b1f24; --muted:#5b6470; --line:#d9dde3; --accent:#0b62c4; --warn:#9a5b00; --warnbg:#fff4e0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171b; --card:#1d2126; --fg:#e8eaed; --muted:#9aa3ad; --line:#323840; --accent:#5aa2ff; --warn:#ffc266; --warnbg:#3a2c12; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  p.sub { margin: 0 0 20px; color: var(--muted); font-size: .92rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; }
+  .inp { display:flex; border:1px solid var(--line); border-radius:7px; overflow:hidden; background:var(--bg); }
+  .inp input, .inp select { flex:1; min-width:0; border:0; background:transparent; color:var(--fg); font:inherit; padding:8px 10px; }
+  .inp span { padding:8px 10px; color:var(--muted); border-left:1px solid var(--line); white-space:nowrap; }
+  input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-2px; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric: tabular-nums; }
+  td { padding:7px 0; border-bottom:1px solid var(--line); }
+  td.v { text-align:right; font-weight:600; }
+  tr.main td { font-size:1.15rem; color:var(--accent); }
+  .warn { background:var(--warnbg); color:var(--warn); border-radius:7px; padding:8px 12px; margin-top:12px; font-size:.9rem; }
+  .err { color:#c62828; font-weight:600; }
+  details { font-size:.88rem; color:var(--muted); }
+  details code { color:var(--fg); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Druckverlust in Rohrleitungen</h1>
+  <p class="sub">Darcy-Weisbach · Wasser 0–100 °C · Reibungszahl nach Colebrook-White oder Swamee-Jain</p>
+
+  <form class="card grid" id="f" onsubmit="return false">
+    <div><label for="q">Durchfluss</label><div class="inp"><input id="q" type="number" step="any" value="10"><select id="qe" style="flex:0 0 auto;border-left:1px solid var(--line)"><option value="m3h">m³/h</option><option value="ls">l/s</option></select></div></div>
+    <div><label for="d">Innendurchmesser</label><div class="inp"><input id="d" type="number" step="any" value="50"><span>mm</span></div></div>
+    <div><label for="l">Länge</label><div class="inp"><input id="l" type="number" step="any" value="100"><span>m</span></div></div>
+    <div><label for="k">Rauheit k</label><div class="inp"><input id="k" type="number" step="any" value="0.05" list="kl"><span>mm</span></div>
+      <datalist id="kl"><option value="0.0015">Kunststoff (PE, PVC)</option><option value="0.007">Kupfer</option><option value="0.05">Stahl neu</option><option value="0.15">Stahl verzinkt</option><option value="0.5">Stahl leicht verkrustet</option><option value="0.25">Guss neu</option></datalist></div>
+    <div><label for="t">Wassertemperatur</label><div class="inp"><input id="t" type="number" step="any" value="20" min="0" max="100"><span>°C</span></div></div>
+    <div><label for="m">Reibungszahl</label><div class="inp"><select id="m"><option value="colebrook">Colebrook-White (iterativ)</option><option value="swamee-jain">Swamee-Jain (explizit)</option></select></div></div>
+  </form>
+
+  <section class="card" aria-live="polite">
+    <table id="out"></table>
+    <div id="hint"></div>
+  </section>
+
+  <details class="card">
+    <summary>Rechenweg und Annahmen</summary>
+    <p><code>v = Q / (π d²/4)</code>, <code>Re = ρ v d / η</code>, <code>Δp = λ · (L/d) · ρ v²/2</code>, 1 mbar = 100 Pa.</p>
+    <p>Re &lt; 2300: <code>λ = 64/Re</code>. Re &gt; 4000: Colebrook-White <code>1/√λ = −2 log₁₀(k/(3,71 d) + 2,51/(Re √λ))</code> bzw. Swamee-Jain <code>λ = 0,25 / log₁₀(k/(3,7 d) + 5,74/Re⁰·⁹)²</code>. Dazwischen lineare Interpolation (unsicher).</p>
+    <p>Stoffwerte Wasser bei 1,013 bar, Tabelle in 5-K-Schritten, linear interpoliert. Nur gerade Rohrstrecke, keine Einzelwiderstände (Bögen, Armaturen).</p>
+  </details>
+</main>
+
+<script>
+// Gleiche Logik und Tabelle wie druckverlust/rechner.py
+const TAB = [[0,999.84,1.792],[5,999.97,1.519],[10,999.70,1.307],[15,999.10,1.138],[20,998.21,1.002],[25,997.05,0.890],[30,995.65,0.797],[35,994.03,0.719],[40,992.22,0.653],[45,990.21,0.596],[50,988.04,0.547],[55,985.69,0.504],[60,983.20,0.467],[65,980.55,0.433],[70,977.76,0.404],[75,974.84,0.378],[80,971.79,0.355],[85,968.61,0.334],[90,965.31,0.315],[95,961.89,0.298],[100,958.35,0.282]];
+
+function stoffwerte(t) {
+  if (!(t >= 0 && t <= 100)) throw new Error("Temperatur muss zwischen 0 und 100 °C liegen");
+  let i = TAB.findIndex(z => z[0] > t); if (i === -1) i = TAB.length - 1;
+  const [t0, r0, e0] = TAB[i-1], [t1, r1, e1] = TAB[i], a = (t - t0) / (t1 - t0);
+  return [r0 + a*(r1-r0), (e0 + a*(e1-e0)) * 1e-3];
+}
+const swamee = (re, e) => 0.25 / Math.log10(e/3.7 + 5.74/Math.pow(re, 0.9)) ** 2;
+function colebrook(re, e) {
+  let x = 1 / Math.sqrt(swamee(re, e));
+  for (let n = 0; n < 100; n++) {
+    const xn = -2 * Math.log10(e/3.71 + 2.51*x/re);
+    if (Math.abs(xn - x) < 1e-12) return 1 / (xn*xn);
+    x = xn;
+  }
+  throw new Error("Colebrook-Iteration konvergiert nicht");
+}
+const turb = (re, e, m) => m === "swamee-jain" ? swamee(re, e) : colebrook(re, e);
+function reibungszahl(re, e, m) {
+  if (re < 2300) return [64/re, "laminar"];
+  if (re > 4000) return [turb(re, e, m), "turbulent"];
+  const lo = 64/2300, hi = turb(4000, e, m);
+  return [lo + (re-2300)/1700*(hi-lo), "Übergang"];
+}
+function berechne(qm3h, dmm, l, kmm, t, m) {
+  if (!(qm3h > 0)) throw new Error("Durchfluss muss > 0 sein");
+  if (!(dmm > 0)) throw new Error("Innendurchmesser muss > 0 sein");
+  if (!(l >= 0)) throw new Error("Länge darf nicht negativ sein");
+  if (!(kmm >= 0)) throw new Error("Rauheit darf nicht negativ sein");
+  const [rho, eta] = stoffwerte(t);
+  const d = dmm/1000, v = qm3h/3600 / (Math.PI*d*d/4), re = rho*v*d/eta, eps = kmm/1000/d;
+  const [lam, bereich] = reibungszahl(re, eps, m);
+  const dp = lam * (l/d) * rho * v*v/2;
+  const hinweise = [];
+  if (bereich === "Übergang") hinweise.push("Übergangsgebiet 2300 ≤ Re ≤ 4000: Reibungszahl interpoliert, Ergebnis unsicher.");
+  if (bereich === "turbulent" && m === "swamee-jain" && !(re >= 5e3 && re <= 1e8 && eps >= 1e-6 && eps <= 1e-2))
+    hinweise.push("Außerhalb des Gültigkeitsbereichs von Swamee-Jain (5e3 ≤ Re ≤ 1e8, 1e-6 ≤ k/d ≤ 1e-2).");
+  if (eps > 0.05) hinweise.push("Sehr große relative Rauheit k/d > 0,05: Colebrook-White nur eingeschränkt gültig.");
+  return { v, re, lam, dp, mbar: dp/100, bereich, rho, eta, hinweise };
+}
+
+const de = (x, n) => x.toLocaleString("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n });
+const $ = id => document.getElementById(id);
+function update() {
+  const num = id => $(id).value.trim() === "" ? NaN : Number($(id).value);
+  let q = num("q"); if ($("qe").value === "ls") q *= 3.6;
+  try {
+    const r = berechne(q, num("d"), num("l"), num("k"), num("t"), $("m").value);
+    $("out").innerHTML =
+      `<tr><td>Geschwindigkeit v</td><td class="v">${de(r.v,3)} m/s</td></tr>` +
+      `<tr><td>Reynoldszahl Re</td><td class="v">${de(r.re,0)} <small>(${r.bereich})</small></td></tr>` +
+      `<tr><td>Reibungszahl λ</td><td class="v">${de(r.lam,5)}</td></tr>` +
+      `<tr class="main"><td>Druckverlust Δp</td><td class="v">${de(r.dp,1)} Pa</td></tr>` +
+      `<tr class="main"><td></td><td class="v">${de(r.mbar,2)} mbar</td></tr>` +
+      `<tr><td>Dichte ρ / Viskosität η</td><td class="v">${de(r.rho,2)} kg/m³ / ${de(r.eta*1e3,4)} mPa·s</td></tr>`;
+    $("hint").innerHTML = r.hinweise.map(h => `<div class="warn">${h}</div>`).join("");
+  } catch (e) {
+    $("out").innerHTML = `<tr><td class="err">${e.message}</td></tr>`;
+    $("hint").innerHTML = "";
+  }
+}
+$("f").addEventListener("input", update);
+update();
+</script>
+</body>
+</html>
