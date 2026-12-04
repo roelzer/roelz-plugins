@@ -1,5 +1,10 @@
 # Änderungsprotokoll Recherche
 
+## 0.7.0 – Ein Nachtlauf: Rechercheur → Trend-Scout → Agentenbauer (04.12.2026)
+Simon: „kann man die Stelle vereinen? … der Rechercheur gibt Trends raus an den Trend-Scout, und der schaut, ist es für uns relevant, und falls ja, lässt er es einbauen. Sowas soll immer nachts laufen.“
+- Skill `trends` in drei Stationen: 1. Rechercheur sammelt, 2. Trend-Scout prüft die Relevanz, 3. Agentenbauer baut mit Messung ein. Der Rechercheur bleibt jederzeit direkt nutzbar (`profi`, `youtube`).
+- Geplante Aufgabe „Nachtlauf Recherche“: wöchentlich nachts (Montag 3:17 Uhr Berlin) statt montags früh.
+
 ## 0.6.1 – YouTube-Auswertung läuft, wörtliche Mitschrift (04.12.2026)
 Simon: „nur 1:1 das Transkript … das musst du so formulieren, dass es auf keinen Fall was erfindet“.
 - `yt.py auswerten` über die OpenAI-kompatible Gemini-Schnittstelle mit Bearer-Schlüssel (die Hauptschnittstelle nimmt Schlüssel nur in einem eigenen Header, den das Formular für Zugangsdaten nicht speichern kann); Modell `gemini-3.5-flash`, Temperatur 0.
