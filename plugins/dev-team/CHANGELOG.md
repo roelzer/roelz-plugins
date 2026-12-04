@@ -3,7 +3,7 @@
 ## 3.46.1 – Jack als Chef-Sitzung
 Simon, 04.12.2026: „eine eigene Sitzung im jack-zentrale-Repo, und aus der Repo-Sitzung soll dann in andere Repo-Sitzungen verteilt werden“.
 - `wissen/jack-baumeister.md`: Die Routine „Jack-Bauauftrag“ reicht Bauaufträge über die geplante Aufgabe „Jack-Chef-Eingang“ an die Sitzung „Jack (Chef)“ im Repo `jack-zentrale` weiter (Regeln dort in `docs/CHEF.md`); ohne Chef baut sie wie bisher selbst. Dazu oberste Ziele, Entwürfe immer, YouTube selbst auswerten.
-- Keine Änderung an Regeln, die in Sitzungen geladen werden (Grundgesetz, Agenten, Skills, Hooks).
+- Grundgesetz oben: **Vorarbeiten, damit Simon den geringsten Aufwand hat** – Formular statt Anleitung, fertige Links und Werte, nur noch einfügen oder klicken.
 
 ## 3.46.0 – Sicherheit, Tempo, Autonomie; Entwürfe immer; Agentenbauer
 Simon, 03.12.2026: „wir haben 3 große Bausteine, die bei mir ganz oben stehen: Sicherheit, Schnelligkeit und autonom sein“ – „es soll immer Entwürfe geben … diese Demo dann einfach kleiner“ – „es dauert einfach viel zu lang“.
