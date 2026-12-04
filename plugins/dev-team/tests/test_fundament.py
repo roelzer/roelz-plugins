@@ -13,6 +13,10 @@ sys.path.insert(0, os.path.join(PLUGIN, "scripts"))
 GRUNDGESETZ_ABSCHNITTE = sorted("wissen/grundgesetz/" + n for n in os.listdir(os.path.join(PLUGIN, "wissen", "grundgesetz"))
                                 if n.endswith(".md"))
 
+# Seit 3.48: skills/auftrag/SKILL.md ist der Kern des Skills, die Phasen stehen in skills/auftrag/abschnitte/*.md.
+AUFTRAG_ABSCHNITTE = sorted("skills/auftrag/abschnitte/" + n for n in os.listdir(os.path.join(PLUGIN, "skills", "auftrag", "abschnitte"))
+                            if n.endswith(".md"))
+
 
 def grundgesetz_abschnitt(name):
     return open(os.path.join(PLUGIN, "wissen", "grundgesetz", name + ".md"), encoding="utf-8").read()
@@ -516,12 +520,46 @@ class ErstZeigen(unittest.TestCase):
         self.assertLess(a.index("### Schritt 0: Größe, dann kurz planen"), a.index("### Ablauf: Aufbau → Fertigstellung"))
 
     def test_kein_kritiker_lauf_je_freigabe(self):
-        for datei in ["wissen/grundgesetz.md", "skills/auftrag/SKILL.md"] + GRUNDGESETZ_ABSCHNITTE:
+        for datei in ["wissen/grundgesetz.md", "skills/auftrag/SKILL.md"] + GRUNDGESETZ_ABSCHNITTE + AUFTRAG_ABSCHNITTE:
             t = open(os.path.join(PLUGIN, datei), encoding="utf-8").read()
             self.assertNotIn("frischer `kritiker` Modus `freigabe`", t)
             self.assertNotIn("frischen `kritiker` Modus `freigabe`", t)
         r = open(os.path.join(PLUGIN, "agents", "reviewer.md"), encoding="utf-8").read()
         self.assertIn("Freigaben im Diff", r)
+
+
+class AuftragSchlank(unittest.TestCase):
+    """3.48 (04.12.2026): der Skill auftrag (56.000 Zeichen) wurde bei jedem /dev-team:auftrag ganz geladen."""
+
+    def kern(self):
+        return open(os.path.join(PLUGIN, "skills", "auftrag", "SKILL.md"), encoding="utf-8").read()
+
+    def test_kern_bleibt_schlank(self):
+        self.assertLessEqual(len(self.kern()), 14000, "Einzelheiten nach skills/auftrag/abschnitte/ verschieben")
+
+    def test_kern_enthaelt_gemessene_wege(self):
+        k = self.kern()
+        for satz in ("Werkzeug ohne Oberfläche", "Kleines Werkzeug – fertig gegen <Uhrzeit>.", "### Schritt 0: Größe, dann kurz planen",
+                     "Keine Logik, keine Tests.", "einstellungen.py\" --anlegen", "Schnellprüfung", "Phase A – Aufbau"):
+            self.assertIn(satz, k)
+
+    def test_landkarte_vollstaendig(self):
+        karte = self.kern().split("## Landkarte", 1)[1]
+        self.assertGreaterEqual(len(AUFTRAG_ABSCHNITTE), 5)
+        for pfad in AUFTRAG_ABSCHNITTE:
+            self.assertIn("`abschnitte/%s`" % os.path.basename(pfad), karte, pfad)
+        for name in __import__("re").findall(r"`abschnitte/([^`]+)`", self.kern()):
+            self.assertTrue(os.path.isfile(os.path.join(PLUGIN, "skills", "auftrag", "abschnitte", name)), name)
+
+    def test_alle_phasen_erhalten(self):
+        alles = self.kern() + "".join(open(os.path.join(PLUGIN, p), encoding="utf-8").read() for p in AUFTRAG_ABSCHNITTE)
+        for titel in ["## Phase %d" % n for n in range(1, 10)] + ["Phase B – Fertigstellung", "Fix-Schleife", "Kurzwort `kunde`",
+                                                                    "Entscheiden statt stehen bleiben", "## Denkaufwand"]:
+            self.assertIn(titel, alles)
+
+    def test_sitzungsstart_verweist_auf_abschnitte(self):
+        s = open(os.path.join(PLUGIN, "scripts", "sitzungsstart.sh"), encoding="utf-8").read()
+        self.assertIn("skills/auftrag/abschnitte/", s)
 
 
 class NieZurueckschreiben(unittest.TestCase):

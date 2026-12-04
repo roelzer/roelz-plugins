@@ -1,0 +1,38 @@
+# Skill `auftrag` – Phasen 5–6: Freigabe, verdeckte Abnahmetests (Abschnitt)
+
+Teil des Skills `auftrag` (Kern: `skills/auftrag/SKILL.md`). Gilt wie der Kern; du liest diese Datei, wenn du an die Stelle kommst (Landkarte im Kern). `${CLAUDE_PLUGIN_ROOT}` steht hier für den Plugin-Ordner – den echten Pfad nennt der Kern. Wo eine andere Phase gemeint ist: 1–4 `planung.md`, 5–6 `freigabe.md`, 7 `bauen.md`, 8–9 `pruefen-bericht.md`, Phase B `fertigstellung.md`, Kurzwörter `kunde-voll.md` (alle in diesem Ordner).
+
+## Phase 5 – Freigabe
+**Standard ist der Autopilot** (seit 3.23, Simon: „ich will, dass alles autonom läuft“, für alle Projekte): Die Startfreigabe entfällt, und offene Produkt- und Architekturfragen entscheidet der **Entscheidungsrat** (`wissen/rat.md`). Die Startfreigabe unten gilt nur, wenn Simon beim Auftrag „mit Freigabe“ schreibt oder `"autopilot": false` in `.claude/dev-team.json` steht.
+
+**Startfreigabe** (nur bei „mit Freigabe“). Simon in **einer** Nachricht vorlegen:
+0. Anforderungen A1 … in seinen Worten, Stufe, Profil, Einsatz (intern/öffentlich) und alle Verständnisfragen mit deiner Empfehlung – „Fehlt etwas, ist etwas falsch verstanden?“
+1. Gesamtampel und wichtigste Punkte in einfacher Sprache.
+2. **Tragende Architekturentscheidungen** mit Alternativen und Empfehlung – Simon entscheidet sie.
+3. Deine Empfehlung je Punkt der Prüfer (beheben / akzeptieren / später).
+4. Neu vorgeschlagene Fachregeln zur Bestätigung.
+5. **Wow-Vorschläge des Gastgebers** (Top 3: was der Nutzer erlebt, Aufwand, Prüfkriterium) mit deiner Empfehlung. Was Simon wählt, wird eine Anforderung mit nächster A-Nummer im Lastenheft (Prüfkriterium = Abnahmekriterium), bekommt Paket und Bauplan vom `architekt` und wird getestet wie alles andere. Nicht Gewähltes → `docs/wow-ideen.md`.
+6. Paketliste mit Parallelität (kritischer Pfad), geschätzter Bauzeit, Arbeitsbranch.
+7. **Auslieferung:** Baut das Hosting automatisch aus `main`? Dann einmal fragen: „Am Ende selbst ausliefern?“ (Autopilot: nein, Pull Request bleibt offen.)
+8. **Freigaben:** Technische Freigaben (siehe Grundgesetz „Alle Tests grün“, `${CLAUDE_PLUGIN_ROOT}/wissen/grundgesetz/pruefen.md`) trägst du selbst ein, der `reviewer` prüft sie im nächsten Review mit – Simon sieht nur die Liste. Fachliche Sollwerte und Fachregeln legst du ihm zur Bestätigung vor. Keine Freigaben nötig: sag das.
+Frage: „Freigabe zum eigenständigen Bauen?“
+
+Entscheidungen in `docs/risiko-log.md`, bestätigte Regeln in `fachwissen/regeln.md`. Bei jeder neuen Regel fragen, ob sie fürs ganze Fachgebiet gilt. **Ohne ausdrückliche Freigabe wird nicht gebaut.**
+
+**Autopilot (Standard, ganz ohne Stopp):**
+- **Entscheidungsrat statt Simon:** Alles, was in der Startfreigabe stünde, geht gesammelt in **einen** Rat nach `wissen/rat.md`: Verständnisfragen, tragende Architekturentscheidungen, Prüferpunkte mit Empfehlung, Wow-Auswahl. Fünf Berater; die blinde Bewertung (Runde 2) nur, wenn es bei einer Frage 3:2 steht oder keine Mehrheit gibt, sonst bekommt der `vorsitz` direkt die Antworten und entscheidet. Technische Fragen ohne Produktfolge entscheidest du wie bisher nach Empfehlung des zuständigen Agenten. Alles steht in `docs/ENTSCHEIDUNGEN.md`. Im Abschlussbericht stehen die Beschlüsse als Liste „Vom Rat entschieden – bitte prüfen“, die knappen zuerst.
+- **Wow:** Der Rat wählt höchstens **einen** Wow-Vorschlag mit kleinem Aufwand. Er wird eine Anforderung wie jede andere. Der Rest kommt nach `docs/wow-ideen.md`.
+- **Ausliefern:** wenn der Auftrag es verlangt („ausliefern“, „online stellen“, „deployen“, „auf Cloudflare“, „veröffentlichen“), ohne weitere Rückfrage, sobald alles belegt grün ist. Halte Simons Satz wörtlich in `docs/ENTSCHEIDUNGEN.md` fest. Sonst bleibt der Pull Request offen und steht unter „Nur Simon“.
+- Mitten im Lauf neu entstehende tragende Fragen gehen gesammelt in einen weiteren Rat, höchstens einmal je Meilenstein. Bis dahin baust du Unabhängiges weiter. Neue Fachregeln bleiben „vorgeschlagen“; Berechnungen, die eine unbestätigte Regel brauchen, werden gebaut und als **vorläufig** gekennzeichnet, mit Eintrag unter „Nur Simon“ (bestätigen).
+- Was nur Simon darf (bestehende Abnahmetests/Referenzwerte ändern, veröffentlichen, Geld, Daten löschen, Konten): Das Paket wird gebaut, geprüft und **geparkt** (Zwischenstand), die fertige Freigabe-Zeile bzw. der Schritt steht in `docs/OFFENE_FRAGEN.md`. Alles andere wird fertig.
+- Nach der Planprüfung (Phase 3/4) schaltest du sofort den Durchlauf ein. Stufe Klein läuft immer ohne Rückfrage.
+
+**Weiterlaufen über Nacht (Simon, 02.12.2026):** Mit der Freigabe legst du `docs/ZIEL.md` aus `vorlagen/ziel.md` an – Simons Nachricht wörtlich, jede Anweisung als eigener Haken – und committest sie. In Cloud-Sitzungen mit dem Werkzeug für geplante Aufgaben legst du einen stündlichen Weck-Termin in diese Sitzung an (Wortlaut: „Weck-Termin Dev-Team: Lies docs/ZIEL.md. Status offen → am nächsten offenen Haken weiterarbeiten, ohne zu fragen. Status erfüllt → diesen Termin löschen.“) und trägst seine Kennung in `docs/ZIEL.md` ein. Jede neue Anweisung von Simon während des Laufs kommt sofort als Haken dazu. Am Ende: alle Haken mit Nachweis, `Status: erfüllt`, Termin löschen.
+
+**Nach der Freigabe: Ziel festhalten und Durchlauf einschalten** – `mkdir -p .dev-team && date > .dev-team/durchlauf`, dazu `.dev-team/ziel` mit Simons Ziel wörtlich und dem Satz „fertig = alles auf main, Lektionen übertragen“. Solange die Ziel-Datei existiert, lässt der Stop-Hook dich erst aufhören, wenn `scripts/ziel_pruefen.py` „Ziel erfüllt“ meldet (Simon, 02.12.2026: „erst aufhören, wenn das Ziel erfüllt ist“). Ab jetzt läuft der Auftrag bis zum Abschlussbericht durch (siehe „Durchlaufen ohne Leerlauf“ in Phase 7). Ein Stop-Hook schickt dich zurück an die Arbeit, wenn du ohne festen Stopp anhalten willst.
+
+## Phase 6 – Verdeckte Abnahmetests
+**Start sofort nach dem Architekten-Entwurf, parallel zur Planprüfung.** Ändert die Planprüfung eine Schnittstelle oder Anforderung, ergänzt derselbe Tester seine Tests vor dem ersten Paket. Neue Abnahmetests brauchen keine Freigabe, die Prüfsummen schreibst du erst danach.
+→ `tester` Modus `abnahme-entwurf` mit Anforderungen, Abnahmekriterien, Fachregeln, Prüf-Schwerpunkt und den Schnittstellen (Namen und Typen) aus den Bauplänen – **ohne** Lösungsideen. Ablageort: `.dev-team/verdeckt/` im Hauptordner (nicht im Repo; Entwickler arbeiten in Worktrees, der Wächter sperrt den direkten Zugriff, mit einem eigenen Skript ginge es trotzdem – deshalb zählen die verdeckten Tests als zusätzliche Absicherung, belegt durch Prüfsummen und den blinden Lauf). Prüfe, dass `.dev-team/` in `.gitignore` steht. Jeder Testname (oder ein Kommentar daneben) trägt die Nummer der Anforderung (A3) bzw. Fachregel (F2), die er prüft.
+Danach **Prüfsummen festhalten:** `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/abnahme_pruefsummen.py" --schreiben`. Das belegt, dass die Abnahmetests vor dem Bauen fertig waren; jede spätere Änderung macht die Schranke rot. Die Liste wird nur ergänzt: Abnahmetests späterer Meilensteine (eigener Unterordner, z. B. `.dev-team/verdeckt/m2/`) kommen ohne Freigabe dazu, vor dem ersten Paket des Meilensteins committen.
+**In einer Cloud-Sitzung zusätzlich sichern:** `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/verdeckt_sichern.py" --sichern` (eigener Branch `dev-team-verdeckt`, wird nie zusammengeführt und nie in einem Worktree ausgecheckt; der Wächter sperrt ihn für Entwickler). Fehlen die Tests in einer neuen Sitzung, holt der Sitzungsstart sie automatisch zurück und prüft die Prüfsummen. Meldet das Skript „NUR LOKAL GESICHERT“: Simon in einem Satz sagen.

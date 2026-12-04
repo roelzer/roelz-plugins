@@ -77,7 +77,8 @@ python3 - "$pl" <<'PYEOF' || f "Skill auftrag nennt ein Modell, das team.json fÃ
 import json, re, sys
 pl = sys.argv[1]
 team = json.load(open(pl + "/team.json", encoding="utf-8"))["agenten"]
-text = open(pl + "/skills/auftrag/SKILL.md", encoding="utf-8").read()
+import glob
+text = "".join(open(p, encoding="utf-8").read() for p in [pl + "/skills/auftrag/SKILL.md"] + sorted(glob.glob(pl + "/skills/auftrag/abschnitte/*.md")))
 fehler = 0
 for zeile in text.splitlines():
     for rolle in re.findall(r"`([a-z-]+)`", zeile):

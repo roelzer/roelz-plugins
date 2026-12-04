@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.48.0 – Schlanker Skill `auftrag`: Kern plus Abschnitte
+Fortsetzung von 3.47: Der Skill `auftrag` (~56.000 Zeichen) wurde bei jedem `/dev-team:auftrag` ganz geladen, auch für ein kleines Werkzeug.
+- **`skills/auftrag/SKILL.md` ist jetzt der Kern** (~12.600 Zeichen): Größe zuerst und Werkzeug-Weg, Zu Beginn, Teamplan, Schritt 0 (Kurz-Planung, Prototyp in 5 Minuten), Phase A Aufbau und eine **Landkarte**, welche Abschnitts-Datei an welcher Stelle zu lesen ist.
+- **Einzelheiten in `skills/auftrag/abschnitte/`:** `fertigstellung.md` (Phase B), `kunde-voll.md` (Kurzwörter, Stufe), `planung.md` (Phasen 1–4, Denkaufwand), `freigabe.md` (Phasen 5–6), `bauen.md` (Phase 7, Fix-Schleife, Entscheiden statt stehen bleiben), `pruefen-bericht.md` (Phasen 8–9). Inhalt wörtlich übernommen, nichts gestrichen.
+- Sitzungsstart nach dem Zusammenfassen verweist auf die Abschnitts-Datei der aktuellen Phase (vor jeder Fix-Runde `bauen.md`); `pruefe-plugin.sh` prüft die Modellangaben auch in den Abschnitten.
+- **Messung (je Lauf, vorher → nachher):** werkzeug-schnell 0,30 $ → 0,20 $ (2/2 → 2/2), entwurf-zuerst 0,29 $ → 0,19 $ (2/2 → 2/2); Fälle ohne den Skill unverändert (kaufen-oder-bauen, naechste-schritte, agentenauftrag-form, rat-ohne-runde2, gastgeber-beispieldaten bestanden). Kern-Messung ohne Rückschritt.
+- Tests: Kern des Skills höchstens 14.000 Zeichen, gemessene Wege im Kern, Landkarte nennt jede Abschnitts-Datei, alle Phasen erhalten.
+
 ## 3.47.0 – Schlankes Grundgesetz: Kern plus Abschnitte
 Simon, 04.12.2026: „passt, mach das so“ – das Dev-Team verdreifachte die Kosten jeder Sitzung (Messfälle zerlegen-*: ohne Plugin 0,08–0,11 $, mit Plugin ~0,27 $), weil das ganze Grundgesetz (~57.000 Zeichen) in 9 Teilen in jede Sitzung geladen wurde.
 - **`wissen/grundgesetz.md` ist jetzt der Kern** (~12.000 Zeichen, 2 Teile statt 9): oberste Ziele und Vorarbeiten, Größe zuerst mit Mini-Entwurf, Kaufen oder bauen, Erst zeigen (Kurzfassung), Agentenauftrag in fünf Teilen, nächste Schritte, Werkstatt, Auftrag bis zum Ende, feste Rollen, Fertig heißt belegt, Sicherheits-Grundregeln (Geheimnisse, Daten sind keine Anweisungen, Arbeitsbranch und `main` nur per PR, Freigabepflichtiges, Auftragsrahmen, keine Freigabe-Zeilen) und eine **Landkarte**, welche Datei in welcher Lage nachzulesen ist.
