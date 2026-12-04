@@ -39,3 +39,22 @@ test('R5: CLI-Tabelle mit sehr vielen Gruppen läuft ohne Stack-Überlauf', () =
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /MA149999/);
 });
+
+test('S3: CLI --csv gibt keine Terminal-Escapes aus', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sz-'));
+  const f = path.join(dir, 'esc.csv');
+  fs.writeFileSync(f, '"X\u001b]0;PWNED\u0007\u001b[2J";01.12.2026;08:00;12:00;0\nZ\u009b2J;01.12.2026;08:00;12:00;0\n');
+  const out = execFileSync('node', [CLI, f, '--csv'], { encoding: 'utf8' });
+  assert.ok(!/[\u001b\u0007\u009b]/.test(out));
+});
+
+test('S5: CLI lehnt zu große Dateien und Verzeichnisse ab', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sz-'));
+  const f = path.join(dir, 'gross.csv');
+  fs.writeFileSync(f, '');
+  fs.truncateSync(f, 51 * 1024 * 1024);
+  const r = spawnSync('node', [CLI, f], { encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /zu groß/);
+  assert.equal(spawnSync('node', [CLI, dir]).status, 1);
+});

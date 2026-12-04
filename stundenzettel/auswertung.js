@@ -9,6 +9,8 @@
   var TAGES_SOLL_MIN = 8 * 60;
   var MAX_ZEILEN = 200000;
   var MAX_FELD_LAENGE = 200;
+  var MAX_SPALTEN = 50;
+  var MAX_ROH = 1000; // längere Felder/Zeilen werden gekürzt gespeichert (Speicherschutz)
 
   /** Bytes -> Text. UTF-8 (mit/ohne BOM), sonst Fallback Windows-1252 (Excel-Export). */
   function dekodiere(bytes) {
@@ -41,11 +43,13 @@
     var kaputt = null;
     function zeileFertig() {
       felder.push(feld);
-      zeilen.push({ nr: zeileNr, felder: felder, roh: roh, kaputt: kaputt });
+      var leer = !kaputt && felder.length === 1 && feld.trim() === '';
+      if (!leer) zeilen.push({ nr: zeileNr, felder: felder, roh: roh, kaputt: kaputt });
       felder = []; feld = ''; roh = ''; kaputt = null; inQuote = false; nachQuote = false;
       zeileNr++;
     }
     for (var i = 0; i < text.length; i++) {
+      if (zeilen.length > MAX_ZEILEN) break; // Rest wird nicht mehr zerlegt (Speicherschutz)
       var c = text[i];
       var umbruch = c === '\n' || c === '\r';
       if (umbruch) {
@@ -61,10 +65,16 @@
           if (text[i + 1] === '"') { feld += '"'; roh += '""'; i++; continue; }
           inQuote = false; nachQuote = true; roh += c; continue;
         }
-        feld += c; roh += c; continue;
+        if (feld.length <= MAX_ROH) feld += c;
+        if (roh.length < MAX_ROH) roh += c;
+        continue;
       }
-      if (c === ';') { felder.push(feld); feld = ''; nachQuote = false; roh += c; continue; }
-      roh += c;
+      if (c === ';') {
+        if (felder.length < MAX_SPALTEN) felder.push(feld);
+        else if (!kaputt) kaputt = 'Zu viele Spalten';
+        feld = ''; nachQuote = false; if (roh.length < MAX_ROH) roh += c; continue;
+      }
+      if (roh.length < MAX_ROH) roh += c;
       if (nachQuote) {
         if (c !== ' ' && c !== '\t' && !kaputt) kaputt = 'Text nach schließendem Anführungszeichen';
         continue;
@@ -74,7 +84,7 @@
         else if (!kaputt) kaputt = 'Anführungszeichen mitten im Feld';
         continue;
       }
-      feld += c;
+      if (feld.length <= MAX_ROH) feld += c;
     }
     if (inQuote && !kaputt) kaputt = 'Anführungszeichen nicht geschlossen';
     if (feld !== '' || felder.length > 0 || kaputt) zeileFertig();
@@ -223,9 +233,12 @@
 
   /** Schützt Zellen vor Formel-Ausführung in Excel/LibreOffice (CSV-Injection). */
   function csvZelle(wert) {
-    var s = String(wert);
-    if (/^[=+\-@\t\r|%]/.test(s)) s = "'" + s;
-    if (/[;"\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    // Steuerzeichen (ESC, BEL, C1 …) entfernen: schützt Terminal und Tabellenprogramm.
+    var s = String(wert).replace(/[\u0000-\u001f\u007f-\u009f]/g, '?');
+    if (/^[=+\-@|%]/.test(s)) s = "'" + s;
+    // Auch bei , und Leerzeichen quoten, damit ein Import mit anderem Trennzeichen
+    // kein Teilstück wie ",=1+1" als eigene Formelzelle sieht.
+    if (/[;",\s]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
 
@@ -238,7 +251,7 @@
   }
 
   var api = { dekodiere: dekodiere, zerlegeCsv: zerlegeCsv, auswerten: auswerten, stunden: stunden,
-    csvZelle: csvZelle, alsCsv: alsCsv, parseDatum: parseDatum, parseZeit: parseZeit };
+    csvZelle: csvZelle, alsCsv: alsCsv, MAX_BYTES: 50 * 1024 * 1024, parseDatum: parseDatum, parseZeit: parseZeit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Stundenzettel = api;
 })(typeof self !== 'undefined' ? self : this);

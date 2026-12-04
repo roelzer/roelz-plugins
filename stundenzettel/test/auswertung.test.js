@@ -146,7 +146,7 @@ test('CSV-Export schützt vor Formel-Injection', () => {
   assert.equal(S.csvZelle('@SUM(A1)'), "'@SUM(A1)");
   assert.equal(S.csvZelle('Anna'), 'Anna');
   const csv = S.alsCsv(S.auswerten('=1+1;01.12.2026;08:00;12:00;0'));
-  assert.match(csv, /\r\n'=1\+1;2026-12;4,00;0,00;0,00;0\r\n$/);
+  assert.match(csv, /\r\n'=1\+1;2026-12;"4,00";"0,00";"0,00";0\r\n$/);
 });
 
 test('Stundenformat', () => {
@@ -169,7 +169,7 @@ test('R1: Namen wie constructor/__proto__/toString stürzen nicht ab', () => {
 test('R2: Strukturfehler mit lesbarem Namen und Datum werden dem Mitarbeiter/Monat zugeordnet', () => {
   const r = S.auswerten('Anna;01.12.2026;08:00;16:00;30\nAnna;02.12.2026;08:00;16:00;30;\nAnna;03.12.2026;08:00;16:00;3"0\nAnna;04.12.2026;08:00\nAnna;05.12.2026;08:00;16:00;30\n');
   assert.equal(ein(r, 'Anna', '2026-12').fehler, 3);
-  assert.match(S.alsCsv(r), /Anna;2026-12;15,00;0,00;7,50;3/);
+  assert.match(S.alsCsv(r), /Anna;2026-12;"15,00";"0,00";"7,50";3/);
 });
 
 test('R3: offenes Anführungszeichen betrifft nur die eigene Zeile', () => {
@@ -211,4 +211,37 @@ test('R8: Text nach schließendem Anführungszeichen ist ein Fehler', () => {
   assert.equal(r.fehler.length, 1);
   assert.equal(r.fehler[0].zeile, 1);
   assert.ok(ein(r, 'Bernd', '2026-12'));
+});
+
+// --- Regressionstests zum Sicherheits-Review ---
+
+test('S2: Formel-Teilstücke hinter Komma/Tab werden durch Quoting geschützt', () => {
+  assert.equal(S.csvZelle('Hans,=1+1,x'), '"Hans,=1+1,x"');
+  assert.equal(S.csvZelle('Grete =2+2'), '"Grete =2+2"');
+  const r = S.auswerten('"Hans,=cmd|\' /C calc\'!A0";01.03.2026;08:00;17:00;30\n');
+  const zeile = S.alsCsv(r).split('\r\n')[1];
+  assert.ok(zeile.startsWith('"Hans,=cmd'), zeile);
+  // Mit Komma als Trennzeichen gelesen beginnt kein Teilstück außerhalb von Quotes mit =
+  const ausserhalb = zeile.replace(/"(?:[^"]|"")*"/g, 'Q');
+  assert.ok(!/(^|[,;\t])\s*[=+\-@]/.test(ausserhalb), ausserhalb);
+});
+
+test('S3: Steuerzeichen werden im CSV-Export entfernt', () => {
+  const r = S.auswerten('X\u001b]0;PWNED\u0007\u001b[2JRot\u009b2J;01.12.2026;08:00;12:00;0\n');
+  const csv = S.alsCsv(r);
+  assert.ok(!/[\u0000-\u0009\u000b\u000c\u000e-\u001f\u007f-\u009f]/.test(csv), JSON.stringify(csv));
+});
+
+test('S5: viele Spalten und viele Leerzeilen bleiben speichersparsam', () => {
+  const r = S.auswerten(';'.repeat(5000000));
+  assert.equal(r.fehler.length, 1);
+  assert.match(r.fehler[0].grund, /Zu viele Spalten/);
+  assert.ok(r.fehler[0].roh.length <= 300);
+  const r2 = S.auswerten('\n'.repeat(3000000) + 'A;01.12.2026;08:00;12:00;0');
+  assert.equal(r2.ergebnis.length, 1);
+  assert.equal(r2.fehler.length, 0);
+  // Zeilenlimit greift während des Zerlegens
+  const viele = 'A;01.12.2026;08:00;08:01;0\n'.repeat(250000);
+  const r3 = S.auswerten(viele);
+  assert.equal(r3.gekappt, true);
 });

@@ -14,6 +14,12 @@ function main(argv) {
   }
   let bytes;
   try {
+    const st = fs.statSync(dateien[0]);
+    if (!st.isFile()) throw new Error('keine reguläre Datei');
+    if (st.size > S.MAX_BYTES) {
+      process.stderr.write('Datei zu groß (max. 50 MB).\n');
+      return 1;
+    }
     bytes = fs.readFileSync(dateien[0]);
   } catch (e) {
     process.stderr.write('Datei kann nicht gelesen werden: ' + e.message + '\n');
