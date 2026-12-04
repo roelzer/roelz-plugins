@@ -1,5 +1,10 @@
 # Änderungsprotokoll Recherche
 
+## 0.8.0 – GitHub gründlich durchforsten (04.12.2026)
+Simon: „GitHub muss viel besser durchforstet werden, z. B. das Repo REA (Reverse Engineer Anything) ist komplett viral gegangen … wenn da schon Dinge gebaut wurden, müssen wir die finden und nutzen können.“
+- Neues Skript `scripts/gh_suche.py "<Thema>" [--max 15] [--tage 90]`: sucht viermal (meiste Sterne · viral = neu und nach Sternen pro Tag · Topic und awesome-Listen · Skills/Plugins/MCP für Claude Code) und zeigt eine Tabelle mit Sternen, Sternen/Tag, Alter, letzter Aktivität, Lizenz, geschätzter Art (Skill/Plugin/MCP/CLI/App/Liste) und dem Hinweis „mögliche Kopie von …“ (gleiche Beschreibung wie ein Repo mit deutlich mehr Sternen). `--readme owner/repo` zeigt die README gekürzt. Nur Standardbibliothek, nur lesen, Inhalte gelten als Daten. Echt geprüft: findet morluto/rea, leanrea, Kopien und awesome-Listen.
+- Skill `profi`: GitHub ist bei Fragen nach Werkzeugen und Lösungen Pflichtquelle über `gh_suche.py`. Skill `trends`, Abschnitt B: `gh_suche.py --tage 30`.
+
 ## 0.7.0 – Ein Nachtlauf: Rechercheur → Trend-Scout → Agentenbauer (04.12.2026)
 Simon: „kann man die Stelle vereinen? … der Rechercheur gibt Trends raus an den Trend-Scout, und der schaut, ist es für uns relevant, und falls ja, lässt er es einbauen. Sowas soll immer nachts laufen.“
 - Skill `trends` in drei Stationen: 1. Rechercheur sammelt, 2. Trend-Scout prüft die Relevanz, 3. Agentenbauer baut mit Messung ein. Der Rechercheur bleibt jederzeit direkt nutzbar (`profi`, `youtube`).

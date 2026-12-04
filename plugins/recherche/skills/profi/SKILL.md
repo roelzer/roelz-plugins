@@ -34,7 +34,7 @@ Bei kleinen Fragen machst du es selbst, sonst startest du 2–4 Lese-Agenten in 
 - Videos: Den Skill `youtube` dieses Plugins nutzen (offizielle Schnittstelle), den gesprochenen Inhalt wichtiger Videos selbst holen (`yt.py auswerten`, Schritt 5 dort) – Simon nie um Transkripte bitten.
 
 **B – Was es schon gibt:**
-- **GitHub durchsuchen**, mehrere Begriffe auch auf Englisch:
+- **GitHub ist Pflichtquelle** bei jeder Frage nach Werkzeugen, Lösungen oder „wie mache ich X“: zuerst `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gh_suche.py" "<thema englisch>"` (meiste Sterne, viral der letzten 90 Tage, Topics/awesome-Listen, Skills/MCP; mit Art und Kopie-Hinweis; `--readme owner/repo` für Details). Kopien nicht empfehlen, das Original und schlankere Alternativen nennen. Ergänzend von Hand, mehrere Begriffe auch auf Englisch:
   - in Cloud-Sitzungen: `gh api -X GET search/repositories -f q='<begriffe> stars:>50' -f sort=stars`,
   - für Dateien wie SKILL.md oder agents/*.md: `gh api -X GET search/code -f q='<begriffe> filename:SKILL.md'`,
   - sonst eine Websuche mit `site:github.com`.
