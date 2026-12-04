@@ -1,0 +1,8 @@
+{
+  "name": "stundenzettel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Auswertung von Stundenzettel-CSV je Mitarbeiter und Monat",
+  "scripts": { "test": "node --test test/*.test.js" },
+  "bin": { "stundenzettel": "cli.js" }
+}
