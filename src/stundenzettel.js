@@ -1,5 +1,5 @@
 // Kernlogik der Stundenzettel-Auswertung (ES-Modul ohne Abhängigkeiten).
-// Läuft im Browser (index.html) und in Node (stundenzettel.mjs).
+// Läuft im Browser (stundenzettel.html) und in Node (stundenzettel.mjs).
 // Gerechnet wird minutengenau mit ganzen Zahlen.
 
 export const TAGES_SOLL_MINUTEN = 8 * 60;
@@ -169,7 +169,11 @@ export function auswerten(csvText) {
 
 /** CSV-Export der Auswertung (Trennzeichen ';', deutsches Dezimalkomma). */
 export function alsCsv({ ergebnisse }) {
-  const q = (s) => (/[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+  // Formelschutz: Excel würde =, +, -, @ am Anfang als Formel ausführen.
+  const q = (roh) => {
+    const s = /^[=+\-@]/.test(roh) ? `'${roh}` : roh;
+    return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
   const kopf = 'Mitarbeiter;Monat;Arbeitstage;Arbeitsstunden;Arbeitsstunden_dez;Ueberstunden;Ueberstunden_dez;Wochenendstunden;Wochenendstunden_dez';
   const zeilen = ergebnisse.map((r) => [
     q(r.mitarbeiter), r.monat, r.tage,

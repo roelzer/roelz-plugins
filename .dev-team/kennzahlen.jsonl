@@ -1,3 +1,4 @@
 {"ereignis":"start","ts":1796388303,"agent":"tester"}
 {"ereignis":"start","ts":1796388479,"agent":"reviewer"}
 {"ereignis":"ende","zeit":"2026-12-04 12:49","ts":1796388573,"agent":"tester","id":"a1e0b39f96b3f9325","modell":"","ampel":"🟢","zeichen":4605,"kritisch":0,"wichtig":0}
+{"ereignis":"ende","zeit":"2026-12-04 12:50","ts":1796388640,"agent":"reviewer","id":"aea56eed774f82fe8","modell":"","ampel":"🔴","zeichen":7349,"kritisch":0,"wichtig":1}

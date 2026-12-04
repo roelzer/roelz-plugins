@@ -112,6 +112,7 @@ function zeige(text, name) {
 function lies(datei) {
   if (!datei) return;
   const leser = new FileReader();
+  leser.onerror = () => { $('dateiname').textContent = `Datei „${datei.name}“ konnte nicht gelesen werden.`; };
   leser.onload = () => {
     let text = leser.result;
     // Excel speichert CSV oft als Windows-1252: bei kaputten Umlauten neu einlesen.

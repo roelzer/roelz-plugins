@@ -11,13 +11,21 @@ if (!datei) {
   process.exit(2);
 }
 let text;
+let hinweis = '';
 try {
-  text = readFileSync(datei, 'utf8');
+  const roh = readFileSync(datei);
+  text = new TextDecoder('utf-8').decode(roh);
+  // Excel speichert CSV oft als Windows-1252: bei ungültigem UTF-8 neu dekodieren.
+  if (text.includes('\uFFFD')) {
+    text = new TextDecoder('windows-1252').decode(roh);
+    hinweis = 'Hinweis: Datei ist kein gültiges UTF-8, als Windows-1252 gelesen.';
+  }
 } catch (e) {
   console.error(`Datei nicht lesbar: ${datei} (${e.code ?? e.message})`);
   process.exit(2);
 }
 const ergebnis = auswerten(text);
+if (hinweis) console.error(hinweis);
 if (csv) {
   process.stdout.write(alsCsv(ergebnis));
 } else {

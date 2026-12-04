@@ -44,3 +44,33 @@ test('stundenzettel.html ist aus Vorlage und Kernlogik aktuell gebaut', async ()
   const { baue } = await import('../werkzeug/bauen.mjs');
   assert.equal(readFileSync(new URL('../stundenzettel.html', import.meta.url), 'utf8'), baue());
 });
+
+test('Sortierung nach Mitarbeiter, dann Monat – unabhängig von der Eingabereihenfolge', () => {
+  const r = auswerten('Zoe;01.12.2026;08:00;09:00;0\nAnna;01.12.2026;08:00;09:00;0\nAnna;01.11.2026;08:00;09:00;0');
+  assert.deepEqual(r.ergebnisse.map((x) => `${x.mitarbeiter} ${x.monat}`), ['Anna 2026-11', 'Anna 2026-12', 'Zoe 2026-12']);
+});
+
+test('Verdoppelte Anführungszeichen im Feld', () => {
+  assert.equal(auswerten('"A ""B""";01.12.2026;08:00;09:00;0').ergebnisse[0].mitarbeiter, 'A "B"');
+});
+
+test('Kopfzeile nur am Anfang; mitten in der Datei ist sie fehlerhaft', () => {
+  const r = auswerten('X;01.12.2026;08:00;09:00;0\nMitarbeiter;Datum;Beginn;Ende;Pause_min');
+  assert.deepEqual(r.fehler.map((f) => f.zeile), [2]);
+});
+
+test('CSV-Export schützt vor Formeln', () => {
+  assert.match(alsCsv(auswerten('=1+1;01.12.2026;08:00;09:00;0')), /\n'=1\+1;2026-12/);
+});
+
+test('Kommandozeile liest Windows-1252 (Excel) mit Umlauten richtig', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtempSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const datei = join(mkdtempSync(join(tmpdir(), 'sz-')), 'w.csv');
+  writeFileSync(datei, Buffer.from('M\xfcller;02.12.2026;08:00;16:00;0\nM\xe4ller;02.12.2026;08:00;16:00;0\n', 'latin1'));
+  const aus = execFileSync(process.execPath, [new URL('../stundenzettel.mjs', import.meta.url).pathname, datei, '--csv'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  assert.match(aus, /^Mäller;2026-12;1;8:00/m);
+  assert.match(aus, /^Müller;2026-12;1;8:00/m);
+});
