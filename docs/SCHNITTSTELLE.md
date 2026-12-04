@@ -41,5 +41,6 @@ Auftrag = { id: string, nummer: "JJJJ-NNN", kundeId: string, titel: string, besc
 - Formular (Dialog): `formular`; Felder mit `name`-Attribut wie im Datenmodell (`name`, `telefon`, `email`, `adresse`, `notiz` bzw. `kundeId`, `titel`, `beschreibung`, `termin`, `betrag`); `speichern`, `abbrechen`; Fehlermeldung `formular-fehler`
 - Liste: jede Auftragszeile `auftrag-zeile` mit `data-id`, darin `auftrag-nummer`, `auftrag-status` (select mit STATUS-Werten), `bearbeiten`, `loeschen`; jede Kundenzeile `kunde-zeile` mit `data-id`, darin `bearbeiten`, `loeschen`
 - Bestätigungsdialog: `bestaetigen-ja`, `bestaetigen-nein`
+- Meldung bei ungültiger Sicherungsdatei: `sicherung-fehler` (ergänzt 04.12.)
 - Leerzustand: `leer-hinweis`; Speicherfehler-Hinweis: `speicher-fehler`
 - Zähler der angezeigten Aufträge: `anzahl`

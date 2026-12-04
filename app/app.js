@@ -90,8 +90,8 @@
     return svg;
   }
 
-  function toast(text, art) {
-    var t = el('div', { class: 'toast ' + (art || ''), role: 'status' }, [icon(art === 'fehler' ? 'alert' : 'check'), el('span', { text: text })]);
+  function toast(text, art, testid) {
+    var t = el('div', { class: 'toast ' + (art || ''), role: art === 'fehler' ? 'alert' : 'status', 'data-testid': testid }, [icon(art === 'fehler' ? 'alert' : 'check'), el('span', { text: text })]);
     var box = $('#toasts');
     while (box.children.length >= 3) box.firstElementChild.remove();
     box.appendChild(t);
@@ -464,7 +464,7 @@
     var leser = new FileReader();
     leser.onload = function () {
       var neu;
-      try { neu = L.sicherungPruefen(String(leser.result)).zustand; } catch (e) { toast(e.message, 'fehler'); return; }
+      try { neu = L.sicherungPruefen(String(leser.result)).zustand; } catch (e) { toast(e.message, 'fehler', 'sicherung-fehler'); return; }
       var hinweis = 'Die Sicherung enthält ' + neu.kunden.length + ' Kunden und ' + neu.auftraege.length +
         ' Aufträge. Die aktuellen Daten (' + zustand.kunden.length + ' Kunden, ' + zustand.auftraege.length + ' Aufträge) werden ersetzt.';
       bestaetigen('Sicherung wiederherstellen?', hinweis, 'Wiederherstellen').then(function (ja) {
@@ -474,7 +474,7 @@
         toast('Sicherung wiederhergestellt', 'fest');
       });
     };
-    leser.onerror = function () { toast('Die Datei konnte nicht gelesen werden.', 'fehler'); };
+    leser.onerror = function () { toast('Die Datei konnte nicht gelesen werden.', 'fehler', 'sicherung-fehler'); };
     leser.readAsText(f);
   });
 
