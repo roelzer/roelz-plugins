@@ -1,5 +1,11 @@
 # Änderungsprotokoll Spiele-Bauer
 
+## 0.2.1 – Drei LLM-Richter sehen das Spiel (04.12.2026)
+Die Richter `einstieg` (elfmeter-verein), `eigene-regeln` (familienraetsel) und `y-mechanik` (werkstatt-eigenes) sahen nur die letzte Nachricht und scheiterten fast immer.
+- `eigene-regeln` liest `spiele/raetsel/index.html`, `y-mechanik` liest `spiele/werkstatt/arbeit/idee.md` (`focus: { source: file, path: … }`).
+- `einstieg` nutzt `focus: trace`: Die Datei entstand im ersten Lauf nicht, der Richter sieht jetzt den ganzen Ablauf. Der Auftrag nennt den Ordner fest (`spiele/elfmeter/`).
+- Gemessen je einmal, alle drei laden. familienraetsel 1/1, werkstatt-eigenes 1/1, elfmeter-verein 0/1 (siehe Messtabelle).
+
 ## 0.2.0 – Recherche Dezember: drei Übernahmen, gemessen (03.12.2026)
 Grundlage: `recherche/spiele-bauer.md`. Je Regel ein Messfall, alt gegen neu.
 - **Farbe nie allein** (Abschnitt 3, Bedienung): Messfall `farbe-nicht-allein` alt 1/2, neu 3/3.
