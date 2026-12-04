@@ -4,7 +4,7 @@
   "private": true,
   "description": "Browser-App für kleine Handwerksbetriebe: Kunden, Aufträge, Status, Suche, Filter, CSV-Export",
   "scripts": {
-    "test": "node --test tests/*.test.js",
+    "test": "node --test \"tests/*.test.js\" \"tests/abnahme/*.test.js\"",
     "test:logik": "node --test tests/logik.test.js",
     "start": "python3 -m http.server 8080 --directory app",
     "lint": "eslint --max-warnings 0 ."

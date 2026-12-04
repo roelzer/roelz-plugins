@@ -6,3 +6,4 @@
 | 13:52 | `reviewer` gesamt | Diff 5cf6813..HEAD | läuft |
 | 13:52 | `sicherheitspruefer` code+angriff | XSS, CSV-Injection, Import | läuft |
 | 13:52 | `designer` treue | Fotos/Video 1440/390, hell/dunkel | läuft |
+| 2026-12-04 13:49 | ■ 🟡 | tester | 🟡 **Abnahmetests liegen bereit: 86 Tests, 85 grün, 1 rot.** Dein Hinweis zum zurückgesetzten Limit ist erledigt: die Oberflächen-Datei ist fertig.  ([Bericht](docs/pruefberichte/20261204-134929-tester-a24e0a31e60906c5e.md)) |

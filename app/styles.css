@@ -152,7 +152,8 @@ label.knopf { position: relative; }
 .suchfeld input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: var(--text); height: 40px; }
 .suchfeld input::placeholder { color: var(--text-3); }
 kbd { font: 12px var(--schrift); color: var(--text-3); border: 1px solid var(--linie-stark); border-radius: 4px; padding: 0 6px; }
-.filter-auswahl { display: flex; gap: 8px; }
+.filter-auswahl { display: flex; gap: 8px; min-width: 0; }
+.filter-auswahl select { width: 200px; max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 select, .feld input, .feld textarea {
   font: inherit; color: var(--text); background: var(--flaeche); border: 1px solid var(--linie-stark);
   border-radius: var(--radius-klein); min-height: 42px; padding: 0 12px; transition: border-color .15s ease-out, box-shadow .15s ease-out;
@@ -219,6 +220,8 @@ select:focus, .feld input:focus, .feld textarea:focus { outline: 0; border-color
 .dialog-rumpf > p { grid-column: 1 / -1; color: var(--text-2); }
 .dialog-fuss { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--linie); background: var(--flaeche-2); border-radius: 0 0 14px 14px; }
 .feld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.feld select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+.karte, .leer, .dialog { overflow-wrap: anywhere; }
 .feld.breit { grid-column: 1 / -1; }
 .feld > span { font-size: 13px; font-weight: 550; color: var(--text-2); }
 .feld > span em { color: var(--akzent); font-style: normal; }
@@ -262,8 +265,8 @@ select:focus, .feld input:focus, .feld textarea:focus { outline: 0; border-color
   .kennzahl { padding: 8px 12px; }
   .kennzahl-wert { font-size: 18px; }
   .leiste-rechts { flex: 1; justify-content: flex-end; }
-  .filter-auswahl { flex: 1 1 100%; }
-  .filter-auswahl select { flex: 1; min-width: 0; }
+  .filter-auswahl { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .filter-auswahl select { width: 100%; }
   .anzahl { margin-left: 0; }
   .karte { grid-template-columns: minmax(0, 1fr); padding: 12px; }
   .karte-rechts { justify-content: space-between; }

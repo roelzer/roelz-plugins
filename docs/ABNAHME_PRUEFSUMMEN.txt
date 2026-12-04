@@ -1,0 +1,4 @@
+# Prüfsummen der verdeckten Abnahmetests (sha256, Zeilenenden vereinheitlicht)
+# Automatisch geschrieben von abnahme_pruefsummen.py – nicht von Hand ändern. Wird nur ergänzt.
+c4cfb19a7368104ceb6e0d7f628cbc072da6ee80b66457a565c5409154c54d6b  abnahme-logik.test.js
+81f916a47f8e879f1730c7c03be8b342e11075f891e6368e51f19ca9cd61fcea  abnahme-oberflaeche.test.js
