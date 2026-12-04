@@ -137,7 +137,7 @@ def berechne(
         raise Eingabefehler("Rauheit muss kleiner als der Innendurchmesser sein")
     verfahren = verfahren.lower()
     if verfahren not in ("colebrook", "swamee-jain"):
-        raise Eingabefehler(f"unbekanntes Verfahren: {verfahren}")
+        raise Eingabefehler(f"unbekanntes Verfahren: {verfahren!r}")
 
     rho, mu = wasser_eigenschaften(temperatur_c)
     d = d_mm / 1000.0

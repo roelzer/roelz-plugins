@@ -19,8 +19,18 @@ def zahl(text: str) -> float:
     return wert
 
 
+def _entschaerfen(text: str) -> str:
+    """Nicht druckbare Zeichen (z. B. ANSI-Escapes) als \\x.. ausgeben."""
+    return "".join(c if c.isprintable() or c == "\n" else repr(c)[1:-1] for c in text)
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message: str):  # type: ignore[override]
+        super().error(_entschaerfen(message))
+
+
 def _parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(
+    p = _Parser(
         prog="druckverlust",
         description="Druckverlust in Rohrleitungen (Wasser) nach Darcy-Weisbach.",
     )

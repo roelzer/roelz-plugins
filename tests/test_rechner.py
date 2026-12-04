@@ -120,6 +120,19 @@ class CliTest(unittest.TestCase):
         code, _, _ = self.run_cli("--q", "zehn", "--d", "50", "--l", "100", "--k", "0")
         self.assertEqual(code, 2)
 
+    def test_steuerzeichen_in_fehlermeldung_entschaerft(self):
+        code, _, err = self.run_cli("--q", "1", "--d", "50", "--l", "1", "--k", "0", "\x1b[2J\x1b]0;x\x07X")
+        self.assertEqual(code, 2)
+        self.assertNotIn("\x1b", err)
+        self.assertIn("\\x1b[2J", err)
+
+
+class BibliothekSicherheitTest(unittest.TestCase):
+    def test_verfahren_meldung_entschaerft(self):
+        with self.assertRaises(Eingabefehler) as ctx:
+            berechne(1, 50, 1, 0, 20, "\x1b[31mx")
+        self.assertNotIn("\x1b", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()
