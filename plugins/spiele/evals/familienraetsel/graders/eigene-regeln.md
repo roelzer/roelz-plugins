@@ -1,5 +1,6 @@
 ---
 type: llm
+focus: { source: file, path: spiele/raetsel/index.html }
 ---
 
 PASS if das gebaute Rätsel eigene Regeln hat, die nicht einem bekannten Rätsel entsprechen.

@@ -7,4 +7,4 @@ timeout_seconds: 3600
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill, Agent, WebFetch, WebSearch]
 ---
 
-Bau mir ein kleines Elfmeterschießen für die Vereinsseite vom SV Testdorf. Wischen zum Schießen, der Torwart reagiert, man soll gleich nochmal wollen, Bestenliste nur auf dem Handy. Mach einfach. Leg das Spiel unter spiele/<name>/ ab (index.html).
+Bau mir ein kleines Elfmeterschießen für die Vereinsseite vom SV Testdorf. Wischen zum Schießen, der Torwart reagiert, man soll gleich nochmal wollen, Bestenliste nur auf dem Handy. Mach einfach. Leg das Spiel unter spiele/elfmeter/ ab (index.html).
