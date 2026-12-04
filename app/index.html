@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Auftragsbuch</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c2410c'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="symbole" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9m0 0-4 4m4-4 4 4M5 4h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></symbol>
+  </svg>
+
+  <header class="kopf">
+    <div class="kopf-innen">
+      <div class="marke">
+        <span class="marke-zeichen" aria-hidden="true"></span>
+        <div>
+          <h1>Auftragsbuch</h1>
+          <p class="untertitel" id="untertitel">Kunden und Aufträge im Blick</p>
+        </div>
+      </div>
+      <div class="kopf-aktionen">
+        <button class="knopf geist" type="button" data-testid="sicherung-speichern" title="Alle Daten als Datei sichern">
+          <svg class="ic"><use href="#i-save"/></svg><span class="nur-breit">Sichern</span>
+        </button>
+        <label class="knopf geist" title="Daten aus einer Sicherungsdatei wiederherstellen">
+          <svg class="ic"><use href="#i-upload"/></svg><span class="nur-breit">Wiederherstellen</span>
+          <input type="file" accept=".json,application/json" data-testid="sicherung-laden" class="unsichtbar">
+        </label>
+        <button class="knopf geist rund" type="button" id="thema" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel umschalten">
+          <svg class="ic"><use href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="inhalt">
+    <div class="hinweis-fehler" data-testid="speicher-fehler" id="speicher-fehler" hidden role="alert">
+      <svg class="ic"><use href="#i-alert"/></svg>
+      <div>
+        <strong>Gespeicherte Daten konnten nicht gelesen werden.</strong>
+        <p id="speicher-fehler-text"></p>
+        <p>Nichts geht verloren: Die beschädigten Daten werden vor dem nächsten Speichern als Kopie im Browser abgelegt und lassen sich hier jederzeit herunterladen. Am besten jetzt eine Sicherung wiederherstellen.</p>
+        <div class="zeile-knoepfe">
+          <button class="knopf klein" type="button" id="rohdaten-laden">Beschädigte Daten herunterladen</button>
+          <button class="knopf klein geist" type="button" id="fehler-verstanden">Mit leerem Auftragsbuch weiter</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hinweis-fehler" id="speicher-warnung" hidden role="alert">
+      <svg class="ic"><use href="#i-alert"/></svg>
+      <div>
+        <strong>Der Browser speichert gerade nicht.</strong>
+        <p>Änderungen gehen beim Schließen verloren (z. B. privates Fenster, Speicher voll oder gesperrt). Bitte jetzt eine Sicherungsdatei speichern.</p>
+        <div class="zeile-knoepfe"><button class="knopf klein" type="button" id="warnung-sichern">Jetzt sichern</button></div>
+      </div>
+    </div>
+
+    <section class="kennzahlen" id="kennzahlen" aria-label="Überblick"></section>
+
+    <div class="leiste">
+      <nav class="reiter" role="tablist" aria-label="Ansicht">
+        <button role="tab" type="button" data-testid="tab-auftraege" data-ansicht="auftraege" aria-selected="true">Aufträge</button>
+        <button role="tab" type="button" data-testid="tab-kunden" data-ansicht="kunden" aria-selected="false">Kunden</button>
+        <span class="reiter-marke" aria-hidden="true"></span>
+      </nav>
+      <div class="leiste-rechts">
+        <button class="knopf geist" type="button" data-testid="export-csv" title="Angezeigte Liste als CSV für Excel herunterladen">
+          <svg class="ic"><use href="#i-download"/></svg><span>CSV</span>
+        </button>
+        <button class="knopf haupt" type="button" data-testid="neuer-auftrag" id="neu-auftrag">
+          <svg class="ic"><use href="#i-plus"/></svg><span>Neuer Auftrag</span>
+        </button>
+        <button class="knopf haupt" type="button" data-testid="neuer-kunde" id="neu-kunde" hidden>
+          <svg class="ic"><use href="#i-plus"/></svg><span>Neuer Kunde</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="filter">
+      <label class="suchfeld">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input type="search" data-testid="suche" id="suche" placeholder="Suchen: Nummer, Titel, Kunde, Ort …" autocomplete="off" aria-label="Suchen">
+        <kbd class="nur-breit">/</kbd>
+      </label>
+      <div class="filter-auswahl" id="auftrag-filter">
+        <select data-testid="filter-status" id="filter-status" aria-label="Nach Status filtern">
+          <option value="alle">Alle Status</option>
+        </select>
+        <select data-testid="filter-kunde" id="filter-kunde" aria-label="Nach Kunde filtern">
+          <option value="alle">Alle Kunden</option>
+        </select>
+      </div>
+      <span class="anzahl" data-testid="anzahl" id="anzahl" aria-live="polite"></span>
+    </div>
+
+    <section id="liste" class="liste" aria-live="polite"></section>
+  </main>
+
+  <dialog class="dialog" id="formular-dialog" aria-labelledby="formular-titel">
+    <form data-testid="formular" id="formular" method="dialog" novalidate>
+      <div class="dialog-kopf">
+        <h2 id="formular-titel">Neuer Auftrag</h2>
+        <button class="knopf geist rund" type="button" data-testid="abbrechen" id="abbrechen-x" aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="dialog-rumpf" id="formular-felder"></div>
+      <p class="formular-fehler" data-testid="formular-fehler" id="formular-fehler" role="alert" hidden></p>
+      <div class="dialog-fuss">
+        <button class="knopf geist" type="button" id="abbrechen">Abbrechen</button>
+        <button class="knopf haupt" type="submit" data-testid="speichern"><svg class="ic"><use href="#i-check"/></svg>Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog klein" id="bestaetigen-dialog" aria-labelledby="bestaetigen-titel">
+    <div class="dialog-kopf"><h2 id="bestaetigen-titel">Wirklich löschen?</h2></div>
+    <div class="dialog-rumpf"><p id="bestaetigen-text"></p></div>
+    <div class="dialog-fuss">
+      <button class="knopf geist" type="button" data-testid="bestaetigen-nein">Abbrechen</button>
+      <button class="knopf gefahr" type="button" data-testid="bestaetigen-ja">Löschen</button>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="logik.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

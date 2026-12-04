@@ -1,0 +1,19 @@
+{
+  "name": "handwerk-auftraege",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-App für kleine Handwerksbetriebe: Kunden, Aufträge, Status, Suche, Filter, CSV-Export",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\" \"tests/abnahme/*.test.js\"",
+    "test:logik": "node --test tests/logik.test.js",
+    "start": "python3 -m http.server 8080 --bind 127.0.0.1 --directory app",
+    "lint": "eslint --max-warnings 0 ."
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0",
+    "playwright": "1.63.0"
+  }
+}
