@@ -8,7 +8,7 @@
     {
       "name": "dev-team",
       "source": "./plugins/dev-team",
-      "description": "Senior-Entwicklungsteam in drei Besetzungen (Solo, Kunde, Voll): so viel Team wie nötig, Schranken für Tests, Sicherheit und Abhängigkeiten immer. Ohne Firmenwissen – überall nutzbar.",
+      "description": "Senior-Entwicklungsteam in drei Besetzungen (Solo, Kunde, Voll): so viel Team wie nötig, Schranken für Tests, Sicherheit und Abhängigkeiten immer. Dazu Fach-Skills mit eigenem Prüfer: Website-Bauer, CI-Bauer, Spiele-Bauer und Video-Editor (bei schwacher Hardware zurückgestellt). Ohne Firmenwissen – überall nutzbar.",
       "category": "development"
     },
     {
