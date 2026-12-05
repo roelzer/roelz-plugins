@@ -74,10 +74,10 @@ class Grund(unittest.TestCase):
         self.schreibe(bp.DATEI, "# Betriebsprobe\n\nProbe-Datum: %s\nStand: %s\n\n| Schritt | Ergebnis | Beleg |\n"
                       "|---|---|---|\n%s\n" % (datum, stand, zeilen))
 
-    def pruefe(self, freigabe=None):
+    def pruefe(self, freigabe=None, auslieferung=True):
         e = Ergebnis()
         konfig = json.load(open(os.path.join(self.p, ".claude", "dev-team.json")))
-        bp.betriebsprobe_pruefen(e, self.p, konfig, freigabe or Freigabe())
+        bp.betriebsprobe_pruefen(e, self.p, konfig, freigabe or Freigabe(), auslieferung)
         return e
 
 
@@ -178,6 +178,11 @@ class TestProbe(Grund):
         self.assertEqual(e.fehler, [])
         self.assertTrue(any("noch keine Installationsanleitung" in w for w in e.warnungen))
 
+    def test_meilenstein_nur_warnung(self):
+        e = self.pruefe(auslieferung=False)
+        self.assertEqual(e.fehler, [])
+        self.assertTrue(any("Meilenstein: nur Hinweis" in w for w in e.warnungen), e.warnungen)
+
     def test_freigabe_macht_warnung(self):
         e = self.pruefe(Freigabe("Simon: ohne Probe ausliefern", ["betriebsprobe"]))
         self.assertEqual(e.fehler, [])
@@ -185,15 +190,22 @@ class TestProbe(Grund):
 
 
 class TestEinbindung(Grund):
-    def test_schranke_projektleiter_rot_dann_gruen(self):
-        r = subprocess.run(["bash", TESTS_SKRIPT, "--basis", self.basis, "--rolle", "projektleiter"],
-                           cwd=self.p, capture_output=True, text=True)
+    def schranke(self, *extra):
+        return subprocess.run(["bash", TESTS_SKRIPT, "--basis", self.basis, "--rolle", "projektleiter", *extra],
+                              cwd=self.p, capture_output=True, text=True)
+
+    def test_schranke_meilenstein_gruen_mit_hinweis(self):
+        r = self.schranke()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("WARNUNG: Betriebs-App", r.stdout)
+
+    def test_schranke_auslieferung_rot_dann_gruen(self):
+        r = self.schranke("--auslieferung")
         self.assertEqual(r.returncode, 1, r.stdout)
-        self.assertIn("ohne gültige Betriebsprobe", r.stdout)
+        self.assertIn("FEHLER:  Betriebs-App", r.stdout)
         self.probe()
         self.commit("probe")
-        r = subprocess.run(["bash", TESTS_SKRIPT, "--basis", self.basis, "--rolle", "projektleiter"],
-                           cwd=self.p, capture_output=True, text=True)
+        r = self.schranke("--auslieferung")
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("Betriebsprobe gültig", r.stdout)
 

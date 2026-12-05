@@ -4,7 +4,7 @@ Gilt für `/dev-team:uebergabe`, Phase B des Skills `auftrag` (`abschnitte/ferti
 
 **Wann:** bei jeder **Betriebs-App** – sie wird von anderen installiert oder betrieben (`"betrieb": true` in `.claude/dev-team.json`, oder `docs/uebergabe/installation.md` existiert). Vor dem Merge nach `main`, vor jeder Übergabe und nach jedem Fix, der Code ändert. Werkzeuge für den Eigengebrauch sind ausgenommen: `"betrieb": false` nur mit Simons Freigabe. Ist die App eine Betriebs-App und fehlt der Schlüssel, setzt du `"betrieb": true` selbst (Verschärfung).
 
-**Warum mechanisch:** Die Schranke `--rolle projektleiter` und `ziel_pruefen.py` sind rot, solange die Probe fehlt, älter ist als der letzte Code-Commit, einen anderen Stand prüfte oder einen Schritt ❌ hat.
+**Warum mechanisch:** `ziel_pruefen.py` und die Schranke `--rolle projektleiter --auslieferung` (Ende von Phase B, vor dem Merge nach `main`) sind rot – an Meilensteinen nur ein Hinweis –, solange die Probe fehlt, älter ist als der letzte Code-Commit, einen anderen Stand prüfte oder einen Schritt ❌ hat.
 
 **Ablauf:**
 1. Alles committet. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/betriebsprobe.py" vorlage` (schreibt `docs/uebergabe/BETRIEBSPROBE.md` mit Datum und Stand = HEAD).

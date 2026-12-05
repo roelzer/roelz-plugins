@@ -8,6 +8,9 @@ Betriebs-App heißt: "betrieb": true in .claude/dev-team.json, oder der Schlüss
 existiert. "betrieb": false (Werkzeug für den Eigengebrauch) nimmt das Projekt aus – das ist eine Lockerung und braucht
 Simons Freigabe (teamkonfig.NUR_STRENGER).
 
+Die Schranke blockiert nur mit --auslieferung (Ende von Phase B, vor dem Merge nach main); am Meilenstein warnt sie.
+ziel_pruefen.py verlangt die Probe immer am Auftragsende.
+
 Gültig ist eine Probe nur, wenn die Datei Probe-Datum und Stand (Commit) nennt, der Stand im Verlauf von HEAD liegt, seit
 dem Stand kein Code geändert wurde (nur Doku/Tests), das Probe-Datum nicht älter ist als der letzte Code-Commit und jeder
 Schritt ✅ ist (Update darf nur „entfällt“ sein, wenn es noch keinen Versions-Tag gibt).
@@ -143,9 +146,10 @@ def probe_fehler(wurzel):
     return fehler
 
 
-def betriebsprobe_pruefen(e, wurzel, konfig, fg):
-    """In der Schranke --rolle projektleiter. Rot, sobald die Installationsanleitung steht und die Probe nicht gilt;
-    vorher (nur "betrieb": true) eine Warnung. Freigabe-Stichwort „betriebsprobe“ macht daraus eine Warnung."""
+def betriebsprobe_pruefen(e, wurzel, konfig, fg, auslieferung=False):
+    """In der Schranke --rolle projektleiter. Rot nur bei --auslieferung (Ende von Phase B, vor dem Merge nach main),
+    sonst eine Warnung – eine Probe je Meilenstein kostet einen Tester-Lauf ohne mehr Sicherheit. Ohne
+    Installationsanleitung und mit dem Freigabe-Stichwort „betriebsprobe“ ebenfalls nur eine Warnung."""
     betrieb, grund = ist_betriebs_app(wurzel, konfig)
     if not betrieb:
         return
@@ -155,6 +159,9 @@ def betriebsprobe_pruefen(e, wurzel, konfig, fg):
         return
     text = ("Betriebs-App (%s) ohne gültige Betriebsprobe: %s. Ablauf: ${CLAUDE_PLUGIN_ROOT}/%s"
             % (grund, "; ".join(fehler), ABLAUF))
+    if not auslieferung:
+        e.w(text + " (Meilenstein: nur Hinweis – Pflicht vor der Auslieferung, Schranke mit --auslieferung)")
+        return
     if not os.path.isfile(os.path.join(wurzel, ANLEITUNG)):
         e.w(text + " (noch keine Installationsanleitung – spätestens vor der Übergabe nötig)")
         return
