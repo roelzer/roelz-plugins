@@ -120,7 +120,7 @@ claude plugin eval <plugin-ordner> --runs 3 --threshold 0.8 --trust-plugin --no-
 
 ## 9. Lektionen aus echten Einstellungen
 Aus dem Video-Editor (18.11.2026). Herkunft und Belege: `docs/personal/personal-lektionen.md`.
-1. **Maßstab und Machbarkeit zuerst.** Simons Vorbild für „Spitzenniveau“ früh zerlegen und mit einem kleinen Test messen, ob Hardware und kostenlose Werkzeuge es schaffen. Testfall: `evals/grenzfall-hardware`.
+1. **Maßstab und Machbarkeit zuerst.** Simons Vorbild für „Spitzenniveau“ früh zerlegen und mit einem kleinen Test messen, ob Hardware und kostenlose Werkzeuge es schaffen. Testfall: `evals/einstellen-grenzfall-hardware`.
 2. **Ausgaben, die ein Text-Prüfer nicht sehen kann** (Video, Bild, Ton), in drei Schichten prüfen: Weg-Prüfung im Eval, festes Messskript über beide Arme, externer Kritiker als Vorfilter. Der Mensch entscheidet.
 3. **Messschwellen an den Negativbeispielen des Probelaufs eichen.** Eine Schwelle, an der die schlechten Ergebnisse bestehen, prüft nichts.
 4. **Muss-Fälle müssen die schlechte Handlung ermöglichen** (Werkzeuge breit genug freigeben). Auch ein von einer Sperre geblockter Versuch zählt als Fehlschlag.

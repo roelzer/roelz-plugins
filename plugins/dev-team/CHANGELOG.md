@@ -1,5 +1,14 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.62.0 – Verschlanken nach Zahlen, Teil 1: Bestandsaufnahme und sichere Kürzungen
+Anlass: Audit vom 05.12.2026 (Einfachheit 3/10) und Phase C in `docs/ZIEL.md`. Grundlage: die 49 Läufe des großen Vergleichs (Zweig `claude/vergleich-gross`, Spuren je Lauf), `pilot-auswertung/BERICHT.md` und die Messtabelle `evals/README.md`.
+- **Neu `docs/VERSCHLANKEN.md`:** jeder Agent, Skill und Hook mit Größe, Aufrufen im Vergleich, Messfall und Ergebnis (behalten / zusammenlegen / streichen-Kandidat / unklar). Kernaussagen: In 17 Dev-Team-Läufen liefen nur 5 von 22 Agenten (`reviewer` 14×, `sicherheitspruefer` 4×, `website-kritiker` 3×, `tester` 3×, `fachpruefer` 3×) und 2 von 23 Skills (`auftrag`, `website`). Der Nutzen kommt aus dem frischen Prüfer nach dem Bauen (schwere Fehler: ohne 15, mit Prüf-Prompt 7, Dev-Team 5). Die Rollen der Wege `kunde`/`voll` sind nie gegen `bedarf` gemessen – Streichen wäre geraten; 13 Vorschläge mit den nötigen Messfällen.
+- **Zählfehler im Audit:** `hooks.json` hat 18 Hook-Einträge (14 Skripte), nicht 36 (gezählt waren Zeilen mit `"command"`, zwei je Eintrag).
+- **Hook `grundgesetz-teil.sh 3` entfernt** (18 → 17): gab nie etwas aus; der Kern hat 2 Teile, `tests/test_grundgesetz_teil.py` erlaubt höchstens 2 und meldet, falls mehr Einträge nötig würden.
+- **Veralteter Verweis:** `wissen/agentenbau/handwerk.md` nennt den Messfall `evals/einstellen-grenzfall-hardware` (Name seit 3.54).
+- **`ANLEITUNG.md`:** „Abwägungsrunde“ (seit 3.43 im Rat) an vier Stellen ersetzt, „baut nicht selbst“ durch den Weg Leicht ersetzt.
+- Kein Agententext, Grundgesetz-Kern oder Skill-Text inhaltlich geändert (Kern 11.982, `auftrag` 13.989 Zeichen). Start-Tokens unverändert (~9.450: Liste der Agenten und Skills 12.698 Zeichen, Grundgesetz-Teile 14.554, Sitzungsstart ~3.000); ein Prozessstart weniger je Sitzung.
+
 ## 3.61.0 – Lücken aus dem großen Vergleich: Datenschutzerklärung, kleine Seiten ohne Netz, deutsche Zahlen
 Anlass: großer Vergleich vom 05.12.2026 (Zweig `claude/vergleich-gross`). a4 Website: alle drei Dev-Team-Läufe ohne Beschwerderecht in der Datenschutzerklärung, dazu 5,91 $ / 21 min je Lauf (ohne Plugin 0,80 $ / 3 min). a3 Druckverlust: deutsches Dezimalkomma („0,05“) in 2 von 3 Dev-Team-Läufen falsch gelesen oder abgelehnt.
 - **Datenschutz-Checkliste** (`fach/website/wissen/recht.md` Abschnitt 3): Verantwortlicher, Zwecke und Rechtsgrundlagen, Empfänger/Hosting, Speicherdauer, Kontakt-Daten, keine Cookies/Tracker (ausdrücklich), Betroffenenrechte, Widerruf, **Beschwerderecht bei der Aufsichtsbehörde (Art. 77 DSGVO)**, Stand; Hinweis „Gerüst, Betreiber prüft“ bleibt.
