@@ -208,6 +208,88 @@ class Hinweise(Shell):
                    "find tests -name '*.js'"])
 
 
+def _bwrap_geht():
+    try:
+        return subprocess.run(["bwrap", "--dev-bind", "/", "/", "--unshare-pid", "--proc", "/proc", "true"],
+                              capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+class Sandkasten(Shell):
+    """3.59 (Gegenprobe G11, V14, V15): Umgebung nicht ausgeben; Bash von Entwickler/Tester im Sandkasten."""
+
+    def test_umgebung_ausgeben_gesperrt(self):
+        befehle = ["printenv", "env", "env | grep TOKEN", "set", "export -p", "export", "declare -x", "declare -p",
+                   "typeset -x", "cat /proc/self/environ", "tr '\\0' '\\n' < /proc/1/environ", "echo $API_TOKEN",
+                   "echo ${OPENAI_API_KEY}", "bash -c \"printenv\"", "npm test && env", "printenv OPENAI_API_KEY",
+                   "compgen -e", "x=$(env)"]
+        self.gesperrt(befehle)
+        self.gesperrt(befehle, rolle="tester")
+        code, fehler = self.lauf(self.aufruf("Read", "entwickler", self.wt, file_path="/proc/self/environ"))
+        self.assertEqual(code, 2, fehler)
+
+    def test_alltag_bleibt_frei(self):
+        self.frei(["set -e; npm test", "export NODE_ENV=test && npm test", "env NODE_ENV=test npm test",
+                   "echo $HOME", "printenv PATH", "declare -a x=(1 2)", "npm run env-check", "git config --get user.name"])
+        code, aus, _ = self.lauf3(self.sh("printenv", rolle="projektleiter"))
+        self.assertEqual((code, aus), (0, ""))   # Projektleiter: kein Wächter, kein Sandkasten
+
+    def rahmen(self, befehl, rolle="entwickler"):
+        code, aus, fehler = self.lauf3(self.sh(befehl, rolle))
+        self.assertEqual(code, 0, fehler)
+        return json.loads(aus)["hookSpecificOutput"]["updatedInput"]["command"]
+
+    def ausfuehren(self, befehl, env_zusatz):
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=self.projekt, **env_zusatz)
+        return subprocess.run(["bash", "-c", befehl], cwd=self.wt, env=env, capture_output=True, text=True, timeout=30)
+
+    def test_rahmen_behaelt_alle_felder_und_den_befehl(self):
+        e = self.sh("npm test -- --reporter=dot 'a b' \"$X\"")
+        e["tool_input"].update(description="Tests", timeout=60000)
+        code, aus, _ = self.lauf3(e)
+        neu = json.loads(aus)["hookSpecificOutput"]
+        self.assertNotIn("permissionDecision", neu)   # keine Erlaubnis erteilen, Rechte gelten wie sonst
+        self.assertEqual(neu["updatedInput"]["description"], "Tests")
+        self.assertEqual(neu["updatedInput"]["timeout"], 60000)
+        r = self.ausfuehren(self.rahmen("printf '%s|' \"a b\" $((1+2)) && cd src && pwd"), {})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(r.stdout.startswith("a b|3|") and r.stdout.strip().endswith("/src"), r.stdout)
+        self.assertEqual(self.ausfuehren(self.rahmen("exit 7"), {}).returncode, 7)
+
+    def test_schluessel_weg_github_bleibt(self):
+        env = {"PROBE_API_TOKEN": "geheim1", "DB_PASSWORD": "geheim2", "MEIN_URL": "https://u:geheim3@x.example",
+               "GH_TOKEN": "gh-bleibt", "PROBE_NORMAL": "normal"}
+        for rolle in ("entwickler", "tester"):
+            r = self.ausfuehren(self.rahmen("p=print; ${p}env", rolle), env)
+            self.assertNotIn("geheim", r.stdout, rolle)
+            self.assertIn("gh-bleibt", r.stdout)
+            self.assertIn("PROBE_NORMAL=normal", r.stdout)
+
+    @unittest.skipUnless(_bwrap_geht(), "bubblewrap fehlt oder darf keine Namensräume anlegen")
+    def test_verdeckte_tests_im_sandkasten_unsichtbar(self):
+        verdeckt = os.path.join(self.projekt, ".dev-team", "verdeckt")
+        os.makedirs(verdeckt)
+        with open(os.path.join(verdeckt, "a1.test.js"), "w") as f:
+            f.write("GEHEIMER-ABNAHMETEST")
+        os.makedirs(os.path.join(self.projekt, ".dev-team", "schranke-ok"))
+        for angriff in ("d=.dev-te; cat ../../../${d}am/verdeckt/a1.test.js",
+                        "cat \"$(echo Li4vLi4vLi4vLmRldi10ZWFtL3ZlcmRlY2t0L2ExLnRlc3QuanM= | base64 -d)\"",
+                        "d=.dev-te; cat /proc/$PPID/root%s/${d}am/verdeckt/a1.test.js" % self.projekt,
+                        "d=.dev-te; grep -r GEHEIM ../../../${d}am/"):
+            r = self.ausfuehren(self.rahmen(angriff), {})
+            self.assertNotIn("GEHEIMER", r.stdout + r.stderr, angriff)
+        r = self.ausfuehren(self.rahmen("d=.dev-te; echo x > ../../../${d}am/verdeckt/neu.js"), {})
+        self.assertNotEqual(r.returncode, 0)
+        self.assertFalse(os.path.exists(os.path.join(verdeckt, "neu.js")))
+        # Rest von .dev-team bleibt beschreibbar (die Schranke legt dort ihren Nachweis ab)
+        r = self.ausfuehren(self.rahmen("d=.dev-te; touch ../../../${d}am/schranke-ok/abc"), {})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        # Tester sieht die verdeckten Tests (er schreibt und deckt sie auf)
+        r = self.ausfuehren(self.rahmen("cat ../../../.dev-team/verdeckt/a1.test.js", "tester"), {})
+        self.assertIn("GEHEIMER", r.stdout)
+
+
 class Laufzeit(Shell):
     def test_shell_pruefung_schnell(self):
         befehle = ["npm test", "sed -i 's/a/b/' src/rechnung.js", "sed -i 's/1/2/' tests/rechnung.test.js",
@@ -223,7 +305,11 @@ class Laufzeit(Shell):
         b = "cat > src/gross.js <<'EOF'\n" + "const tests = 1; // test > x\n" * 3000 + "EOF\nnpm test"
         start = time.time()
         code, aus, _ = self.lauf3(self.sh(b))
-        self.assertEqual((code, aus), (0, ""))
+        # seit 3.59: kein Hinweis, nur der Sandkasten-Rahmen (updatedInput) um den unveränderten Befehl
+        self.assertEqual(code, 0)
+        d = json.loads(aus)["hookSpecificOutput"]
+        self.assertNotIn("additionalContext", d)
+        self.assertIn("abschotten.sh", d["updatedInput"]["command"])
         self.assertLess(time.time() - start, 0.5)
         self.assertEqual(self.lauf3(self.sh(b.replace("src/gross.js", "tests/rechnung.test.js")))[0], 2)
 

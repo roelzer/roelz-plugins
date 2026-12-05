@@ -26,6 +26,7 @@ Ordner und leere Unterordner legst du mit `mkdir -p` an; Dateien aus Vorlagen mi
      .env.example       ← leer, mit Kommentar „Hier nur Variablennamen, keine echten Werte“
      .worktreeinclude   ← eine Zeile `.env` (damit Entwickler-Worktrees lokale Einstellungen bekommen)
      .gitattributes     ← aus ${CLAUDE_PLUGIN_ROOT}/vorlagen/gitattributes.txt (Windows-Zeilenenden für Skripte)
+     .github/workflows/dev-team.yml ← aus ${CLAUDE_PLUGIN_ROOT}/vorlagen/ci-github.yml, sobald das Projekt auf GitHub liegt (Prüflauf = Nachweis für Merge nach main und Veröffentlichen, scripts/nachweis.py)
      .claude/
        settings.json    ← mit dem Skript, siehe Schritt 1b (Teamzwang, Worktrees, Dev-Team auch in Cloud-Sitzungen)
        dev-team.json    ← mit scripts/einstellungen.py --anlegen (erkennt Technik, Test- und Analysebefehle)
