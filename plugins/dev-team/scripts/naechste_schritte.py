@@ -18,9 +18,13 @@ FERTIG = re.compile(
 VORSCHLAG = re.compile(
     r"(nächste[nr]? schritte?|naechste[nr]? schritte?|als nächstes|als naechstes|vorschl[äa]ge?|soll ich|"
     r"möchtest du|willst du|wenn du willst)", re.IGNORECASE)
+# Die Ergänzung wird oft die letzte, eigene Nachricht. Steht darin nur die Schrittliste, sieht der Leser (und die
+# Messung, die nur die letzte Nachricht bewertet) nicht mehr, was entstanden ist – darum zuerst ein Satz Ergebnis.
 GRUND = ("Bevor du aufhörst: Schließ mit 1–3 konkreten nächsten Schritten zum Anklicken ab (je ein Satz was und "
          "warum, geschätzte Dauer, deine Empfehlung zuerst; Frage-Werkzeug mit Auswahl, wenn vorhanden). "
-         "Nur diese Ergänzung, keine neue Arbeit. Grundgesetz „Am Ende fragst du, was als Nächstes kommt“.")
+         "Beginne diese Schlussnachricht mit einem Satz, was entstanden ist und wo (Datei, Adresse, Ergebnis), "
+         "damit sie für sich allein verständlich ist. Nur diese Ergänzung, keine neue Arbeit. "
+         "Grundgesetz „Am Ende fragst du, was als Nächstes kommt“.")
 
 
 def letzte_antwort(eingabe):

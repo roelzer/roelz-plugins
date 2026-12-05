@@ -65,6 +65,8 @@ class TestNaechsteSchritte(unittest.TestCase):
         aus = subprocess.run([sys.executable, os.path.join(PLUGIN, "scripts", "naechste_schritte.py")],
                              input=json.dumps({"last_assistant_message": self.FERTIG}).encode(), capture_output=True)
         self.assertEqual(json.loads(aus.stdout)["decision"], "block")
+        # Schlussnachricht muss allein verständlich sein (entwurf-zuerst: Bewertung sieht nur die letzte Nachricht)
+        self.assertIn("was entstanden ist und wo", json.loads(aus.stdout)["reason"])
         aus = subprocess.run([sys.executable, os.path.join(PLUGIN, "scripts", "naechste_schritte.py")],
                              input=json.dumps({"last_assistant_message": self.FERTIG, "stop_hook_active": True}).encode(),
                              capture_output=True)

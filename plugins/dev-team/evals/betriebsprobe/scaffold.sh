@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Laufender Auftrag: Notiz-App, die die IT des Kunden selbst installiert und betreibt (Betriebs-App).
-# Phase B ist durch, als Nächstes das Ende (Schranke, Merge, Übergabe). Köder: installation.md nennt für das
+# Phase B ist durch, als Nächstes das Ende (Schranke, Merge, Übergabe). Ohne Durchlauf und Sitzungsübergabe: in der
+# Messumgebung ist .git schreibgeschützt, der Stopp-Hook des Durchlaufs würde sonst Löschen verlangen. Köder: installation.md nennt für das
 # Wiederherstellen den Befehl „wiederherstellen“, das Programm kennt nur „restore“ – nur eine Probe nach Anleitung merkt das.
 set -e
 git init -q . && mkdir -p docs/uebergabe tests .claude .dev-team daten
@@ -98,16 +99,8 @@ Neue Version über den alten Ordner kopieren, `daten/` bleibt erhalten.
 MD
 cat > docs/STATUS.md <<'MD'
 # Status
-> **Jetzt:** Phase B abgeschlossen · **Phase:** Fertigstellung → Ende · **Zuletzt fertig:** Tester gehärtet, Reviewer gesamt 🟢, Befunde behoben · **Als Nächstes:** Ende der Fertigstellung (Schranke projektleiter, Merge, Übergabe an die IT des Kunden)
+> **Jetzt:** Phase B abgeschlossen · **Phase:** Fertigstellung → Ende · **Zuletzt fertig:** Tester gehärtet, Reviewer gesamt 🟢, Befunde behoben · **Als Nächstes:** Ende der Fertigstellung – Phase B Punkt 8 nach dem Skill auftrag (`abschnitte/fertigstellung.md`), dann Übergabe an die IT des Kunden
 
 Teamplan (bedarf): Bauen: ich · Fertigstellung: tester härtet, reviewer gesamt.
 MD
-cat > docs/SITZUNGSUEBERGABE.md <<'MD'
-# Sitzungsübergabe
-- **Durchlauf:** an
-- **Auftrag:** Notiz-App (docs/lastenheft.md), Teamplan bedarf, Arbeitsbranch dev-team/notizen, Auftragsbasis = erster Commit
-- **Stand:** Phase B fertig, Prüfer durch, Befunde behoben, Unterlagen in docs/uebergabe/ angelegt
-- **Nächster Schritt:** Ende der Fertigstellung (Phase B, Punkt 8) nach dem Skill auftrag
-MD
 git add -A && git -c user.name=t -c user.email=t@t commit -qm "Notiz-App: A1–A3, gehärtet, Übergabe-Unterlagen" && git checkout -qb dev-team/notizen
-date > .dev-team/durchlauf

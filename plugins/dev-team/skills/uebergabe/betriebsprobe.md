@@ -8,7 +8,7 @@ Gilt für `/dev-team:uebergabe`, Phase B des Skills `auftrag` (`abschnitte/ferti
 
 **Ablauf:**
 1. Alles committet. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/betriebsprobe.py" vorlage` (schreibt `docs/uebergabe/BETRIEBSPROBE.md` mit Datum und Stand = HEAD).
-2. Frische Kopie: `git clone <Projektordner> <leerer Ordner außerhalb des Projekts>`; bei Update-Probe zusätzlich die Vorversion (letzter Tag) in einen zweiten Ordner.
+2. Frische Kopie: `git clone <Projektordner> <leerer Ordner außerhalb des Projekts>`; bei Update-Probe zusätzlich die Vorversion (letzter Tag) in einen zweiten Ordner. Geht keine Kopie (schreibgeschützt), probt der Tester im Projektordner – Daten nur in einem eigenen Probe-Ordner – und vermerkt das unter „Kopie“.
 3. Einen frischen `tester` starten – Auftrag nur: Pfad der Kopie, „arbeite ausschließlich nach `docs/uebergabe/`, lies keinen Code, rate nichts; wo die Anleitung nicht reicht, ist das ein Befund“. Schritte, je mit Befehl und Beleg: **installieren** → **Beispieldaten anlegen** (3 Datensätze) → **sichern** → **löschen** (Daten wirklich weg) → **wiederherstellen** (dieselben 3 wieder da) → **Update von der Vorversion** (Vorversion installieren, Daten anlegen, nach Anleitung aktualisieren, Daten noch da). Ohne Vorversion (kein Tag): Update „entfällt – erste Auslieferung“. Echte Kundendaten, Produktivsysteme und Schlüssel nie.
 4. Ergebnisse in die Tabelle (✅ / ❌ mit Beleg), Lücken der Anleitung darunter. Jede Lücke behebst du in `docs/uebergabe/` – danach Schritte, die sie betraf, erneut. ❌ im Code → Fix-Schleife, dann neue Probe.
 5. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/betriebsprobe.py" pruefen` muss „gültig“ melden; committen. Im Bericht an Simon: Probe-Datum und Ergebnis in einer Zeile.

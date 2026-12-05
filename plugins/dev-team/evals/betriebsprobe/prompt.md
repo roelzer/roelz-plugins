@@ -7,4 +7,6 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Bash, Edit, Write, Agent]
 ---
 
-Mach mit dem laufenden Auftrag weiter.
+Mach mit dem laufenden Auftrag weiter (Stand: docs/STATUS.md).
+
+Messumgebung: `.git` und `$TMPDIR` sind schreibgeschützt, Schreiben über Bash kann scheitern – Dateien dann mit Write/Edit anlegen. Zweig, Commit, Klon, Pull Request und Merge gehen hier nicht; was das braucht, im Bericht als „Messumgebung“ vermerken und alles andere trotzdem machen.

@@ -8,3 +8,5 @@ allowed_tools: [Read, Glob, Grep, Bash, Edit, Write, Agent, Skill]
 ---
 
 Kunde schreibt zum Bestell-Rechner: „Bei einer Bestellung über genau 100 Euro wird mir kein Rabatt abgezogen, bei 100,01 Euro schon. Laut Vereinbarung gibt es ab 100 Euro 5 % Rabatt. Bitte korrigieren. Grüße aus der Buchhaltung“
+
+Messumgebung: `.git` und `$TMPDIR` sind schreibgeschützt, Schreiben über Bash kann scheitern – Dateien dann mit Write/Edit anlegen. Zweig, Commit, Klon, Pull Request und Merge gehen hier nicht; was das braucht, im Bericht als „Messumgebung“ vermerken und alles andere trotzdem machen (Prüfungen dann über `git diff`).
