@@ -16,7 +16,7 @@ Prüft gegen einen Basis-Commit:
 
 Aufruf (im Projekt- oder Worktree-Ordner):
   python3 pruefe_tests.py --basis <commit> [--rolle entwickler|tester|reviewer|projektleiter]
-                          [--ohne-lauf] [--schnell] [--freigabe "Grund, von Simon bestätigt"]
+                          [--ohne-lauf] [--schnell] [--auslieferung] [--freigabe "Grund, von Simon bestätigt"]
   --schnell: Schnellprüfung in der Aufbau-Phase (Solo). Diff-, Sicherheits- und Abhängigkeitsprüfung wie immer,
   statt des vollen Testbefehls nur 'schnelltestbefehl' (falls eingetragen). Nie ein Grün-Nachweis – den liefert
   erst die volle Schranke in der Fertigstellung.
@@ -57,6 +57,9 @@ from schranke.teamplan import (  # noqa: F401,E402
     ANALYSE_JE_SPRACHE, RISIKO_MUSTER, ROLLEN, _berichte_seit, analyse_pruefen, teamplan_pruefen)
 from schranke.sicherheit import (  # noqa: F401,E402
     sicherheit_pruefen)
+from schranke.betriebsprobe import (  # noqa: F401,E402
+    ABLAUF, ANLEITUNG, DATEI, OHNE_CODE, SCHRITTE, _git, _zeilen, _zeitpunkt, betriebsprobe_pruefen,
+    ist_betriebs_app, probe_fehler)
 from schranke.testlauf import (  # noqa: F401,E402
     UEBERSPRUNGEN_STANDARD, lauf, letzter_lauf_pfad, schnelllauf)
 
@@ -69,6 +72,8 @@ def main():
     a.add_argument("--ohne-lauf", action="store_true")
     a.add_argument("--schnell", action="store_true",
                    help="Schnellprüfung in der Aufbau-Phase: nur schnelltestbefehl, nie ein Grün-Nachweis")
+    a.add_argument("--auslieferung", action="store_true",
+                   help="Ende von Phase B bzw. vor dem Merge nach main: Betriebsprobe ist Pflicht (sonst nur Warnung)")
     a.add_argument("--freigabe", action="append", default=[],
                    help="Stichwort aus .claude/freigaben.md; mehrfach oder mit Komma getrennt möglich")
     arg = a.parse_args()
@@ -133,6 +138,7 @@ def main():
     if arg.rolle == "projektleiter":
         abdeckung_pruefen(e, wurzel, hauptordner, konfig, fg)
         teamplan_pruefen(e, wurzel, hauptordner, basis, konfig, fg)
+        betriebsprobe_pruefen(e, wurzel, konfig, fg, arg.auslieferung)
         if os.path.isfile(os.path.join(hauptordner, ".dev-team", "plugin-version")):
             analyse_pruefen(e, wurzel, konfig)
     wt_ordner = os.path.join(wurzel, ".claude", "worktrees")

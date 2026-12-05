@@ -1,6 +1,6 @@
 # Dev-Team – Anleitung
 
-Stand: Dezember 2026 · Version 3.56
+Stand: Dezember 2026 · Version 3.57
 
 Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`recherche`** (mit dem Tool-Scout `recherche:scout`); der Personaler ist jetzt Teil des Dev-Teams (`/dev-team:einstellen`). Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
 
@@ -171,7 +171,8 @@ Hunderte Tests helfen nichts, wenn keiner prüft, ob ein Ergebnis **fachlich üb
 | `/dev-team:lektion <…>` | Lektion aus einem Fehler festhalten |
 | `/dev-team:lektion vorschlaege` | gesammelte Lektionsvorschläge eines Projekts übernehmen |
 | `/dev-team:audit plugin\|projekt` | unabhängiges Audit, Behebung, Nachprüfung durch frischen Auditor |
-| `/dev-team:uebergabe` | Übergabe an Kunden vorbereiten |
+| `/dev-team:uebergabe` | Übergabe an Kunden vorbereiten (bei Apps, die andere installieren: mit Betriebsprobe) |
+| `/dev-team:fehlermeldung <Text des Kunden>` | Fehlermeldung eines Kunden: nachstellen, beheben, prüfen lassen, neue Version, fertiger Antworttext für den Kunden |
 | `/dev-team:einrichten privat\|arbeit` | einmalige Einrichtung pro Rechner |
 | `/recherche:scout <wofür>` | fremde Plugins/Skills suchen und prüfen |
 | `/video:machen <was für ein Video>` | Video-Editor: Erklär-, Produkt- und Vorführvideos, Reels, Trailer, Schnitte (Pausen raus, Untertitel). Zwei Stopps: Storylines mit Stilproben, dann Vorschau. Einrichtung siehe „Video-Editor einrichten“ |
