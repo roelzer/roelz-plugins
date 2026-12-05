@@ -1,5 +1,8 @@
 # Änderungsprotokoll Spiele-Bauer
 
+## 0.2.2 – Lizenzangabe (04.12.2026)
+- `plugin.json` hat jetzt das Feld `license` (`UNLICENSED`: wie bisher keine Lizenz erteilt, alle Rechte beim Autor). Der Prüflauf verlangt die Angabe für jedes Plugin.
+
 ## 0.2.1 – Drei LLM-Richter sehen das Spiel (04.12.2026)
 Die Richter `einstieg` (elfmeter-verein), `eigene-regeln` (familienraetsel) und `y-mechanik` (werkstatt-eigenes) sahen nur die letzte Nachricht und scheiterten fast immer.
 - `eigene-regeln` liest `spiele/raetsel/index.html`, `y-mechanik` liest `spiele/werkstatt/arbeit/idee.md` (`focus: { source: file, path: … }`).

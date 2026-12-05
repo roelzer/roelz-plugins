@@ -112,7 +112,7 @@ class Gehirn(unittest.TestCase):
     def test_zugangsdaten_und_sperrwoerter_werden_geblockt(self):
         vorher = git(self.w, "rev-parse", "HEAD").stdout
         for text in ("token: ghp_abcdefghijklmnopqrstuvwxyz0123", "passwort = Geheim12345",
-                     "-----BEGIN RSA PRIVATE KEY-----", "Bei der Geheimfirma gilt X"):
+                     "-----BEGIN RSA PRIVATE KEY-----", "Bei der Geheimfirma gilt X"):  # geheimnis-pruefung: erlaubt – Testmuster
             r = self.lauf("lektion", "--text", text)
             self.assertEqual(r.returncode, 1, text)
         self.assertEqual(git(self.w, "rev-parse", "HEAD").stdout, vorher)

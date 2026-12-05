@@ -1,5 +1,8 @@
 # Änderungsprotokoll Recherche
 
+## 0.9.1 – Lizenzangabe (04.12.2026)
+- `plugin.json` hat jetzt das Feld `license` (`UNLICENSED`: wie bisher keine Lizenz erteilt, alle Rechte beim Autor). Der Prüflauf verlangt die Angabe für jedes Plugin.
+
 ## 0.9.0 – Tool-Scout zieht ein: `recherche:scout` (04.12.2026)
 Simon: weniger Komplexität, Zielbild 3 Plugins statt 10.
 - **tool-scout ist jetzt `recherche:scout`; tool-scout deinstallieren, recherche aktualisieren** (`claude plugin uninstall tool-scout@roelz-plugins`, dann `claude plugin install recherche@roelz-plugins` bzw. Marktplatz aktualisieren).

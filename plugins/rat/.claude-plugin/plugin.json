@@ -1,7 +1,8 @@
 {
   "name": "rat",
   "displayName": "Rat",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "license": "UNLICENSED",
   "description": "Ein Rat aus mehreren KI-Mitgliedern bespricht Abwägungen und entscheidet: jedes Mitglied antwortet allein aus seinem Blickwinkel, alle bewerten anonym, der Vorsitz zählt und schreibt Empfehlung, Gegenstimme und nächsten Schritt ins Protokoll. Mitglieder lassen sich per Befehl oder über eine Oberfläche an- und ausschalten.",
   "author": {
     "name": "Simon Rölz"
