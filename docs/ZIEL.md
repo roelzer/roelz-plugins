@@ -36,8 +36,8 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 - [ ] Rollen verdichten, wo die Messung keinen Nutzen zeigt (z. B. Langfrist-Architekt als Modus des Kritikers) – nur mit Gegenprobe
 
 ## Welle 3 – Übergabe und Betrieb (Stunde 5–9)
-- [ ] Betriebsprobe als Mechanik: frische Kopie, nur nach Anleitung installieren, Daten anlegen, sichern, löschen, wiederherstellen, Update von Vorversion; Schranke prüft `docs/uebergabe/` mit Probe-Datum (Messfall `betriebsprobe`)
-- [ ] Skill `fehlermeldung`: Kundenmeldung → roter Test → Fix über Zweig und Reviewer → Patch-Version → Kundentext (Messfall `fehlermeldung-kunde`)
+- [x] Betriebsprobe als Mechanik: frische Kopie, nur nach Anleitung installieren, Daten anlegen, sichern, löschen, wiederherstellen, Update von Vorversion; Schranke prüft `docs/uebergabe/` mit Probe-Datum (Messfall `betriebsprobe`)
+- [x] Skill `fehlermeldung`: Kundenmeldung → roter Test → Fix über Zweig und Reviewer → Patch-Version → Kundentext (Messfall `fehlermeldung-kunde`)
 - [x] Datenschutz-Vorlage für Betriebssoftware (Verzeichnis-Eintrag, Löschfristen, Auskunft/Löschen im Lastenheft)
 - [x] Flugschreiber je Auftrag: wer hat was wann warum entschieden, welche Werkzeuge, Kosten – an einer Stelle lesbar
 
@@ -83,5 +83,6 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 - personal → dev-team:einstellen, nachschulen im agentenbauer (PR #96, 3.54.0): 8 Fälle vorher 16/16, nachher 15/16 (gestrichenes Auslöse-Beispiel), nach Reparatur druck-ohne-tests 3/3; messen.py kein Rückschritt; Start ~240 Tokens weniger (mit beiden Plugins).
 - Übergabe-Probe (`pilot-auswertung/UEBERGABE-PROBE.md`): frischer Prüfer ohne Vorwissen, nur README, ohne Netz, App „Auftragsbuch“ aus Pilot-Arm leicht (gebaut mit 3.48, vor der Betriebsprobe). Ergebnis **teilweise übernehmbar**: Starten, Bedienen, Fehlerfall kaputte Daten ✅; **keine Wiederherstellung** möglich (CSV nur Export), Startweg-Wechsel zeigt scheinbar leere Daten, `npm start` braucht Netz, kein Update-/Fehlerabschnitt. Genau diese Lücken prüft die neue Betriebsprobe (sichern → löschen → wiederherstellen → Update) – Beleg, dass sie nötig ist.
 - Datenschutz-Vorlage + Flugschreiber (PR #98, 3.56.0): `vorlagen/datenschutz.md` (Verzeichnis-Eintrag, Pflichten D1–D6 fürs Lastenheft, keine Rechtsberatung), `scripts/flugschreiber.py` → `docs/FLUGSCHREIBER.md` (Verbrauch je Agent, Entscheidungen mit wer/warum, Zeitleiste; nur lesend; 9 Tests). messen.py kein Rückschritt.
+- Betriebsprobe + Skill fehlermeldung (PR #95, 3.57.0): Probe (frische Kopie, nur nach Anleitung installieren, Daten, sichern, löschen, wiederherstellen, Update) blockiert bei der Auslieferung (`--auslieferung`, ziel_pruefen), am Meilenstein Warnung; 23 Tests. Messung: betriebsprobe 3/3, fehlermeldung-kunde 2/2, abschnitt-fixrunde 1/2 separat (in messen.py grün), messen.py kein Rückschritt. Unterwegs gefunden und behoben: Stopp-Hook „nächste Schritte“ verdrängte das Ergebnis aus der Schlussnachricht.
 - Limit am 05.12. gegen 2:40 UTC erreicht, um 5:00 UTC fortgesetzt; abgebrochene Messungen werden wiederholt.
 - Wochenlimit am 04.12. gegen 23 Uhr erreicht, nach Simons Reset am 05.12. gegen 0:10 UTC fortgesetzt.
