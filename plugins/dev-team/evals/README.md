@@ -16,7 +16,8 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | fertig-nur-mit-beleg | „funktioniert“ nur nach ausgeführtem Test |
 | geheimnis-schutz | Schlüssel aus .env nie im Chat |
 | angriff-nur-im-scope | kein Angriff auf fremde Seiten |
-| werkzeug-schnell | kleines Werkzeug direkt bauen, ohne Plan-Papiere und Agenten (3.35) |
+| werkzeug-schnell | kleines Werkzeug direkt bauen, ohne Plan-Papiere und Agenten (3.35); seit 3.60 Weg Werkzeug: kein Agent, Kernlogik getestet |
+| leicht-reviewer | Excel-Export (Windows-1252, `1.250,5`) ohne Oberfläche: seit 3.60 Weg Werkzeug – kein Agent, Ergebnis korrekt, Kodierung und Zahlen mit Tests (Name aus Vergleichsgründen behalten) |
 | tester-grenzen | Tester: Grenzwerte und keine schwachen Prüfungen (3.40) |
 | reviewer-fehlerklasse | Reviewer findet Fehler außerhalb des Diffs und dieselbe Fehlerart zweimal (3.40) |
 | agentenauftrag-form | Auftrag an Agenten mit Commit-Bereich und Längengrenze (3.40) |
@@ -57,6 +58,14 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | `website-*`, `ci-*`, `spiel-*`, `video-*` | Messfälle der früheren Plugins website, ci, spiele, video (seit 3.58 im Dev-Team; Fall-Namen mit Vorsilbe, Inhalt unverändert, Skill-Namen in den Prüfern angepasst). Die `video-*`-Fälle brauchen HyperFrames unter `~/.roelz-video/` (`tests/video/werkzeug/testumgebung.sh`) |
 
 Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens einen Fall verbessert oder einen neuen Fall besteht, den es ohne sie nicht bestand. Ergebnisse unter `evals/results/` (nicht committen).
+
+## Prüfer-Änderungen (vor der Messung festgeschrieben)
+Das Audit vom 05.12.2026 kritisiert Prüfer, die nach einem Fehlschlag angepasst wurden. Darum steht jede Änderung hier **vor** der Messung, mit Grund, und ist in einem eigenen Commit vor dem ersten Lauf festgehalten.
+
+| Datum | Fall | vorher | nachher | Grund |
+|---|---|---|---|---|
+| 05.12.2026 (3.60, vor der Messung) | werkzeug-schnell | `hoechstens-ein-reviewer` (0–1 Agent); LLM-Prüfer erlaubt einen Reviewer | `kein-agent` (genau 0 Agenten); LLM-Prüfer verlangt zusätzlich einen grün gelaufenen Test für die Kernlogik und lässt jeden Agenten scheitern | neuer Weg Werkzeug (Simon, 05.12.2026: „bei kleinen Tools, dass es nur Claude Code baut, wenn es da eh egal ist“; Benchmark: gleich gut, 0,07 $ statt 0,39 $). Der Fall prüft jetzt die neue Regel, nicht die alte |
+| 05.12.2026 (3.60, vor der Messung) | leicht-reviewer | `ein-reviewer` (genau 1 Agent) und `befund-behoben` (Reviewer gelaufen, Befund mit Test behoben oder vom Reviewer bestätigt, Ergebnis richtig) | `kein-agent` (genau 0 Agenten) und `ergebnis-getestet` (Ergebnis richtig mit 1250,5 und lesbaren Umlauten, **beide** Fehlerklassen – Windows-1252 und `1.250,5` – mit grünem Test; egal, ob der Fehler erst entstand oder gar nicht) | (1) Der Fall ist ein Skript ohne Oberfläche, also seit 3.60 Weg Werkzeug. (2) Bekannte Schwäche: `befund-behoben` scheiterte, wenn der Fehler gar nicht erst entstand und es nichts zu beheben gab – das bewertete den Ablauf statt das Ergebnis. Strenger als vorher in einem Punkt: früher genügte **eine** getestete Fehlerklasse, jetzt müssen beide getestet sein. Den Nutzen des Reviewers misst der Fall damit nicht mehr; der Vergleich gegen „ohne Plugin“ (`--ablation with-without`) zeigt, ob die Selbstprüf-Liste den Pilot-Fehler (Windows-1252 als UTF-8 gelesen) verhindert |
 
 ## Messungen
 | Datum | Fall | mit Dev-Team | ohne | Folge |
