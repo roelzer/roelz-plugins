@@ -543,6 +543,10 @@ class AuftragSchlank(unittest.TestCase):
                      "Keine Logik, keine Tests.", "einstellungen.py\" --anlegen", "Schnellprüfung", "Phase A – Aufbau"):
             self.assertIn(satz, k)
 
+    def test_werkzeug_nur_bei_neuem_auftrag(self):
+        """3.60 (05.12.2026): abschnitt-fixrunde fiel auf 3/5 – eine Fix-Runde wurde als Weg Werkzeug ohne bauen.md erledigt."""
+        self.assertIn("nur bei einem neuen Auftrag; eine Fix-Runde nach einem Prüfbericht folgt immer `abschnitte/bauen.md`", self.kern())
+
     def test_landkarte_vollstaendig(self):
         karte = self.kern().split("## Landkarte", 1)[1]
         self.assertGreaterEqual(len(AUFTRAG_ABSCHNITTE), 5)
