@@ -1,6 +1,6 @@
 {
   "name": "roelz-plugins",
-  "description": "Simons Claude-Code-Plugins: Dev-Team, Team-Tafel, Tool-Scout, Personaler, Video-Editor, Website-Bauer, CI-Bauer, Spiele-Bauer und Recherche. Ohne Firmen- oder Kundenwissen, auch auf Arbeitsrechnern nutzbar.",
+  "description": "Simons Claude-Code-Plugins: Dev-Team, Team-Tafel, Personaler, Video-Editor, Website-Bauer, CI-Bauer, Spiele-Bauer und Recherche (mit Tool-Scout). Ohne Firmen- oder Kundenwissen, auch auf Arbeitsrechnern nutzbar.",
   "owner": {
     "name": "Simon Rölz"
   },
@@ -16,12 +16,6 @@
       "source": "./plugins/dev-team-tafel",
       "description": "Tafel neben dem Chat: wer im Dev-Team gerade arbeitet (Rolle, Modell, Laufzeit), letzte Ergebnisse mit Ampel, Sperren des Wächters, Teststand. Nur lesend.",
       "category": "development"
-    },
-    {
-      "name": "tool-scout",
-      "source": "./plugins/tool-scout",
-      "description": "Sucht und prüft fertige Skills, Agenten und Plugins von GitHub und empfiehlt, was sich lohnt. Installiert nie selbst.",
-      "category": "productivity"
     },
     {
       "name": "personal",
@@ -56,7 +50,7 @@
     {
       "name": "recherche",
       "source": "./plugins/recherche",
-      "description": "Profi-Recherche: wie die besten Fachleute in einem Gebiet arbeiten, was es schon gibt (vor allem auf GitHub: Projekte, Plugins, Skills, Agenten, Werkzeuge) und was davon nutzbar ist, mit Quellen und Belastbarkeit. Dazu YouTube-Recherche über die offizielle Data API, Videos ansehen (Bilder und Abschrift, z. B. Instagram-Reels) und ein Trend-Scout mit internem Auditor, der neue Trends prüft und belegte Verbesserungen vorschlägt. Nur lesen, kostenlos.",
+      "description": "Profi-Recherche: wie die besten Fachleute in einem Gebiet arbeiten, was es schon gibt (vor allem auf GitHub: Projekte, Plugins, Skills, Agenten, Werkzeuge) und was davon nutzbar ist, mit Quellen und Belastbarkeit. Dazu der Tool-Scout (sucht und prüft fertige Skills, Agenten, Plugins und MCP-Server, installiert nie selbst), YouTube-Recherche über die offizielle Data API, Videos ansehen (Bilder und Abschrift, z. B. Instagram-Reels) und ein Trend-Scout mit internem Auditor, der neue Trends prüft und belegte Verbesserungen vorschlägt. Nur lesen, kostenlos.",
       "category": "productivity"
     },
     {

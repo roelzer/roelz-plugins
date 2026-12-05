@@ -9,7 +9,7 @@
   },
   "enabledPlugins": {
     "dev-team@roelz-plugins": true,
-    "tool-scout@roelz-plugins": true,
+    "recherche@roelz-plugins": true,
     "dev-team-tafel@roelz-plugins": true
   },
   "disableAllHooks": false,

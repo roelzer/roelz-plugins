@@ -13,7 +13,7 @@ Stand: <Datum> · Status: Entwurf / von Simon freigegeben am <Datum>
 **Nicht für:** <Nachbaraufgaben, die woanders hingehören, mit Zuständigem>
 
 ## 3. Brauchen wir das? (Nullvariante)
-<Was es schon gibt, im Repo und laut Tool-Scout, und warum es nicht reicht. Oder: Erweiterung von X statt Neubau.>
+<Was es schon gibt, im Repo und laut `recherche:scout`, und warum es nicht reicht. Oder: Erweiterung von X statt Neubau.>
 
 ## 4. Was der Probelauf ohne ihn gezeigt hat
 | Aufgabe | Was fehlte oder falsch war (Beleg) |

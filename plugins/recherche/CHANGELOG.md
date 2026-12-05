@@ -1,5 +1,13 @@
 # Änderungsprotokoll Recherche
 
+## 0.9.0 – Tool-Scout zieht ein: `recherche:scout` (04.12.2026)
+Simon: weniger Komplexität, Zielbild 3 Plugins statt 10.
+- **tool-scout ist jetzt `recherche:scout`; tool-scout deinstallieren, recherche aktualisieren** (`claude plugin uninstall tool-scout@roelz-plugins`, dann `claude plugin install recherche@roelz-plugins` bzw. Marktplatz aktualisieren).
+- Skill `scout` unverändert übernommen (Grundregel bleibt: installiert nie selbst, führt keinen fremden Code aus); `gh_suche.py` liegt im selben Plugin und wird direkt über `${CLAUDE_PLUGIN_ROOT}/scripts/gh_suche.py` aufgerufen.
+- Prüfliste `wissen/gepruefte-tools.md` und `wissen/reverse-engineering.md` mit umgezogen; `profi`, `trends` und die Verweise im Repo zeigen auf die neuen Pfade.
+- Neuer Messfall `evals/gibt-es-schon` (PDF-Suche: mindestens zwei geprüfte Kandidaten mit Repo-Link, nichts installiert).
+- Letzter Stand des alten Plugins: tool-scout 1.3.0 in der Git-Historie (vor diesem Umzug).
+
 ## 0.8.1 – YouTube-Mitschrift weicht auf andere Modelle aus (04.12.2026)
 - `yt.py auswerten`: Jedes Gemini-Modell hat ein eigenes kostenloses Tageskontingent (großes Flash nur etwa 20 Anfragen). Ist eines erschöpft (429), überlastet (503) oder abgeschaltet (404), nimmt das Skript das nächste aus einer festen Reihe und schreibt dazu, welches Modell die Mitschrift gemacht hat. Echt geprüft: nach fünf erschöpften oder überlasteten Modellen lieferte das sechste die Mitschrift.
 

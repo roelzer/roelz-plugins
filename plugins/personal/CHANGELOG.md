@@ -1,5 +1,8 @@
 # Änderungsprotokoll Personaler
 
+## 1.2.1 – Verweise auf den Tool-Scout (04.12.2026)
+- tool-scout ist jetzt `recherche:scout`: Nullvariante, Stellenausschreibung und Handschrift verweisen auf `/recherche:scout` und `plugins/recherche/wissen/gepruefte-tools.md`.
+
 ## 1.2.0 – GitHub-Abgleich (24.11.2026)
 Vorbilder: anthropics/skills skill-creator, obra/superpowers, SkillForge, SkillSpector (nur Ideen):
 - **Fall `nicht-ausloesen`:** echte Beinahe-Treffer mit gleichen Stichwörtern, mindestens einer aus einem Nachbar-Plugin.

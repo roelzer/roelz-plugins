@@ -1,6 +1,6 @@
 ---
 name: profi
-description: Profi-Recherche zu einem Gebiet. Klärt, wie die nachweislich besten Fachleute arbeiten, was es schon gibt (vor allem auf GitHub, dazu Plugins, Skills, Agenten und Werkzeuge) und was davon für Simon oder seine Plugins nutzbar ist, mit Quellen und Belastbarkeit. Nutzen bei „recherchier mal, wie die Profis … machen“, „was gibt es schon für …“, „was sind die besten …“, „was gibt es alles …“, Vergleichen und Marktüberblicken (dann vollständig bis zur Sättigung), „gibt es auf GitHub was für …“, „wie machen das die Besten“, auch als Vorarbeit für neue Agenten, Skills und Plugins. Nicht für die reine Suche nach einem Claude-Code-Plugin, Skill oder MCP-Server zum Installieren („gibt es dafür schon was?“) – das macht tool-scout:scout.
+description: Profi-Recherche zu einem Gebiet. Klärt, wie die nachweislich besten Fachleute arbeiten, was es schon gibt (vor allem auf GitHub, dazu Plugins, Skills, Agenten und Werkzeuge) und was davon für Simon oder seine Plugins nutzbar ist, mit Quellen und Belastbarkeit. Nutzen bei „recherchier mal, wie die Profis … machen“, „was gibt es schon für …“, „was sind die besten …“, „was gibt es alles …“, Vergleichen und Marktüberblicken (dann vollständig bis zur Sättigung), „gibt es auf GitHub was für …“, „wie machen das die Besten“, auch als Vorarbeit für neue Agenten, Skills und Plugins. Nicht für die reine Suche nach einem Claude-Code-Plugin, Skill oder MCP-Server zum Installieren („gibt es dafür schon was?“) – das macht recherche:scout.
 argument-hint: "[Gebiet oder Frage]"
 ---
 
@@ -21,7 +21,7 @@ Ergebnis ist eine belegte Antwort auf drei Fragen:
 
 ## 0. Vorab (5 Minuten)
 - Frage in einem Satz schärfen: Wofür genau, für wen, woran erkennt man gutes Ergebnis?
-- **Was haben wir schon?** Die passenden `plugins/*/agents/*.md`, `plugins/*/skills/*/SKILL.md` und `plugins/tool-scout/wissen/gepruefte-tools.md` überfliegen, falls das Repo `roelz-plugins` erreichbar ist. Nichts doppelt prüfen.
+- **Was haben wir schon?** Die passenden `plugins/*/agents/*.md`, `plugins/*/skills/*/SKILL.md` und `plugins/recherche/wissen/gepruefte-tools.md` überfliegen, falls das Repo `roelz-plugins` erreichbar ist. Nichts doppelt prüfen.
 
 ## 1. Parallel recherchieren
 Bei kleinen Fragen machst du es selbst, sonst startest du 2–4 Lese-Agenten in **einer** Nachricht, jeder mit seiner Frage und den Regeln aus „Grenzen“.
@@ -84,4 +84,4 @@ Kompakt, in einfacher Sprache:
 
 Bei mehr als einer Seite: in eine Datei schreiben (`docs/recherche/<datum>-<thema>.md` im Repo, sonst Notizordner) und im Chat nur die Kurzantwort mit Link.
 
-Geprüfte Werkzeuge kommen zusätzlich in `plugins/tool-scout/wissen/gepruefte-tools.md`, falls das Repo erreichbar ist, damit niemand sie doppelt prüft.
+Geprüfte Werkzeuge kommen zusätzlich in `plugins/recherche/wissen/gepruefte-tools.md`, falls das Repo erreichbar ist, damit niemand sie doppelt prüft.

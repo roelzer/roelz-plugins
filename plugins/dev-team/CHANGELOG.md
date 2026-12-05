@@ -1,5 +1,8 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.48.4 – Projektvorlage: recherche statt tool-scout
+- tool-scout ist jetzt `recherche:scout`; die Projektvorlage (`vorlagen/projekt-settings.json`) schaltet `recherche@roelz-plugins` statt des entfernten `tool-scout@roelz-plugins` ein. Keine Regeländerung.
+
 ## 3.48.3 – Messfälle: werden die Abschnitte des Skills auftrag gelesen?
 - Neue Kern-Messfälle `abschnitt-fixrunde` (laufender Auftrag in Phase 7, Reviewer 🔴 → liest er `abschnitte/bauen.md`?) und `abschnitt-fertigstellung` (Phase A fertig → liest er `abschnitte/fertigstellung.md`?), geprüft per `tool_used: Read` mit `input_match` auf den Pfad.
 - Erste Messung: Fix-Runde 3/3, Fertigstellung 2/3. Darum nennt der Sitzungsstart bei einer Sitzungsübergabe jetzt je Schritt die Abschnitts-Datei (Fix-Runde → `bauen.md`, Phase B → `fertigstellung.md`, Prüfen/Bericht → `pruefen-bericht.md` …). Danach 3/3 und 3/3.
