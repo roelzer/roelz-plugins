@@ -1,6 +1,6 @@
 # Dev-Team – Anleitung
 
-Stand: Dezember 2026 · Version 3.61
+Stand: Dezember 2026 · Version 3.62
 
 Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`recherche`** (mit dem Tool-Scout `recherche:scout`); der Personaler ist jetzt Teil des Dev-Teams (`/dev-team:einstellen`). Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
 
@@ -10,7 +10,7 @@ Du richtest alles **einmal pro Rechner** ein, danach gilt es in **jedem Projekt*
 
 ## 1. Wer macht was? Das feste Team
 
-Du sprichst immer nur mit **einer** Person, dem Projektleiter. Er **baut nicht selbst und prüft nicht selbst**, er beauftragt das feste Team. Jeder Agent fängt frisch an, kennt nur seinen Auftrag, beantwortet feste Pflichtfragen und berichtet mit Ampel 🟢🟡🔴.
+Du sprichst immer nur mit **einer** Person, dem Projektleiter. Er **prüft nie selbst**: Kleine Werkzeuge und kleine Apps baut er selbst (Weg **Leicht**) und holt danach einen frischen Reviewer, bei Web-Oberfläche, fremden Dateien oder Netz auch den Sicherheitsprüfer; größere Aufträge verteilt er an das feste Team. Jeder Agent fängt frisch an, kennt nur seinen Auftrag, beantwortet feste Pflichtfragen und berichtet mit Ampel 🟢🟡🔴.
 
 | Rolle | Wann | Aufgabe |
 |---|---|---|
@@ -19,7 +19,7 @@ Du sprichst immer nur mit **einer** Person, dem Projektleiter. Er **baut nicht s
 | **Kritiker** | nach dem Plan | Lücken, Risiken, fehlende Anforderungen, Tests die den Fehler nicht finden würden |
 | **Fachprüfer** | Plan und Ergebnis | Kann das Ergebnis in der Praxis so sein? Fachregeln, Referenzfälle |
 | ↳ **Rechercheur** | bei Wissenslücken | erst Recherche mit Quellen, dann in einem frischen Aufruf Gegenprüfung gegen zweite Quellen |
-| **Abwägungsrunde** | vor der Freigabe | drei unabhängige Urteile: **Fachexperte** (praxistauglich?), **Pragmatiker** (Aufwand/Nutzen?), **Langfrist-Architekt** (rächt sich das später?) |
+| **Rat-Berater** | im Entscheidungsrat bei offenen Fragen (eigene Abwägungsrunde gibt es seit 3.43 nicht mehr) | drei unabhängige Blickwinkel: **Fachexperte** (praxistauglich?), **Pragmatiker** (Aufwand/Nutzen?), **Langfrist-Architekt** (rächt sich das später?) |
 | **Tester** | vor dem Bauen und nach dem Bauen | schreibt **verdeckte Abnahmetests**, die der Entwickler nie sieht; danach voller Testlauf und Lücken schließen |
 | **Entwickler** | beim Bauen, einer pro Arbeitspaket | baut genau ein Paket nach Bauplan in eigenem Arbeitsordner, streng testgetrieben, bis alles grün ist, und meldet einen festen Status (FERTIG / FERTIG_MIT_BEDENKEN / BLOCKIERT / BRAUCHT_KONTEXT). **Bis zu drei parallel**, wenn der Architekt die Pakete als unabhängig markiert hat |
 | **Reviewer** | nach jedem Paket, nach jeder Nachbesserung und am Meilenstein-Ende | glaubt dem Bericht des Entwicklers nicht: erst „fehlt etwas, zu viel, missverstanden?“, dann „ist der Code gut?“ (verschluckte Fehler, Duplikate, Testtricks, Sicherheit); bei Nachbesserungen je Befund „behoben / nicht behoben“ |
@@ -60,7 +60,7 @@ Der Projektleiter sagt dir vor dem Start, welche Stufe er wählt. Du kannst hoch
 | Stufe | Beispiel | Ablauf |
 |---|---|---|
 | **Klein** | Tippfehler, Farbe, klarer Einzelfehler | du bestätigst kurz, ein Entwickler mit Test, Reviewer, Merge, Test-Schranke |
-| **Normal** | neues Feature über mehrere Dateien | voller Ablauf inklusive Abwägungsrunde |
+| **Normal** | neues Feature über mehrere Dateien | voller Ablauf (`/dev-team:auftrag`) |
 | **Groß** | Berechnung, Datenmodell, neues Modul | voller Ablauf mit allen Instanzen, Meilensteine |
 
 Jedes Projekt hat ein **Profil** in `.claude/dev-team.json`:
@@ -73,7 +73,7 @@ Start mit: `/dev-team:auftrag <was gebaut werden soll>`
 
 1. **Anforderungen**: jede deiner Anforderungen einzeln mit Nummer. ⏸ *Du bestätigst.*
 2. **Ausführlicher Plan**, der **Architekt** legt Struktur und Paketschnitt fest und schreibt Architekturtests.
-3. **Kritiker**, **Fachprüfer** (+ Recherche), **Sicherheitsprüfer**, dann **Abwägungsrunde**.
+3. **Kritiker**, **Fachprüfer** (+ Recherche), **Sicherheitsprüfer**; offene Fragen entscheidet der **Rat**.
 4. ⏸ **Freigabe durch dich**: Ampel, wichtigste Punkte, neue Fachregeln, Paketliste mit Parallelität, „Freigabe zum eigenständigen Bauen?“
 5. **Verdeckte Abnahmetests** vom Tester, bevor gebaut wird.
 6. **Eigenständig bauen**, auch wenn du stundenlang weg bist:
@@ -300,7 +300,7 @@ Nie automatisch, auch nicht laut Auftrag:
 
 - **Arbeit:** Code, den du für deinen Arbeitgeber baust, gehört in der Regel dem Arbeitgeber. Nichts davon in deinen privaten Baukasten übernehmen.
 - **Fremde Plugins** nie direkt aus Videos installieren. Erst `/recherche:scout check`.
-- **Tokens:** Abwägungsrunde und Recherche kosten spürbar mehr. Deshalb die Stufen nutzen und nach jeder Aufgabe `/clear`.
+- **Tokens:** Rat und Recherche kosten spürbar mehr. Deshalb die Stufen nutzen und nach jeder Aufgabe `/clear`.
 - **Grenzen:** Alle Agenten sind Claude. Mehrere Instanzen haben ähnliche blinde Flecken. Das Team mildert das mit unterschiedlichen Modellen, Werkzeugen ohne KI (Tests, Linter, Scanner) und verdeckten Tests. Die stärkste Absicherung bleiben deine Referenzfälle, die von dir bestätigten Fachregeln und eure gegenseitige Abnahme vor Kundenauslieferungen.
 - **Parallele Entwickler** sparen Zeit nur bei wirklich unabhängigen Paketen. Eine Studie von 2026 (CAID) fand das beste Ergebnis bei etwa vier parallelen Entwicklern; mit mehr wurde es wieder schlechter. Wir starten vorsichtig mit **höchstens drei** und erhöhen erst, wenn die eigenen Messwerte (`.dev-team/kennzahlen.jsonl`) es rechtfertigen. Kollidieren zwei beim Zusammenführen, wird das Paket neu gebaut, nicht von Hand geflickt. Das kostet Tokens; der Pragmatiker prüft vorher, ob sich die Parallelität lohnt.
 
