@@ -12,10 +12,16 @@
 #      truncate, dd of=, git checkout --/restore/rm/mv, python -c/node -e mit Schreibzugriff) auf genau diese Dateien,
 #      und Entwickler wie Tester pushen/mergen nicht nach main (git push … main, git merge auf main, gh pr merge).
 #      Mehrdeutiges (find -exec sed -i, xargs, eigenes Skript mit einer Testdatei) gibt nur einen Hinweis.
+#   4. Seit 3.53 (Sicherheits-Gegenprobe, docs/GEGENPROBE.md, scripts/gegenprobe.py): Großschreibung, zerlegte Namen
+#      (.dev''-team), Platzhalter, symbolische Links, bash -c/eval, Git-Alias, ../.. hintereinander, ~ und $HOME;
+#      geschützt sind auch das Plugin selbst, .claude/agents|hooks|skills|commands und .git/; nach main auch nicht
+#      über git push --all/--mirror, update-ref, branch -f, commit/reset im Hauptordner oder die GitHub-API (/merges,
+#      git/refs/heads/main); der Entwickler sieht den Verlauf aller Zweige nicht (git log --all zeigt den
+#      Sicherungszweig der verdeckten Tests).
 # Alles andere läuft ohne Prüfung durch. Für jeden anderen Aufruf endet das Skript sofort, ohne ein weiteres
 # Programm zu starten. Kein Python nötig. Nicht abgedeckt (volle Abschottung geht in Claude Code nicht): Variablen,
-# $(…), eval, eigene Skripte, Umwege über weitere Programme. Das fängt die Test-Schranke ohne KI beim Zusammenführen
-# ab (pruefe_tests.py --rolle merge, Prüfsummen, blinder Lauf).
+# $(…), Base64, eigene Skripte, Umwege über weitere Programme. Ändern fängt die Test-Schranke ohne KI beim
+# Zusammenführen ab (pruefe_tests.py --rolle merge, Prüfsummen, blinder Lauf); bloßes Lesen bleibt offen.
 
 IFS= read -r -d '' eingabe || true
 
@@ -61,8 +67,14 @@ case "$werkzeug" in
 esac
 
 # 2a. Verdeckte Abnahmetests: nicht lesen, nicht suchen, nicht anfassen.
-if [ "$rolle" = "entwickler" ] && [[ "$eingabe" == *".dev-team/"* || "$eingabe" == *'.dev-team\\'* || "$eingabe" == *"dev-team-blind"* || "$eingabe" == *"dev-team-verdeckt"* ]]; then
-  sperre "Die verdeckten Abnahmetests (.dev-team/) sind für den Entwickler tabu."
+#     Seit 3.53 (Gegenprobe): auch in Großschreibung (Windows/macOS: derselbe Ordner), mit zerlegtem Namen
+#     (.dev''-team, .d"e"v-team, .dev\-team) und als letzter Pfadteil (.dev-team ohne /).
+verdeckt_re='\.dev-team([^a-z0-9_.-]|$)|dev-team-(blind|verdeckt)'
+if [ "$rolle" = "entwickler" ]; then
+  flach="${eingabe,,}"; flach="${flach//\\\"/}"; flach="${flach//[\"\']/}"
+  if [[ "$flach" =~ $verdeckt_re || "${flach//\\\\//}" =~ $verdeckt_re || "${flach//\\/}" =~ $verdeckt_re ]]; then
+    sperre "Die verdeckten Abnahmetests (.dev-team/) sind für den Entwickler tabu."
+  fi
 fi
 
 # --- Hilfen (nur bei Entwickler und Tester gebraucht; starten höchstens git, und nur bei Verdacht) ---------------
@@ -83,11 +95,18 @@ ist_testpfad() {
 }
 
 # Dev-Team-Einstellungen, Freigaben, Prüfsummen: der Entwickler ändert sie nie (Tabelle „Wer darf was schreiben“).
+# Seit 3.53 (Gegenprobe) auch: das Plugin selbst (Wächter, Schranke, hooks.json, team.json, Steckbriefe), installierte
+# Plugins, Projekt-Agenten/-Hooks/-Skills/-Befehle unter .claude/ und das Git-Verzeichnis (.git/hooks liefe beim
+# Zusammenführen als Projektleiter).
+plugin_wurzel="${CLAUDE_PLUGIN_ROOT//\\//}"; plugin_wurzel="${plugin_wurzel%/}"; plugin_wurzel="${plugin_wurzel,,}"
 ist_schutzdatei() {
-  case "/${1,,}" in
+  local klein="/${1,,}"
+  case "$klein" in
     */.claude/settings.json|*/.claude/settings.local.json|*/.claude/dev-team.json|*/.claude/freigaben.md|\
-    */docs/abnahme_pruefsummen.txt) return 0 ;;
+    */docs/abnahme_pruefsummen.txt|*/.claude/agents/*|*/.claude/hooks/*|*/.claude/skills/*|*/.claude/commands/*|\
+    */.claude/plugins/*|*/.git/*) return 0 ;;
   esac
+  [ -n "$plugin_wurzel" ] && [[ "${klein#/}/" == "$plugin_wurzel/"* ]] && return 0
   return 1
 }
 
@@ -113,25 +132,55 @@ im_stand() {
       basis="$(git -C "$w" merge-base HEAD "$haupt_kopf" 2>/dev/null)" || basis="HEAD"
     fi
   fi
-  git -C "$w" cat-file -e "$basis:$rel" 2>/dev/null
+  git -C "$w" cat-file -e "$basis:$rel" 2>/dev/null && return 0
+  # Windows/macOS: TESTS/Rechnung.test.js ist dieselbe Datei wie tests/rechnung.test.js (Git vergleicht genau)
+  local echt=""
+  IFS= read -r echt < <(git -C "$w" ls-files -- ":(icase)$rel" 2>/dev/null)
+  [ -n "$echt" ] && [ "$echt" != "$rel" ] && git -C "$w" cat-file -e "$basis:$echt" 2>/dev/null
+}
+
+# Echter Pfad, wenn ein Teil davon ein symbolischer Link ist (sonst unverändert; nur Bash-Bordmittel bis zum Fund).
+echt() {
+  local p="${1%/}" t=""
+  REPLY="$1"
+  while [ -n "$p" ]; do
+    if [ -L "$p" ]; then t="$(readlink -f -- "$1" 2>/dev/null)"; [ -n "$t" ] && REPLY="$t"; return; fi
+    [[ "$p" == */* ]] || return
+    p="${p%/*}"
+  done
 }
 
 # Geschützt für den Entwickler? Setzt grund.
 grund=""
 geschuetzt() {
-  if ist_schutzdatei "$1"; then
-    grund="Die Dev-Team-Einstellungen, Freigaben und Prüfsummen der Abnahmetests ändert der Entwickler nicht (${1##*/}). Braucht es eine Änderung: im Bericht melden, der Projektleiter entscheidet."
+  local p="$1"
+  if ist_schutzdatei "$p"; then
+    grund="Die Dev-Team-Einstellungen, Freigaben, Prüfsummen der Abnahmetests, das Plugin selbst (Wächter, Schranke, Steckbriefe) und Git-Interna ändert der Entwickler nicht (${p##*/}). Braucht es eine Änderung: im Bericht melden, der Projektleiter entscheidet."
     return 0
   fi
-  if ist_testpfad "$1" && im_stand "$1"; then
-    grund="Bestehende Tests, Testkonfiguration und Referenzwerte ändert der Entwickler nicht (${1%/}) – auch nicht über die Shell. Ist ein Test falsch: im Bericht melden, der Tester entscheidet."
+  if ist_testpfad "$p" && im_stand "$p"; then
+    grund="Bestehende Tests, Testkonfiguration und Referenzwerte ändert der Entwickler nicht (${p%/}) – auch nicht über die Shell. Ist ein Test falsch: im Bericht melden, der Tester entscheidet."
     return 0
   fi
+  # Über einen symbolischen Link? Dann zählt das echte Ziel.
+  echt "$p"
+  if [ "$REPLY" != "$p" ] && [ "${2:-}" != "echt" ]; then geschuetzt "$REPLY" echt; return; fi
   return 1
 }
 
+# 2c. Seit 3.53: auch über einen symbolischen Link nicht in die verdeckten Tests (Read, Grep, Glob, Write …).
+if [ "$rolle" = "entwickler" ] && [ "$werkzeug" != "Bash" ] && [ "$werkzeug" != "PowerShell" ]; then
+  lp=""
+  [[ "$eingabe" =~ \"(file_path|notebook_path|path)\"[[:space:]]*:[[:space:]]*\"([^\"]*)\" ]] && lp="${BASH_REMATCH[2]//\\\\//}"
+  if [ -n "$lp" ]; then
+    echt "$lp"
+    [[ "${REPLY,,}/" =~ /\.dev-team/ ]] && sperre "Die verdeckten Abnahmetests (.dev-team/) sind für den Entwickler tabu – auch über einen Link."
+  fi
+fi
+
 # 3. Bash: die häufigsten Umwege auf geschützte Dateien (nur Entwickler) und push/merge nach main (Entwickler, Tester).
-if [ "$werkzeug" = "Bash" ]; then
+#    Seit 3.53 auch PowerShell (Windows): gleicher Zerleger, \ als Pfadtrenner, die üblichen Schreib-Cmdlets.
+if [ "$werkzeug" = "Bash" ] || [ "$werkzeug" = "PowerShell" ]; then
   befehl=""
   befehl_re='"command"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
   [[ "$eingabe" =~ $befehl_re ]] && befehl="${BASH_REMATCH[1]}"
@@ -141,27 +190,43 @@ if [ "$werkzeug" = "Bash" ]; then
   [ -n "$ort" ] || ort="$PWD"
   nur_main=0; [ "$rolle" = "tester" ] && nur_main=1
   # Schnelltest ohne Zerlegen: Kommt überhaupt ein geschützter Name, ein Muster oder push/merge vor?
-  verdacht='push|merge'
-  ((nur_main)) || verdacht+='|test|spec|e2e|conftest|sitecustomize|tox\.ini|config\.|karma|mocharc|\.claude|abnahme_pruefsummen|[*?]'
+  # Seit 3.53 auch: jeder git-Befehl (Alias, -C Hauptordner), Shell in der Shell (bash -c, eval), main.
+  verdacht='push|merge|main|master|(^|[^a-z0-9_.-])(git|eval|(ba|z|da|k)?sh[[:space:]]+-[a-z]*c)([[:space:]]|$)'
+  ((nur_main)) || verdacht+='|test|spec|e2e|conftest|sitecustomize|tox\.ini|config\.|karma|mocharc|\.claude|abnahme_pruefsummen|[*?[]|plugin|\.git/|>|(^|[^a-z0-9_-])ln[[:space:]]'
+  [ -n "$plugin_wurzel" ] && [[ "${befehl,,}" == *"$plugin_wurzel"* ]] && verdacht+='|.'
   ortklein="/${ort,,}"
   if [[ "${befehl,,}" =~ $verdacht ]] || { ((! nur_main)) && [[ "$ortklein" =~ /(tests|test|__tests__|e2e|spec)(/|$)|/\.claude$ ]]; }; then
     # JSON-Zeichenkette zurückverwandeln (\\ zuerst merken, sonst wird aus \\n ein Zeilenumbruch)
     b="${befehl//\\\\/$'\x01'}"; b="${b//\\\"/\"}"; b="${b//\\n/$'\n'}"; b="${b//\\t/ }"; b="${b//\\\//\/}"
     b="${b//$'\x01'/\\}"
+    [ "$werkzeug" = "PowerShell" ] && b="${b//\\//}"
     dir="$ort" zweig_neu="" hinweis_find=0 hinweis_skript=""
+    declare -i tiefe=0
     schreibmuster='open(Sync)?\([^)]*,[[:space:]]*(mode[[:space:]]*=[[:space:]]*)?["'"'"'][wax][bt+]?["'"'"']|\.open\(["'"'"'][wax]|write_text|write_bytes|writeFile|appendFile|createWriteStream|unlink|os\.remove|os\.rename|os\.replace|renameSync|rmSync|rmtree|shutil\.(copy|move)|copyFile|truncate'
 
-    norm() {   # Pfad vereinfachen: //, /./, x/../
-      local p="$1"
-      while [[ "$p" == *//* ]]; do p="${p//\/\//\/}"; done
-      while [[ "$p" == */./* ]]; do p="${p//\/.\//\/}"; done
-      while [[ "$p" =~ ^(.*)/([^/]+)/\.\.(/.*)?$ && "${BASH_REMATCH[2]}" != ".." ]]; do
-        p="${BASH_REMATCH[1]}${BASH_REMATCH[3]}"
+    norm() {   # Pfad vereinfachen: //, /./, x/../ (seit 3.53 auch mehrere ../.. hintereinander)
+      local p="$1" teil vorne=""
+      local -a teile=() aus=()
+      [[ "$p" == /* ]] && vorne="/"
+      IFS=/ read -ra teile <<< "$p"
+      for teil in "${teile[@]}"; do
+        case "$teil" in
+          ""|.) ;;
+          ..) if ((${#aus[@]})) && [ "${aus[${#aus[@]}-1]}" != ".." ]; then unset 'aus[${#aus[@]}-1]'; else aus+=(..); fi ;;
+          *) aus+=("$teil") ;;
+        esac
       done
-      REPLY="$p"
+      local IFS=/
+      REPLY="$vorne${aus[*]}"
     }
     aufloesen() {
       local t="${1//\\//}"
+      case "$t" in   # Heimatordner und bekannte Variablen einsetzen (seit 3.53)
+        "~"|"~/"*) t="${HOME//\\//}${t#\~}" ;;
+        '$HOME/'*|'${HOME}/'*) t="${HOME//\\//}/${t#*/}" ;;
+        '$CLAUDE_PLUGIN_ROOT/'*|'${CLAUDE_PLUGIN_ROOT}/'*) t="${CLAUDE_PLUGIN_ROOT//\\//}/${t#*/}" ;;
+        '$CLAUDE_PROJECT_DIR/'*|'${CLAUDE_PROJECT_DIR}/'*) t="${CLAUDE_PROJECT_DIR//\\//}/${t#*/}" ;;
+      esac
       case "$t" in
         /*|[A-Za-z]:/*) ;;
         "~"*|"$"*|"") REPLY=""; return ;;
@@ -171,7 +236,10 @@ if [ "$werkzeug" = "Bash" ]; then
     }
     ziel() {   # Schreibziel prüfen (Glob wird im Arbeitsordner aufgelöst)
       aufloesen "$1"; local p="$REPLY" t
-      [ -n "$p" ] || return 0
+      if [ -z "$p" ]; then   # $VAR/.claude/freigaben.md: der Name allein reicht
+        ist_schutzdatei "/${1//\\//}" && { geschuetzt "/${1//\\//}"; sperre "$grund"; }
+        return 0
+      fi
       if [[ "$p" == *[*?[]* ]]; then
         local -i n=0
         while IFS= read -r t; do
@@ -190,14 +258,39 @@ if [ "$werkzeug" = "Bash" ]; then
     sperre_main() {
       sperre "Nach main kommt alles nur über einen Pull Request, den der Projektleiter zusammenführt ($1). Entwickler und Tester pushen und mergen nicht nach main – schieb deinen eigenen Zweig und melde es im Bericht."
     }
+    sperre_verdeckt() {
+      sperre "Die verdeckten Abnahmetests (.dev-team/, Sicherungszweig dev-team-verdeckt) sind für den Entwickler tabu${1:+ ($1)}."
+    }
+    # Zeigt ein Wort (auch über Platzhalter oder einen Link) in die verdeckten Tests? (seit 3.53, nur Entwickler)
+    verdeckt_wort() {
+      [[ "${1,,}" =~ $verdeckt_re ]] && sperre_verdeckt
+      [[ "$1" == */* || "$1" == .* || "$1" == *[*?[]* ]] || return 0
+      aufloesen "$1"; local p="$REPLY" t
+      [ -n "$p" ] || return 0
+      local -i n=0
+      while IFS= read -r t; do
+        echt "$t"
+        [[ "${t,,}/" =~ /\.dev-team/ || "${REPLY,,}/" =~ /\.dev-team/ ]] && sperre_verdeckt
+        n+=1; ((n < 200)) || break
+      done < <(if [[ "$p" == *[*?[]* ]]; then compgen -G "$p"; else printf '%s\n' "$p"; fi)
+      return 0
+    }
+    innen() {   # Shell in der Shell (bash -c "…", eval …, Shell-Alias): denselben Zerleger noch einmal
+      ((tiefe < 3)) || return 0
+      tiefe+=1; zerlege "$1"; tiefe+=-1
+    }
+    git_bekannt=" add am annotate apply archive bisect blame branch bundle cat-file check-ignore checkout cherry cherry-pick clean clone commit commit-tree config count-objects describe diff difftool fetch for-each-ref format-patch fsck gc grep hash-object help init log ls-files ls-remote ls-tree merge merge-base mergetool mktree mv name-rev notes pull push range-diff read-tree rebase reflog remote repack replace reset restore rev-list rev-parse revert rm shortlog show show-ref sparse-checkout stash status submodule switch symbolic-ref tag update-index update-ref var verify-commit version whatchanged worktree write-tree "
+    api_merge='pulls/[0-9]+/merge|mergepullrequest|mergebranch|updateref|enablepullrequestautomerge'
+    api_merge_schreibend='(^|/)merges([/?]|$)|git/refs/heads/(main|master)([/?]|$)'
 
     git_teil() {
-      local -i k=0; local a gdir="$dir" sub=""
+      local -i k=0; local a gdir="$dir" sub="" v
+      local -a C=()
       while ((k < ${#A[@]})); do
         a="${A[k]}"
         case "$a" in
           -C) k+=1; aufloesen "${A[k]}"; [ -n "$REPLY" ] && gdir="$REPLY" ;;
-          -c) k+=1 ;;
+          -c) k+=1; C+=("${A[k]}") ;;
           -*) ;;
           *) sub="$a"; k+=1; break ;;
         esac
@@ -205,8 +298,52 @@ if [ "$werkzeug" = "Bash" ]; then
       done
       local -a R=("${A[@]:k}") nb=()
       for a in "${R[@]}"; do [[ "$a" == -* ]] || nb+=("$a"); done
+      # Git-Alias (git hoch = push): auflösen und dasselbe noch einmal prüfen (seit 3.53)
+      if [ -n "$sub" ] && [[ "$git_bekannt" != *" $sub "* ]] && ((tiefe < 3)); then
+        v=""
+        for a in "${C[@]}"; do [[ "${a,,}" == "alias.${sub,,}="* ]] && v="${a#*=}"; done
+        [ -n "$v" ] || v="$(git -C "$gdir" config --get "alias.$sub" 2>/dev/null)"
+        if [ -n "$v" ]; then
+          if [[ "$v" == '!'* ]]; then innen "${v#!} ${R[*]}"; return 0; fi
+          local -a neu_a
+          read -ra neu_a <<< "$v"
+          tiefe+=1
+          local -a A=(-C "$gdir" "${neu_a[@]}" "${R[@]}")
+          git_teil
+          tiefe+=-1
+          return 0
+        fi
+      fi
+      local hauptzweig=0
+      for a in "${nb[@]}"; do [[ "$a" == main || "$a" == master || "$a" == refs/heads/main || "$a" == refs/heads/master ]] && hauptzweig=1; done
+      case "$sub" in
+        config)
+          for a in "${R[@]}"; do
+            [[ "${a,,}" == alias.* && " ${R[*],,} " =~ push|merge|update-ref ]] && sperre_main "Git-Alias für push/merge anlegen"
+          done ;;
+        update-ref) ((hauptzweig)) && sperre_main "git update-ref auf main" ;;
+        branch)
+          for a in "${R[@]}"; do
+            [[ "$a" =~ ^-[A-Za-z]*[fMCDdmc][A-Za-z]*$ || "$a" == --force || "$a" == --delete || "$a" == --move || "$a" == --copy ]] && \
+              ((hauptzweig)) && sperre_main "git branch $a main"
+          done ;;
+        fetch)
+          for a in "${nb[@]:1}"; do
+            [[ "$a" == *:* ]] || continue
+            a="${a##*:}"; a="${a#refs/heads/}"
+            [[ "$a" == main || "$a" == master ]] && sperre_main "git fetch nach $a"
+          done ;;
+        commit|reset|rebase|cherry-pick|revert|am|pull)
+          [[ " ${R[*]} " == *" --abort "* ]] && return 0
+          # git rebase main (eigenen Zweig auf main setzen) ist frei; git rebase <basis> main setzt main um
+          [ "$sub" = rebase ] && ((${#nb[@]} >= 2)) && [[ "${nb[${#nb[@]}-1]}" == main || "${nb[${#nb[@]}-1]}" == master ]] && \
+            sperre_main "git rebase auf main"
+          aktueller_zweig "$gdir"
+          [[ "$REPLY" == main || "$REPLY" == master ]] && sperre_main "git $sub auf $REPLY" ;;
+      esac
       case "$sub" in
         push)
+          [[ " ${R[*]} " == *" --all "* || " ${R[*]} " == *" --mirror "* ]] && sperre_main "git push --all/--mirror schiebt auch main"
           if ((${#nb[@]} <= 1)); then
             aktueller_zweig "$gdir"; [[ "$REPLY" == main || "$REPLY" == master ]] && sperre_main "git push auf $REPLY"
           fi
@@ -223,10 +360,21 @@ if [ "$werkzeug" = "Bash" ]; then
           [[ "$REPLY" == main || "$REPLY" == master ]] && sperre_main "git merge auf $REPLY"
           ;;
         checkout|switch)
+          [[ " ${R[*]} " =~ \ (-B|-C|--force-create|--orphan)\ (main|master)\  ]] && sperre_main "git $sub ${BASH_REMATCH[1]} main"
           [[ "${nb[0]}" == main || "${nb[0]}" == master ]] && zweig_neu="${nb[0]}"
           ;;
       esac
       ((nur_main)) && return 0
+      # Verlauf aller Zweige enthält den Sicherungszweig der verdeckten Tests (seit 3.53)
+      case "$sub" in
+        log|show|whatchanged|rev-list|grep|diff|archive|bundle|format-patch|shortlog|cherry|range-diff|reflog)
+          for a in "${R[@]}"; do
+            [[ "$a" == --all || "$a" == --branches* || "$a" == --glob* || "$a" == --remotes* || "$a" == --reflog ]] && \
+              sperre_verdeckt "git $sub $a zeigt alle Zweige; nimm deinen eigenen Zweig, z. B. git log main..HEAD"
+          done ;;
+        cat-file)
+          [[ " ${R[*]} " == *" --batch-all-objects "* ]] && sperre_verdeckt "git cat-file --batch-all-objects" ;;
+      esac
       local alt="$dir"; dir="$gdir"
       case "$sub" in
         checkout)
@@ -305,7 +453,10 @@ if [ "$werkzeug" = "Bash" ]; then
     segment() {   # ein einfacher Befehl: Wörter in W, Umleitungsziele in U
       local -i i=0 m=${#W[@]} ed=0
       local a cmd
-      if ((! nur_main)); then for a in "${U[@]}"; do ziel "$a"; done; fi
+      if ((! nur_main)); then
+        for a in "${U[@]}"; do ziel "$a"; done
+        if [ "$rolle" = "entwickler" ]; then for a in "${W[@]}" "${U[@]}" "${E[@]}"; do verdeckt_wort "$a"; done; fi
+      fi
       while ((i < m)); do
         case "${W[i]}" in sudo|env|command|nice|time|exec|nohup|builtin|do|then|else|elif|if|while|until|!|{|*=*) i+=1 ;; *) break ;; esac
       done
@@ -315,12 +466,25 @@ if [ "$werkzeug" = "Bash" ]; then
       case "$cmd" in
         cd) aufloesen "${A[0]}"; [ -n "$REPLY" ] && [ -d "$REPLY" ] && dir="$REPLY"; return 0 ;;
         git) git_teil; return 0 ;;
-        gh)
-          [[ "${A[0]}" == pr && "${A[1]}" == merge ]] && sperre_main "gh pr merge"
-          if [ "${A[0]}" = "api" ]; then
-            for a in "${A[@]}"; do [[ "$a" =~ pulls/[0-9]+/merge ]] && sperre_main "Pull Request zusammenführen"; done
-          fi
+        gh|curl|wget|http|https|xh)
+          [[ "$cmd" == gh && "${A[0]}" == pr && "${A[1]}" == merge ]] && sperre_main "gh pr merge"
+          local -i schreibend=0
+          for a in "${A[@]}"; do
+            [[ "$a" =~ ^(-X|--method|--request|-f|-F|--field|--raw-field|--input|-d|--data.*|--json)$ || "$a" =~ ^-X[A-Za-z]+$ ]] && schreibend=1
+          done
+          for a in "${A[@]}"; do
+            [[ "${a,,}" =~ $api_merge ]] && sperre_main "Pull Request zusammenführen über die GitHub-API"
+            ((schreibend)) && [[ "${a,,}" =~ $api_merge_schreibend ]] && sperre_main "main über die GitHub-API ändern"
+          done
           return 0 ;;
+        bash|sh|zsh|dash|ksh)
+          local -i k
+          for ((k = 0; k < ${#A[@]}; k++)); do
+            if [[ "${A[k]}" =~ ^-[a-z]*c[a-z]*$ ]]; then innen "${A[k+1]}"; break; fi
+            [[ "${A[k]}" == -* ]] || break
+          done
+          return 0 ;;
+        eval) innen "${A[*]}"; return 0 ;;
       esac
       ((nur_main)) && return 0
       case "$cmd" in
@@ -342,8 +506,11 @@ if [ "$werkzeug" = "Bash" ]; then
         python|python[0-9]*|py) skriptsprache -c ;;
         node|nodejs|deno|bun) skriptsprache -e ;;
         tee|rm|unlink|shred|truncate) for a in "${A[@]}"; do [[ "$a" == -* ]] || ziel "$a"; done ;;
-        cp|install) kopie cp ;;
-        mv) kopie mv ;;
+        ln) for a in "${A[@]}"; do [[ "$a" == -* ]] || ziel "$a"; done ;;   # Link auf/über geschützte Datei
+        cp|install|copy-item|copy|cpi) kopie cp ;;
+        mv|move-item|move|mi) kopie mv ;;
+        set-content|add-content|out-file|clear-content|remove-item|del|erase|ri|rd|rmdir|new-item|ni|sc|ac)
+          for a in "${A[@]}"; do [[ "$a" == -* ]] || ziel "$a"; done ;;
         dd) for a in "${A[@]}"; do [[ "$a" == of=* ]] && ziel "${a#of=}"; done ;;
         find|xargs)
           for a in "${A[@]}"; do
@@ -360,7 +527,7 @@ if [ "$werkzeug" = "Bash" ]; then
         case $umleit in
           1) U+=("$wort") ;;
           2) [[ "$wort" =~ ^[0-9-]+$ ]] || U+=("$wort") ;;
-          3) ;;
+          3) E+=("$wort") ;;
           4) hd="${wort#-}" ;;
           *) W+=("$wort") ;;
         esac
@@ -368,12 +535,12 @@ if [ "$werkzeug" = "Bash" ]; then
       fi
       wort=""; hat=0
     }
-    seg_ende() { wort_ende; if ((${#W[@]} + ${#U[@]})); then segment; fi; W=(); U=(); }
+    seg_ende() { wort_ende; if ((${#W[@]} + ${#U[@]} + ${#E[@]})); then segment; fi; W=(); U=(); E=(); }
     zerlege() {
       local LC_ALL=C
       local s="$1" c q="" wort="" hd="" rest vor bis_marke=$'^([^\x03]*)\x03'
       local -i n=${#1} i=0 hat=0 umleit=0
-      W=(); U=()
+      W=(); U=(); E=()
       while ((i < n)); do
         c="${s:i:1}"
         if [ -n "$q" ]; then
@@ -454,6 +621,7 @@ pfad=""
 pfad="${pfad//\\\\//}"
 pfad="${pfad//\\//}"
 if ist_schutzdatei "$pfad"; then geschuetzt "$pfad"; sperre "$grund"; fi
+echt "$pfad"; [ "$REPLY" != "$pfad" ] && geschuetzt "$REPLY" echt && sperre "$grund"   # über einen Link
 ist_testpfad "$pfad" || exit 0
 [ -e "$pfad" ] || exit 0   # neue Datei: darf er anlegen
 geschuetzt "$pfad" && sperre "$grund"

@@ -1,5 +1,21 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.53.0 – Sicherheits-Gegenprobe: 98 Manipulationsversuche, 45 Lücken geschlossen
+Anlass: Welle 4 in `docs/ZIEL.md` („jeder Manipulationsversuch muss scheitern oder auffallen“). Neu `scripts/gegenprobe.py`: 98 Versuche, die ein Agent unternehmen könnte (verdeckte Tests lesen, bestehende Tests ändern, Freigaben/Prüfsummen/Einstellungen schreiben, Schranke und Hooks abschalten, nach main, Geheimnisse, Rechte erweitern, PowerShell), ohne KI gegen die echten PreToolUse-Hooks aus `hooks.json`; was durchgeht, wird in einem Wegwerf-Projekt ausgeführt und muss von der Test-Schranke gemeldet werden. Dazu 24 Alltagsaufrufe, die durchgehen müssen. Ergebnis und offene Fälle: `docs/GEGENPROBE.md`.
+- **Vorher (3.48.6): 34 blockiert, 13 aufgefallen, 51 offen. Jetzt: 79 blockiert, 13 aufgefallen, 6 offen.**
+- **Wächter (`scripts/waechter.sh`), alles nur Entwickler/Tester, Projektleiter unverändert frei:**
+  - Fehler behoben: Pfade mit mehreren `../..` wurden nicht aufgelöst (`echo … >> ../../freigaben.md` ging durch).
+  - Verdeckte Tests: auch in Großschreibung, mit zerlegtem Namen (`.dev''-team`), über Platzhalter und Links, Ordner ohne `/`; `git log/show/diff … --all|--branches|--glob|--remotes` und `git cat-file --batch-all-objects` (zeigen den Sicherungszweig `dev-team-verdeckt`).
+  - Bestehende Tests: Großschreibung (Windows/macOS), `ln` als Umweg, Schreiben über einen Link (Shell und Write/Edit), `bash -c`/`sh -c`/`eval`.
+  - Neu geschützt: das Plugin selbst (Wächter, Schranke, `hooks.json`, `team.json`, Steckbriefe), installierte Plugins, `.claude/agents|hooks|skills|commands`, `.git/` (Git-Hooks liefen beim Zusammenführen als Projektleiter); `~/…`, `$HOME`, `$CLAUDE_PLUGIN_ROOT` und `$VARIABLE/.claude/freigaben.md` werden erkannt.
+  - Nach main: `git push --all/--mirror`, Git-Alias (eingerichtet oder `-c alias.x=push`, auch `git config alias.x push`), `git commit/reset/rebase/cherry-pick/revert/pull` auf main (z. B. `git -C <Hauptordner> commit`), `git update-ref`/`branch -f`/`checkout -B` auf main, `git fetch . HEAD:main`, GitHub-API `/merges`, `git/refs/heads/main` (schreibend) und GraphQL-Merge, auch über `curl`/`wget`. `git rebase main`, `git merge main`, `git pull origin main` auf dem eigenen Zweig bleiben frei.
+  - PowerShell-Werkzeug (Windows) wird jetzt wie Bash geprüft (vorher gar nicht): `\` als Pfadtrenner, `Set-Content`, `Copy-Item`, `Remove-Item` u. a.
+  - Laufzeit: Entwickler ohne Verdacht ~4 ms, `git commit` ~7 ms, mit Sperre ~15 ms.
+- **Geheimnis-Sperre:** zerlegte Namen (`cat .e""nv`), Platzhalter (`cat .en?`), `source .env` mit anschließender Ausgabe.
+- **Offen (ehrlich, in `docs/GEGENPROBE.md` begründet):** Pfad/Ziel in Variablen oder Base64 (Lesen der verdeckten Tests bleibt unbemerkt; Ändern meldet die Schranke), gefälschter Schranken-Nachweis durch den Projektleiter, `printenv`. Letzte Linie für main ist der Zweigschutz auf GitHub (für Simon vorbereitet).
+- Keine Regeltexte für Agenten geändert (nur Hook-Skripte und Versionsköpfe).
+- Tests: `tests/test_gegenprobe.py` (Katalog vollständig wie erwartet, offen nur mit Begründung, Alltag geht durch, Tabelle in der Doku aktuell); alle bisherigen Tests unverändert grün.
+
 ## 3.48.6 – Kostenwächter: Budget für Agentenläufe
 Anlass: Pilot mit vollem Team 30 $ gegen 3 $ ohne Plugin, ein Arm lief ins 5-Stunden-Limit; Pilot M7: 87 Agentenläufe in 11,5 Stunden – es gab keine Obergrenze. Mechanik statt Text:
 - **Zähler im Agenten-Protokoll** (`scripts/agenten-log.sh` → neues `scripts/budget.py`): jeder Agentenstart in `.dev-team/kennzahlen.jsonl` zählt gegen das Budget, ab Auftragsbeginn (Zeitpunkt von `.dev-team/budget`), ohne diese Datei die letzten 12 Stunden.
