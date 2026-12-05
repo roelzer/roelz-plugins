@@ -18,7 +18,7 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 - Was ich nicht selbst kann (Zweigschutz einschalten, externe Menschen), steht unter „Für Simon“ – vorbereitet, dass er nur klickt.
 
 ## Welle 1 – Fundament (Stunde 0–3)
-- [ ] Ergebnisse einsammeln: Leicht-Modus-Messung (Pilot-Arm L mit scharfer Abnahme) und Prüfung „Plugins als Skills ins Dev-Team“
+- [x] Ergebnisse einsammeln: Leicht-Modus-Messung (Pilot-Arm L mit scharfer Abnahme) und Prüfung „Plugins als Skills ins Dev-Team“
 - [ ] Fehler aus der Rollen-Prüfung beheben: `uebergabe` ist für den Projektleiter nicht aufrufbar (`disable-model-invocation`), Versionskopf in `TEAM-PROTOKOLL.md`
 - [ ] Dev-Team lädt in Cloud-Projekt-Sitzungen zuverlässig (Pilot-Befund: Marktplatz-Eintrag in `.claude/settings.json` wurde nicht installiert) – Weg finden, testen, in `projekt-aufnehmen` und Chef-Startauftrag einbauen
 - [ ] Prüflauf erweitern: Geheimnis-Suche (ohne Fremddienst), Lizenz-/Abhängigkeitsprüfung der eigenen Plugins
@@ -27,7 +27,7 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 ## Welle 2 – Schlanker und schneller (Stunde 3–7)
 - [ ] Leicht-Modus als Standard für kleine Aufträge, falls die Messung es trägt (sonst begründet nicht)
 - [ ] Zusammenlegen (Simon, 04.12.2026: Fach-Skills „ins Dev-Team“, „auch den Video-Skill“, Struktur „nur eine Idee“ – Entscheidung: umsetzen, weil weniger Pflege und Doppelungen bei kaum Mehrkosten) – Zielbild 3 Plugins: **dev-team** (+ Skills website, ci, spiel, video (Hinweis: bei schwacher Hardware zurückgestellt), rat, einstellen; Fachprüfer als Agenten), **recherche** (+ scout), **dev-team-tafel**. Reihenfolge mit Messung je Schritt:
-  - [ ] tool-scout → `recherche:scout` (Messfall „Gibt es dafür schon ein Plugin?“ vorher/nachher)
+  - [x] tool-scout → `recherche:scout` (Messfall „Gibt es dafür schon ein Plugin?“ vorher/nachher)
   - [ ] rat → ein einziger Rat im Dev-Team (Fälle rat-ohne-runde2, vorsitz-simon-vor-mehrheit + neu „Rat mit zugeschaltetem Mitglied“; 27 rat-Tests ziehen mit)
   - [ ] personal → `dev-team:einstellen`, `nachschulen` mit `agentenbauer` vereint (8 personal-Messfälle vorher/nachher)
   - [ ] website, ci, spiele, video → Skills im Dev-Team mit ihren Prüfern, Weiche: Fach-Auftrag läuft direkt über den Fach-Skill + Prüfer, nie das volle Team (Kernfälle je Plugin vorher/nachher, 3 neue Weichen-Fälle, Start-Tokens höchstens +3.500)
@@ -69,3 +69,7 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 - Weck-Termin gelöscht
 
 ## Nachweise
+- Pilot Runde 2 (PR #89): leicht = 96 % scharfe Abnahme, 0 schwere Fehler, 11 $, 29 Min; voll = 89 %, 0, 30 $, 104 Min; ohne = 67 %, 2, 3 $, 8 Min. Entscheidung: Leicht wird Standard für Werkzeuge und kleine Apps (Einbau läuft).
+- Prüfung Zusammenlegen: Zielbild 3 Plugins; Kontextkosten aller Zusatz-Plugins zusammen ~5.300 Tokens (gemessen), Zusammenlegen spart Pflege, nicht Kontext.
+- tool-scout → recherche:scout (PR #90, recherche 0.9.0); Fallmessung gibt-es-schon vorher/nachher läuft (in Arbeitskopien ist direktes `claude plugin eval` gesperrt, Messungen laufen aus der Hauptsitzung).
+- Wochenlimit am 04.12. gegen 23 Uhr erreicht, nach Simons Reset am 05.12. gegen 0:10 UTC fortgesetzt.
