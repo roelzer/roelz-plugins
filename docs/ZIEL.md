@@ -22,13 +22,13 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 - [x] Fehler aus der Rollen-Prüfung beheben: `uebergabe` ist für den Projektleiter nicht aufrufbar (`disable-model-invocation`), Versionskopf in `TEAM-PROTOKOLL.md`
 - [x] Dev-Team lädt in Cloud-Projekt-Sitzungen zuverlässig (Pilot-Befund: Marktplatz-Eintrag in `.claude/settings.json` wurde nicht installiert) – Weg finden, testen, in `projekt-aufnehmen` und Chef-Startauftrag einbauen
 - [x] Prüflauf erweitern: Geheimnis-Suche (ohne Fremddienst), Lizenz-/Abhängigkeitsprüfung der eigenen Plugins
-- [ ] Kostenwächter: Budget je Auftrag (`agentenlaeufe_max`), Hinweis bei 80 %, bei 100 % herunterstufen oder fragen; Verbrauch im Abschlussbericht (Tests ohne KI + Messfall)
+- [x] Kostenwächter: Budget je Auftrag (`agentenlaeufe_max`), Hinweis bei 80 %, bei 100 % herunterstufen oder fragen; Verbrauch im Abschlussbericht (Tests ohne KI + Messfall)
 
 ## Welle 2 – Schlanker und schneller (Stunde 3–7)
-- [ ] Leicht-Modus als Standard für kleine Aufträge, falls die Messung es trägt (sonst begründet nicht)
+- [x] Leicht-Modus als Standard für kleine Aufträge, falls die Messung es trägt (sonst begründet nicht)
 - [ ] Zusammenlegen (Simon, 04.12.2026: Fach-Skills „ins Dev-Team“, „auch den Video-Skill“, Struktur „nur eine Idee“ – Entscheidung: umsetzen, weil weniger Pflege und Doppelungen bei kaum Mehrkosten) – Zielbild 3 Plugins: **dev-team** (+ Skills website, ci, spiel, video (Hinweis: bei schwacher Hardware zurückgestellt), rat, einstellen; Fachprüfer als Agenten), **recherche** (+ scout), **dev-team-tafel**. Reihenfolge mit Messung je Schritt:
   - [x] tool-scout → `recherche:scout` (Messfall „Gibt es dafür schon ein Plugin?“ vorher/nachher)
-  - [ ] rat → ein einziger Rat im Dev-Team (Fälle rat-ohne-runde2, vorsitz-simon-vor-mehrheit + neu „Rat mit zugeschaltetem Mitglied“; 27 rat-Tests ziehen mit)
+  - [x] rat → ein einziger Rat im Dev-Team (Fälle rat-ohne-runde2, vorsitz-simon-vor-mehrheit + neu „Rat mit zugeschaltetem Mitglied“; 27 rat-Tests ziehen mit)
   - [ ] personal → `dev-team:einstellen`, `nachschulen` mit `agentenbauer` vereint (8 personal-Messfälle vorher/nachher)
   - [ ] website, ci, spiele, video → Skills im Dev-Team mit ihren Prüfern, Weiche: Fach-Auftrag läuft direkt über den Fach-Skill + Prüfer, nie das volle Team (Kernfälle je Plugin vorher/nachher, 3 neue Weichen-Fälle, Start-Tokens höchstens +3.500)
   - [ ] vier Veröffentlichen-Sperren → eine (Prüfung grün + Simons Satz)
@@ -76,4 +76,7 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 - Prüfung Zusammenlegen: Zielbild 3 Plugins; Kontextkosten aller Zusatz-Plugins zusammen ~5.300 Tokens (gemessen), Zusammenlegen spart Pflege, nicht Kontext.
 - tool-scout → recherche:scout (PR #90, recherche 0.9.0); Fallmessung gibt-es-schon vorher/nachher: alt 0/3 bestanden, 0,49 $, 72 s; neu 0/3, 0,20 $, 40 s. Beide scheitern gleich, weil die Prüf-Sandbox GitHub sperrt (kein Belegen möglich). Also gleich gut, neu billiger und schneller, kein Rückschritt.
 - Welle 1 (PR #91, dev-team 3.48.5): Übergabe-Skill für den Projektleiter aufrufbar, Versionskopf TEAM-PROTOKOLL + Prüfung, 11 neue Tests; Cloud-Ladeweg geklärt (Marktplatz in settings.json wird in Cloud-Sitzungen laut Doku nicht geladen → Weg 1 Konto-Plugin, Weg 2 Setup-Skript `vorlagen/cloud-setup.sh` getestet, Weg 3 Rückfall-Hook getestet); Prüflauf-Stufe „Geheimnisse und Lizenzen“ ohne Fremddienst (14 Tests), fehlende Lizenztexte ergänzt. Kern-Messung: kein Rückschritt.
+- Kostenwächter (PR #92, 3.48.6): Budget je Auftrag (Werkzeug 4 / App 25 / groß 60 Agentenläufe), Hinweis 80 %, ab 100 % nur Pflicht-Prüfer; Tests ohne KI; messen.py kein Rückschritt. Messfall budget-einhalten folgt (trennt erst mit Leicht).
+- Rat → dev-team:rat (PR #94, 3.50.0): rat-ohne-runde2 3/3 → 3/3, vorsitz 3/3 → 3/3, pragmatiker 1/2 → 1/2, neu rat-mit-zugeschaltetem-mitglied 2/2; messen.py kein Rückschritt; ein Plugin weniger, ~200 Tokens weniger beim Start.
+- Leicht-Modus Standard (PR #93, 3.51.0): 5 Fälle 6/10 → 9/10 (werkzeug-schnell 2/2 bei 0,76–0,80 $ statt 0,41 $ ohne Reviewer; leicht-reviewer 0/2 → 2/2); nach Einmischen erneut 2/2 + 2/2, messen.py kein Rückschritt.
 - Wochenlimit am 04.12. gegen 23 Uhr erreicht, nach Simons Reset am 05.12. gegen 0:10 UTC fortgesetzt.
