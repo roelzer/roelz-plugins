@@ -1,8 +1,8 @@
 {
   "name": "recherche",
   "displayName": "Recherche",
-  "version": "0.9.1",
-  "license": "UNLICENSED",
+  "version": "0.9.2",
+  "license": "MIT",
   "description": "Recherche wie die Profis: wie die besten Fachleute arbeiten, was es schon gibt (vor allem auf GitHub) und was davon nutzbar ist; dazu der Tool-Scout (fertige Skills, Agenten, Plugins und MCP-Server suchen und prüfen, installiert nie selbst), YouTube-Recherche über die offizielle Data API und Videos ansehen (Bilder und Abschrift, z. B. Instagram-Reels). Nur lesen, kostenlos.",
   "author": {
     "name": "Simon Rölz"
