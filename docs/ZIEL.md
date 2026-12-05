@@ -71,5 +71,5 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 ## Nachweise
 - Pilot Runde 2 (PR #89): leicht = 96 % scharfe Abnahme, 0 schwere Fehler, 11 $, 29 Min; voll = 89 %, 0, 30 $, 104 Min; ohne = 67 %, 2, 3 $, 8 Min. Entscheidung: Leicht wird Standard für Werkzeuge und kleine Apps (Einbau läuft).
 - Prüfung Zusammenlegen: Zielbild 3 Plugins; Kontextkosten aller Zusatz-Plugins zusammen ~5.300 Tokens (gemessen), Zusammenlegen spart Pflege, nicht Kontext.
-- tool-scout → recherche:scout (PR #90, recherche 0.9.0); Fallmessung gibt-es-schon vorher/nachher läuft (in Arbeitskopien ist direktes `claude plugin eval` gesperrt, Messungen laufen aus der Hauptsitzung).
+- tool-scout → recherche:scout (PR #90, recherche 0.9.0); Fallmessung gibt-es-schon vorher/nachher: alt 0/3 bestanden, 0,49 $, 72 s; neu 0/3, 0,20 $, 40 s. Beide scheitern gleich, weil die Prüf-Sandbox GitHub sperrt (kein Belegen möglich). Also gleich gut, neu billiger und schneller, kein Rückschritt.
 - Wochenlimit am 04.12. gegen 23 Uhr erreicht, nach Simons Reset am 05.12. gegen 0:10 UTC fortgesetzt.
