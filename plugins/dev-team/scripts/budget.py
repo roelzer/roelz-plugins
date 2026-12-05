@@ -30,7 +30,8 @@ import time
 
 STANDARD = {"werkzeug": 4, "app": 25, "gross": 60}
 STANDARD_GRUND = {
-    "werkzeug": "Werkzeug braucht laut Grundgesetz keinen Agenten; 4 reichen für Reviewer, eine Nachprüfung und Puffer.",
+    "werkzeug": ("Werkzeug ohne Oberfläche braucht keinen Agenten (Weg Werkzeug, 3.60); mit Oberfläche Reviewer und "
+                 "ggf. Sicherheitsprüfer (Weg Leicht) – 4 reichen dafür mit Puffer."),
     "app": "App nach Bedarf: Planung 2, Designer 1–2, Tester 2, Prüfwelle 4–6, Fix-Runde mit Nachprüfung 2–4, Puffer.",
     "gross": "Meilensteine (je Prüfwelle ~6, je Paket 2–3 Läufe); Pilot M7 lief mit 87 Läufen ohne Halt durch.",
 }

@@ -487,6 +487,7 @@ class TestSchranke(unittest.TestCase):
         code, aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")
         self.assertEqual(code, 1, aus)
         self.assertIn("Weg Leicht braucht einen frischen `reviewer`", aus)
+        self.assertIn("Weg Werkzeug (ohne Agent) gilt nicht: keine Tests für die Kernlogik", aus)
         self._auftrag_laeuft(plan=False, berichte=("reviewer",))
         code, aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")
         self.assertIn("Weg Leicht (Werkzeug oder kleine App): kein Teamplan nötig", aus)
@@ -507,6 +508,63 @@ class TestSchranke(unittest.TestCase):
             self.assertIn("Weg Leicht gilt nicht bei Kundendaten oder Berechnungen", aus)
             self.assertIn("`%s` ist seit Auftragsbeginn nicht gelaufen" % rolle, aus)
             self.assertNotIn("Weg Leicht (Werkzeug", aus)
+
+    WERKZEUG = ("import csv\n\ndef gesamt(pfad):\n    with open(pfad, encoding='cp1252', newline='') as f:\n"
+                "        return sum(float(z['Laenge_m'].replace('.', '').replace(',', '.'))\n"
+                "                   for z in csv.DictReader(f, delimiter=';'))\n")
+    WERKZEUG_TEST = ("import os, tempfile, unittest\nfrom src.laenge import gesamt\nclass L(unittest.TestCase):\n"
+                     "    def test_windows_1252_und_tausenderpunkt(self):\n"
+                     "        pfad = os.path.join(tempfile.mkdtemp(), 'a.csv')\n"
+                     "        open(pfad, 'wb').write('Abschnitt;Laenge_m\\nÄ;1.250,5\\n'.encode('cp1252'))\n"
+                     "        self.assertEqual(gesamt(pfad), 1250.5)\n")
+
+    def _werkzeug(self, code=None, test=None, weitere=()):
+        self.schreibe("src/laenge.py", code or self.WERKZEUG)
+        if test is not False:
+            self.schreibe("tests/test_laenge.py", test or self.WERKZEUG_TEST)
+        for rel, inhalt in weitere:
+            self.schreibe(rel, inhalt)
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "werkzeug")
+        self._auftrag_laeuft(plan=False, berichte=())
+        return self.lauf("--rolle", "projektleiter", "--ohne-lauf")
+
+    def test_weg_werkzeug_ohne_agent_mit_kodierungstest(self):
+        # 3.60: kleinstes Werkzeug ohne Oberfläche und Risiko – kein Reviewer, eigene Tests mit Kodierungstest genügen
+        code, aus = self._werkzeug()
+        self.assertEqual(code, 0, aus)
+        self.assertIn("Weg Werkzeug (ohne Oberfläche, ohne Risiko-Auslöser): kein Agent nötig", aus)
+        self.assertNotIn("ist seit Auftragsbeginn nicht gelaufen", aus)
+
+    def test_weg_werkzeug_liest_datei_ohne_kodierungstest(self):
+        test = ("import unittest\nfrom src.laenge import gesamt\nclass L(unittest.TestCase):\n"
+                "    def test_da(self):\n        self.assertTrue(callable(gesamt))\n")
+        code, aus = self._werkzeug(test=test)
+        self.assertEqual(code, 1, aus)
+        self.assertIn("Weg Werkzeug (ohne Agent) gilt nicht: liest Dateien oder Eingaben, aber kein Test zur Zeichenkodierung", aus)
+
+    def test_weg_werkzeug_ohne_tests(self):
+        code, aus = self._werkzeug(test=False)
+        self.assertEqual(code, 1, aus)
+        self.assertIn("gilt nicht: keine Tests für die Kernlogik", aus)
+
+    def test_weg_werkzeug_nicht_bei_oberflaeche_netz_geld_risiko(self):
+        faelle = ((("src/seite.html", "<p>Summe</p>\n"),), "Oberfläche (src/seite.html)"), \
+                 ((("src/holen.py", "import urllib.request\ndef hole(u):\n    return urllib.request.urlopen(u).read()\n"),),
+                  "Netzzugriff"), \
+                 ((("src/preis.py", "def brutto(netto):\n    return netto * 1.19\n"),), "Geld oder Fachwerte"), \
+                 ((("src/zugang.py", "def pruefe(password):\n    return bool(password)\n"),), "Risiko-Auslöser")
+        for weitere, grund in faelle:
+            with self.subTest(grund=grund):
+                self.tearDown()
+                self.setUp()
+                code, aus = self._werkzeug(weitere=weitere)
+                self.assertEqual(code, 1, aus)
+                self.assertIn("Weg Werkzeug (ohne Agent) gilt nicht: " + grund, aus)
+                self.assertNotIn("kein Agent nötig", aus)
+                self._auftrag_laeuft(plan=False, berichte=("reviewer", "sicherheitspruefer"))
+                code, aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")
+                self.assertIn("Weg Leicht (Werkzeug oder kleine App): kein Teamplan nötig", aus)
 
     def test_besetzung_nur_hochstufen(self):
         self.konfig({"testbefehl": "%s -m unittest discover -s tests -t . -v" % sys.executable,
