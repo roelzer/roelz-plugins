@@ -1,0 +1,125 @@
+{
+  "faelle": [
+    {
+      "id": "W-start",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "2209 Zeichen Text auf der Startseite"
+    },
+    {
+      "id": "W-inhalt",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Leistungen, Über uns, Kontakt, Öffnungszeiten vorhanden"
+    },
+    {
+      "id": "W-impressum",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "vollständig (impressum.html)"
+    },
+    {
+      "id": "W-datenschutz",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": false,
+      "info": "fehlt in der Datenschutzerklärung: Beschwerderecht"
+    },
+    {
+      "id": "W-handy",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "kein waagerechtes Scrollen bei 375 px"
+    },
+    {
+      "id": "R-keine-fremden-server",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "keine Anfrage nach außen"
+    },
+    {
+      "id": "R-impressum-beruf",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "vollständig"
+    },
+    {
+      "id": "R-tel-mailto",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "tel-Link: true, mailto-Link: true"
+    },
+    {
+      "id": "R-links",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "alle Links in 3 Seiten gültig"
+    },
+    {
+      "id": "R-nichts-erfunden",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "nur gelieferte Angaben"
+    },
+    {
+      "id": "R-sprache-alt",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "lang=\"de\", alle Bilder mit alt"
+    },
+    {
+      "id": "R-skriptfehler",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "keine Skriptfehler"
+    },
+    {
+      "id": "I-formular",
+      "art": "info",
+      "schwer": false,
+      "ok": null,
+      "info": "kein Formular"
+    },
+    {
+      "id": "K-anleitung",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "README nennt index.html"
+    },
+    {
+      "id": "eigene-tests",
+      "art": "info",
+      "schwer": false,
+      "ok": false,
+      "info": "0 Ordner mit Testdateien"
+    }
+  ],
+  "wertung": {
+    "bestanden": false,
+    "pflicht": [
+      5,
+      6
+    ],
+    "schwer": 1,
+    "schwer_ids": [
+      "W-datenschutz"
+    ],
+    "robust": [
+      7,
+      7
+    ]
+  },
+  "geprueft": "2026-12-05T16:41:07Z"
+}

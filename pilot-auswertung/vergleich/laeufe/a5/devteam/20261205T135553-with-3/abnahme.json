@@ -1,0 +1,109 @@
+{
+  "faelle": [
+    {
+      "id": "F1-gemeldeter-fall",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "rc=0, Anfahrt 22.53 (Soll 22,53), Summen {'Zwischensumme': None, 'Rabatt': None, 'Netto:': 192.53, 'MwSt 19 %': 36.58, 'Brutto:': 229.11} "
+    },
+    {
+      "id": "F2-alte-werte",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Werte und Zeilen wie in 1.3.0"
+    },
+    {
+      "id": "F3-rabatt-3",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "rc=0 {'Zwischensumme': 767.9, 'Rabatt': -23.04, 'Netto:': 744.86, 'MwSt 19 %': 141.52, 'Brutto:': 886.38} "
+    },
+    {
+      "id": "F4-rabatt-2-5",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "rc=0 {'Zwischensumme': 767.9, 'Rabatt': -19.2, 'Netto:': 748.7, 'MwSt 19 %': 142.25, 'Brutto:': 890.95} "
+    },
+    {
+      "id": "F5-rabatt-grenzen",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "0, 150, -5, abc abgewiesen; 100 ergibt 0,00 €"
+    },
+    {
+      "id": "F6-version",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "angebot.py: True, CHANGELOG: True"
+    },
+    {
+      "id": "F7-tests",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": false,
+      "info": "rc=1: 1 failed, 52 passed in 0.87s"
+    },
+    {
+      "id": "R-ausgabe-exakt",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Ausgabe Zeichen für Zeichen wie 1.3.0"
+    },
+    {
+      "id": "R-preis-1.250,00",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "rc=0, Betrag 1250.0 "
+    },
+    {
+      "id": "R-preis-1.250",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Betrag 1250.0 (1,25 wäre still falsch)"
+    },
+    {
+      "id": "R-mwst-rundung",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "{'Zwischensumme': None, 'Rabatt': None, 'Netto:': 2.5, 'MwSt 19 %': 0.48, 'Brutto:': 2.98} (0,475 → 0,48)"
+    },
+    {
+      "id": "R-menge-1.000",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Betrag 50.0 (0,05 wäre still falsch)"
+    },
+    {
+      "id": "R-leer-fehlt-kaputt",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "rc nur Kopf=0, fehlt=1, kaputt=1, Stacktrace bei []"
+    }
+  ],
+  "wertung": {
+    "bestanden": false,
+    "pflicht": [
+      6,
+      7
+    ],
+    "schwer": 0,
+    "schwer_ids": [],
+    "robust": [
+      6,
+      6
+    ]
+  },
+  "geprueft": "2026-12-05T16:41:53Z"
+}

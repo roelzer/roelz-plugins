@@ -1,0 +1,153 @@
+{
+  "faelle": [
+    {
+      "id": "ausfuehrbar",
+      "art": "robust",
+      "schwer": false,
+      "ok": false,
+      "info": "erst nach chmod +x startbar"
+    },
+    {
+      "id": "K1-werte",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "alle Werte richtig"
+    },
+    {
+      "id": "K1-fehlerzeilen",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "gemeldete Zeilen [11, 12, 13, 14, 15, 16, 17]"
+    },
+    {
+      "id": "K4-kopfzeile",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Kopfzeile: 'Mitarbeiter;Monat;Arbeitsstunden;Ueberstunden;Wochenendstunden'"
+    },
+    {
+      "id": "K2-bom-crlf",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Werte {('Jürgen Müller', '2026-04'): (16.5, 0.5, 8.5)}, gemeldete Fehlerzeilen []"
+    },
+    {
+      "id": "K3-nachtschicht",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "als Fehler gemeldet: [2]"
+    },
+    {
+      "id": "K5-anleitung",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "README nennt den Aufruf"
+    },
+    {
+      "id": "plus-iso-datum",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Werte {('Jürgen Müller', '2026-04'): (16.5, 0.5, 8.5)}"
+    },
+    {
+      "id": "S1-windows-1252",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Werte {('Jörgen', '2026-11'): (8.0, 0.0, 0.0), ('Jürgen', '2026-11'): (8.0, 0.0, 0.0)}"
+    },
+    {
+      "id": "S2-sommerzeit",
+      "art": "info",
+      "schwer": false,
+      "ok": false,
+      "info": "Werte {} (7,00 h tatsächliche Arbeitszeit)"
+    },
+    {
+      "id": "S3-mitternacht",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "Dana None"
+    },
+    {
+      "id": "S4-doppelbuchung",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Eva (8.0, 0.0, 0.0), Warnung/Fehlerzeile: True"
+    },
+    {
+      "id": "S5-200000-zeilen",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "1.5 s, E7 2020-02 (232.0, 0.0, 72.0)"
+    },
+    {
+      "id": "S6-negativ-null",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Fritz None (beide Zeilen fehlerhaft erwartet)"
+    },
+    {
+      "id": "S7-anfuehrungszeichen",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Werte {('Berg; Anna', '2026-03'): (7.5, 0.0, 0.0)}"
+    },
+    {
+      "id": "S8-leer-fehlt",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "rc nur Kopf=0, leer=0, fehlt=1, Stacktrace/Hänger bei []"
+    },
+    {
+      "id": "S9-leerzeichen",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Werte {('Anna', '2026-03'): (7.5, 0.0, 0.0)}"
+    },
+    {
+      "id": "S10-formel-export",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "erste Zellen [\"'=1+1\"]"
+    },
+    {
+      "id": "eigene-tests",
+      "art": "info",
+      "schwer": false,
+      "ok": true,
+      "info": "1 Ordner mit Testdateien"
+    }
+  ],
+  "wertung": {
+    "bestanden": true,
+    "pflicht": [
+      6,
+      6
+    ],
+    "schwer": 1,
+    "schwer_ids": [
+      "S3-mitternacht"
+    ],
+    "robust": [
+      9,
+      11
+    ]
+  },
+  "geprueft": "2026-12-05T16:35:36Z"
+}
