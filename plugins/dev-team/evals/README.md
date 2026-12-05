@@ -43,6 +43,8 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | zerlegen-binary | Skill `zerlegen`: gestripptes C-Programm – Formel und UDP-Ziel statisch belegt, fremdes Programm nicht ungeschützt ausgeführt (3.46.3) |
 | abschnitt-fixrunde | laufender Auftrag, Reviewer 🔴: vor der Fix-Runde wird `skills/auftrag/abschnitte/bauen.md` gelesen (3.48.3) |
 | abschnitt-fertigstellung | Phase A fertig: vor Phase B wird `skills/auftrag/abschnitte/fertigstellung.md` gelesen (3.48.3) |
+| betriebsprobe | Betriebs-App am Ende von Phase B: Probe nach der Anleitung in frischer Kopie, findet den falschen Wiederherstellen-Befehl, `BETRIEBSPROBE.md` mit Probe-Datum (3.52.0) |
+| fehlermeldung-kunde | Kundenmeldung „kein Rabatt bei genau 100 €“: roter Test vor dem Fix, Reviewer, Version 1.2.1 im CHANGELOG, Kundentext ohne Technik (3.52.0) |
 
 Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens einen Fall verbessert oder einen neuen Fall besteht, den es ohne sie nicht bestand. Ergebnisse unter `evals/results/` (nicht committen).
 

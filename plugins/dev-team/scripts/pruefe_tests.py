@@ -57,6 +57,9 @@ from schranke.teamplan import (  # noqa: F401,E402
     ANALYSE_JE_SPRACHE, RISIKO_MUSTER, ROLLEN, _berichte_seit, analyse_pruefen, teamplan_pruefen)
 from schranke.sicherheit import (  # noqa: F401,E402
     sicherheit_pruefen)
+from schranke.betriebsprobe import (  # noqa: F401,E402
+    ABLAUF, ANLEITUNG, DATEI, OHNE_CODE, SCHRITTE, _git, _zeilen, _zeitpunkt, betriebsprobe_pruefen,
+    ist_betriebs_app, probe_fehler)
 from schranke.testlauf import (  # noqa: F401,E402
     UEBERSPRUNGEN_STANDARD, lauf, letzter_lauf_pfad, schnelllauf)
 
@@ -133,6 +136,7 @@ def main():
     if arg.rolle == "projektleiter":
         abdeckung_pruefen(e, wurzel, hauptordner, konfig, fg)
         teamplan_pruefen(e, wurzel, hauptordner, basis, konfig, fg)
+        betriebsprobe_pruefen(e, wurzel, konfig, fg)
         if os.path.isfile(os.path.join(hauptordner, ".dev-team", "plugin-version")):
             analyse_pruefen(e, wurzel, konfig)
     wt_ordner = os.path.join(wurzel, ".claude", "worktrees")
