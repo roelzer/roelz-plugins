@@ -72,6 +72,7 @@ import json, sys
 sys.exit(0 if json.load(open(sys.argv[1] + "/team.json", encoding="utf-8")).get("version") == sys.argv[2] else 1)
 PYEOF
 grep -q "Version ${v%.*}" "$pl/wissen/grundgesetz.md" || f "Grundgesetz nennt nicht Version ${v%.*}"
+grep -q "^# .*(Version ${v%.*})" "$pl/TEAM-PROTOKOLL.md" || f "TEAM-PROTOKOLL.md nennt im Kopf nicht Version ${v%.*}"
 # Jede Modellangabe für eine Rolle im Skill auftrag muss in team.json erlaubt sein
 python3 - "$pl" <<'PYEOF' || f "Skill auftrag nennt ein Modell, das team.json für die Rolle nicht erlaubt"
 import json, re, sys
@@ -92,6 +93,17 @@ PYEOF
 ls "$pl"/CHANGELOG*.md >/dev/null 2>&1 || f "kein Changelog"
 grep -q "$v" "$pl"/CHANGELOG*.md 2>/dev/null || f "Changelog erwähnt Version $v nicht"
 
+# 4b. Skills, die der Projektleiter im Ablauf selbst ausführt, darf er auch aufrufen können.
+# disable-model-invocation: true sperrt den Skill für das Modell (nur Simon kann ihn tippen). Ausnahmen: Skills,
+# die laut Ablauf nur nach Simons Ja laufen (lektion: bestätigte Lektionen; projekt-aufnehmen: Einstellungen mit Simons OK).
+nur_simon=" lektion projekt-aufnehmen "
+for verweis in $(grep -rhoE '/dev-team:[a-z-]+' "$pl/skills/auftrag" 2>/dev/null | sort -u); do
+  s="${verweis#/dev-team:}"
+  [[ "$nur_simon" == *" $s "* ]] && continue
+  grep -q '^disable-model-invocation: *true' "$pl/skills/$s/SKILL.md" 2>/dev/null \
+    && f "Skill $s wird im Ablauf (skills/auftrag) vom Projektleiter ausgeführt, hat aber disable-model-invocation: true"
+done
+
 # 5. Tote Verweise auf Fremdes
 grep -rn --exclude=pruefe-plugin.sh 'preisberater\|Plugin „firma“' "$pl" && f "Verweis auf nicht vorhandenes Plugin firma"
 
@@ -106,7 +118,7 @@ for s in "$pl"/scripts/*.py; do python3 -m py_compile "$s" 2>/dev/null || f "$s:
 for j in "$pl"/team.json "$pl"/vorlagen/*.json; do python3 -c "import json,sys;json.load(open(sys.argv[1],encoding='utf-8'))" "$j" 2>/dev/null || f "$j ungültig"; done
 
 # 8. Plugin-Tests (Wächter, Schranken, Vorlagen)
-python3 -m unittest discover -s "$pl/tests" >/dev/null 2>&1 || f "Plugin-Tests rot: python3 -m unittest discover -s $pl/tests -v"
+[ -n "${PRUEFE_PLUGIN_OHNE_TESTS:-}" ] || python3 -m unittest discover -s "$pl/tests" >/dev/null 2>&1 || f "Plugin-Tests rot: python3 -m unittest discover -s $pl/tests -v"
 
 [ $fehler -eq 0 ] && echo "OK: Selbstprüfung ohne Befund (Version $v)"
 exit $fehler

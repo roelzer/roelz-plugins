@@ -1,7 +1,6 @@
 ---
 name: uebergabe
-description: Bereitet die Übergabe eines fertigen Projekts an den Kunden vor – Bedienungsanleitung, Installationsanleitung, Änderungsliste, Abnahmeprotokoll und Wartungshinweise.
-disable-model-invocation: true
+description: Übergabe eines fertigen Projekts an den Kunden – Sicherheits-Tor, Bedienungs- und Installationsanleitung, Änderungsliste, Abnahmeprotokoll, Wartung. Für Simon („Übergabe“) und für den Projektleiter am Ende eines Kundenauftrags oder vor einer Auslieferung; nicht für Sitzungsübergaben.
 ---
 
 # Übergabe an den Kunden

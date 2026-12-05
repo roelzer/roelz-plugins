@@ -72,4 +72,4 @@ Go: `go version -m T` beantwortet Werkzeugkette, Modul und Abhängigkeiten meist
 4. **Nächste Schritte** (1–3).
 
 ---
-Quellen: Bauart und viele Befehle nach **leanrea** (github.com/aicodeking/leanrea), Ablauf „gesehen/abgeleitet/unbekannt“ und Wegweiser nach **REA – Reverse Engineer Anything** (github.com/morluto/rea, rea.tools). Idee und Teile übernommen, angepasst und übersetzt; © die jeweiligen Autoren, beide MIT-Lizenz.
+Quellen: Bauart und viele Befehle nach **leanrea** (github.com/aicodeking/leanrea), Ablauf „gesehen/abgeleitet/unbekannt“ und Wegweiser nach **REA – Reverse Engineer Anything** (github.com/morluto/rea, rea.tools). Idee und Teile übernommen, angepasst und übersetzt; © die jeweiligen Autoren, beide MIT-Lizenz; Lizenztexte in `LIZENZEN.md` neben dieser Datei.

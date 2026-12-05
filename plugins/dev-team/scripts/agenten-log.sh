@@ -8,8 +8,11 @@ eingabe="$(cat 2>/dev/null)" || exit 0
 
 projekt="${CLAUDE_PROJECT_DIR:-}"
 [ -n "$projekt" ] || exit 0
-# Nur in Dev-Team-Projekten protokollieren (erkennbar am Ordner docs/).
-[ -d "$projekt/docs" ] || exit 0
+# Nur in Dev-Team-Projekten protokollieren (erkennbar am Ordner docs/). Der Kostenwächter (budget.py) zählt auch
+# ohne docs/, sobald .claude/dev-team.json oder .dev-team/budget da ist.
+mit_log=1
+[ -d "$projekt/docs" ] || mit_log=0
+if [ "$mit_log" = 0 ] && [ ! -f "$projekt/.claude/dev-team.json" ] && [ ! -f "$projekt/.dev-team/budget" ]; then exit 0; fi
 log="$projekt/docs/AGENTEN_LOG.md"
 
 # JSON-Felder auslesen: zuerst mit Python oder Node, sonst einfache Notlösung.
@@ -42,7 +45,7 @@ let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{try{let v=JSON.parse(s);
 
 zeit="$(date '+%Y-%m-%d %H:%M')"
 
-if [ ! -f "$log" ]; then
+if [ "$mit_log" = 1 ] && [ ! -f "$log" ]; then
   {
     echo "# Agenten-Protokoll"
     echo
@@ -56,11 +59,36 @@ fi
 saeubern() { tr '\n\r|' '   ' | sed 's/[[:space:]]\+/ /g; s/^ //' | cut -c1-160; }
 
 if [ "$ereignis" = "start" ]; then
-  agent="$(feld tool_input.subagent_type)"
+  # Beide Felder in einem Programmstart (spart die Zeit, die der Kostenwächter braucht).
+  agent=""; auftrag=""
+  for py in python3 python; do
+    if command -v "$py" >/dev/null 2>&1; then
+      felder="$(printf '%s' "$eingabe" | "$py" -c "
+import sys, json
+try:
+    t = json.load(sys.stdin).get('tool_input') or {}
+except Exception:
+    sys.exit(0)
+print(str(t.get('subagent_type', '')).replace(chr(10), ' ')); print(str(t.get('description', '')))
+" 2>/dev/null)" && { agent="${felder%%$'\n'*}"; auftrag="${felder#*$'\n'}"; [ "$auftrag" = "$felder" ] && auftrag=""; break; }
+    fi
+  done
+  [ -n "$agent$auftrag" ] || { agent="$(feld tool_input.subagent_type)"; auftrag="$(feld tool_input.description)"; }
   agent="${agent#dev-team:}"
   [ -n "$agent" ] || agent="general-purpose"
-  auftrag="$(feld tool_input.description | saeubern)"
-  echo "| $zeit | ▶ | $agent | $auftrag |" >> "$log" 2>/dev/null
+  auftrag="$(printf '%s' "$auftrag" | saeubern)"
+  # Kostenwächter: Budget der Agentenläufe (Hinweis ab 80 %, ab 100 % herunterstufen; über dem Budget nur Pflicht-Prüfer).
+  for py in python3 python; do
+    if command -v "$py" >/dev/null 2>&1; then
+      "$py" "$(dirname "$0")/budget.py" hook "$projekt" "$agent" 2>/dev/null
+      if [ $? -eq 3 ]; then
+        [ "$mit_log" = 1 ] && echo "| $zeit | ⛔ | $agent | Budget verbraucht – nicht gestartet: $auftrag |" >> "$log" 2>/dev/null
+        exit 0
+      fi
+      break
+    fi
+  done
+  [ "$mit_log" = 1 ] && echo "| $zeit | ▶ | $agent | $auftrag |" >> "$log" 2>/dev/null
   # Startmarke für die Laufzeitmessung (Ende minus Start je Rolle)
   mkdir -p "$projekt/.dev-team" 2>/dev/null
   printf '{"ereignis":"start","ts":%s,"agent":"%s"}\n' "$(date +%s)" "$(printf '%s' "$agent" | tr -cd 'a-z-')" \
@@ -70,6 +98,7 @@ else
   agent="${agent#dev-team:}"
   # Ohne Agententyp ist es kein Agentenlauf (in Cloud-Sitzungen kam hier Simons letzte Chatnachricht an).
   [ -n "$agent" ] || exit 0
+  [ "$mit_log" = 1 ] || exit 0
   nachricht=""
   for py in python3 python; do
     if command -v "$py" >/dev/null 2>&1; then

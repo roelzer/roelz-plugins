@@ -1,5 +1,8 @@
 # Änderungsprotokoll Personaler
 
+## 1.2.2 – Lizenzangabe (04.12.2026)
+- `plugin.json` hat jetzt das Feld `license` (`UNLICENSED`: wie bisher keine Lizenz erteilt, alle Rechte beim Autor). Der Prüflauf verlangt die Angabe für jedes Plugin.
+
 ## 1.2.1 – Verweise auf den Tool-Scout (04.12.2026)
 - tool-scout ist jetzt `recherche:scout`: Nullvariante, Stellenausschreibung und Handschrift verweisen auf `/recherche:scout` und `plugins/recherche/wissen/gepruefte-tools.md`.
 
