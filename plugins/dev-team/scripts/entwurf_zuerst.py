@@ -5,7 +5,7 @@ auch für so kleinere Sachen … diese Demo dann einfach kleiner“). Text-Regel
 - der Auftrag mit /dev-team:auftrag beginnt,
 - kein Auftrag läuft (keine docs/STATUS.md im Projekt) und
 - es nicht ausdrücklich ohne Oberfläche ist (Skript, Rechenhilfe, Kommandozeile) oder „ohne Entwurf“ sagt.
-Seit 3.48.5 auch Kostenwächter: Nennt der Auftrag „Budget: höchstens N Agentenläufe“, schreibt budget.py die Zahl
+Seit 3.48.6 auch Kostenwächter: Nennt der Auftrag „Budget: höchstens N Agentenläufe“, schreibt budget.py die Zahl
 nach .dev-team/budget (ein Hook statt eines zweiten Programmstarts je Nachricht).
 """
 import json
