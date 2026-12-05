@@ -150,7 +150,7 @@ class PruefeAgent(unittest.TestCase):
         self.assertIn("keine Testfälle", aus)
 
     def test_eigenes_plugin_besteht(self):
-        # Der Personaler muss seine eigene Prüfung bestehen (ohne Fehler).
+        # Das Dev-Team (mit einstellen und agentenbauer) muss seine eigene Prüfung bestehen (ohne Fehler).
         r = subprocess.run([sys.executable, SKRIPT, PLUGIN, "--min-faelle", "4"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout)
 

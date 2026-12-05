@@ -82,7 +82,7 @@ Seine Rückmeldung setzt du um. Ohne seine Freigabe gibt es kein Endrendering, a
 ## 7. Abgabe
 - Endrendering mit `hf.mjs render -q delivery -o video/<name>/ausgabe/<name>.mp4` (bzw. der fertige Schnitt). Danach **immer** noch einmal `messen.py` auf genau die Abgabedatei, als `video/<name>/pruefung/messung_abgabe.json`. Lautheit falls nötig zweistufig mit `loudnorm` angleichen und neu messen.
 - Simon bekommt: die Datei, `LIZENZEN.md` mit nötigen Namensnennungen für die Beschreibung und zwei Sätze, wie er es ändern kann (Texte und Farben stehen als Variablen im Projekt).
-- Hat Simon etwas beanstandet, das wieder passieren könnte, schlägst du vor, es mit `/personal:nachschulen` als Lektion festzuhalten.
+- Hat Simon etwas beanstandet, das wieder passieren könnte, schlägst du vor, es mit `/dev-team:agentenbauer` als Lektion festzuhalten.
 
 ## Ehrlich abbrechen
 Halte an und sag es Simon, wenn:

@@ -1,5 +1,8 @@
 # Änderungsprotokoll Video-Editor
 
+## 0.2.2 – Verweis auf den Agentenbauer (05.12.2026)
+- Das Plugin personal ist im Dev-Team aufgegangen: Nachschulen nach einer Beanstandung läuft jetzt über `/dev-team:agentenbauer` (vorher `/personal:nachschulen`).
+
 ## 0.2.1 – Lizenzangabe (04.12.2026)
 - `plugin.json` hat jetzt das Feld `license` (`UNLICENSED`: wie bisher keine Lizenz erteilt, alle Rechte beim Autor). Der Prüflauf verlangt die Angabe für jedes Plugin.
 

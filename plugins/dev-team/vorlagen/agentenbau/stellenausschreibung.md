@@ -48,7 +48,7 @@ Ablageort: <plugins/… bzw. Erweiterung von plugins/…>
 Muss-Fälle 3 von 3; übrige im Mittel ≥ 0,8, keiner 0 von 3; Δ positiv bei den Lücken-Fällen; Auslöse-Fälle in beide Richtungen bestanden. Abweichungen hier begründen.
 
 ## 12. Probezeit
-Die ersten <~10> Einsätze. Jede Beanstandung wird erst ein Testfall, dann eine Regel (`/personal:nachschulen`). Neue Prüfung bei jedem Modellwechsel.
+Die ersten <~10> Einsätze. Jede Beanstandung wird erst ein Testfall, dann eine Regel (`/dev-team:agentenbauer`). Neue Prüfung bei jedem Modellwechsel.
 
 ## 13. Offene Fragen an Simon (höchstens 5)
 <am besten Fragen zu einem konkreten letzten Fall>
