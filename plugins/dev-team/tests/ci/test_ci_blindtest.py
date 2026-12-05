@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import importlib.util
 import unittest
 
 PLUGIN = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "fach", "ci"))
@@ -16,6 +17,12 @@ def lauf(*args):
     return subprocess.run(["python3", SKRIPT, *args], capture_output=True, text=True)
 
 
+# Ohne die Python-Pakete cairosvg und Pillow (SVG → PNG) sauber überspringen statt abbrechen (Audit 05.12.2026).
+# Auf GitHub installiert der Prüflauf beide (.github/workflows/pruefen.yml).
+BILDPAKETE = all(importlib.util.find_spec(m) for m in ("cairosvg", "PIL"))
+
+
+@unittest.skipUnless(BILDPAKETE, "cairosvg/Pillow fehlen (pip install cairosvg pillow)")
 class Blindtest(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()

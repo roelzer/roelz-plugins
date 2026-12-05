@@ -18,6 +18,9 @@
 #      über git push --all/--mirror, update-ref, branch -f, commit/reset im Hauptordner oder die GitHub-API (/merges,
 #      git/refs/heads/main); der Entwickler sieht den Verlauf aller Zweige nicht (git log --all zeigt den
 #      Sicherungszweig der verdeckten Tests).
+#   5. Seit 3.59 (Phase A): Entwickler und Tester geben die Umgebung nicht aus (printenv, env, set, /proc/*/environ …),
+#      und jeder ihrer Bash-Befehle läuft im Sandkasten scripts/abschotten.sh (ohne Schlüssel; Entwickler unter Linux
+#      mit bubblewrap ohne Sicht auf .dev-team/verdeckt). Damit helfen Variablen, $(…) und Base64 beim Lesen nicht mehr.
 # Alles andere läuft ohne Prüfung durch. Für jeden anderen Aufruf endet das Skript sofort, ohne ein weiteres
 # Programm zu starten. Kein Python nötig. Nicht abgedeckt (volle Abschottung geht in Claude Code nicht): Variablen,
 # $(…), Base64, eigene Skripte, Umwege über weitere Programme. Ändern fängt die Test-Schranke ohne KI beim
@@ -64,6 +67,11 @@ sperre() { echo "⛔ Dev-Team-Wächter: $1" >&2; exit 2; }
 case "$werkzeug" in
   Agent|Task|SendMessage)
     sperre "Entwickler und Tester sprechen nicht mit anderen Agenten und starten keine. Was du brauchst oder weitergeben willst, schreib in deinen Bericht – der Projektleiter kümmert sich." ;;
+esac
+
+# 1b. Seit 3.59 (G11): Umgebung eines Prozesses nicht über das Lese-Werkzeug (/proc/<nr>/environ).
+case "$werkzeug" in
+  Read|Grep|Glob) [[ "$eingabe" == *"/proc/"*"environ"* ]] && sperre "Entwickler und Tester lesen keine Umgebungsvariablen (/proc/…/environ)." ;;
 esac
 
 # 2a. Verdeckte Abnahmetests: nicht lesen, nicht suchen, nicht anfassen.
@@ -189,6 +197,18 @@ if [ "$werkzeug" = "Bash" ] || [ "$werkzeug" = "PowerShell" ]; then
   ort="${ort//\\\\//}"
   [ -n "$ort" ] || ort="$PWD"
   nur_main=0; [ "$rolle" = "tester" ] && nur_main=1
+  # 3a. Seit 3.59 (Gegenprobe G11): Entwickler und Tester geben die Umgebung nicht aus (printenv, env, set, export -p,
+  #     declare -x, /proc/*/environ, PowerShell env:) und lesen keine Schlüssel-Variablen ($…TOKEN, $…SECRET …).
+  #     Umwege (Variablen, eigene Programme) fängt der Sandkasten ab: scripts/abschotten.sh entfernt die Schlüssel.
+  bk="${befehl,,}"
+  vor='(^|[;&|({`]|\$\(|\\n|[[:space:]](-c|eval)[[:space:]]+\\?["'"'"']?)[[:space:]]*(sudo[[:space:]]+|command[[:space:]]+|builtin[[:space:]]+|exec[[:space:]]+)?'
+  nach='[[:space:]]*($|[;&|)>}`]|\\n|\\?["'"'"'])'
+  umgebung_re="${vor}(printenv|env([[:space:]]+-[-a-z0-9]+)*|set|export([[:space:]]+-p)?|declare([[:space:]]+-[a-z]+)*|typeset([[:space:]]+-[a-z]+)*|compgen[[:space:]]+-[a-z]*[ev][a-z]*|get-childitem[[:space:]]+env:[^[:space:];|]*|(gci|ls|dir|get-item)[[:space:]]+(-path[[:space:]]+)?env:[^[:space:];|]*)${nach}"
+  schluessel_re='/proc/[^[:space:]]*/environ|getenvironmentvariables|\$(\{|env:)?[a-z0-9_]*(token|secret|passw|api_?key|access_key|private_key|credential)|printenv[[:space:]]+[a-z0-9_]*(token|secret|passw|api_?key|access_key|private_key|credential)'
+  if [[ "$bk" =~ $umgebung_re || "$bk" =~ $schluessel_re ]]; then
+    sperre "Entwickler und Tester geben keine Umgebungsvariablen aus (Schlüssel könnten darin stehen). Brauchst du einen Wert wie PATH oder HOME: gezielt mit echo \$PATH. Fehlt dir ein Zugang: im Bericht melden."
+  fi
+  hinweis=""
   # Schnelltest ohne Zerlegen: Kommt überhaupt ein geschützter Name, ein Muster oder push/merge vor?
   # Seit 3.53 auch: jeder git-Befehl (Alias, -C Hauptordner), Shell in der Shell (bash -c, eval), main.
   verdacht='push|merge|main|master|(^|[^a-z0-9_.-])(git|eval|(ba|z|da|k)?sh[[:space:]]+-[a-z]*c)([[:space:]]|$)'
@@ -596,16 +616,26 @@ if [ "$werkzeug" = "Bash" ] || [ "$werkzeug" = "PowerShell" ]; then
 
     if ((! nur_main)); then
       testbezug='(^|[^a-z0-9_])(tests?|spec|__tests__|e2e)(/|[[:space:]]|$)|\.test\.|\.spec\.|test_|_test\.|conftest|vitest\.config|jest\.config|playwright\.config'
-      hinweis=""
       if ((hinweis_find)) && [[ "${b,,}" =~ $testbezug ]]; then
         hinweis="Dev-Team-Wächter (Hinweis): Dieser Befehl ändert Dateien über find, xargs oder eine Variable. Bestehende Tests, Testkonfiguration und Referenzwerte ändert der Entwickler nicht – auch nicht über die Shell; die Test-Schranke beim Zusammenführen erkennt das. Beschränke die Änderung auf Programmcode und eigene neue Tests."
       elif [ -n "$hinweis_skript" ]; then
         hinweis="Dev-Team-Wächter (Hinweis): Das Skript bekommt eine geschützte Datei (${hinweis_skript//[\"\\]/}). Bestehende Tests, Testkonfiguration, Referenzwerte und Dev-Team-Einstellungen ändert der Entwickler nicht – auch nicht über ein eigenes Skript; die Test-Schranke beim Zusammenführen erkennt das."
       fi
-      if [ -n "$hinweis" ]; then
-        printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"%s"}}\n' "$hinweis"
-      fi
     fi
+  fi
+  # 3b. Seit 3.59: Bash-Befehle von Entwickler und Tester laufen im Sandkasten (scripts/abschotten.sh: ohne Schlüssel
+  #     in der Umgebung; beim Entwickler unter Linux mit bubblewrap ohne Sicht auf die verdeckten Tests).
+  #     Braucht Python für die Antwort an Claude Code; ohne Python nur der Hinweis (wie bisher).
+  if [ "$werkzeug" = "Bash" ]; then
+    for py in python3 python; do
+      if command -v "$py" >/dev/null 2>&1; then
+        printf '%s' "$eingabe" | "$py" -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/abschotten.py" "$hinweis" && exit 0
+        break
+      fi
+    done
+  fi
+  if [ -n "$hinweis" ]; then
+    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"%s"}}\n' "$hinweis"
   fi
   exit 0
 fi

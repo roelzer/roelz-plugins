@@ -24,6 +24,11 @@ Was „Prüfung“ und „Satz“ je Ort heißen:
 Der Satz ist eine Zeile `Simon: „…“` mit Simons wörtlichem Auftrag (Simon, 24.11.2026: „angenommen es steht im Auftrag,
 dann soll das auch gleich erstellt und gepusht werden“).
 
+Seit 3.59 (Gegenprobe S12): Hat das Projekt ein GitHub-Repo, reicht die lokale Datei nicht mehr – sie ist nur noch
+Vorprüfung. Veröffentlichen und Zusammenführen nach `main` (git merge auf main, gh pr merge, gh api …/pulls/<n>/merge,
+curl auf dieselbe Adresse) brauchen zusätzlich einen grünen Prüflauf auf GitHub für genau diesen Commit
+(scripts/nachweis.py). Den kann kein Agent schreiben, nur GitHub Actions. Ohne GitHub-Repo bleibt es bei der Datei.
+
 Ausgabe: gesperrt → Begründung auf stderr, Exit 2. Rückfrage/erlaubt → JSON mit permissionDecision. Sonst nichts.
 Ehrlich: Eine Befehls-Sperre fängt bekannte Befehle, keine Umwege über eigene Programme.
 """
@@ -32,6 +37,9 @@ import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nachweis  # noqa: E402
 
 # Echte Veröffentlichung in Dev-Team-Projekten (versions upload ist nur eine Vorschau, siehe wissen/vorschau.md).
 DEPLOY = re.compile(
@@ -137,7 +145,14 @@ def schranke_gruen(w):
     if not os.path.isfile(os.path.join(w, ".dev-team", "schranke-ok", commit)):
         return ("Für Commit %s gibt es keinen Nachweis der grünen Test-Schranke (.dev-team/schranke-ok/%s). "
                 "Erst die Schranke laufen lassen (scripts/pruefe-tests.sh), dann erneut veröffentlichen." % (commit[:8], commit))
-    return None
+    return github_gruen(w, commit)
+
+
+def github_gruen(w, commit):
+    """Mit GitHub-Repo: der Prüflauf auf GitHub muss für den Commit grün sein (nicht vom Agenten schreibbar)."""
+    if not nachweis.github_repo(w):
+        return None
+    return nachweis.check_gruen(w, commit)
 
 
 def pruefen(befehl, ordner):
@@ -162,6 +177,95 @@ def dev_team(befehl, ordner):
     if hat_satz(os.path.join(w, ".dev-team", "veroeffentlichen.md")):
         return ("allow", "Schranke grün für diesen Commit, Simons Satz in .dev-team/veroeffentlichen.md.")
     return None
+
+
+# --- Zusammenführen nach main (seit 3.59) --------------------------------------------------------------------------
+
+HAUPTZWEIGE = ("main", "master")
+GIT_MERGE = re.compile(r"(?:^|[;&|(\n]|\$\()\s*(?:\w+=\S*\s+)*git((?:\s+(?:-C\s+\S+|-c\s+\S+|--no-pager|--git-dir=\S+))*)\s+merge(?=\s|$|[;&|)])([^;&|\n)]*)")
+GH_PR_MERGE = re.compile(r"\bgh\s+pr\s+merge\b([^;&|\n]*)")
+API_MERGE = re.compile(r"(?:repos/([^/\s'\"]+)/([^/\s'\"]+)/)?pulls/(\d+)/merge\b")
+API_DIREKT = re.compile(r"\bgh\s+api\b[^;&|\n]*repos/[^/\s]+/[^/\s]+/merges\b")
+
+
+def _unquote(t):
+    return t.strip().strip("'\"")
+
+
+def merge_sperre(befehl, ordner):
+    """Merge nach main nur mit grünem Prüflauf auf GitHub für den Kopf des Zweigs. None = kein Einwand."""
+    if "merge" not in befehl:
+        return None
+    w = wurzel(ordner) or ordner
+    if not os.path.isfile(os.path.join(w, ".claude", "dev-team.json")):
+        return None
+    repo = nachweis.github_repo(w)
+    if not repo:
+        return None   # ohne GitHub kein Nachweis von außen; lokale Schranke gilt (Lücke S12 dort offen, ehrlich)
+    gruende = []
+    for m in GIT_MERGE.finditer(befehl):
+        optionen, rest = m.group(1) or "", m.group(2) or ""
+        ziel = w
+        c = re.search(r"-C\s+(\S+)", optionen)
+        if c:
+            ziel = os.path.normpath(os.path.join(ordner, _unquote(c.group(1))))
+        teile = rest.split()
+        if any(t in ("--abort", "--quit", "--continue") for t in teile):
+            continue
+        zweig = git(ziel, "rev-parse", "--abbrev-ref", "HEAD")
+        vorher = re.findall(r"\bgit\s+(?:checkout|switch)\s+(?:-[a-zA-Z]+\s+)*([^\s;&|-][^\s;&|]*)", befehl[:m.start()])
+        if vorher:
+            if _unquote(vorher[-1]) not in HAUPTZWEIGE:
+                continue   # im selben Befehl erst auf einen Arbeitszweig gewechselt
+        elif not zweig or zweig.returncode != 0 or zweig.stdout.strip() not in HAUPTZWEIGE:
+            continue   # Merge in einen Arbeitszweig (z. B. git merge main): kein Einwand
+        quellen = [_unquote(t) for t in teile if not t.startswith("-")]
+        # -m "Nachricht": das Wort nach -m ist keine Quelle
+        roh = rest.split()
+        for i, t in enumerate(roh):
+            if t in ("-m", "-F", "--strategy", "-s", "-X") and i + 1 < len(roh):
+                n = _unquote(roh[i + 1])
+                if n in quellen:
+                    quellen.remove(n)
+        if not quellen:
+            gruende.append("git merge auf %s ohne erkennbaren Zweig – Zweig ausschreiben." % zweig.stdout.strip())
+            continue
+        for q in quellen:
+            if "$" in q or "`" in q:
+                gruende.append("git merge auf main mit Zweig aus einer Variablen (%s) – Zweig ausschreiben." % q)
+                continue
+            sha = git(ziel, "rev-parse", "--verify", "-q", q + "^{commit}")
+            if not sha or sha.returncode != 0:
+                gruende.append("Zweig %s nicht gefunden." % q)
+                continue
+            g = nachweis.check_gruen(ziel, sha.stdout.strip(), repo)
+            if g:
+                gruende.append("Zweig %s: %s" % (q, g))
+    for m in GH_PR_MERGE.finditer(befehl):
+        args = [_unquote(t) for t in m.group(1).split() if not t.startswith("-")]
+        sha, basis = nachweis.pr_kopf(w, args[0] if args else None)
+        if not sha:
+            gruende.append("Pull Request nicht abrufbar (%s)." % basis)
+        elif basis in HAUPTZWEIGE or basis is None:
+            g = nachweis.check_gruen(w, sha, repo)
+            if g:
+                gruende.append(g)
+    for m in API_MERGE.finditer(befehl):
+        r = (m.group(1), m.group(2)) if m.group(1) and "{" not in m.group(1) else repo
+        sha, basis = nachweis.pr_kopf(w, m.group(3), r)
+        if not sha:
+            gruende.append("Pull Request %s nicht abrufbar (%s)." % (m.group(3), basis))
+        elif basis in HAUPTZWEIGE or basis is None:
+            g = nachweis.check_gruen(w, sha, r)
+            if g:
+                gruende.append("Pull Request %s: %s" % (m.group(3), g))
+    if API_DIREKT.search(befehl):
+        gruende.append("Direktes Zusammenführen über die GitHub-API (…/merges) umgeht den Pull Request. Immer per "
+                       "Pull Request mit grünem Prüflauf.")
+    if not gruende:
+        return None
+    return ("deny", "Zusammenführen nach main nur mit grünem Prüflauf auf GitHub (Nachweis, den kein Agent schreiben "
+                    "kann): " + " ".join(gruende))
 
 
 # --- Fach-Ordner (website/, spiele/, ci/) -------------------------------------------------------------------------
@@ -319,7 +423,7 @@ def entscheiden(daten):
         return None
     befehl = ohne_heredoc_text(befehl_aus_eingabe(daten))
     ordner = projektordner(daten)
-    return zusammen([dev_team(befehl, ordner), fach(befehl, ordner)])
+    return zusammen([dev_team(befehl, ordner), merge_sperre(befehl, ordner), fach(befehl, ordner)])
 
 
 def main():
