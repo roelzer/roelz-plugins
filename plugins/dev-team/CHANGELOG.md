@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.49.0 – Weg „Leicht“ wird Standard für Werkzeug und kleine App
+Beleg: `pilot-auswertung/BERICHT.md`, Runde 2 (3 Aufträge): scharfe Abnahme leicht 96 % (voll 89 %, ohne Plugin 67 %), schwere Fehler 0 (voll 0, ohne 2), Kosten 11 $ (voll 30 $, ohne 3 $), Zeit 29 Min. (voll 104, ohne 8).
+- **Skill `auftrag`:** Werkzeug und kleine App laufen über „Leicht“: Mini-Entwurf bei Oberfläche, selbst bauen mit Tests, danach **genau ein** frischer `reviewer` (neuer Modus `leicht`: nur Auftrag, Code und Prüfauftrag – Zeichenkodierung, leere/kaputte/extreme Eingaben, deutsche Zahlenschreibweise, Zeit/Zeitzone), bei Datei-Import, angezeigten Eingaben oder Netz zusätzlich `sicherheitspruefer`; Befunde mit Test beheben, Bericht mit Verbrauch. Volles Team nur bei großer App, Geld-/Fachwerten, Kundendaten, Risiko-Auslösern oder auf Simons Wort.
+- **Grundgesetz-Kern:** Werkzeug-Regel „kein Agent“ ersetzt durch „ein Reviewer nach dem Bau“; Untergrenzen für Geld/Fachwerte und Kundendaten unverändert.
+- **Test-Schranke** (`schranke/teamplan.py`): ohne `docs/TEAMPLAN.md` genügt ein gelaufener `reviewer` (Weg Leicht); ohne Reviewer rot. Bei `profil: fachsoftware`, Kundendaten oder `kunde`/`voll` bleiben Teamplan, `fachpruefer` bzw. `sicherheitspruefer` und verdeckte Abnahmetests Pflicht. Zwei neue Tests.
+- **Messfälle:** neu `leicht-reviewer` (Excel-CSV in Windows-1252 mit `1.250,5`; PASS = genau ein Reviewer, Befund mit Test behoben). `werkzeug-schnell` lässt jetzt höchstens einen Reviewer nach dem Bau zu (vorher 0 Agenten), mehr Züge und Zeit.
+
 ## 3.48.4 – Projektvorlage: recherche statt tool-scout
 - tool-scout ist jetzt `recherche:scout`; die Projektvorlage (`vorlagen/projekt-settings.json`) schaltet `recherche@roelz-plugins` statt des entfernten `tool-scout@roelz-plugins` ein. Keine Regeländerung.
 
