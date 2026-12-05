@@ -58,7 +58,7 @@ def weg_werkzeug(wurzel, basis, code_zeilen, neu):
     testtext = sh(["git", "diff", basis, "HEAD", "--"] + tests, wurzel).stdout or ""
     if LIEST_MUSTER.search(neu) and not KODIERUNG_MUSTER.search(testtext):
         return False, ("liest Dateien oder Eingaben, aber kein Test zur Zeichenkodierung (Excel-CSV in Windows-1252, "
-                       "Selbstprüf-Liste im Skill auftrag)")
+                       "Selbstprüf-Liste in skills/auftrag/abschnitte/werkzeug.md)")
     return True, "%d Code-Zeilen, Tests in %s" % (code_zeilen, ", ".join(tests[:2]))
 
 

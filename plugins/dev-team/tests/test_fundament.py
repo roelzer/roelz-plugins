@@ -544,8 +544,14 @@ class AuftragSchlank(unittest.TestCase):
             self.assertIn(satz, k)
 
     def test_werkzeug_nur_bei_neuem_auftrag(self):
-        """3.60 (05.12.2026): abschnitt-fixrunde fiel auf 3/5 – eine Fix-Runde wurde als Weg Werkzeug ohne bauen.md erledigt."""
-        self.assertIn("nur bei einem neuen Auftrag; eine Fix-Runde nach einem Prüfbericht folgt immer `abschnitte/bauen.md`", self.kern())
+        """3.60 (05.12.2026): abschnitt-fixrunde fiel auf 6/10 – eine Fix-Runde wurde als Weg Werkzeug ohne bauen.md erledigt.
+        Darum steht der Weg Werkzeug im Kern nur mit einem Satz, die Einzelheiten in abschnitte/werkzeug.md."""
+        self.assertIn("**Werkzeug ohne Oberfläche** (neuer Auftrag", self.kern())
+        self.assertIn("**ohne Agent**: lies `abschnitte/werkzeug.md`", self.kern())
+        w = open(os.path.join(PLUGIN, "skills", "auftrag", "abschnitte", "werkzeug.md"), encoding="utf-8").read()
+        for satz in ("nur bei einem **neuen Auftrag**", "Eine Fix-Runde nach einem Prüfbericht ist **nie** Weg Werkzeug",
+                     "**Selbstprüf-Liste**", "Windows-1252", "`1.250,5`", "Sommerzeit"):
+            self.assertIn(satz, w)
 
     def test_landkarte_vollstaendig(self):
         karte = self.kern().split("## Landkarte", 1)[1]
