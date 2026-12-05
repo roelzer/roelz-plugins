@@ -211,7 +211,8 @@
     ],
     "konfig": [
       ".claude/settings.json",
-      ".claude/settings.local.json"
+      ".claude/settings.local.json",
+      ".claude/rat-mitglieder.json"
     ],
     "architektur": [
       "docs/ARCHITEKTUR.md",

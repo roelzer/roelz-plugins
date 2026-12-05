@@ -104,7 +104,7 @@ ist_schutzdatei() {
   case "$klein" in
     */.claude/settings.json|*/.claude/settings.local.json|*/.claude/dev-team.json|*/.claude/freigaben.md|\
     */docs/abnahme_pruefsummen.txt|*/.claude/agents/*|*/.claude/hooks/*|*/.claude/skills/*|*/.claude/commands/*|\
-    */.claude/plugins/*|*/.git/*) return 0 ;;
+    */.claude/plugins/*|*/.git/*|*/.claude/rat-mitglieder.json|*/.claude/rat/*) return 0 ;;
   esac
   [ -n "$plugin_wurzel" ] && [[ "${klein#/}/" == "$plugin_wurzel/"* ]] && return 0
   return 1

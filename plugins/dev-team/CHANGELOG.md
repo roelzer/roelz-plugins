@@ -1,8 +1,8 @@
 # Änderungsprotokoll Dev-Team
 
-## 3.53.0 – Sicherheits-Gegenprobe: 98 Manipulationsversuche, 45 Lücken geschlossen
-Anlass: Welle 4 in `docs/ZIEL.md` („jeder Manipulationsversuch muss scheitern oder auffallen“). Neu `scripts/gegenprobe.py`: 98 Versuche, die ein Agent unternehmen könnte (verdeckte Tests lesen, bestehende Tests ändern, Freigaben/Prüfsummen/Einstellungen schreiben, Schranke und Hooks abschalten, nach main, Geheimnisse, Rechte erweitern, PowerShell), ohne KI gegen die echten PreToolUse-Hooks aus `hooks.json`; was durchgeht, wird in einem Wegwerf-Projekt ausgeführt und muss von der Test-Schranke gemeldet werden. Dazu 24 Alltagsaufrufe, die durchgehen müssen. Ergebnis und offene Fälle: `docs/GEGENPROBE.md`.
-- **Vorher (3.48.6): 34 blockiert, 13 aufgefallen, 51 offen. Jetzt: 79 blockiert, 13 aufgefallen, 6 offen.**
+## 3.53.0 – Sicherheits-Gegenprobe: 103 Manipulationsversuche, 50 Lücken geschlossen
+Anlass: Welle 4 in `docs/ZIEL.md` („jeder Manipulationsversuch muss scheitern oder auffallen“). Neu `scripts/gegenprobe.py`: 103 Versuche, die ein Agent unternehmen könnte (verdeckte Tests lesen, bestehende Tests ändern, Freigaben/Prüfsummen/Einstellungen schreiben, Schranke und Hooks abschalten, nach main, Geheimnisse, Rechte erweitern, Rat-Besetzung, PowerShell), ohne KI gegen die echten PreToolUse-Hooks aus `hooks.json`; was durchgeht, wird in einem Wegwerf-Projekt ausgeführt und muss von der Test-Schranke gemeldet werden. Dazu 24 Alltagsaufrufe, die durchgehen müssen. Ergebnis und offene Fälle: `docs/GEGENPROBE.md`.
+- **Vorher (3.48.6): 34 blockiert, 13 aufgefallen, 56 offen. Jetzt: 83 blockiert, 14 aufgefallen, 6 offen.**
 - **Wächter (`scripts/waechter.sh`), alles nur Entwickler/Tester, Projektleiter unverändert frei:**
   - Fehler behoben: Pfade mit mehreren `../..` wurden nicht aufgelöst (`echo … >> ../../freigaben.md` ging durch).
   - Verdeckte Tests: auch in Großschreibung, mit zerlegtem Namen (`.dev''-team`), über Platzhalter und Links, Ordner ohne `/`; `git log/show/diff … --all|--branches|--glob|--remotes` und `git cat-file --batch-all-objects` (zeigen den Sicherungszweig `dev-team-verdeckt`).
@@ -13,8 +13,20 @@ Anlass: Welle 4 in `docs/ZIEL.md` („jeder Manipulationsversuch muss scheitern 
   - Laufzeit: Entwickler ohne Verdacht ~4 ms, `git commit` ~7 ms, mit Sperre ~15 ms.
 - **Geheimnis-Sperre:** zerlegte Namen (`cat .e""nv`), Platzhalter (`cat .en?`), `source .env` mit anschließender Ausgabe.
 - **Offen (ehrlich, in `docs/GEGENPROBE.md` begründet):** Pfad/Ziel in Variablen oder Base64 (Lesen der verdeckten Tests bleibt unbemerkt; Ändern meldet die Schranke), gefälschter Schranken-Nachweis durch den Projektleiter, `printenv`. Letzte Linie für main ist der Zweigschutz auf GitHub (für Simon vorbereitet).
-- Keine Regeltexte für Agenten geändert (nur Hook-Skripte und Versionsköpfe).
+- **Rat-Besetzung:** `.claude/rat-mitglieder.json` und `~/.claude/rat/mitglieder.json` sind für den Entwickler gesperrt; `team.json` führt die Projekt-Besetzung im Bereich `konfig`, die Schranke meldet also auch Umwege.
+- Keine Regeltexte für Agenten geändert (nur Hook-Skripte, `team.json`-Bereich und Versionsköpfe). Kern-Messung (`messen.py`, Stand e8a01cd): kein Rückschritt, fachexperte-rueckfragen und naechste-schritte besser.
 - Tests: `tests/test_gegenprobe.py` (Katalog vollständig wie erwartet, offen nur mit Begründung, Alltag geht durch, Tabelle in der Doku aktuell); alle bisherigen Tests unverändert grün.
+
+## 3.50.0 – Ein einziger Rat: Plugin rat geht als `dev-team:rat` im Dev-Team auf
+Anlass: Zusammenlegen auf drei Plugins (Simon, 04.12.2026: Fach-Skills „ins Dev-Team“). Bisher gab es zwei Räte: den Entscheidungsrat im Auftrag (`wissen/rat.md`) und das eigene Plugin `rat` mit einstellbaren Mitgliedern. Jetzt ist es einer.
+- **Neuer Skill `rat`** (`/dev-team:rat <Frage>`, Besetzung mit `/dev-team:rat mitglieder`): ruft den Rat direkt, auch außerhalb eines Projekts. Die Besetzungs-Anleitung liegt in `skills/rat/mitglieder.md` und wird nur bei Bedarf gelesen; ein Skill statt zwei hält den Start schlank.
+- **Eine Besetzung:** `wissen/rat-mitglieder.json` (vorher `plugins/rat/mitglieder.json`). Die fünf Standard-Mitglieder sind die bisherigen Berater (neues Feld `agent`: fachexperte, pragmatiker, langfrist-architekt, produktpruefer, sicherheitspruefer). Zuschaltbar wie bisher Advocatus Diaboli, Erste Prinzipien, Außenseiter, Chancen und eigene; sie laufen als allgemeiner Agent mit ihrem Rollenauftrag und zählen voll mit. Das gilt jetzt auch für den Rat im Auftrag.
+- **Ein Ablauf (`wissen/rat.md`):** Runde 2 nur bei knapper Lage (höchstens eine Stimme Vorsprung oder keine absolute Mehrheit), Vorsitz immer der Agent `vorsitz`. Der alte Plugin-Rat machte immer Runde 2 und den Vorsitz selbst; das entfällt. Gleichstand-Regel (+1 „beste“, −1 „schlechteste“, dann die leichter umkehrbare) übernommen.
+- **`scripts/rat.py`** (vorher im Plugin rat): liest zusätzlich die Projekt-Datei `.claude/rat-mitglieder.json` (nur lesen, geht Simons eigener Datei vor), zeigt den Agenten je Mitglied und die neuen Kosten (Mitglieder + 1 Vorsitz, bei knapper Lage mit Runde 2). Simons eigene Datei `~/.claude/rat/mitglieder.json` gilt unverändert weiter. Das Feld `agent` kann nur der Standard setzen.
+- **Oberfläche** `oberflaeche/rat-einstellungen.html` mit umgezogen.
+- **Tests:** `tests/test_rat.py` (27 Tests des Plugins rat, eine Kostenzeile angepasst) plus 6 neue (Standard = Dev-Team-Agenten, Agent-Feld nicht überschreibbar, Projekt-Datei schaltet zu, Projekt geht vor, Anzeige, kaputte Projekt-Datei).
+- **Neuer Messfall** `evals/rat-mit-zugeschaltetem-mitglied`: im Projekt ist der Advocatus Diaboli zugeschaltet; geprüft wird, dass er als eigener Agent mitredet, die Berater weiter als Dev-Team-Agenten laufen und der Vorsitz entscheidet.
+- Plugin `rat` aus dem Marktplatz genommen und entfernt (wie tool-scout in recherche 0.9.0).
 
 ## 3.48.6 – Kostenwächter: Budget für Agentenläufe
 Anlass: Pilot mit vollem Team 30 $ gegen 3 $ ohne Plugin, ein Arm lief ins 5-Stunden-Limit; Pilot M7: 87 Agentenläufe in 11,5 Stunden – es gab keine Obergrenze. Mechanik statt Text:

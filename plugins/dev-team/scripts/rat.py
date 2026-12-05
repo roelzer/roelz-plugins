@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Mitglieder des Rats verwalten (nur Python-Standardbibliothek).
+"""Mitglieder des Rats verwalten (nur Python-Standardbibliothek). Teil des Dev-Teams (`/dev-team:rat`).
 
-Der Standard steht in <plugin>/mitglieder.json. Eigene Einstellungen stehen in
+Der Standard steht in <plugin>/wissen/rat-mitglieder.json. Eigene Einstellungen stehen in
 ~/.claude/rat/mitglieder.json und überschreiben den Standard, aber nur die Felder,
-die dort drinstehen. Eigene neue Mitglieder sind erlaubt.
+die dort drinstehen. Eigene neue Mitglieder sind erlaubt. Im Projekt (Git-Ordner) kann
+zusätzlich <projekt>/.claude/rat-mitglieder.json im gleichen Format die Besetzung nur für
+dieses Projekt ändern; sie geht der eigenen Datei vor und wird nur gelesen, nie geschrieben.
+Das Feld `agent` (welcher Dev-Team-Agent ein Mitglied spielt) gibt es nur im Standard.
 
   python3 rat.py zeigen [--json]          aktive und inaktive Mitglieder, Herkunft, Kosten
   python3 rat.py schalten <id> an|aus     ein Mitglied an- oder ausschalten
@@ -44,11 +47,50 @@ class Fehler(Exception):
 # ---------- Pfade ----------
 
 def standard_pfad():
-    return os.path.join(PLUGIN, "mitglieder.json")
+    return os.path.join(PLUGIN, "wissen", "rat-mitglieder.json")
 
 
 def eigen_pfad():
     return os.path.join(os.path.expanduser("~"), ".claude", "rat", "mitglieder.json")
+
+
+def projekt_pfad(start=None):
+    """<Git-Wurzel>/.claude/rat-mitglieder.json oder None außerhalb eines Projekts."""
+    wurzel = projekt_wurzel(start or os.getcwd())
+    return os.path.join(wurzel, ".claude", "rat-mitglieder.json") if wurzel else None
+
+
+def ueberlagern(eigen, projekt):
+    """Eigene Datei + Projekt-Datei → eine Abweichungs-Liste; die Projekt-Datei gewinnt je Feld."""
+    if projekt is None:
+        return eigen
+    if eigen is None:
+        return projekt
+    erg = {"vorsitz": dict(eigen.get("vorsitz") or {}), "mitglieder": []}
+    erg["vorsitz"].update(projekt.get("vorsitz") or {})
+    nach_id = {}
+    for quelle in (eigen, projekt):
+        liste = quelle.get("mitglieder") or []
+        if not isinstance(liste, list):
+            erg["mitglieder"] = liste   # Strukturfehler bleibt sichtbar für die Prüfung
+            return erg
+        for e in liste:
+            if isinstance(e, dict) and e.get("id") in nach_id:
+                nach_id[e["id"]].update(e)
+            else:
+                e = dict(e) if isinstance(e, dict) else e
+                erg["mitglieder"].append(e)
+                if isinstance(e, dict) and "id" in e:
+                    nach_id[e["id"]] = e
+    return erg
+
+
+def lies_abweichungen():
+    """(eigene Datei, eigene + Projekt-Datei, Pfad der Projekt-Datei oder None)."""
+    eigen = lies_json(eigen_pfad(), fehlt_ok=True)
+    pp = projekt_pfad()
+    projekt = lies_json(pp, fehlt_ok=True) if pp else None
+    return eigen, ueberlagern(eigen, projekt), (pp if projekt is not None else None)
 
 
 # ---------- Lesen und Schreiben ----------
@@ -123,8 +165,8 @@ def zusammenfuehren(standard, eigen):
 
 def laden():
     standard = lies_json(standard_pfad())
-    eigen = lies_json(eigen_pfad(), fehlt_ok=True)
-    return standard, eigen, zusammenfuehren(standard, eigen)
+    eigen, gesamt, _ = lies_abweichungen()
+    return standard, eigen, zusammenfuehren(standard, gesamt)
 
 
 def aktive(daten):
@@ -313,12 +355,14 @@ def protokoll_datei(thema, projekt=None, heute=None):
 HERKUNFT = {"standard": "Standard", "angepasst": "angepasst", "eigen": "eigenes"}
 
 
-def zeige(daten, eigen_da):
+def zeige(daten, eigen_da, projekt_datei=None):
     an = aktive(daten)
     aus = [m for m in daten["mitglieder"] if m not in an]
     zeilen = [f"Aktiv ({len(an)}):"]
     for m in an:
         zusatz = [HERKUNFT[m["herkunft"]]]
+        if m.get("agent"):
+            zusatz.append("Agent " + m["agent"])
         if m.get("modell"):
             zusatz.append(m["modell"])
         if m.get("kontext") == "wenig":
@@ -327,9 +371,12 @@ def zeige(daten, eigen_da):
     zeilen.append(f"Aus ({len(aus)}):")
     for m in aus:
         zeilen.append(f"  [ ] {m['id']:<18} {m['name']}  ({HERKUNFT[m['herkunft']]})")
-    zeilen.append(f"Vorsitz: Modell {daten['vorsitz'].get('modell') or 'wie die Hauptsitzung'}")
-    zeilen.append(f"Kosten je Rat: {len(an)} × 2 = {len(an) * 2} Agentenläufe")
+    zeilen.append(f"Vorsitz: Agent vorsitz, Modell {daten['vorsitz'].get('modell') or 'wie die Hauptsitzung'}")
+    zeilen.append(f"Kosten je Rat: {len(an)} + 1 Vorsitz = {len(an) + 1} Agentenläufe, "
+                  f"bei knapper Lage mit Runde 2 {len(an) * 2 + 1}")
     zeilen.append("Eigene Datei: " + (eigen_pfad() if eigen_da else "keine (es gilt der Standard)"))
+    if projekt_datei:
+        zeilen.append("Projekt-Datei (geht vor): " + projekt_datei)
     return "\n".join(zeilen)
 
 
@@ -360,33 +407,36 @@ def main(argv=None):
     try:
         if args.befehl == "zeigen":
             standard = lies_json(standard_pfad())
-            eigen = lies_json(eigen_pfad(), fehlt_ok=True)
-            struktur = struktur_fehler(standard, eigen)
+            eigen, gesamt, projekt_datei = lies_abweichungen()
+            struktur = struktur_fehler(standard, gesamt)
             if struktur:
                 raise Fehler(" ".join(struktur))
-            fehler, hinweise = pruefen(standard, eigen)
-            daten = zusammenfuehren(standard, eigen)
+            fehler, hinweise = pruefen(standard, gesamt)
+            daten = zusammenfuehren(standard, gesamt)
             for meldung in fehler + hinweise:
                 print(("Fehler: " if meldung in fehler else "Hinweis: ") + meldung, file=sys.stderr)
             if args.json:
                 print(json.dumps(daten, ensure_ascii=False, indent=2))
             else:
-                print(zeige(daten, eigen is not None))
+                print(zeige(daten, eigen is not None, projekt_datei))
             return 0
         if args.befehl == "pfad":
             print(f"Standard:      {standard_pfad()}")
             print(f"Eigene Datei:  {eigen_pfad()}" + ("" if os.path.exists(eigen_pfad()) else "  (noch nicht angelegt)"))
+            pp = projekt_pfad()
+            if pp:
+                print(f"Projekt-Datei: {pp}" + ("" if os.path.exists(pp) else "  (keine)"))
             return 0
         if args.befehl == "pruefen":
             standard = lies_json(standard_pfad())
-            eigen = lies_json(eigen_pfad(), fehlt_ok=True)
-            fehler, hinweise = pruefen(standard, eigen)
+            _, gesamt, _ = lies_abweichungen()
+            fehler, hinweise = pruefen(standard, gesamt)
             for h in hinweise:
                 print("Hinweis: " + h)
             for f in fehler:
                 print("Fehler: " + f)
             if not fehler:
-                print(f"In Ordnung: {len(aktive(zusammenfuehren(standard, eigen)))} Mitglieder aktiv.")
+                print(f"In Ordnung: {len(aktive(zusammenfuehren(standard, gesamt)))} Mitglieder aktiv.")
             return 1 if fehler else 0
         if args.befehl == "protokoll-ordner":
             if args.thema:
@@ -405,7 +455,10 @@ def main(argv=None):
         print("Gespeichert in " + eigen_pfad())
         for h in hinweise:
             print("Hinweis: " + h)
-        print(zeige(daten, eigen is not None))
+        projekt_datei = lies_abweichungen()[2]
+        if projekt_datei:
+            print("Hinweis: Die Projekt-Datei geht vor: " + projekt_datei)
+        print(zeige(daten, eigen is not None, projekt_datei))
         return 0
     except Fehler as e:
         print("Fehler: " + str(e), file=sys.stderr)
