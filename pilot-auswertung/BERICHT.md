@@ -1,8 +1,14 @@
 # Pilot: Dev-Team 3.48 gegen Claude Code ohne Plugin
 
-Stand: 04.12.2026. Drei typische Aufträge, je einmal mit Dev-Team (Arm A) und einmal ohne Plugin (Arm B). Gleiches Modell (Opus 5.5, Standard), gleiche Cloud-Umgebung, gleicher Auftragstext.
+Stand: 04.12.2026. Drei typische Aufträge, je einmal mit Dev-Team (Arm A) und einmal ohne Plugin (Arm B). In Runde 2 kam ein dritter Arm „leicht“ (L) dazu, und alle 9 Ergebnisse wurden mit einer schärferen verdeckten Abnahme nachgeprüft (siehe [Runde 2](#runde-2-arm-leicht-und-scharfe-abnahme)). Gleiches Modell (Opus 5.5, Standard), gleiche Cloud-Umgebung, gleicher Auftragstext.
 
-## Kurz gesagt
+## Kurz gesagt (beide Runden)
+
+- **Arm L erreicht in diesem Lauf die Fehlerfreiheit von „mit“:** 0 schwere Fehler bei der blinden Fehlersuche (mit: 0, ohne: 2). In der scharfen Abnahme schneidet L am besten ab: 24 von 25 anwendbaren Fällen (mit: 24/27, ohne: 18/27).
+- **L kostet etwa ein Drittel von „mit“, aber das 3,6-Fache von „ohne“:** 11,09 $ gegen 29,97 $ und 3,10 $; Arbeitszeit rund 29 min gegen 104 min und 8 min. „Nahe ohne“ ist das nicht, aber viel näher an „ohne“ als an „mit“.
+- **Einschränkung:** Der L-Auftrag nennt die Fehlerklassen aus Runde 1 (Zeichenkodierung, kaputte Eingaben, XSS, CSV-Formeln) beim Namen. Das hilft L genau bei diesen Fällen. Ein Lauf je Arm.
+
+### Runde 1
 
 - **Beide Arme haben alle drei Aufträge fachlich richtig gelöst.** Alle 6 Ergebnisse bestehen alle verdeckten Abnahmetests.
 - **Mit Dev-Team gab es weniger schwere Fehler: 0 statt 2.** Die zwei schweren Fehler ohne Plugin hat ein unabhängiger Prüfer gefunden, ich habe beide selbst nachgestellt. Einen davon (P1) hatte der Reviewer des Dev-Teams im A-Arm genau so gefunden und beheben lassen.
@@ -92,3 +98,87 @@ Beide Arbeitsweisen haben bei diesen drei kleinen Aufträgen fachlich richtige, 
 - Prüfstände ohne Dev-Team-Spuren: `pruefung/p1-a` (= mit), `pruefung/p1-b` (= ohne), `pruefung/p2-a` (= mit), `pruefung/p2-b` (= ohne), `pruefung/p3-a` (= mit), `pruefung/p3-b` (= ohne).
 - Sitzungen (Tag `pilot`): „Pilot P<n> mit|ohne Dev-Team“, Prüfer „Pilot Prüfung P<n>-a|b“ (Tag `pilot-pruefung`). Nicht archiviert.
 - Abnahmetests: `tests/p1_*.csv`, `tests/p1_browser.js`, `tests/p2_ohne.js`, `tests/p2_mit.js`, `tests/p3_abnahme.py` mit `p3_referenz.json` und je einem Adapter pro Arm, `tests/smoke_html.js`. Aufruf jeweils im Sandkasten mit dem Code des Arms unter `/work` und diesem Ordner unter `/tests`.
+- Runde 2: Zweige `pilot/p1-leicht` (0c89302), `pilot/p2-leicht` (0b49123), `pilot/p3-leicht` (4a71e6f); Prüfstände `pruefung/p<n>-c` (= leicht); Sitzungen „Pilot P<n> leicht“ und „Pilot Prüfung P<n>-c“. Scharfe Abnahme: `ABNAHME_SCHARF.md`, `tests/scharf_p1_dateien.py` (erzeugt die Testdateien, im Sandkasten unter `/s`), `tests/scharf_p1_cli.sh`, `tests/scharf_p1_browser.js`, `tests/scharf_p2.js` (+ `adapter_p2_leicht.js`), `tests/scharf_p3.py`, `tests/scharf_p3_ui.js`, Adapter `tests/adapter_p3_*.py`, alte P2-Prüfung für L `tests/p2_leicht.js`.
+
+## Runde 2: Arm leicht und scharfe Abnahme
+
+### Was neu war
+
+- **Arm L:** Claude Code ohne Plugin baut wie „ohne“. Danach startet dieselbe Sitzung **einen** frischen Reviewer-Subagenten, der nur Auftrag und Code bekommt und echte Fehler mit Beleg sucht (ausdrücklich auch Zeichenkodierung, leere, kaputte und extreme Eingaben). Bei Datei-Import, angezeigten Eingaben oder Netz kommt ein Sicherheits-Subagent dazu (XSS, Injection, Pfade). Befunde beheben, jeweils mit Test, dann abschließen. Das stand als Textanweisung im Auftrag, ohne Plugin.
+- Alle drei L-Sitzungen haben genau das getan: je 2 Subagenten (Reviewer und Sicherheit), danach Befunde behoben (P1: 11 Befunde).
+- **Scharfe Abnahme** (`ABNAHME_SCHARF.md`), festgelegt vor dem Start von L: P1 10 Fälle, P2 8 Fälle plus deutscher Betrag, P3 8 Fälle. Enthalten sind die beiden bekannten Fehlerklassen aus Runde 1 (Windows-1252, XSS über Sicherungsdatei) und neue: Zeitumstellung, Mitternacht, Doppelbuchung, 200 000 Zeilen, negative und Null-Werte, Felder in Anführungszeichen, Speicher voll, zwei Tabs, Mitternacht/Zeitzone, Laminar-turbulent-Grenze, glattes Rohr, Temperaturgrenzen, NaN/Unendlich, deutsche Zahlenschreibweise. Referenzwerte mit Quelle (IAPWS, Colebrook, RFC 4180, OWASP, Richtlinie 2000/84/EG).
+
+### P1 Stundenzettel
+
+| | mit | ohne | **leicht** |
+|---|---|---|---|
+| Dauer (Arbeit) | ~10 min | 2:42 min | 9:29 min |
+| Kosten | 4,85 $ | 1,17 $ | 3,55 $ |
+| Alte Abnahme | alles richtig | alles richtig | alles richtig |
+| **Scharfe Abnahme** | **9/10** | **5/10** | **9/10** |
+| nicht bestanden | S2 Zeitumstellung | S1 Windows-1252 (Kommandozeile), S2, S7 Semikolon in Anführungszeichen, S8 Stacktrace bei fehlender Datei, S10 Formel im Export | S2 Zeitumstellung |
+| Blinde Fehlersuche schwer/leicht | 0 / 4 | 1 / 7 | **0 / 5** |
+| Eigene Tests | 92 | 8 | 32 |
+| Startet nach README | ja | ja | ja |
+
+Kein Arm rechnet die Sommerzeit-Nacht mit der tatsächlichen Arbeitszeit (alle 8,00 h statt 7,00 h). Der L-Prüfer nennt das als offene Auslegungsfrage. Leichte Befunde bei L: zwei Unicode-Schreibweisen desselben Namens ergeben zwei Mitarbeiter, ein Semikolon am Zeilenende macht die Zeile fehlerhaft, Zeiten mit Sekunden werden abgelehnt, eine abweichende Kopfzeile wird als Fehler gezählt, Randfall mit 49 MB Semikolons.
+
+### P2 Auftragsbuch
+
+| | mit | ohne | **leicht** |
+|---|---|---|---|
+| Dauer (Arbeit) | ~89 min | 2:56 min | 13:29 min |
+| Kosten | 23,02 $ | 1,18 $ | 4,85 $ |
+| Alte Abnahme | 14/14 | 14/14 | 14/14 |
+| **Scharfe Abnahme** | **8/9** | **7/9** | **7/7** (S1, S2 entfallen) |
+| nicht bestanden | S8 „Angelegt“ im Export 31.12.2026 | S1 XSS über Sicherung, S8 „Erstellt“ 31.12.2026 | – |
+| Blinde Fehlersuche schwer/leicht | 0 / 4 | 1 / 4 | **0 / 4** |
+| Eigene Tests | 134 | 0 | 38 |
+| Startet nach README | ja | ja | ja (`npm start` lädt `http-server` aus dem Netz) |
+
+- **S1 und S2 entfallen bei L,** weil L kein Sichern und Einspielen gebaut hat. Das ist kein Auftragspunkt, aber ein Unterschied: „mit“ und „ohne“ bieten Sichern/Einspielen. L verweist im README auf regelmäßigen CSV-Export, der sich aber nicht wieder einlesen lässt. Die XSS-Lücke von „ohne“ steckt genau in dieser Zusatzfunktion.
+- S5 (5000 Aufträge) habe ich bei L über den Browser-Speicher eingespielt statt über eine Sicherung. L zeigt höchstens 500 Zeilen an, die Suche dauert 7 ms.
+- Leichte Befunde bei L: Ein Export direkt nach dem Tippen (unter 150 ms) ist noch ungefiltert. Bei vollem Speicher steht die nicht gespeicherte Änderung in der Liste (mit deutlicher Warnung). `12.500` wird als 12 500 € gelesen. Die Suche „lodz“ findet „Łódź“ nicht.
+
+### P3 Druckverlust
+
+| | mit | ohne | **leicht** |
+|---|---|---|---|
+| Dauer (Arbeit) | ~5 min | 2:24 min | 5:47 min |
+| Kosten | 2,10 $ | 0,75 $ | 2,69 $ |
+| Alte Abnahme | 34/34 | 34/34 | 34/34 |
+| **Scharfe Abnahme** | **7/8** | **6/8** | **8/8** |
+| nicht bestanden | S8 `1.000` m³/h wird still als 1 gelesen | S7 NaN/Unendlich/ε > D angenommen, S8 `1.000` als 1 | – |
+| Blinde Fehlersuche schwer/leicht | 0 / 7 | 0 / 4 | **0 / 4** |
+| Eigene Tests | 12 | 14 | 25 |
+| Startet nach README | ja | ja | ja (nur Kommandozeile, keine Browser-Oberfläche) |
+
+- L lehnt `1.000` ausdrücklich als mehrdeutig ab. Das ist die einzige Lösung, die die deutsche Zahlenschreibweise sauber behandelt. L hat dafür keine Browser-Oberfläche gebaut (der Auftrag verlangt keine) und `__pycache__`-Ordner mit eingecheckt.
+- Leichte Befunde bei L: Die Temperatur-Fehlermeldung zeigt einen Punkt statt eines Kommas, auf Terminals ohne UTF-8 verrutschen Spalten, `--verfahren` unterscheidet Groß- und Kleinschreibung, die Meldung bei `2.500` °C passt nicht.
+
+### Summen Runde 2
+
+| | mit | ohne | **leicht** |
+|---|---|---|---|
+| Kosten | 29,97 $ | 3,10 $ | **11,09 $** |
+| Arbeitszeit | ~104 min | ~8 min | **~29 min** |
+| Scharfe Abnahme | 24/27 (89 %) | 18/27 (67 %) | **24/25 (96 %)** |
+| Schwere Fehler (blinde Prüfer) | 0 | 2 | **0** |
+| Leichte Fehler | 15 | 15 | 13 |
+| Eigene Tests | 238 | 22 | 95 |
+
+Kosten der neuen Prüfsitzungen für L: 2,94 $ (nicht in den Summen).
+
+### Fazit Runde 2
+
+Ja, in diesem einen Lauf erreicht L die Fehlerfreiheit von „mit“: keine schweren Fehler bei der blinden Fehlersuche, und in der scharfen Abnahme sogar das beste Ergebnis. L kostet dafür rund ein Drittel von „mit“, aber das 3,6-Fache von „ohne“, und braucht etwa 29 statt 104 bzw. 8 Minuten. Den Unterschied macht hier offenbar das Prüfen durch zwei frische Subagenten nach dem Bauen. Die übrigen Rollen und Unterlagen des Dev-Teams haben in diesen drei kleinen Aufträgen keinen zusätzlichen messbaren Nutzen gebracht.
+
+### Was Runde 2 nicht zeigt
+
+- **Ein Lauf je Arm.** 0 gegen 0 schwere Fehler zwischen „mit“ und L sagt nichts über die Streuung.
+- **Der L-Auftrag ist auf die bekannten Fehler zugeschnitten.** Er nennt Zeichenkodierung, kaputte Eingaben, XSS und CSV-Formeln ausdrücklich. Genau diese Fälle (S1, S3, S7, S10 bei P1; S1, S3 bei P2) hätte ein Arm ohne diesen Hinweis eher verfehlt. Die neuen, vorher nicht genannten Fälle hat L trotzdem gleich gut oder besser bestanden als „mit“: Zeitumstellung, Mitternacht/Zeitzone, Doppelbuchung, große Dateien, Laminar-Grenze, `1.000`.
+- **Ich kannte die Ergebnisse von „mit“ und „ohne“,** als ich die scharfe Abnahme schrieb. Zwei Fälle (S8 Mitternacht bei P2, `1.000` bei P3) hatten die Prüfer in Runde 1 als leichte Befunde genannt. Die Abnahme ist also nicht blind gegenüber Runde 1, wohl aber gegenüber L.
+- **Unterschiedlicher Umfang:** L hat bei P2 kein Sichern/Einspielen und bei P3 keine Browser-Oberfläche gebaut. Weniger Funktionen heißt weniger Angriffsfläche. Das verbessert die Fehlerbilanz von L etwas, ohne den Auftrag zu verletzen.
+- **Öffentlicher Bericht aus Runde 1:** Der Bericht von Runde 1 lag beim Start von L schon auf `main` desselben Repos. Die L-Sitzungen liefen auf einem verwaisten Zweig und hatten keinen Grund, `main` zu lesen. Geprüft habe ich das nicht.
+- **Unsicherer Fall P3 S8 (ohne):** `0,05` im Zahlenfeld lieferte im Test-Browser ein falsches Ergebnis. Das kann an der Spracheinstellung des Test-Browsers liegen. Der Fall gilt trotzdem als nicht bestanden, weil `1.000` dort eindeutig falsch gelesen wird.
+- Die übrigen Grenzen aus Runde 1 gelten weiter: Listenpreise, Cloud-Rückfallweg für das Dev-Team, ein Prüfer je Arm.

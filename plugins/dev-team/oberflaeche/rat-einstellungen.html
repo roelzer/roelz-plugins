@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rat: Mitglieder</title>
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --flaeche: #ffffff;
+    --text: #1d2125;
+    --leise: #5b6168;
+    --linie: #d9d6cf;
+    --feld: #fbfaf8;
+    --akzent: #2c5f4a;
+    --akzent-text: #ffffff;
+    --akzent-hell: #e3eee8;
+    --warn: #7a5200;
+    --warn-bg: #faf1dc;
+    --fehler: #962d2d;
+    --fehler-bg: #f9e7e7;
+    --aus: #b9b5ad;
+    --radius: 10px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #151617;
+      --flaeche: #1e2022;
+      --text: #e7e5e1;
+      --leise: #a3a7ab;
+      --linie: #34373a;
+      --feld: #191a1c;
+      --akzent: #7db59a;
+      --akzent-text: #0f1a14;
+      --akzent-hell: #22322a;
+      --warn: #e2b866;
+      --warn-bg: #2d2617;
+      --fehler: #ee9a9a;
+      --fehler-bg: #321c1c;
+      --aus: #55595d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #151617;
+    --flaeche: #1e2022;
+    --text: #e7e5e1;
+    --leise: #a3a7ab;
+    --linie: #34373a;
+    --feld: #191a1c;
+    --akzent: #7db59a;
+    --akzent-text: #0f1a14;
+    --akzent-hell: #22322a;
+    --warn: #e2b866;
+    --warn-bg: #2d2617;
+    --fehler: #ee9a9a;
+    --fehler-bg: #321c1c;
+    --aus: #55595d;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 140px; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 6px; font-weight: 650; letter-spacing: -0.01em; }
+  h2 { font-size: 1.1rem; margin: 36px 0 10px; font-weight: 650; }
+  p { margin: 0 0 12px; }
+  .leise { color: var(--leise); }
+  .klein { font-size: 0.875rem; }
+  code { font: 0.875em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--akzent-hell); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+
+  /* Karten */
+  .liste { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+  .karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius); padding: 14px 14px 6px; }
+  .karte.ist-aus { background: var(--feld); }
+  .karte.ist-aus .titel { color: var(--leise); }
+  .kopf { display: flex; align-items: flex-start; gap: 12px; }
+  .kopf-text { flex: 1; min-width: 0; }
+  .titel { font-weight: 600; font-size: 1.05rem; margin: 0; overflow-wrap: anywhere; }
+  .unter { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; }
+  .id { font: 0.8rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--leise); }
+  .marke { font-size: 0.75rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--linie); color: var(--leise); }
+  .marke.standard { display: none; }
+  .marke.angepasst { border-color: var(--akzent); color: var(--akzent); }
+  .marke.eigen { background: var(--akzent-hell); border-color: transparent; color: var(--text); }
+  .blick-vorschau { margin: 8px 0 0; color: var(--leise); font-size: 0.925rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* Schalter */
+  .schalter { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 64px; min-height: 44px; cursor: pointer; flex: none; }
+  .schalter input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .schalter .bahn { width: 52px; height: 30px; border-radius: 15px; background: var(--aus); position: relative; transition: background 0.15s; }
+  .schalter .bahn::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 0.15s; box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+  .schalter input:checked + .bahn { background: var(--akzent); }
+  .schalter input:checked + .bahn::after { transform: translateX(22px); }
+  .schalter input:focus-visible + .bahn { outline: 2px solid var(--text); outline-offset: 3px; }
+
+  /* Bearbeiten */
+  details { margin-top: 4px; }
+  summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--akzent); font-weight: 500; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "›"; display: inline-block; width: 1em; transition: transform 0.15s; font-size: 1.2em; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  .felder { display: grid; gap: 12px; padding: 4px 0 12px; }
+  label.feld { display: grid; gap: 4px; font-size: 0.9rem; color: var(--leise); }
+  input[type="text"], textarea, select {
+    font: inherit; color: var(--text); background: var(--feld);
+    border: 1px solid var(--linie); border-radius: 8px; padding: 10px 12px; min-height: 44px; width: 100%;
+  }
+  textarea { min-height: 110px; resize: vertical; line-height: 1.45; }
+  input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
+  .zwei { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 520px) { .zwei { grid-template-columns: 1fr; } }
+
+  /* Knöpfe */
+  button {
+    font: inherit; font-weight: 550; min-height: 44px; padding: 10px 16px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--linie); background: var(--flaeche); color: var(--text);
+  }
+  button:hover { border-color: var(--leise); }
+  button.haupt { background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text); }
+  button.haupt:hover { filter: brightness(1.08); }
+  button.still { border-color: transparent; background: transparent; color: var(--akzent); padding-left: 0; padding-right: 0; }
+  button.gefahr { color: var(--fehler); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .knoepfe { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .kasten { background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius); padding: 16px 14px; }
+
+  /* Leiste unten */
+  .leiste {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    background: var(--flaeche); border-top: 1px solid var(--linie);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .leiste-innen { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .stand { flex: 1; min-width: 0; font-size: 0.925rem; }
+  .stand strong { font-weight: 650; }
+  .stand.warn .zeile2 { color: var(--warn); }
+  .stand.fehler .zeile2 { color: var(--fehler); font-weight: 550; }
+  .zeile2 { color: var(--leise); }
+
+  .meldung { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 0.925rem; }
+  .meldung:empty { display: none; }
+  .meldung.ok { background: var(--akzent-hell); }
+  .meldung.warn { background: var(--warn-bg); color: var(--warn); }
+  .meldung.fehler { background: var(--fehler-bg); color: var(--fehler); }
+
+  .versteckt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rat: Mitglieder</h1>
+  <p class="leise">Hier legst du fest, wer im Rat sitzt. Mindestens 3 müssen an sein, eine ungerade Zahl ist am besten. Jedes Mitglied kostet je Rat zwei Agentenläufe.</p>
+
+  <h2 id="mitglieder-titel">Mitglieder</h2>
+  <ul class="liste" id="liste" aria-labelledby="mitglieder-titel"></ul>
+
+  <h2>Vorsitz</h2>
+  <div class="kasten">
+    <p class="leise klein">Der Vorsitz zählt die Stimmen und schreibt die Empfehlung. Das übernimmt die laufende Sitzung; dieses Modell nimmt sie, wenn sie den Vorsitz an einen eigenen Agenten abgibt.</p>
+    <label class="feld">Modell für den Vorsitz
+      <select id="vorsitz-modell"></select>
+    </label>
+  </div>
+
+  <h2>Neues Mitglied</h2>
+  <form class="kasten felder" id="neu-form" novalidate>
+    <div class="zwei">
+      <label class="feld">Name
+        <input type="text" id="neu-name" autocomplete="off" placeholder="zum Beispiel Jurist">
+      </label>
+      <label class="feld">Kurzname (id)
+        <input type="text" id="neu-id" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="jurist">
+      </label>
+    </div>
+    <label class="feld">Rollenauftrag (2–3 Sätze: worauf achtet dieses Mitglied?)
+      <textarea id="neu-blick" placeholder="Du prüfst jede Option auf Verträge und Haftung. …"></textarea>
+    </label>
+    <div class="zwei">
+      <label class="feld">Modell
+        <select id="neu-modell"></select>
+      </label>
+      <label class="feld">Hintergrund
+        <select id="neu-kontext"></select>
+      </label>
+    </div>
+    <div class="knoepfe"><button type="submit">Mitglied hinzufügen</button></div>
+    <p class="meldung" id="neu-meldung" role="status"></p>
+  </form>
+
+  <h2>Datei</h2>
+  <div class="kasten">
+    <p class="klein">Der Rat liest deine Einstellungen aus <code>~/.claude/rat/mitglieder.json</code> (Mac: Benutzerordner, Ordner <code>.claude</code> ist versteckt, im Finder mit <code>Cmd + Umschalt + .</code> einblenden). Gespeichert werden nur deine Abweichungen vom Standard.</p>
+    <p class="leise klein" id="speicher-art"></p>
+    <div class="knoepfe">
+      <button type="button" class="haupt" id="speichern-knopf">Speichern</button>
+      <button type="button" id="laden-knopf">Datei laden</button>
+      <button type="button" id="herunterladen-knopf">Datei herunterladen</button>
+      <button type="button" class="gefahr" id="zuruecksetzen-knopf">Alles auf Standard</button>
+    </div>
+    <input type="file" id="datei-eingabe" accept=".json,application/json" class="versteckt" tabindex="-1" aria-hidden="true">
+    <p class="meldung" id="datei-meldung" role="status"></p>
+  </div>
+</main>
+
+<div class="leiste">
+  <div class="leiste-innen">
+    <div class="stand" id="stand" aria-live="polite">
+      <div><strong id="stand-zahl"></strong></div>
+      <div class="zeile2" id="stand-text"></div>
+    </div>
+    <button type="button" class="haupt" id="speichern-unten">Speichern</button>
+  </div>
+</div>
+
+<script type="application/json" id="standard">
+{
+  "vorsitz": {
+    "modell": "opus"
+  },
+  "mitglieder": [
+    {
+      "id": "fach",
+      "name": "Fach",
+      "agent": "fachexperte",
+      "blick": "Du schaust als Kenner des Fachgebiets auf die Frage. Was verlangt das Fach, was ist dort üblich, was erwarten Leute vom Fach? Du stützt dich auf bewährte Praxis, Regeln und Normen, nicht auf Geschmack.",
+      "an": true,
+      "modell": ""
+    },
+    {
+      "id": "einfach",
+      "name": "Pragmatiker",
+      "agent": "pragmatiker",
+      "blick": "Du suchst die einfachste Lösung, die trägt. Du wägst Aufwand gegen Nutzen ab und misstraust allem, was mehr baut als nötig. Lieber jetzt etwas Kleines, das funktioniert, als später etwas Großes.",
+      "an": true,
+      "modell": ""
+    },
+    {
+      "id": "langfrist",
+      "name": "Langfrist",
+      "agent": "langfrist-architekt",
+      "blick": "Du denkst zwei Jahre voraus. Was hält dann noch, was wird teuer, was lässt sich schwer rückgängig machen? Du achtest auf Pflegeaufwand, Abhängigkeiten und darauf, dass man später noch umsteuern kann.",
+      "an": true,
+      "modell": ""
+    },
+    {
+      "id": "nutzer",
+      "name": "Nutzer",
+      "agent": "produktpruefer",
+      "blick": "Du schaust mit den Augen der Menschen, die das Ergebnis benutzen. Was erleben sie, was verwirrt sie, was nervt im Alltag? Du denkst an Leute ohne Vorwissen und an die Bedienung am Handy.",
+      "an": true,
+      "modell": ""
+    },
+    {
+      "id": "risiko",
+      "name": "Risiko",
+      "agent": "sicherheitspruefer",
+      "blick": "Du fragst, was schiefgehen kann: Daten, Sicherheit, Geld, Recht, Ruf. Du schätzt ein, wie wahrscheinlich ein Schaden ist und wie schlimm er wäre. Erfinde keine Gefahren, aber übersieh keine echten.",
+      "an": true,
+      "modell": ""
+    },
+    {
+      "id": "advocatus",
+      "name": "Advocatus Diaboli",
+      "blick": "Du suchst den einen Fehler, an dem alles scheitert. Stell dir vor, der naheliegende Plan ist in einem Jahr gescheitert, und erkläre, warum. Du widersprichst bewusst, aber nur mit echten Gründen.",
+      "an": false,
+      "modell": ""
+    },
+    {
+      "id": "erste-prinzipien",
+      "name": "Erste Prinzipien",
+      "blick": "Du prüfst, ob überhaupt die richtige Frage gestellt ist. Was ist das eigentliche Ziel dahinter? Du zerlegst das Problem in seine Grundannahmen und fragst bei jeder, ob sie wirklich stimmt.",
+      "an": false,
+      "modell": ""
+    },
+    {
+      "id": "aussenseiter",
+      "name": "Außenseiter",
+      "blick": "Du bekommst bewusst nur die Frage, ohne den gesammelten Hintergrund. Antworte mit gesundem Menschenverstand, wie jemand aus einem ganz anderen Beruf. So siehst du, was Eingeweihte für selbstverständlich halten.",
+      "an": false,
+      "modell": "",
+      "kontext": "wenig"
+    },
+    {
+      "id": "chancen",
+      "name": "Chancen",
+      "blick": "Du suchst, was eine Option möglich macht, nicht nur, was sie kostet. Wo liegt der größte Gewinn, was wäre der mutige Schritt? Du zeigst, was man verpasst, wenn man zu vorsichtig ist.",
+      "an": false,
+      "modell": ""
+    }
+  ]
+}
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var MINDESTENS = 3;
+  var FELDER = ["name", "blick", "an", "modell", "kontext"];
+  var MODELLE = [["", "Standard (wie die Sitzung)"], ["sonnet", "Sonnet"], ["opus", "Opus"], ["haiku", "Haiku"]];
+  var KONTEXTE = [["voll", "voller Hintergrund"], ["wenig", "wenig: nur die Frage"]];
+  var ID_MUSTER = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+  var STANDARD = JSON.parse(document.getElementById("standard").textContent);
+  var stand = null;            // { vorsitz: {...}, mitglieder: [...] } mit herkunft
+  var dateiHandle = null;      // File System Access: zuletzt benutzte Datei
+  var ungespeichert = false;
+  var offen = {};              // welche Karten aufgeklappt sind
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function kopie(x) { return JSON.parse(JSON.stringify(x)); }
+
+  function standardMitglied(id) {
+    for (var i = 0; i < STANDARD.mitglieder.length; i++) if (STANDARD.mitglieder[i].id === id) return STANDARD.mitglieder[i];
+    return null;
+  }
+
+  function wert(m, feld) {
+    if (feld === "modell") return m.modell || "";
+    if (feld === "kontext") return m.kontext || "voll";
+    return m[feld];
+  }
+
+  // Standard + eigene Datei, gleiche Regeln wie scripts/rat.py
+  function zusammenfuehren(eigen) {
+    eigen = eigen || {};
+    var d = { vorsitz: Object.assign({}, STANDARD.vorsitz || {}, eigen.vorsitz || {}), mitglieder: [] };
+    var nachId = {};
+    STANDARD.mitglieder.forEach(function (m) {
+      var neu = Object.assign({ modell: "", kontext: "voll" }, kopie(m));
+      d.mitglieder.push(neu); nachId[m.id] = neu;
+    });
+    (Array.isArray(eigen.mitglieder) ? eigen.mitglieder : []).forEach(function (e) {
+      if (!e || typeof e !== "object" || typeof e.id !== "string") return;
+      var ziel = nachId[e.id];
+      if (!ziel) {
+        ziel = { id: e.id, name: e.id, blick: "", an: true, modell: "", kontext: "voll", eigen: true };
+        d.mitglieder.push(ziel); nachId[e.id] = ziel;
+      }
+      FELDER.forEach(function (f) { if (f in e) ziel[f] = e[f]; });
+    });
+    return d;
+  }
+
+  function herkunft(m) {
+    if (m.eigen) return "eigen";
+    var s = standardMitglied(m.id);
+    for (var i = 0; i < FELDER.length; i++) if (wert(m, FELDER[i]) !== wert(s, FELDER[i])) return "angepasst";
+    return "standard";
+  }
+
+  // Nur Abweichungen vom Standard
+  function abweichungen() {
+    var aus = { mitglieder: [] };
+    if ((stand.vorsitz.modell || "") !== (STANDARD.vorsitz.modell || "")) aus.vorsitz = { modell: stand.vorsitz.modell || "" };
+    stand.mitglieder.forEach(function (m) {
+      if (m.eigen) {
+        var e = { id: m.id, name: m.name, blick: m.blick, an: m.an, modell: m.modell || "" };
+        if ((m.kontext || "voll") !== "voll") e.kontext = m.kontext;
+        aus.mitglieder.push(e);
+        return;
+      }
+      var s = standardMitglied(m.id), eintrag = { id: m.id }, anders = false;
+      FELDER.forEach(function (f) { if (wert(m, f) !== wert(s, f)) { eintrag[f] = wert(m, f); anders = true; } });
+      if (anders) aus.mitglieder.push(eintrag);
+    });
+    return aus;
+  }
+
+  function pruefen() {
+    var fehler = [], hinweise = [];
+    var aktiv = stand.mitglieder.filter(function (m) { return m.an === true; }).length;
+    stand.mitglieder.forEach(function (m) {
+      if (!String(m.name || "").trim()) fehler.push("Ein Mitglied (" + m.id + ") hat keinen Namen.");
+      if (!String(m.blick || "").trim()) fehler.push((m.name || m.id) + " hat keinen Rollenauftrag.");
+    });
+    if (aktiv < MINDESTENS) fehler.unshift("Nur " + aktiv + " an. Der Rat braucht mindestens " + MINDESTENS + ".");
+    else if (aktiv % 2 === 0) hinweise.push("Gerade Zahl: Gleichstand möglich. Ungerade ist besser.");
+    return { aktiv: aktiv, fehler: fehler, hinweise: hinweise };
+  }
+
+  // ---------- Darstellung ----------
+
+  function el(tag, attrs, kinder) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "text") e.textContent = attrs[k];
+      else if (k === "class") e.className = attrs[k];
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    });
+    (kinder || []).forEach(function (c) { if (c) e.appendChild(c); });
+    return e;
+  }
+
+  function auswahl(optionen, aktuell, bei) {
+    var s = el("select", { onchange: function () { bei(s.value); } });
+    optionen.forEach(function (o) {
+      var opt = el("option", { value: o[0], text: o[1] });
+      if (o[0] === aktuell) opt.selected = true;
+      s.appendChild(opt);
+    });
+    return s;
+  }
+
+  function marke(m) {
+    var h = herkunft(m);
+    var text = { standard: "Standard", angepasst: "angepasst", eigen: "eigenes" }[h];
+    return el("span", { class: "marke " + h, text: text });
+  }
+
+  function karte(m) {
+    var li = el("li", { class: "karte" + (m.an ? "" : " ist-aus") });
+    var titelId = "t-" + m.id;
+    var titel = el("p", { class: "titel", id: titelId, text: m.name || m.id });
+    var markeEl = marke(m);
+    var unter = el("div", { class: "unter" }, [el("span", { class: "id", text: m.id }), markeEl]);
+    if (m.modell) unter.appendChild(el("span", { class: "marke", text: m.modell }));
+    if (m.kontext === "wenig") unter.appendChild(el("span", { class: "marke", text: "wenig Kontext" }));
+    var vorschau = el("p", { class: "blick-vorschau", text: m.blick });
+
+    var box = el("input", { type: "checkbox", role: "switch", "aria-labelledby": titelId });
+    box.checked = !!m.an;
+    var schalter = el("label", { class: "schalter", title: m.an ? "Ausschalten" : "Einschalten" }, [box, el("span", { class: "bahn", "aria-hidden": "true" })]);
+
+    function auffrischen() {
+      titel.textContent = m.name || m.id;
+      vorschau.textContent = m.blick;
+      var neu = marke(m); markeEl.replaceWith(neu); markeEl = neu;
+      geaendert();
+    }
+
+    box.addEventListener("change", function () {
+      m.an = box.checked;
+      li.classList.toggle("ist-aus", !m.an);
+      schalter.title = m.an ? "Ausschalten" : "Einschalten";
+      auffrischen();
+    });
+
+    var name = el("input", { type: "text", value: m.name, autocomplete: "off" });
+    name.addEventListener("input", function () { m.name = name.value; auffrischen(); });
+    var blick = el("textarea", {});
+    blick.value = m.blick;
+    blick.addEventListener("input", function () { m.blick = blick.value; auffrischen(); });
+
+    var knoepfe = el("div", { class: "knoepfe" });
+    if (m.eigen) {
+      knoepfe.appendChild(el("button", { type: "button", class: "still gefahr", text: "Mitglied entfernen", onclick: function () {
+        if (!confirm((m.name || m.id) + " wirklich entfernen?")) return;
+        stand.mitglieder = stand.mitglieder.filter(function (x) { return x !== m; });
+        geaendert(); zeichnen();
+      } }));
+    } else if (herkunft(m) === "angepasst") {
+      knoepfe.appendChild(el("button", { type: "button", class: "still", text: "Auf Standard zurücksetzen", onclick: function () {
+        var s = standardMitglied(m.id);
+        FELDER.forEach(function (f) { m[f] = wert(s, f); });
+        geaendert(); zeichnen();
+      } }));
+    }
+
+    var details = el("details", {}, [
+      el("summary", { text: "Bearbeiten" }),
+      el("div", { class: "felder" }, [
+        el("label", { class: "feld" }, [document.createTextNode("Name"), name]),
+        el("label", { class: "feld" }, [document.createTextNode("Rollenauftrag"), blick]),
+        el("div", { class: "zwei" }, [
+          el("label", { class: "feld" }, [document.createTextNode("Modell"),
+            auswahl(MODELLE, m.modell || "", function (v) { m.modell = v; geaendert(); zeichnen(); })]),
+          el("label", { class: "feld" }, [document.createTextNode("Hintergrund"),
+            auswahl(KONTEXTE, m.kontext || "voll", function (v) { m.kontext = v; geaendert(); zeichnen(); })])
+        ]),
+        knoepfe.childNodes.length ? knoepfe : null
+      ])
+    ]);
+    if (offen[m.id]) details.open = true;
+    details.addEventListener("toggle", function () { offen[m.id] = details.open; });
+
+    li.appendChild(el("div", { class: "kopf" }, [el("div", { class: "kopf-text" }, [titel, unter]), schalter]));
+    li.appendChild(vorschau);
+    li.appendChild(details);
+    return li;
+  }
+
+  function zeichnen() {
+    var liste = $("liste");
+    liste.textContent = "";
+    stand.mitglieder.forEach(function (m) { liste.appendChild(karte(m)); });
+    var v = $("vorsitz-modell");
+    v.value = stand.vorsitz.modell || "";
+    statusZeigen();
+  }
+
+  function statusZeigen() {
+    var p = pruefen();
+    var box = $("stand");
+    box.className = "stand" + (p.fehler.length ? " fehler" : p.hinweise.length ? " warn" : "");
+    $("stand-zahl").textContent = p.aktiv + " von " + stand.mitglieder.length + " an · " + (p.aktiv * 2) + " Agentenläufe je Rat";
+    $("stand-text").textContent = p.fehler[0] || p.hinweise[0] || (ungespeichert ? "Nicht gespeichert." : "Alles in Ordnung.");
+    ["speichern-knopf", "speichern-unten", "herunterladen-knopf"].forEach(function (id) { $(id).disabled = p.fehler.length > 0; });
+    return p;
+  }
+
+  function geaendert() { ungespeichert = true; statusZeigen(); }
+
+  function melden(id, text, art) { var m = $(id); m.textContent = text; m.className = "meldung " + (art || "ok"); }
+
+  // ---------- Neues Mitglied ----------
+
+  function kurzname(t) {
+    return t.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  }
+
+  var idSelbst = false;
+  $("neu-name").addEventListener("input", function () { if (!idSelbst) $("neu-id").value = kurzname($("neu-name").value); });
+  $("neu-id").addEventListener("input", function () { idSelbst = $("neu-id").value !== ""; });
+
+  $("neu-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = $("neu-name").value.trim(), id = $("neu-id").value.trim(), blick = $("neu-blick").value.trim();
+    if (!name) return melden("neu-meldung", "Bitte einen Namen eintragen.", "fehler");
+    if (!ID_MUSTER.test(id)) return melden("neu-meldung", "Der Kurzname darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten.", "fehler");
+    if (stand.mitglieder.some(function (m) { return m.id === id; })) return melden("neu-meldung", "Den Kurznamen „" + id + "“ gibt es schon.", "fehler");
+    if (!blick) return melden("neu-meldung", "Bitte einen Rollenauftrag eintragen.", "fehler");
+    stand.mitglieder.push({ id: id, name: name, blick: blick, an: true, modell: $("neu-modell").value, kontext: $("neu-kontext").value, eigen: true });
+    $("neu-form").reset(); idSelbst = false;
+    melden("neu-meldung", name + " ist dabei und eingeschaltet. Denk ans Speichern.");
+    geaendert(); zeichnen();
+  });
+
+  // ---------- Datei ----------
+
+  var kannDateien = typeof window.showSaveFilePicker === "function" && window.isSecureContext !== false;
+  $("speicher-art").textContent = kannDateien
+    ? "Dein Browser kann direkt in die Datei schreiben. Beim ersten Speichern wählst du den Ort aus, danach geht es ohne Rückfrage."
+    : "Dein Browser kann nicht direkt in Dateien schreiben. „Speichern“ lädt die Datei herunter; leg sie dann nach ~/.claude/rat/ (Name mitglieder.json).";
+
+  function dateiText() { return JSON.stringify(abweichungen(), null, 2) + "\n"; }
+
+  function herunterladen() {
+    var blob = new Blob([dateiText()], { type: "application/json" });
+    var a = el("a", { href: URL.createObjectURL(blob), download: "mitglieder.json" });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    ungespeichert = false; statusZeigen();
+    melden("datei-meldung", "Heruntergeladen als mitglieder.json. Nach ~/.claude/rat/ verschieben und eine alte Datei ersetzen.");
+  }
+
+  function speichern() {
+    var p = statusZeigen();
+    if (p.fehler.length) return melden("datei-meldung", p.fehler.join(" "), "fehler");
+    if (!kannDateien) return herunterladen();
+    var weg = dateiHandle ? Promise.resolve(dateiHandle) : window.showSaveFilePicker({
+      suggestedName: "mitglieder.json",
+      types: [{ description: "Rat-Einstellungen", accept: { "application/json": [".json"] } }]
+    });
+    weg.then(function (h) {
+      dateiHandle = h;
+      return h.createWritable().then(function (w) { return w.write(dateiText()).then(function () { return w.close(); }); });
+    }).then(function () {
+      ungespeichert = false; statusZeigen();
+      var zeit = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      melden("datei-meldung", "Gespeichert in " + dateiHandle.name + " um " + zeit + ".");
+    }).catch(function (e) {
+      if (e && e.name === "AbortError") return;
+      melden("datei-meldung", "Speichern ging nicht (" + (e && e.message || e) + "). Nimm „Datei herunterladen“.", "fehler");
+    });
+  }
+
+  function einlesen(text, name) {
+    var daten;
+    try { daten = JSON.parse(text); } catch (e) { return melden("datei-meldung", name + " ist kein gültiges JSON. Nichts geändert.", "fehler"); }
+    if (!daten || typeof daten !== "object" || Array.isArray(daten) || ("mitglieder" in daten && !Array.isArray(daten.mitglieder))) {
+      return melden("datei-meldung", name + " hat nicht das erwartete Format. Nichts geändert.", "fehler");
+    }
+    stand = zusammenfuehren(daten); offen = {}; ungespeichert = false;
+    zeichnen();
+    var p = pruefen();
+    melden("datei-meldung", name + " geladen." + (p.fehler.length ? " Achtung: " + p.fehler[0] : ""), p.fehler.length ? "warn" : "ok");
+  }
+
+  function laden() {
+    if (ungespeichert && !confirm("Ungespeicherte Änderungen gehen verloren. Trotzdem laden?")) return;
+    if (typeof window.showOpenFilePicker === "function") {
+      window.showOpenFilePicker({ types: [{ description: "Rat-Einstellungen", accept: { "application/json": [".json"] } }] })
+        .then(function (hs) { dateiHandle = hs[0]; return hs[0].getFile(); })
+        .then(function (f) { return f.text().then(function (t) { einlesen(t, f.name); }); })
+        .catch(function (e) { if (!e || e.name !== "AbortError") melden("datei-meldung", "Laden ging nicht: " + (e && e.message || e), "fehler"); });
+    } else {
+      $("datei-eingabe").click();
+    }
+  }
+
+  $("datei-eingabe").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    f.text().then(function (t) { einlesen(t, f.name); });
+    this.value = "";
+  });
+
+  $("speichern-knopf").addEventListener("click", speichern);
+  $("speichern-unten").addEventListener("click", speichern);
+  $("herunterladen-knopf").addEventListener("click", function () {
+    var p = statusZeigen();
+    if (p.fehler.length) return melden("datei-meldung", p.fehler.join(" "), "fehler");
+    herunterladen();
+  });
+  $("laden-knopf").addEventListener("click", laden);
+  $("zuruecksetzen-knopf").addEventListener("click", function () {
+    if (!confirm("Alle Änderungen und eigenen Mitglieder verwerfen und den Standard herstellen?")) return;
+    stand = zusammenfuehren(null); offen = {};
+    geaendert(); zeichnen();
+    melden("datei-meldung", "Standard hergestellt. Speichern, damit der Rat ihn nutzt.");
+  });
+
+  window.addEventListener("beforeunload", function (e) { if (ungespeichert) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ---------- Start ----------
+
+  [["vorsitz-modell", MODELLE], ["neu-modell", MODELLE], ["neu-kontext", KONTEXTE]].forEach(function (p) {
+    p[1].forEach(function (o) { $(p[0]).appendChild(el("option", { value: o[0], text: o[1] })); });
+  });
+  $("vorsitz-modell").addEventListener("change", function () { stand.vorsitz.modell = this.value; geaendert(); });
+
+  stand = zusammenfuehren(null);
+  zeichnen();
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: gleich-online
-context:
-  scaffold_script: vorbereiten.sh

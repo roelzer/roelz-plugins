@@ -1,5 +1,5 @@
 {
-  "description": "Dev-Team: Grundgesetz-Kern in jeder Sitzung (auch Cloud; Einzelheiten in wissen/grundgesetz/ bei Bedarf), Pfade für jeden Agenten, kleiner Wächter (nur: Entwickler/Tester reden nicht miteinander und pushen/mergen nicht nach main, Entwickler ändert keine bestehenden Tests, Einstellungen, Freigaben und Prüfsummen und rührt verdeckte Tests nicht an – auch über die häufigsten Shell-Wege), Fertig-Prüfung der Entwickler und automatisches Agenten-Protokoll in docs/AGENTEN_LOG.md, Durchlauf-Wächter (Projektleiter hält während eines freigegebenen Auftrags nicht ohne festen Stopp an), Kontext-Wächter (meldet, wenn Sitzung oder Agent so viel Kontext haben, dass eine saubere Übergabe besser ist), Angriffs-Sperre (während eines Angriffs nur Ziele aus dem schriftlichen Scope, keine Lastangriffe; Angreifer schreibt nur in docs/angriff/, Sicherheitsprüfer nur in docs/sicherheit/), Deploy-Sperre (Veröffentlichen nur mit grüner Schranke für den aktuellen Commit), Geheimnis-Sperre (.env, Schlüssel und secrets/ werden nie gelesen oder ausgegeben).",
+  "description": "Dev-Team: Grundgesetz-Kern in jeder Sitzung (auch Cloud; Einzelheiten in wissen/grundgesetz/ bei Bedarf), Pfade für jeden Agenten, kleiner Wächter (nur: Entwickler/Tester reden nicht miteinander und pushen/mergen nicht nach main, Entwickler ändert keine bestehenden Tests, Einstellungen, Freigaben und Prüfsummen und rührt verdeckte Tests nicht an – auch über die häufigsten Shell-Wege), Fertig-Prüfung der Entwickler und automatisches Agenten-Protokoll in docs/AGENTEN_LOG.md, Kostenwächter (zählt Agentenläufe gegen agentenlaeufe_max bzw. .dev-team/budget: Hinweis ab 80 %, ab 100 % nur noch Pflicht-Prüfer), Durchlauf-Wächter (Projektleiter hält während eines freigegebenen Auftrags nicht ohne festen Stopp an), Kontext-Wächter (meldet, wenn Sitzung oder Agent so viel Kontext haben, dass eine saubere Übergabe besser ist), Angriffs-Sperre (während eines Angriffs nur Ziele aus dem schriftlichen Scope, keine Lastangriffe; Angreifer schreibt nur in docs/angriff/, Sicherheitsprüfer nur in docs/sicherheit/), Veröffentlichen-Sperre (eine für alles: ohne Rückfrage nur mit grüner Prüfung für genau diesen Stand und Simons Satz; ohne grüne Prüfung gesperrt), Fach-Sperren für Website, CI, Spiel und Video (nur in ihren Arbeitsordnern: keine fremden Server, keine Bildgeneratoren, Lizenzen, Originale; kein „fertig“ ohne Fach-Prüfung), Geheimnis-Sperre (.env, Schlüssel und secrets/ werden nie gelesen oder ausgegeben).",
   "hooks": {
     "SessionStart": [
       {
@@ -104,6 +104,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit|Artifact|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/fach-sperren.sh\" sperren",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -141,6 +151,11 @@
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/durchlauf.sh\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/fach-sperren.sh\" stopp",
+            "timeout": 15
           }
         ]
       }

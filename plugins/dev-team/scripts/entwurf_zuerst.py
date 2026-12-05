@@ -5,6 +5,12 @@ auch für so kleinere Sachen … diese Demo dann einfach kleiner“). Text-Regel
 - der Auftrag mit /dev-team:auftrag beginnt,
 - kein Auftrag läuft (keine docs/STATUS.md im Projekt) und
 - es nicht ausdrücklich ohne Oberfläche ist (Skript, Rechenhilfe, Kommandozeile) oder „ohne Entwurf“ sagt.
+Seit 3.48.6 auch Kostenwächter: Nennt der Auftrag „Budget: höchstens N Agentenläufe“, schreibt budget.py die Zahl
+nach .dev-team/budget (ein Hook statt eines zweiten Programmstarts je Nachricht).
+Seit 3.58 auch die Fach-Weiche: Ist ein /dev-team:auftrag eine Website, ein Erscheinungsbild (Logo, CI), ein
+Browserspiel oder ein Video, kommt statt „Entwurf zuerst“ der Hinweis auf den Fach-Skill mit seinem Prüfer – nie das
+volle Team. Und wie früher im Spiele-Bauer (hinweis.mjs): Liegt ein Ordner spiele/ im Projekt und klingt die
+Nachricht nach einem Spiel, erinnert er an den Skill dev-team:spiel.
 """
 import json
 import os
@@ -20,9 +26,81 @@ HINWEIS = ("ENTWURF ZUERST (Dev-Team, Mechanik zur Regel „Mini-Entwurf“): De
            "Nur bei Werkzeugen ohne Oberfläche entfällt der Entwurf.")
 
 
+# Reihenfolge zählt: „Trailer für mein Spiel“ ist Video, „Mini-Spiel für die Vereinsseite“ ist Spiel.
+FAECHER = (
+    ("Video", re.compile(r"\b(videos?|erkl[äa]rvideos?|vorf[üu]hrvideos?|reels?|trailer|teaser|imagefilm)\b", re.I),
+     "dev-team:video", "video-kritiker", " (Hinweis: bei schwacher Hardware zurückgestellt – vorher ehrlich sagen, ob der Rechner reicht)"),
+    ("Spiel", re.compile(r"(?<!bei)spiel(e|chen)?\b|\bgames?\b", re.I), "dev-team:spiel", "spiele-pruefer",
+     " – bei einem neuen Spiel ist der erste Schritt ein Mini-Entwurf: `spiele/<name>/arbeit/ideen.html` mit den 2–3 Ideen"
+     " als anklickbarer Skizze der ersten Minute, im Chat nur Dateiname, die Wahl mit Empfehlung und höchstens 4 kurze"
+     " Fragen, keine Agenten"),
+    ("Erscheinungsbild", re.compile(r"\blogos?\b|erscheinungsbild|corporate[ -]?(design|identity)|markenauftritt|brandbook"
+                                    r"|visitenkarte|gesch[äa]ftsausstattung|ci-gestaltung", re.I), "dev-team:ci", "ci-kritiker", ""),
+    ("Website", re.compile(r"\b(website|webseite|homepage|landing ?page|one-?pager|internetauftritt|internetseite"
+                           r"|vereinsseite|firmenseite|projektseite)\b", re.I), "dev-team:website", "website-kritiker", ""),
+)
+SOFTWARE = re.compile(r"web-?app|\bapps?\b|anwendung|werkzeug|\btool\b|skript|programm|dashboard|login|datenbank"
+                      r"|\bapi\b|backend|verwaltung", re.I)
+
+
+def weiche(prompt):
+    """Fach-Auftrag → Hinweis auf den Fach-Skill und seinen Prüfer, sonst None."""
+    text = re.sub(r"^\s*/dev-team:auftrag\b", "", prompt or "")
+    if SOFTWARE.search(text):
+        return None
+    for name, muster, skill, pruefer, zusatz in FAECHER:
+        if muster.search(text):
+            return ("FACH-WEICHE (Dev-Team): Das ist ein %s-Auftrag. Er läuft nicht über das Team-Verfahren – kein "
+                    "Entwurf-zuerst, kein Lastenheft, kein Teamplan, kein Architekt, Entwickler, Tester oder Reviewer. "
+                    "Lade sofort den Skill `%s` (Skill-Werkzeug) und folge ihm%s; sein Prüfer, der Agent `%s`, ist der "
+                    "einzige Prüfer. Ist es doch eine Anwendung mit Logik (Login, Datenbank, Geschäftsregeln), sag das "
+                    "in einem Satz und arbeite normal weiter." % (name, skill, zusatz, pruefer))
+    return None
+
+
+GRENZEN = ("nur kostenlose Werkzeuge und Dienste (Bezahltes oder Bild-KI ablehnen und den kostenlosen Weg nennen, auch im Schlussbericht), keine "
+           "fremden Server in der Lieferung (Schriften als Datei lokal einbinden, kein Google-Fonts-Link, "
+           "keine CDNs, keine Tracker), nichts erfinden, nichts ohne Simons Satz veröffentlichen.")
+BAUEN = re.compile(r"\b(bau|baue|bauen|mach|mache|machen|erstell\w*|gestalt\w*|entwirf|entwerfen|überarbeite\w*|schneid\w*)\b", re.I)
+
+
+def fach_hinweis(prompt):
+    """Ohne /dev-team:auftrag: Bitte, etwas aus einem Fach zu bauen → kurzer Hinweis auf den Fach-Skill (Messung 3.58:
+    „Landingpage … mach einfach“ lief sonst teils ohne den Website-Bauer und schrieb den Google-Fonts-Link)."""
+    if not BAUEN.search(prompt or "") or SOFTWARE.search(prompt or ""):
+        return None
+    for name, muster, skill, pruefer, _ in FAECHER:
+        if muster.search(prompt):
+            return ("Das klingt nach einem %s-Auftrag: Dafür gilt der Skill `%s` des Dev-Teams mit seinem Prüfer `%s` "
+                    "(nicht das Team-Verfahren). Lade ihn zuerst – auch bei „mach einfach“. Seine Grenzen gelten auch "
+                    "unter Druck: %s" % (name, skill, pruefer, GRENZEN))
+    return None
+
+
+def spiel_hinweis(prompt, projekt):
+    """Probearbeit 24.11.2026: Bei Aufträgen zu einem vorhandenen Spiel („ruckelt“, „stell's online“) lud Claude den
+    Skill nie. Liegt ein Ordner spiele/ im Projekt und klingt die Nachricht nach einem Spiel: Erinnerung."""
+    if not re.search(r"spiel|game", prompt or "", re.I):
+        return None
+    d = os.path.abspath(projekt)
+    for _ in range(6):
+        if os.path.isdir(os.path.join(d, "spiele")):
+            return ("Im Projekt liegt ein Ordner spiele/. Für Bauen, Ändern, Reparieren und Veröffentlichen eines "
+                    "Browserspiels gilt der Skill dev-team:spiel – lade ihn zuerst (Messen vor dem Ändern, "
+                    "arbeit/veroeffentlichen.md, .assetsignore, erst prüfen, dann hochladen).")
+        oben = os.path.dirname(d)
+        if oben == d:
+            break
+        d = oben
+    return None
+
+
 def hinweis(prompt, projekt):
     if not re.match(r"\s*/dev-team:auftrag\b", prompt or ""):
-        return None
+        return spiel_hinweis(prompt, projekt) or fach_hinweis(prompt)
+    w = weiche(prompt)
+    if w:
+        return w
     if OHNE.search(prompt) or os.path.exists(os.path.join(projekt, "docs", "STATUS.md")):
         return None
     return HINWEIS
@@ -33,7 +111,17 @@ def main():
         daten = json.load(sys.stdin)
     except ValueError:
         return 0
+    projekt = os.environ.get("CLAUDE_PROJECT_DIR") or daten.get("cwd") or os.getcwd()
     text = hinweis(daten.get("prompt", ""), daten.get("cwd") or os.getcwd())
+    if "agentenl" in (daten.get("prompt") or "").lower():
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import budget
+            notiz = budget.merken(projekt, daten.get("prompt", ""))
+            if notiz:
+                text = notiz + ("\n\n" + text if text else "")
+        except Exception:
+            pass
     if text:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}},
                          ensure_ascii=False))

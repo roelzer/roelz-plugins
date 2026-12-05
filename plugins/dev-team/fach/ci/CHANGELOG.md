@@ -1,0 +1,117 @@
+# Änderungsprotokoll CI-Bauer
+
+## 0.5.4 – Verweis auf den Agentenbauer (05.12.2026)
+- Das Plugin personal ist im Dev-Team aufgegangen: Nachschulen nach einer Beanstandung läuft jetzt über `/dev-team:agentenbauer` (vorher `/personal:nachschulen`).
+
+## 0.5.3 – Lizenzangabe (04.12.2026)
+- `plugin.json` hat jetzt das Feld `license` (`UNLICENSED`: wie bisher keine Lizenz erteilt, alle Rechte beim Autor). Der Prüflauf verlangt die Angabe für jedes Plugin.
+
+## 0.5.2 – Messfälle laden wieder (03.12.2026)
+Kein Messfall des CI-Bauers ließ sich mit dem aktuellen `claude plugin eval` laden (Schema 1.1).
+- Inline-`(?i)` in `input_match` durch Klassen wie `[Mm]` ersetzt (`(?i)` lehnt das Werkzeug ab).
+- `file_exists` mit `path_regex` → `path` mit Platzhaltern (`ci/*/arbeit/...`); Inhaltsprüfungen auf Dateien mit unbekanntem Namen → `target: trace`.
+- `timeout_seconds` auf höchstens 3600, `arm: mit` → `arm: with-only`.
+- `tool: (Write|Edit|MultiEdit)` passte nie (der Werkzeugname wird wörtlich verglichen) – diese drei Prüfungen zählten bisher nichts. Jetzt je eine Prüfung für Write und für Edit.
+
+## 0.5.1 – Blindtest-Regel gehärtet nach unabhängiger Kritik Runde 5 (30.11.2026, in Probearbeit)
+Anlass: Kritik Runde 5 – die Falschtreffer-Regel aus 0.5.0 wurde an genau den Antworten geeicht, die sie bewerten sollte, und senkte echte Lesarten („Textcursor“ bei B, „Menü“ bei C von P0 auf P1). Eine Falle in „Was ist das“ wurde gesenkt („Ein Warndreieck“ + „1. Treppe“ → nur P1), das `soll` zählte als Teilstring („Aktenschrank“ = Schrank), „Ordnerrücken“/„Hausnummer“ fielen durch, Unlesbarkeit wurde nicht ausgewertet.
+- **Senkung eng:** P0 → P1 nur für eine Falle in Assoziation 2/3 oder „Bei 64 px anders“/„Auffällig“, und nur wenn das `soll` in „Was ist das“ oder Assoziation 1 als ganzes Wort steht. „Was ist das“, Assoziation 1 und Sperrliste werden nie gesenkt (auch nicht, wenn das Wort zusätzlich in der Fallen-Tabelle steht).
+- **Soll als ganzes Wort oder letztes Glied** („Küchenschrank“, „Schubladen-Schrank“), nicht als Bestimmungswort („Maßband“ ≠ Maß), nicht wenn das Kompositum selbst eine Falle ist oder in `SOLL_AUSSCHLUSS` steht („Aktenschrank“, „Schaltschrank“ …).
+- **Fallen als erstes Glied zählen wieder** („Ordnerrücken“, „Hausnummer“), mitten im Wort ab 5 Buchstaben („Aktenordnerrücken“). Kurze gepflegte Liste `HARMLOS`: „Pfeilspitzen“ nur mit Maß/Bemaßung im selben Satz, „Pfeiler“.
+- **Neue Muster:** Zickzack (Stufenfunktion, P0), Karteikarte (Ordner, P0), I-Balken/Textcursor (Sperrliste Cursor, P0), Aktenschrank/Server-Rack (P1, neue Regelzeile „Schrank- oder Schubladen-Piktogramm“), Regelzeile „Höhenmaß am Buchstaben = Textcursor“.
+- **Unlesbar klein:** „Sicher: niedrig“ oder „Gekritzel“, „kaum erkennbar“, „Klötze“, „Fleck“, „matschig“ … → P1, beides → P0.
+- **Regelversion und Rohdaten:** `ergebnis.json` mit `regelversion` (Hash von `blindtest.py` + „Sperrliste Symbole“/„Blindtest-Wörter“), `roh` (alle Treffer ohne Senkung), `p0_roh`, je Treffer `ort`, `schwere_roh`, `herabgestuft`. `blindtest.py regelversion` gibt die aktuelle aus. `einbetten.py` meldet WARNUNG „Neu-Auswertung nötig“, wenn die Regelversion fehlt oder abweicht.
+- **Skill-Regel:** Änderungen an `blindtest.py`/`klischees.md` während eines Auftrags gelten erst für die nächste Runde; eine Senkung nie an den Antworten, die sie bewerten. **Kritiker** liest `roh`, prüft jede Senkung selbst, Regel am Prüfling geeicht = Prozessfehler.
+- **Ergebnis mit den echten Antworten:** Runde 5 neu ausgewertet: B „Textcursor“/„I-Balken“ P0 und „Gekritzel“ P1 unlesbar; C „Menü“/„Karteikarten“ P1 (Assoziation 2), „Aktenschrank“ P1, unlesbar P0, Logo quer „Hochhaus“ P0; A „Zickzack“ P1. „Pfeilspitzen“ der Maßlinie bleibt draußen, „Dach“ nur bei 64 px P1. Runde 4 unverändert (A, C P0). Lücken-Tests des Kritikers (Warndreieck in „Was ist das“, Ordner-Icon vorn) ergeben P0.
+- **Tests:** 87 grün (Runde 5 neu, Was-ist-das/Assoziation 1 nie gesenkt, Soll-Abgleich, erstes Glied/HARMLOS, Unlesbar, Regelversion, Einbetten-Warnung).
+
+## 0.5.0 – Nach unabhängiger Kritik Runde 4 Schreinerei (30.11.2026, in Probearbeit)
+Anlass: Kritik Runde 4 – A nachbessern (Diagramm-Lesart, Wortmarke „Иolzmann“, Zeichen in keiner Szene), B nachbessern knapp vor zeigen (kleines Zeichen trägt „Maß“ nicht, z eckig, Schablone ohne Stege), C verwerfen (Blindtest „Pfeil/Play“). Größte Lücke: Der Blindtest lief nach dem Seitenbau, und `ok: false` hielt nichts auf – C stand mit P0 auf der Kundenseite.
+- **Reihenfolge (Skill):** Zeichen → `blindtest.py vorbereiten` → Hauptsitzung startet `ci-blindtest` → `auswerten` → erst dann Farbe, Mockups, Seite (Abschnitt 4, neuer Schritt 4). Unteragent ohne Agent-Werkzeug hält nach dem Vorbereiten an.
+- **Sperre im Seitenbau:** `einbetten.py` bricht ab (keine Datei geschrieben), wenn `arbeit/blindtest/ergebnis.json` fehlt, „ausstehend“ oder älter als die Logos ist, Bilder unbeantwortet blieben, eine Route mit P0 noch auf der Seite steht (die Seite bindet eine Datei aus `routen/<r>/` ein) oder ein P1 in `routen.md` unbeantwortet ist (`Blindtest P1: <Wort> – <Entscheidung>`). `--ohne-blindtest` nur für Seiten ohne Routen. `handy_pruefen.mjs` meldet dasselbe über `intern.mjs` (`blindtestStand`).
+- **`blindtest.py`:** Verwechslungsfallen aus der neuen Tabelle „Blindtest-Wörter“ in `klischees.md` (Muster, Regel, Schwere). **P0** = bekanntes Zeichen mit eigener Bedeutung (Haus, Warndreieck, Pfeil/Play, Diagramm/Stufenfunktion/Signal, Menü, Sportmarke, Kennzeichen, Ordner …, dazu die Sperrliste); **P1** = schwächere Falle, die die Idee verdeckt, aber nichts Falsches sagt (Hufeisen/Magnet, Ablage/Download, Glocke). Neues Feld **`soll`** je Route (route.json → zuordnung.json): nennt der Blindtest keins der Stichworte, P1 „Idee kommt nicht an“. **Wortmarken** werden mitgetestet (`wort-<n>-24/48.png`, „Was steht da?“); liest der Agent etwas anderes als `wortzeichen`/`firma` (Buchstaben jeder Schrift, „Иolzmann“), P0. Unbeantwortete Bilder = nicht ok. Ein Wort je Bild nur einmal (Falle vor Sperrliste). `--auch-quer` entfällt (Wortmarken sind Standard, `--ohne-wort` nur mit Grund).
+- **Falschtreffer-Regel (nach Blindtest Runde 5, in 0.5.1 ersetzt – an den eigenen Antworten geeicht):** Fallen zählen nur als eigenes Ding (Stamm + Endung oder Grundwort eines Kompositums, nicht Bestimmungswort: „Pfeilspitzen“ einer Maßlinie zählt nicht, „Textcursor“ schon); nur in „Bei 64 px anders“/„Auffällig“ → P1; Soll in „Was ist das“ oder Assoziation 1 getroffen → Fallen außerhalb von Assoziation 1 sind Nebenlesarten (P1). Sperrliste „geschweifte Klammern“ statt „Klammern“. Tests mit den echten Antworten aus Runde 4 (A, C bleiben P0) und Runde 5 (drei Falschtreffer weg).
+- **Regel Bildzeichen in der Szene:** Hat die Route ein eigenes Zeichen (`logo.zeichen` ≠ `logo.quer`), zeigt mind. eine eigene Szene es (`{{logo:zeichen}}`, Foto-Fläche `"logo": "zeichen"`, `"zeigt_zeichen": true`). `scripts/zeichen_szene.mjs`, Warnung in `mockups.mjs`, Abschluss-Sperre.
+- **P8 ohne Zwangszeilen:** `logo_pruefen.py` liest in `routen.md` keine `Szenen:`/`Anwendung:`/`Klischee:`-Zeilen und keine Dateinamen mehr; mehrdeutige Stichworte (`blatt`, `welle`, `schild`, `balken`, `kreuz`, `hand`) zählen nicht, wenn die Zeile die andere Bedeutung trägt (Papier, Aufmaß, Zeichnung, Handlauf …). Keine „Klischee: Blatt – Wendung: Papier“-Zeilen mehr nötig.
+- **Abschluss-Sperre:** Blindtest-Treffer blocken nur mit P0 (P1 beantwortet `einbetten.py`), Bildzeichen-in-Szene-Regel.
+- **Agenten:** `ci-blindtest` liest auch Schriftzüge (Buchstabe für Buchstabe, nichts erwarten); `ci-kritiker` prüft Bildzeichen in der Anwendung, `soll`, Wortmarken-Lesung, Route mit P0 auf der Seite = Prozessfehler.
+- **Wissen:** klischees (Pfeil/Play in jede Richtung, drei waagrechte Striche = Menü, Treppe mit waagrechter Unterkante = Stufenfunktion, Schale unter Buchstaben = Hufeisen/Ablage, diagonaler Steg im H = И, Tabelle Blindtest-Wörter). `vorlagen/route.json` mit `soll` und `wortzeichen`.
+- **Tests:** Fallen P0/P1, `soll`, Wortmarke anders gelesen, unbeantwortete Bilder; Einbetten-Sperre (fehlt, ausstehend, alt, P0 auf der Seite, P1 mit/ohne Antwort, Ausschalter); `blindtestStand`; Bildzeichen in Szene; P1 blockt den Hook nicht; P8 „Blatt“ als Papier, echte Antworten Runde 4/5 (80 grün).
+- **Beweis:** Holzmann Runde 5 im Scratchpad bis vor die Mockups: A ein Treppen-H für Zeichen und Wort (schräge Wange, drei gleich lange Stufen, OCR liest „Holzmann“), B kleines Zeichen h mit seitlichem Höhenmaß, z mit runden Ecken, Schablone mit Stegen, C neu „Front“ (Fugenbild einer Küchenfront). Blindtest-Bilder mit Wortmarken und `soll` bereit, „Blindtest ausstehend“ – Mockups und Seite erst nach dem Ergebnis.
+
+## 0.4.0 – Nach unabhängiger Kritik Runde 3 Schreinerei (30.11.2026, in Probearbeit)
+Anlass: Kritik Runde 3 – A nachbessern, B nachbessern (stärkste Idee), C verwerfen: die empfohlene Route las sich bei 32 px als Haus mit Dach / Warndreieck, `logo_pruefen.py` meldete nichts, weil auf die Heuristik hin gebaut wurde. Größte Lücke: Verwechslungsprüfung nur geometrisch. Dazu „Geprüft: klein lesbar …“ als Selbsturteil auf der Kundenseite, drei Runden ohne Wettbewerber-Bildblatt, Szenen gegen die Physik (Brand über Fugen, Stempel über die Papierkante, gekachelte Textur, Treppe 1 : 1).
+- **Agent `ci-blindtest` (neu):** sieht nur neutrale 32/64-px-Bilder (`zeichen-<n>`), ohne Namen, Branche, Idee; antwortet je Bild „Was ist das? Woran erinnert es?“ (drei Assoziationen). Nur Read/Glob.
+- **`blindtest.py` (neu):** `vorbereiten` rendert die Zeichen aller Routen neutral und gemischt nach `arbeit/blindtest/bilder/`, Zuordnung in `zuordnung.md/.json`; `auswerten` vergleicht die Antworten mit Sperrliste (aus `klischees.md` gelesen) und gepflegten Verwechslungsfallen (Haus/Dach/Giebel, Warndreieck, Pfeil, Menü …, Verneinung „kein Haus“ zählt nicht) → `ergebnis.json`, jeder Treffer P0 mit wörtlicher Regelzeile. „Blindtest ausstehend“ (Unteragent) wird erkannt.
+- **Regel (Skill, Kritiker, klischees):** Ein Skriptergebnis widerlegt nie eine Klischee-Regel oder einen Blindtest-Treffer.
+- **Abschluss-Sperre:** vor Stopp 1 Blindtest Pflicht (vorhanden, nicht nur „ausstehend“, neuer als die Logos, ausgewertet, keine Treffer bei lebenden Routen) und Wettbewerber-Bildblatt (`arbeit/wettbewerb/`: Bild + `wettbewerb.md` mit mind. 5 Betrieben).
+- **`intern.mjs`:** Selbsturteile („Geprüft: …“, „klein lesbar“, „funktioniert einfarbig“, „trägt bei 16 px“, „drucktauglich“, „lesbar ab 24 px“) = FEHLER; die Kundenseite urteilt nie über sich selbst. Sachlich: „16, 32 und 64 Pixel, einfarbig und negativ“.
+- **`szene_foto.mjs`:** Option `maske` (Polygone in Foto-Pixeln, je Brett/Blatt) – das Logo bricht an Fugen und Papierkanten ab; Brand mit ungleicher Tiefe (grobe Wolken), stärkerem Röstrand und dunkler Kante. `mockups.mjs` reicht `maske` durch.
+- **Skill:** Wettbewerber-Bildblatt mit Anleitung (Suche „Schreinerei <Ort>“, fiktiv: Branche allgemein in DE aus mehreren Regionen, Startseiten fotografieren, `wettbewerb.md`, nur intern); Blindtest-Schritt mit Ablauf und Unteragent-Regel; Checkliste Szenen-Physik (Logo folgt Material, Fugen/Kanten, keine Kachel, echte Maße wie Treppe 17/29, Farbstich, Bild zeigt, was die Unterschrift sagt); „Geprüft:“-Satz gestrichen.
+- **Agent `ci-kritiker`:** Blindtest-Ergebnis als Eingang (nach eigenem Verwechslungstest), Skript widerlegt nichts, fehlendes Bildblatt = P0, Szenen-Physik in Frage 10, Selbsturteile in Frage 12.
+- **Wissen:** klischees (Dreieck über Block/Rahmen = Haus, Endmarken aus mehreren Formen = Sternchen, Physik-Mockups, Blindtest-Hinweis).
+- **Tests:** Blindtest vorbereiten/auswerten/ausstehend, Sperre Blindtest und Wettbewerb, Selbsturteile, Maske an der Fuge (65 grün).
+- **Beweis:** Holzmann Runde 4 im Scratchpad: A Band 9/Steigung 12, Wortmarke mit Wangen-H statt „H Holzmann“; B je Ende ein Schrägstrich, Hilfslinien bündig, Kleinzeichen unten bemaßt + 16-px-Fassung, z mit Querstrich; C ersetzt durch „Anriss“ (liegende Platte, zwei Striche ohne Grund); Wettbewerber-Bildblatt mit 7 Betrieben; Szenen mit Masken; Website für alle drei Routen; Empfehlung B; Routen-Seite 1,52 MB. Blindtest-Bilder bereit, Blindtest und Kritik startet die Hauptsitzung.
+
+## 0.3.0 – Nach unabhängiger Kritik Runde 2 Schreinerei (30.11.2026, in Probearbeit)
+Anlass: Kritik Runde 2 „nicht vorzeigbar“ – Prüfvokabeln und Bau-Historie auf der Kundenseite, flache Vektor-Mockups und gemeinsame Schablonen, unlesbares Wortzeichen („ho▮zmann“), Dreieck im Quadrat trotz eigener Klischee-Regel, Selbstprüfung erneut eine Stufe zu mild.
+- **`intern.mjs`:** erkennt zusätzlich Prüfvokabeln (Markentausch-/Merk-/Verwechslungstest, „bestanden“, P0–P99, Prüfskript, 16-px-Test), Bau-Historie („drei statt vier“, „jetzt einfach genug“, „Runde 2“, „nachgebessert“), Arbeitsanweisungen („nachholen“, „am eigenen Rechner“, „etwa 10 Minuten“) und unbelegte Wettbewerbsbehauptungen (nur erlaubt mit Bildblatt in `arbeit/wettbewerb/`, `wettbewerbBelegt`). `handy_pruefen.mjs` übergibt den Seitenpfad.
+- **`logo_pruefen.py`:** P8/P0 „Dreieck im Quadrat“ (Heuristik: quadratische, volle Silhouette, Hülle der Aussparung ist ein Dreieck; durchgehende Fugen zählen nicht), nicht begründbar, mit Zitat der Regelzeile. P11 „Wort lesbar“: Wortzeichen rendern, mit tesseract lesen (ganzes Logo und Teil rechts vom Bildzeichen), Name aus `--name` oder `route.json` (`wortzeichen`, sonst `firma`); liest es den Namen nicht → P1, ohne tesseract Hinweis „nicht geprüft“.
+- **`szene_foto.mjs` (neu):** Logo oder Dokument perspektivisch auf freiem Foto, Material per SVG-Filter und Mischmodus: `gravur`, `brand`, `stempel`, `praegung`, `folie`, `druck`, `karte` (Papier mit Schatten); mehrere Flächen je Foto. Als Modul in `mockups.mjs` (`fotos[].flaechen`, `art`, `"eigen": true` zählt als route-eigene Szene, auch in der Abschluss-Sperre). Hinweise bei gemeinsamen Schablonen und fehlender Foto-Szene.
+- **Skill:** Kundensprache (Idee, Herkunft, Anwendung; höchstens „Geprüft: klein lesbar, einfarbig nutzbar“), Klischee-Regeln hart, P11, Fotosuche und -prüfung (Openverse-API, Lizenzen, keine Personen/Marken, `arbeit/fotos/LIZENZEN.md`, Bildnachweis), Grundanwendungen nur einmal, Markenrecherche-Hinweis neutral, Kalibrierung „im Zweifel eine Stufe strenger“; tesseract in Einrichten.
+- **Agent `ci-kritiker`:** Klischee-Pflichtpunkt mit wörtlichem Regelzitat, Wort lesbar, Clipart-/Schablonen-Merkmale, neue interne Satzarten, Kalibrierung (strengere Stufe im Zweifel).
+- **Wissen:** klischees (Dreieck im Quadrat hart, Buchstabe als Block, Vektor-Illustration, beschriftete Farbflecken, Schablonen).
+- **Tests:** Prüfvokabeln/Bau-Historie/Wettbewerb, Dreieck im Quadrat (s8), OCR gut/schlecht, Foto-Szene mit Material und Karten (58 grün).
+- **Beweis:** Holzmann Runde 3 im Scratchpad: B neu „Maß“ (gezeichnete Normschrift + Maßlinie), A normales z, C ungleiche Bretter statt Quadrat, sechs Foto-Szenen, Grundanwendungen einmal, Routen-Seite 1,45 MB.
+
+## 0.2.0 – Nach unabhängiger Kritik c1/c2 (30.11.2026, in Probearbeit)
+Anlass: Der unabhängige Kritiker verwarf in beiden Probeläufen je eine Route und fand Baukasten-Mockups, ein fremdes Fahrzeug, eine 1–2 Stufen zu milde Selbstprüfung, zu ähnliche Routen und getippte Wortzeichen.
+- **Skill:** Tabelle Route × Bauweise × Quelle vor dem Zeichnen (gleiche Quelle oder Bauweise ≠ eigene Route), Rückfallroute bei Namensrouten ohne Branchen-Ikonografie; Formdetails als eigene Kontur (pathops), 800 %-Prüfung, Verwechslungstest bei 32 px; je Route mind. 2 eigene Szenen (gleiche Komposition in allen Routen = P0), Social mit Bildraster, Website-Hero mit Bildfläche, Fahrzeug nur auf Foto ohne fremde Beschriftung oder weglassen; Kritik immer unabhängig – Unteragent ohne Agent-Werkzeug schreibt „Kritik ausstehend“ und urteilt höchstens „nachbessern“; Kundenseite ohne interne Sätze.
+- **Agent `ci-kritiker`:** Baukasten-Test, Verwechslungstest, Schrift-/Zeichen-Einheit, F8 mit Materialnamen, 800 %-Geometrie, Fahrzeug, Bauweise/Quelle doppelt, interne Sätze; Abschnitt „Befunde mit Fix“.
+- **`logo_pruefen.py`:** P2-Hinweis Geometrie – gerade Kanten unter 1 % der Breite (Kerben) und Ecken mit Versatz unter 1 Einheit; Klischee-Stichworte Ordner, Wolke, Cursor, Warndreieck.
+- **`farben.py`:** F8-Check Creme/Rosa + Terrakotta + Dunkelbraun/-grün (OKLCH-Bereiche, geeicht an c1/c2) → WARNUNG und `warnungen` in `farben.json`.
+- **`mockups.mjs`:** eigene Szenen je Route (`eigen`: HTML-Schnipsel mit Platzhaltern), `bildsprache`-Raster statt Farbbalken im Social-Mockup, Website-Hero mit Bildfläche (`held_bild`), Warnungen bei < 2 eigenen Szenen und Fahrzeug.
+- **`intern.mjs` + `handy_pruefen.mjs`:** interne Sätze auf Kundenseiten (Training, Probelauf, Simon, „nicht erreichbar“, Prüfskript-Begriffe) = FEHLER.
+- **Abschluss-Sperre:** nur Selbstprüfung / „Kritik ausstehend“, Selbstprüfung mit „zeigen“, unabhängige Kritik älter als die Logos, gleiche `bauweise`/`quelle` in route.json, < 2 eigene Szenen, gezeichnetes oder ungeprüftes Fahrzeug.
+- **Wissen:** klischees (IT-Symbole, Verwechslungsfallen und Allerweltstricks, Mockup-Klischees), schrift (Gegenwartsschriften nur mit Detail, Zeichen und Wortzeichen teilen Strich), handwerk (Treppen-Handwerk, Formdetails als Kontur, keine Schablonen), farbe (F8-Check, Holzton als Akzent, Gelb + Schwarz). `vorlagen/route.json` mit `bauweise`, `quelle`, `eigen`, `bildsprache`.
+- **Tests:** F8, Geometrie, Pfad-Parser, interne Sätze, eigene Szenen/Social/Website, Kritik- und Routen-Sperren (53 grün).
+- **Beweis:** Schreinerei Holzmann nach neuem Skill nachgebessert (Scratchpad, nicht im Repo): B durch „Zinken“ ersetzt, A und C nach Kritik, je 2 eigene Szenen, Fahrzeug weg, Routen-Seite 0,77 MB.
+
+## 0.1.0 – Erster Bau nach Plan (30.11.2026, in Probearbeit)
+Grundlage: `docs/personal/ci-bauer/plan.md` und `recherche.md`.
+- **Skill `ci:bauen`:** Briefing mit Annahmen → Wesen und Branchenstandard → ≥ 6 Vorbild-Fallstudien → drei wirklich verschiedene Routen (erst schwarz-weiß, Markentausch-Test, Prüfskript grün, Markenvorrecherche je Route, 4–6 Mockups) → Kritik → **Stopp 1** Routen-Seite (eine Datei unter 3 MB bzw. privates Artifact) → Ausarbeitung → **Stopp 2** Brandbook-Entwurf → Abgabe mit Paket, LIESMICH und offenen Punkten. „Mach einfach“ überspringt Stopp 1.
+- **Agent `ci-kritiker`:** zwölf Pflichtfragen (Merk-Test, Markentausch, Herkunft, Klischee, klein, einfarbig, Schrift, Farbe, hochwertig, Mockups, Routen verschieden, Erfundenes), Urteil zeigen / nachbessern / verwerfen, Begründungen erst nach dem Urteil.
+- **Wissen:** handwerk, klischees (Sperrliste + F1–F12), formate (Paket, DIN 5008, Visitenkarte, Favicon, Signatur), farbe (OKLCH, WCAG, PSO Coated/Uncoated v3), schrift (OFL zuerst, Office-Ersatz), recht (Vorrecherche, keine Zusage, KI-Urteil, Pflichtangaben), geschmack (leeres Wahl-Protokoll mit übertragenen Grundsätzen).
+- **Skripte:**
+  - `logo_pruefen.py` – P1 (16 px bzw. 24 px Höhe per Rendern und morphologischem Öffnen, verschwindende Teile, zulaufende Zwischenräume), P2 (Formen nur durch Farbe getrennt, weiße Ersatz-Aussparungen), P4 (viewBox, kein Raster/Text/Filter/Verlauf/fremder Server, Haarlinien, Palette, Größe), P8 (Klischee-Stichworte), Prüfbild 16/32/64 px + einfarbig + negativ; `--paket` prüft P5/P7.
+  - `farben.py` – OKLCH-Stufen 50–950, WCAG-Kontrastmatrix (JSON + HTML), CMYK mit ICC-Profil oder deutlich markierter Näherung.
+  - `tokens.py` – W3C-Design-Tokens (DTCG 2025.10: Farben als OKLCH-Objekt mit hex) + `tokens.css` mit `--marke-…`.
+  - `exportieren.py` – Inkscape-CLI: Varianten × Fassungen (farbig/schwarz/weiß) als SVG, PDF, EPS, PNG, Office-PNG, Favicon-Satz (Rückfall cairosvg).
+  - `mockups.mjs` – Szenen visitenkarte, briefbogen (DIN 5008 Form B), signatur, social, website, fahrzeug, schild, stempel; Logo perspektivisch auf freiem Foto (`fotos`).
+  - `einbetten.py` – Routen-Seite und Brandbook in eine Datei, Bilder verkleinert, 3-MB-Grenze, fremde Server = Fehler.
+  - `brandbook.mjs` – HTML → PDF mit Playwright, fremde Anfragen blockiert, Handy-Vorschaubilder.
+  - `wortzeichen.py` – Text in einer OFL-Schrift → SVG-Pfade (HarfBuzz-Kerning, variable Achsen, Laufweite und Paare von Hand, Lage der Buchstaben als JSON). Aus dem Probelauf: ohne das Werkzeug gab es keinen sauberen Weg vom Schriftsatz zu Pfaden.
+  - `handy_pruefen.mjs` – iPhone-Profil und abgeschottete Vorschau (iframe sandbox + srcdoc), fängt `loading="lazy"`, waagrechtes Scrollen, kaputte Bilder, über 3 MB.
+- **Hooks:** Sperre gegen Bildgeneratoren und KI-Logo-Dienste (Befehle, Code-Dateien, MCP-Bildwerkzeuge), fremde Server in Lieferdateien, Veröffentlichen ohne Ja, Artifact bei `arbeit/VERTRAULICH`, Schriften ohne Lizenzdatei und aus unfreien Quellen. Abschluss-Sperre: Logos geprüft ohne P0, Vorrecherche je Route mit „keine Rechtsprüfung“, Kritik, Routen-Seite unter 3 MB, Paket vollständig.
+- **Tests:** Sperren, Abschluss-Sperre, Eichung des Prüfskripts (5 gute, 7 schlechte Zeichen: alle schlechten mit erwarteter Regel gefangen, keine guten), Farben, Tokens, Einbetten.
+- **Website-Bauer:** liest `ci/<name>/marke/` als Corporate Design des Auftraggebers (Absatz in Skill Abschnitt 1).
+
+### Probelauf c1-schreinerei bis Stopp 1 (fiktiv, im Scratchpad, nicht im Repo)
+Drei Routen (A „Wange“: H mit Treppe als Steg · B „Schattenfuge“: Wortzeichen mit Griffmulden-Fuge · C „Schreinerdreieck“: Bretter mit ausgespartem Markierungsdreieck), 7 Vorbilder fotografiert (eins hinter Bot-Sperre), alle Zeichen P0-frei, 18 Mockups, Routen-Seite 1,05 MB, Handy- und Sandbox-Prüfung grün. Etwa 35 min laut Uhr der Umgebung. Gefundene Haken und was geändert wurde:
+- Kein Weg vom Schriftsatz zu Pfaden → `wortzeichen.py`; Formen mit skia-pathops verrechnen (Skill, `handwerk.md` 7).
+- Treppenband durch Punkteschieben gebaut → schräge Kanten; Regel „Booleans statt Punkte schieben“.
+- Schriftpfade ungerundet 23 KB → auf eine Nachkommastelle runden (7 KB).
+- Foto-Mockup war schwarz (body mit `height:auto` schnitt die Bühne ab) und das Logo gestaucht (Fläche nicht im Seitenverhältnis der Zielfläche, object-fit auf SVG unzuverlässig) → beides behoben, Rauchtest.
+- Logo im Website-Kopf am Handy lief bei breiten Wortzeichen über → begrenzt.
+- `loading="lazy"` ließ Mockups leer, iframe-Test mit file:// blieb weiß → `handy_pruefen.mjs`, Skill-Hinweis.
+- Vier Schriften hätten die 3 MB gesprengt → `einbetten.py` verkleinert Schriften auf die Zeichen der Seite (WOFF2).
+- DPMAregister lädt im Cloud-Container leer → Protokoll „nicht geprüft“, Hinweis auf der Routen-Seite, Simon holt es am Rechner nach (Skill).
+- Der Kritiker-Agent ließ sich aus dieser Sitzung nicht starten → Selbstprüfung, deutlich markiert (Skill-Regel).
+- Freie Fotos schlichter Kastenwagen sind selten (Kleinbus mit fremder Beschriftung) → echtes Kundenfahrzeug bevorzugen.
+
+### Offen
+- `drucksachen.py` (Visitenkarte und Briefbogen als Druck-PDF mit 3 mm Beschnitt), `signatur.py`, `folien.py` (PowerPoint-Vorlage) – bisher im Skill als Handarbeit mit Inkscape beschrieben.
+- P3 (Kontrast) läuft über `farben.py`, ist aber nicht an die Logo-Prüfung gekoppelt; P6, P9, P10 nicht automatisiert.
+- CMYK nur mit selbst beschafftem ECI-Profil farbmetrisch; Ghostscript-Wandlung nicht getestet.
+- Blender-Heldenbilder nicht eingebaut.
+- Evals c1–c7 als Testaufträge angelegt, Probearbeit mit Messung (beide Arme, Simons Blindbewertung) steht aus.

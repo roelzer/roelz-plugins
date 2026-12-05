@@ -1,7 +1,6 @@
 ---
 name: uebergabe
-description: Bereitet die Übergabe eines fertigen Projekts an den Kunden vor – Bedienungsanleitung, Installationsanleitung, Änderungsliste, Abnahmeprotokoll und Wartungshinweise.
-disable-model-invocation: true
+description: Übergabe eines fertigen Projekts an den Kunden – Sicherheits-Tor, Bedienungs- und Installationsanleitung, Änderungsliste, Abnahmeprotokoll, Wartung. Für Simon („Übergabe“) und für den Projektleiter am Ende eines Kundenauftrags oder vor einer Auslieferung; nicht für Sitzungsübergaben.
 ---
 
 # Übergabe an den Kunden
@@ -13,8 +12,10 @@ Voraussetzung: Reviewer, Produktprüfer und (bei Risiko-Auslösern) Sicherheitsp
 2. `sicherheitsbefehl` aus `.claude/dev-team.json` grün (oder jede gemeldete Lücke mit Begründung, warum sie hier nicht ausnutzbar ist).
 3. `sicherheitspruefer` Modus `angriff` gegen die lokal laufende Anwendung: 🟢, kein offener Befund „kritisch“ oder „hoch“.
 4. Ergebnis mit Datum in `docs/uebergabe/abnahmeprotokoll.md`.
+5. Betriebs-App (wird von anderen installiert/betrieben): gültige Betriebsprobe nach `${CLAUDE_PLUGIN_ROOT}/skills/uebergabe/betriebsprobe.md`, erst wenn `installation.md` steht (die Schranke prüft es).
 
 Du bist der Projektleiter und schreibst die Unterlagen in `docs/uebergabe/` selbst (Prozessunterlagen, kein Code).
+Mit übergeben: `docs/DATENSCHUTZ.md` (bei Kunden- oder Personendaten Pflicht, Vorlage `vorlagen/datenschutz.md`, der Betreiber lässt sie prüfen) und `docs/FLUGSCHREIBER.md` (frisch erzeugt: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/flugschreiber.py"`).
 
 Lege im Projekt den Ordner `docs/uebergabe/` an mit:
 
@@ -40,7 +41,7 @@ Jeden Punkt mit ✅ / ❌ / entfällt (Grund). Offene ❌ gehen als Risiko an Si
 - [ ] Domain und DNS auf ein Konto des Kunden (oder dokumentiert, wem sie gehören)
 - [ ] HTTPS aktiv, Zertifikat erneuert sich automatisch
 - [ ] Hosting-Standort (EU bei personenbezogenen Daten) und Vertrag/AV-Vertrag geklärt
-- [ ] Backups automatisch, Wiederherstellung **einmal ausprobiert** (Datum)
+- [ ] Backups automatisch, Wiederherstellung **einmal ausprobiert** (Datum) – bei Betriebs-Apps belegt durch `BETRIEBSPROBE.md`
 - [ ] Überwachung: Benachrichtigung, wenn die Anwendung ausfällt (an wen?)
 - [ ] Zugänge: Admin-Konten mit starkem Passwort/2FA, keine geteilten Zugänge, Liste wer Zugriff hat
 - [ ] Geheimnisse nur in der Umgebung des Hosters, nicht im Repo

@@ -1,8 +1,8 @@
 # Dev-Team – Anleitung
 
-Stand: Dezember 2026 · Version 3.48
+Stand: Dezember 2026 · Version 3.58
 
-Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`tool-scout`** und den Personaler **`personal`**. Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
+Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`recherche`** (mit dem Tool-Scout `recherche:scout`); der Personaler ist jetzt Teil des Dev-Teams (`/dev-team:einstellen`). Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
 
 Du richtest alles **einmal pro Rechner** ein, danach gilt es in **jedem Projekt**, im Terminal genauso wie in VS Code.
 
@@ -29,7 +29,10 @@ Du sprichst immer nur mit **einer** Person, dem Projektleiter. Er **baut nicht s
 | **Gastgeber** | bei großen Aufträgen mit Nutzern (vor und nach dem Bauen) oder auf Zuruf | **denkt an das, woran du nicht denkst** – wie ein 5-Sterne-Hotel oder Emirates: geht die ganze Nutzerreise durch (erster Start, Höhepunkt, Fehler, Abschluss, Weitergeben), greift Nebensätze aus dem Lastenheft auf und schlägt höchstens drei Wow-Momente vor, je mit Aufwand und Prüfkriterium. Du wählst aus; Gewähltes wird eine normale Anforderung mit Test. Fehlende Grundfunktionen meldet er getrennt als Lücke. Auch einzeln: `/dev-team:wow` |
 | **Produktprüfer** | zum Schluss | jede Anforderung mit Nachweis abnehmen, Anwendung starten, Screenshots Desktop und Handy |
 | **Auditor** | auf Wunsch (`/dev-team:audit`) | prüft das Team oder ein Projekt unabhängig, bewertet 1–10; behebt selbst nichts |
-| Tool-Scout | wenn du willst | fremde Plugins/Skills prüfen, bevor du sie installierst |
+| Personaler (`/dev-team:einstellen`) und Agentenbauer (`/dev-team:agentenbauer`) | wenn du einen neuen KI-Mitarbeiter willst bzw. einer etwas falsch macht | stellt neue Agenten, Skills und Plugins mit Recherche und gemessener Probearbeit ein; schult bestehende nach (erst Testfall, dann Regel) |
+| Rat (`/dev-team:rat`) | bei tragenden Fragen im Auftrag oder auf Zuruf | mehrere Berater antworten unabhängig, ein Vorsitz entscheidet, Protokoll; Mitglieder zuschalten mit `/dev-team:rat mitglieder` |
+| Fach-Skills (`/dev-team:website`, `ci`, `spiel`, `video`) | bei Website, Erscheinungsbild, Browserspiel oder Video | laufen **direkt** über den Fach-Skill und seinen eigenen Prüfer (`website-kritiker`, `ci-kritiker` + `ci-blindtest`, `spiele-pruefer`, `video-kritiker`), nie über das volle Team; Video ist bei schwacher Hardware zurückgestellt |
+| Tool-Scout (`recherche:scout`) | wenn du willst | fremde Plugins/Skills prüfen, bevor du sie installierst |
 
 **Woher die Regeln kommen:** Die Agententexte bauen auf den stärksten öffentlichen Vorbildern auf (vor allem Superpowers und BMAD, dazu Ideen aus Anthropics Plugins). Was übernommen wurde und was bewusst nicht: [docs/VORBILDER.md](docs/VORBILDER.md).
 
@@ -169,12 +172,16 @@ Hunderte Tests helfen nichts, wenn keiner prüft, ob ein Ergebnis **fachlich üb
 | `/dev-team:lektion <…>` | Lektion aus einem Fehler festhalten |
 | `/dev-team:lektion vorschlaege` | gesammelte Lektionsvorschläge eines Projekts übernehmen |
 | `/dev-team:audit plugin\|projekt` | unabhängiges Audit, Behebung, Nachprüfung durch frischen Auditor |
-| `/dev-team:uebergabe` | Übergabe an Kunden vorbereiten |
+| `/dev-team:uebergabe` | Übergabe an Kunden vorbereiten (bei Apps, die andere installieren: mit Betriebsprobe) |
+| `/dev-team:fehlermeldung <Text des Kunden>` | Fehlermeldung eines Kunden: nachstellen, beheben, prüfen lassen, neue Version, fertiger Antworttext für den Kunden |
 | `/dev-team:einrichten privat\|arbeit` | einmalige Einrichtung pro Rechner |
-| `/tool-scout:scout <wofür>` | fremde Plugins/Skills suchen und prüfen |
-| `/video:machen <was für ein Video>` | Video-Editor: Erklär-, Produkt- und Vorführvideos, Reels, Trailer, Schnitte (Pausen raus, Untertitel). Zwei Stopps: Storylines mit Stilproben, dann Vorschau. Einrichtung siehe „Video-Editor einrichten“ |
-| `/personal:einstellen <wofür>` | neuen Agenten, Skill oder Plugin einstellen lassen: Probelauf ohne ihn, Profi-Recherche, Stellenausschreibung zur Freigabe, gemessene Probearbeit, Pull Request |
-| `/personal:nachschulen <wer, was>` | bestehenden Agenten nach einem Fehler verbessern (erst Testfall, dann Regel); `pruefen <plugin>`, `modellwechsel <plugin>` |
+| `/recherche:scout <wofür>` | fremde Plugins/Skills suchen und prüfen |
+| `/dev-team:website <für wen, wozu>` | Website-Bauer: Vereins-, Firmen-, Landing- und Projektseiten ohne KI-Look; Prüfer `website-kritiker`. Bausteine pflegen: `/dev-team:website bibliothek` |
+| `/dev-team:ci <für wen>` | CI-Bauer: Logo, Farbe, Schrift, Brandbook, Design-Tokens; Prüfer `ci-kritiker` und `ci-blindtest` |
+| `/dev-team:spiel <was für ein Spiel>` | Spiele-Bauer: kleine Browserspiele für Handy und Laptop; Prüfer `spiele-pruefer` |
+| `/dev-team:video <was für ein Video>` | Video-Editor (bei schwacher Hardware zurückgestellt): Erklär-, Produkt- und Vorführvideos, Reels, Trailer, Schnitte; Prüfer `video-kritiker`. Einrichtung siehe „Video-Editor einrichten“ |
+| `/dev-team:einstellen <wofür>` | neuen Agenten, Skill oder Plugin einstellen lassen: Probelauf ohne ihn, Profi-Recherche, Stellenausschreibung zur Freigabe, gemessene Probearbeit, Pull Request |
+| `/dev-team:agentenbauer <wer, was>` | bestehenden Agenten nach einem Fehler verbessern (erst Testfall, dann Regel) oder Funde aus Recherche einbauen; `pruefen <plugin>`, `modellwechsel <plugin>`, `effizienz` |
 | `@dev-team:<agent>` | einen Agenten gezielt rufen, z. B. `@dev-team:fachpruefer` |
 
 ---
@@ -190,12 +197,8 @@ Hunderte Tests helfen nichts, wenn keiner prüft, ob ein Ergebnis **fachlich üb
 2. **Plugins installieren:**
    ```
    claude plugin install dev-team@roelz-plugins
-   claude plugin install tool-scout@roelz-plugins
+   claude plugin install recherche@roelz-plugins
    claude plugin install dev-team-tafel@roelz-plugins
-   claude plugin install personal@roelz-plugins
-   claude plugin install video@roelz-plugins
-   claude plugin install website@roelz-plugins
-   claude plugin install ci@roelz-plugins
    ```
    **Automatische Updates einschalten:** in Claude Code `/plugin` → Marketplaces → `roelz-plugins` → Auto-update aktivieren. Dann holt jeder Rechner neue Versionen beim Start selbst; ein Update-Befehl ist nicht nötig (von Hand: `claude plugin marketplace update roelz-plugins`). Neue Versionen werden nur erkannt, wenn die Versionsnummer in `plugin.json` steigt, das tut sie bei jeder Änderung.
    **Lektionen und Wissen** landen im Gehirn (`roelzer/brain`), nicht mehr im Plugin-Ordner. Deshalb braucht es keinen lokalen Klon mehr; das Gehirn richtest du in Schritt 4 pro Rechner ein.
@@ -249,7 +252,7 @@ Damit der Lauf nicht bei der ersten Rückfrage stehen bleibt, braucht Claude Cod
 - Optional später die **Sandbox** von Claude Code: Sie sperrt auf Betriebssystemebene und schließt die Shell-Lücke, läuft aber nur unter Linux, macOS und WSL2 (nicht unter normalem Windows). Unter Windows hilft stattdessen die CI-Vorlage `vorlagen/ci-github.yml`: GitHub prüft bei jedem Push die Tests und Schranken auf einem Rechner, an den kein Agent herankommt.
 
 ## 10b. Rechte: Veröffentlichen ohne dreimal Bestätigen (seit 24.11.2026)
-**Steht im Auftrag, dass etwas online soll** („… und stell es online“, „auf Cloudflare“, „ausliefern“, „veröffentlichen“), dann wird es gebaut, geprüft und **ohne weitere Rückfrage** veröffentlicht, sobald alle Prüfungen grün sind. Das gilt für Dev-Team, Website-Bauer und Spiele-Bauer. Steht es nicht im Auftrag, fragt das Team wie bisher.
+**Steht im Auftrag, dass etwas online soll** („… und stell es online“, „auf Cloudflare“, „ausliefern“, „veröffentlichen“), dann wird es gebaut, geprüft und **ohne weitere Rückfrage** veröffentlicht, sobald alle Prüfungen grün sind. Seit 3.58 gibt es dafür **eine** Veröffentlichen-Sperre für alles (Dev-Team, Website, Spiel, CI): Ohne Rückfrage geht etwas nur online, wenn (1) die Prüfung für genau diesen Stand grün ist und (2) dein Satz vorliegt (`veroeffentlichen.md` mit der Zeile `Simon: „…“`). Ohne grüne Prüfung ist es gesperrt, ohne deinen Satz fragt Claude Code nach.
 
 Damit wirklich nichts nachfragt, braucht es einmalig zwei Dinge:
 1. **Cloudflare-Zugang:**
@@ -272,7 +275,7 @@ Nie automatisch, auch nicht laut Auftrag:
 - **Geheimnis-Sperre:** `.env`, Schlüssel und `secrets/` werden nie gelesen oder in den Chat geschrieben, auch nicht auf Wunsch.
 - **Kaufen oder bauen:** Bei Programmen für Betriebe sagt das Team zuerst, was es fertig gibt, und baut die Lücke.
 - **Lange Läufe:** `docs/features.json` mit „bestanden: ja/nein“ je Anforderung, umgeschaltet nur mit Beleg.
-- **Seit 3.35: Werkzeug oder App.** Kleine Werkzeuge sind in etwa 30 Minuten fertig, ohne Prüfrunden; Apps werden erst kurz geplant und dann wasserdicht gebaut. Neue Online-Projekte legt das Team selbst bei Cloudflare an (Skill `online-stellen`), auch über Jack.
+- **Seit 3.35: Werkzeug oder App.** Kleine Werkzeuge sind in etwa 30 Minuten fertig, ohne Prüfrunden; Apps werden erst kurz geplant und dann wasserdicht gebaut. **Seit 3.51 „Leicht“:** Werkzeuge und kleine Apps baut der Projektleiter selbst, danach prüft genau ein frischer Reviewer (Kodierung, kaputte Eingaben, deutsche Zahlen, Zeitzone) und er behebt die Befunde mit Test – im Pilot so gut wie das volle Team, zu einem Drittel der Kosten. Das volle Team kommt bei großen Apps, Geld- oder Fachwerten, Kundendaten oder auf dein Wort. Neue Online-Projekte legt das Team selbst bei Cloudflare an (Skill `online-stellen`), auch über Jack.
 - **Seit 3.34: kurz planen, in 5 Minuten zeigen, dann allein.** Höchstens 4 kurze Fragen zum Anklicken, nach 5 Minuten ein Prototyp mit 2–3 optischen Vorschlägen und einer Uhrzeit, bis wann das Ergebnis da ist – dann arbeitet das Team stundenlang allein.
 - **Seit 3.31: erst zeigen, dann bauen.** Nach spätestens 15 Minuten siehst du einen anklickbaren Entwurf, danach alle 30 Minuten einen neuen Stand. Bis du „passt“ sagst, baut der Projektleiter allein und schnell; das Prüfteam kommt erst beim Fertigmachen.
 - **Seit 3.30: keine Freigabe-Zeilen mehr.** Harmlose Schritte (Tests, git auf Arbeitszweigen, Team-Skripte) laufen ohne Nachfrage; fachliche Freigaben gibst du mit einem Ja im Chat, die Zeile trägt das Team ein.
@@ -296,7 +299,7 @@ Nie automatisch, auch nicht laut Auftrag:
 ## 12. Gut zu wissen
 
 - **Arbeit:** Code, den du für deinen Arbeitgeber baust, gehört in der Regel dem Arbeitgeber. Nichts davon in deinen privaten Baukasten übernehmen.
-- **Fremde Plugins** nie direkt aus Videos installieren. Erst `/tool-scout:scout check`.
+- **Fremde Plugins** nie direkt aus Videos installieren. Erst `/recherche:scout check`.
 - **Tokens:** Abwägungsrunde und Recherche kosten spürbar mehr. Deshalb die Stufen nutzen und nach jeder Aufgabe `/clear`.
 - **Grenzen:** Alle Agenten sind Claude. Mehrere Instanzen haben ähnliche blinde Flecken. Das Team mildert das mit unterschiedlichen Modellen, Werkzeugen ohne KI (Tests, Linter, Scanner) und verdeckten Tests. Die stärkste Absicherung bleiben deine Referenzfälle, die von dir bestätigten Fachregeln und eure gegenseitige Abnahme vor Kundenauslieferungen.
 - **Parallele Entwickler** sparen Zeit nur bei wirklich unabhängigen Paketen. Eine Studie von 2026 (CAID) fand das beste Ergebnis bei etwa vier parallelen Entwicklern; mit mehr wurde es wieder schlechter. Wir starten vorsichtig mit **höchstens drei** und erhöhen erst, wenn die eigenen Messwerte (`.dev-team/kennzahlen.jsonl`) es rechtfertigen. Kollidieren zwei beim Zusammenführen, wird das Paket neu gebaut, nicht von Hand geflickt. Das kostet Tokens; der Pragmatiker prüft vorher, ob sich die Parallelität lohnt.
@@ -304,7 +307,7 @@ Nie automatisch, auch nicht laut Auftrag:
 
 ## Website-Bauer einrichten (einmal je Projekt)
 
-Der Website-Bauer (`/website:bauen`) ist **in der Probearbeit**, also noch nicht eingestellt. Er baut statische Seiten nur mit kostenlosen Werkzeugen.
+Der Website-Bauer (`/dev-team:website`, seit 3.58 im Dev-Team) ist **in der Probearbeit**, also noch nicht eingestellt. Er baut statische Seiten nur mit kostenlosen Werkzeugen.
 1. **Node** muss da sein (Windows: `winget install OpenJS.NodeJS.LTS`).
 2. **Playwright** für Bildschirmfotos und das Prüfskript, einmal im Projektordner (PowerShell):
    ```
@@ -312,13 +315,13 @@ Der Website-Bauer (`/website:bauen`) ist **in der Probearbeit**, also noch nicht
    npx playwright install chromium
    ```
 3. **Ansehen:** Der Website-Bauer startet am Ende eine Vorschau. Öffne sie auf deinem Laptop und scroll einmal durch. Nur dort sieht man, ob es flüssig läuft.
-4. **Veröffentlichen:** nur, wenn du nach der Vorschau ausdrücklich Ja sagst. Dann kostenlos über Cloudflare, einmalig `npx wrangler login`. Claude Code fragt dich bei jedem Veröffentlichungs-Befehl noch einmal.
+4. **Veröffentlichen:** nur mit grüner Prüfung und deinem Satz (im Auftrag oder dein Ja nach der Vorschau). Dann kostenlos über Cloudflare, einmalig `npx wrangler login`.
 
 **Was er nie tut:** fremde Server in die Seite einbauen (Google Fonts, Tracker, CDNs), Kunden, Zahlen oder Bewertungen erfinden, Dateien von fremden Seiten übernehmen oder ohne dein Ja veröffentlichen.
 
 ## Video-Editor einrichten (einmal je Rechner)
 
-Der Video-Editor (`/video:machen`) arbeitet nur mit kostenlosen Werkzeugen auf deinem Rechner.
+Der Video-Editor (`/dev-team:video`, seit 3.58 im Dev-Team, bei schwacher Hardware zurückgestellt) arbeitet nur mit kostenlosen Werkzeugen auf deinem Rechner.
 1. **Programme** (Windows, in PowerShell):
    ```
    winget install OpenJS.NodeJS.LTS
@@ -335,6 +338,6 @@ Der Video-Editor (`/video:machen`) arbeitet nur mit kostenlosen Werkzeugen auf d
    - Schreib in jeden Ordner eine `LIZENZEN.md` mit Titel, Urheber, Quelle (Link) und Lizenz.
    - Keine Musik aus Charts, YouTube oder Spotify und nie Stücke mit „NC“ (nicht kommerziell).
 4. **Stimmen (optional, für Sprecher und Charakterstimmen):** `py -3 -m pip install pocket-tts` (schnell). Für Charakterstimmen mit Gefühl zusätzlich `py -3 -m pip install voxcpm`. Ohne NVIDIA-Grafikkarte ist es langsam (etwa 5 Minuten für 30 Sekunden Sprache), der erste Start lädt etwa 5 GB. Deine eigene Stimme nur mit deiner Einwilligungsdatei, fremde Stimmen nie.
-5. **Prüfen:** In Claude Code `/video:machen mach mir ein 10-Sekunden-Testvideo`. Der Video-Editor prüft beim Start selbst, ob Node und ffmpeg da sind.
+5. **Prüfen:** In Claude Code `/dev-team:video mach mir ein 10-Sekunden-Testvideo`. Der Video-Editor prüft beim Start selbst, ob Node und ffmpeg da sind.
 
 **Was er nie tut:** etwas bezahlen, hochladen oder teilen (auch nicht auf Zuruf), Telemetrie senden, Originale verändern oder Musik ohne Lizenz verwenden. Eine Sperre blockt bekannte Befehle dafür.

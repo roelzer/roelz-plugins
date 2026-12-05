@@ -59,7 +59,7 @@ class TestSicherheit(unittest.TestCase):
             self.assertIn("neu erzeugen", aus)
 
     def test_fester_wert_und_platzhalter(self):
-        self.schreibe("src/app.ts", 'const apiKey = "a8f9c2e1b7d64f0a9c3e"\n')
+        self.schreibe("src/app.ts", 'const apiKey = "a8f9c2e1b7d64f0a9c3e"\n')  # geheimnis-pruefung: erlaubt – erfundener Testwert
         self.assertEqual(self.basislauf()[0], 1)
         self.schreibe("src/app.ts", 'const apiKey = process.env.API_KEY\nconst password = "changeme-bitte"\n')
         self.assertEqual(self.basislauf()[0], 0)

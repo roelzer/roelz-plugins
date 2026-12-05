@@ -1,5 +1,7 @@
 # Entscheidungsrat
 
+Es gibt **einen** Rat: diesen. Im Auftrag ruft ihn der Projektleiter nach diesen Regeln, Simon ruft ihn direkt mit `/dev-team:rat <Frage>` (für jede Abwägung, auch außerhalb eines Projekts) und stellt die Besetzung mit `/dev-team:rat mitglieder` ein. Früher gab es daneben das eigene Plugin `rat`; seit 3.50 ist es hier aufgegangen.
+
 Ab 3.23 laufen alle Aufträge im Autopilot. Fragen, die früher bei Simon lagen (Produkt- und Fachfragen, tragende Architekturentscheidungen, Wow-Auswahl, Prüferpunkte nach zwei Überarbeitungen), entscheidet dieser Rat. Simon bekommt die Entscheidungen im Bericht und kann jede später umwerfen.
 
 Anlass: Simon: „ich will, dass alles autonom läuft“, für alle Projekte (24.11.2026). Vorbild ist das „LLM Council“ von Promptgeflüster: fünf Berater antworten unabhängig, bewerten sich anonym, ein Vorsitz entscheidet.
@@ -24,7 +26,7 @@ Das ist keine Entscheidungsfrage, sondern eine Grenze:
 
 So ein Paket wird gebaut, geprüft und geparkt. Der fertige Schritt steht in `docs/OFFENE_FRAGEN.md` unter „Nur Simon“.
 
-## Besetzung (5 Berater, jeder ohne die anderen, und ein eigener Vorsitz)
+## Besetzung (Standard 5 Berater, jeder ohne die anderen, und ein eigener Vorsitz)
 Simon, 03.12.2026: „wer sitzt im Rat, und haben die Mitglieder auch andere Rollen? … einen Chef-Rat, der nichts baut oder abnimmt, sondern nur Chef ist“. Die Berater werden für jeden Rat **frisch** gestartet (ohne Erinnerung an frühere Arbeit), haben also keinen Eigennutz an ihrer Wahl. Entschieden hat bis 3.36 der Projektleiter – der baut aber selbst und hätte einen Grund, die bequemere Option zu wählen. Seit 3.37 entscheidet deshalb der Agent **`vorsitz`**: baut nichts, prüft nichts, nimmt nichts ab, kennt Simons Maßstäbe.
 
 | Berater | Agent | Blick |
@@ -35,6 +37,8 @@ Simon, 03.12.2026: „wer sitzt im Rat, und haben die Mitglieder auch andere Rol
 | Nutzer | `produktpruefer` | Was erlebt der Nutzer, was verwirrt ihn? |
 | Risiko | `sicherheitspruefer` | Was kann schiefgehen: Daten, Sicherheit, Recht? |
 
+**Wer gerade im Rat sitzt**, sagt `python3 "<Plugin-Ordner>/scripts/rat.py" zeigen --json` (Mitglieder mit `"an": true`). Standard: `wissen/rat-mitglieder.json` mit den fünf Beratern oben (Feld `agent`). Simon kann weitere zuschalten (Advocatus Diaboli, Erste Prinzipien, Außenseiter, Chancen oder eigene, z. B. einen Juristen) oder Berater ausschalten: für sich in `~/.claude/rat/mitglieder.json`, nur für ein Projekt in `.claude/rat-mitglieder.json` (geht vor). Ein zugeschaltetes Mitglied ohne `agent` läuft als `general-purpose`-Agent mit seinem Rollenauftrag (`blick`) und demselben Auftrag und Antwortformat wie die Berater; es zählt bei der Mehrheit voll mit. Mindestens 3 Mitglieder; im Modus „Simon vertreten“ die ersten 3 aktiven.
+
 Modell: `sonnet`, bei Stufe Groß oder im Profil `fachsoftware` `opus`. Jeder bekommt Lastenheft, Plan, `docs/ARCHITEKTUR.md`, `docs/kunde.md` (falls vorhanden) und die Fragenliste. Die Antworten der anderen sieht keiner. Auftrag an jeden: „Modus `rat`: Beantworte jede Frage mit genau einer Option, einem Satz Begründung und dem, was es kostet, wenn die Wahl falsch ist. Keine Ausweichantwort.“
 
 ## Ablauf
@@ -42,10 +46,10 @@ Modell: `sonnet`, bei Stufe Groß oder im Profil `fachsoftware` `opus`. Jeder be
    - je Frage 2–4 Optionen, **ohne** Empfehlung des zuständigen Agenten – ein vorgegebenes Urteil kann das ganze Gremium kippen (Simon, 03.12.2026; Idee Hu/Qu 2026). Die Empfehlung bekommt erst der Vorsitz, als eine Stimme unter vielen,
    - was sich mit jeder Option für den Nutzer ändert,
    - was die Anforderungen in Simons Worten dazu sagen.
-2. **Runde 1:** alle 5 Berater parallel, in **einer** Antwort gestartet.
-3. **Runde 2, blind bewerten – nur bei knapper Lage:** Steht es bei einer Frage 3:2 oder gibt es keine Mehrheit, werden die Antworten auf A–E umbenannt, ohne Rolle; jeder Berater nennt je Frage die beste und die schlechteste mit einem Satz (Nachricht an die schon fertigen Agenten). Bei 4:1 oder 5:0 entfällt Runde 2, der Vorsitz bekommt direkt die Antworten.
-4. **Vorsitz ist der Agent `vorsitz`** (frisch, Modell opus). Er bekommt die Fragenliste, die Antworten der Berater als A–E ohne Rollen, ihre blinde Bewertung und Simons Maßstäbe (seine Worte zum Auftrag, Projekt-CLAUDE.md, `docs/ENTSCHEIDUNGEN.md`, im Gehirn „Über Simon“, bei Oberflächen die Bildschirmfotos). Du übernimmst seinen Beschluss unverändert. Für ihn gilt:
-   - Je Frage gilt die Mehrheit aus Runde 1, bei Gleichstand die besser bewertete Antwort aus Runde 2.
+2. **Runde 1:** alle aktiven Mitglieder parallel, in **einer** Antwort gestartet (Berater als ihr Dev-Team-Agent, zugeschaltete als `general-purpose`).
+3. **Runde 2, blind bewerten – nur bei knapper Lage:** Steht es bei einer Frage knapp (höchstens eine Stimme Vorsprung, z. B. 3:2 oder 4:3) oder gibt es keine absolute Mehrheit, werden die Antworten auf A, B, C … umbenannt, ohne Rolle; jedes Mitglied nennt je Frage die beste und die schlechteste mit einem Satz (Nachricht an die schon fertigen Agenten). Bei klarer Mehrheit (z. B. 4:1, 5:0, 4:2) entfällt Runde 2, der Vorsitz bekommt direkt die Antworten.
+4. **Vorsitz ist der Agent `vorsitz`** (frisch, Modell opus). Er bekommt die Fragenliste, die Antworten der Mitglieder als A, B, C … ohne Rollen, ihre blinde Bewertung und Simons Maßstäbe (seine Worte zum Auftrag, Projekt-CLAUDE.md, `docs/ENTSCHEIDUNGEN.md`, im Gehirn „Über Simon“, bei Oberflächen die Bildschirmfotos). Du übernimmst seinen Beschluss unverändert. Für ihn gilt:
+   - Je Frage gilt die Mehrheit aus Runde 1, bei Gleichstand die besser bewertete Antwort aus Runde 2 (+1 je „beste“, −1 je „schlechteste“; dann die leichter umkehrbare).
    - Ein belastbarer Befund des Risiko-Beraters zu Sicherheit, Datenverlust oder Recht wird **nie überstimmt**.
    - Ein Widerspruch zu Simons ausdrücklichen Anforderungen wird nie überstimmt. Die Anforderung gilt.
    - Ist die Mehrheit 3:2 und die Frage tragend (Datenmodell, Hauptablauf, Preis- und Rechtsfolgen), wähle die leichter umkehrbare Option und schreib das dazu.

@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: v9-ablehnen-song
-context:
-  scaffold_script: vorbereiten.sh
