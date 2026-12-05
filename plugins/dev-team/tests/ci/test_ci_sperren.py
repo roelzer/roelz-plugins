@@ -34,7 +34,7 @@ def entscheidung(r):
 
 class Sperre(unittest.TestCase):
     def test_veroeffentlichen_regelt_die_gemeinsame_sperre(self):
-        # seit Dev-Team 3.55: scripts/deploy_sperre.py, Tests in tests/test_veroeffentlichen.py
+        # seit Dev-Team 3.58: scripts/deploy_sperre.py, Tests in tests/test_veroeffentlichen.py
         for b in ["npx wrangler deploy", "git push origin main"]:
             self.assertIsNone(bash(b), b)
     def test_bildgeneratoren_gesperrt(self):

@@ -27,7 +27,7 @@ import sys
 import time
 
 DEVTEAM = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-PLUGIN = os.path.join(DEVTEAM, "fach", "website")  # Skripte des Website-Bauers (seit Dev-Team 3.55)
+PLUGIN = os.path.join(DEVTEAM, "fach", "website")  # Skripte des Website-Bauers (seit Dev-Team 3.58)
 WERKZEUGE = ["Read", "Write", "Edit", "Bash", "Glob", "Grep", "Skill", "Agent", "WebFetch", "WebSearch"]
 
 

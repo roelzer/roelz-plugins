@@ -1,4 +1,4 @@
-"""Tests für hooks/sperre.mjs (keine fremden Server, keine fremden Dateien; Veröffentlichen prüft seit 3.55 die eine
+"""Tests für hooks/sperre.mjs (keine fremden Server, keine fremden Dateien; Veröffentlichen prüft seit 3.58 die eine
 Veröffentlichen-Sperre des Dev-Teams, Tests in tests/test_veroeffentlichen.py)
 und hooks/abschluss.mjs (kein „fertig“, solange die Seite ungeprüft ist)."""
 

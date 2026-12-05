@@ -50,7 +50,7 @@ Schreib `arbeit/idee.md` mit **2–3 Ideen**. Jede Idee hat:
 
 Bei bekannten Gattungen (Sudoku, Wordle, Nonogramm, Match-3, Fallblöcke) ist X das Original. Ein Rätsel mit denselben Regeln unter neuem Namen ist kein eigenes Spiel.
 
-Zeig Simon in **einer** Nachricht: je Idee erste Minute in 2–3 Sätzen, Abstand-Satz, Merk-Satz, dazu deine Empfehlung mit Begründung und deine Annahmen (Zielgerät, Länge einer Runde, 2D oder 3D), je eine Zeile. **Vor seiner Wahl entsteht keine `index.html`.**
+Zeig Simon in **einer** Nachricht: je Idee erste Minute in 2–3 Sätzen, Abstand-Satz, Merk-Satz, dazu deine Empfehlung mit Begründung und deine Annahmen (Zielgerät, Länge einer Runde, 2D oder 3D), je eine Zeile. **Vor seiner Wahl entsteht keine `index.html`.** Dazu gehört ein **Mini-Entwurf** `arbeit/ideen.html`: je Idee eine anklickbare Skizze der ersten Minute (einfache Formen, umschaltbar, kein fertiges Spiel). Im Chat dann nur Dateiname, je Idee ein Satz, deine Empfehlung und höchstens 4 kurze Fragen; vor der Wahl keine Agenten.
 
 ## 2. Technik wählen
 Technik nach `technik.md`, Begründung als ein Satz in `idee.md`. Nie Godot oder Defold für Mini-Spiele.

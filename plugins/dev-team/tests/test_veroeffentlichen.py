@@ -1,4 +1,4 @@
-"""Tests für die eine Veröffentlichen-Sperre (scripts/deploy_sperre.py, seit 3.55): Prüfung grün + Simons Satz.
+"""Tests für die eine Veröffentlichen-Sperre (scripts/deploy_sperre.py, seit 3.58): Prüfung grün + Simons Satz.
 
 Übernommen aus den früheren Sperren des Website-, Spiele- und CI-Bauers (dort: „Veröffentlichen fragt Simon“,
 „laut Auftrag ohne Rückfrage“, „arbeit/ nie mitveröffentlicht“, Heredoc-Regel) und um die gemeinsame Bedingung

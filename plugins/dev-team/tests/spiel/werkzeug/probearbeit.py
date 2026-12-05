@@ -29,7 +29,7 @@ import sys
 import time
 
 DEVTEAM = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-PLUGIN = os.path.join(DEVTEAM, "fach", "spiel")  # Skripte des Spiele-Bauers (seit Dev-Team 3.55)
+PLUGIN = os.path.join(DEVTEAM, "fach", "spiel")  # Skripte des Spiele-Bauers (seit Dev-Team 3.58)
 WERKZEUGE = ["Read", "Write", "Edit", "Bash", "Glob", "Grep", "Skill", "Agent", "WebFetch", "WebSearch"]
 
 
@@ -167,7 +167,7 @@ def ein_lauf(fall, arm, nr, ziel):
     vorher = {os.path.relpath(p, ws) for p in glob.glob(os.path.join(ws, "**", "*"), recursive=True, include_hidden=True) if os.path.isfile(p)}
     befehl = ["claude", "-p", prompt, "--output-format", "stream-json", "--verbose",
               "--max-turns", wert(f.get("max_turns")) or "50", "--allowedTools"] + WERKZEUGE
-    # Seit Dev-Team 3.55 liegen Website- und Spiele-Bauer im selben Plugin: Mit-Arm = Dev-Team, Ohne-Arm = nichts.
+    # Seit Dev-Team 3.58 liegen Website- und Spiele-Bauer im selben Plugin: Mit-Arm = Dev-Team, Ohne-Arm = nichts.
     # Weitere Nachbarn aus „plugins:“ im prompt.md.
     nachbarn = set()
     for eintrag in re.findall(r'"([^"]+)"', f.get("plugins", "")):

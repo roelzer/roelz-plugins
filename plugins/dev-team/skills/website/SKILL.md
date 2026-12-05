@@ -1,6 +1,6 @@
 ---
 name: website
-description: Website-Bauer des Dev-Teams – Vereins-, Firmen-, Landing- und Projektseiten (auch 3D) ohne KI-Look, oder eine bestehende Seite schöner machen; Prüfer ist der Agent website-kritiker. Nutzen bei „bau mir eine Website“, „unsere Schreinerei braucht einen Internetauftritt“, „mach die Vereinsseite schöner“, „erweitere die Website-Bibliothek“. Nicht für Web-Apps mit Login, Datenbank oder Logik.
+description: Website-Bauer des Dev-Teams – Vereins-, Firmen- und Projektseiten, Landingpages (auch 3D) ohne KI-Look, oder eine bestehende Seite schöner machen; Prüfer ist der Agent website-kritiker. Nutzen bei „bau mir eine Website“, „Landingpage für …“, „unsere Schreinerei braucht einen Internetauftritt“, „mach die Vereinsseite schöner“, „erweitere die Website-Bibliothek“. Nicht für Web-Apps mit Login, Datenbank oder Logik.
 argument-hint: "[Für wen und wozu? | mach einfach … | bibliothek …]"
 ---
 

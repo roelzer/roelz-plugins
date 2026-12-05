@@ -34,7 +34,7 @@ def entscheidung(r):
 
 class Sperre(unittest.TestCase):
     def test_veroeffentlichen_regelt_die_gemeinsame_sperre(self):
-        # seit Dev-Team 3.55: scripts/deploy_sperre.py (Tests in tests/test_veroeffentlichen.py), Spiel-Hinweis in
+        # seit Dev-Team 3.58: scripts/deploy_sperre.py (Tests in tests/test_veroeffentlichen.py), Spiel-Hinweis in
         # scripts/entwurf_zuerst.py (tests/test_entwurf_zuerst.py)
         for b in ["npx wrangler deploy", "git push origin main", "npm publish"]:
             self.assertIsNone(bash(b), b)

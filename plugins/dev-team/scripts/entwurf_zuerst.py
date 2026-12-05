@@ -7,7 +7,7 @@ auch für so kleinere Sachen … diese Demo dann einfach kleiner“). Text-Regel
 - es nicht ausdrücklich ohne Oberfläche ist (Skript, Rechenhilfe, Kommandozeile) oder „ohne Entwurf“ sagt.
 Seit 3.48.6 auch Kostenwächter: Nennt der Auftrag „Budget: höchstens N Agentenläufe“, schreibt budget.py die Zahl
 nach .dev-team/budget (ein Hook statt eines zweiten Programmstarts je Nachricht).
-Seit 3.55 auch die Fach-Weiche: Ist ein /dev-team:auftrag eine Website, ein Erscheinungsbild (Logo, CI), ein
+Seit 3.58 auch die Fach-Weiche: Ist ein /dev-team:auftrag eine Website, ein Erscheinungsbild (Logo, CI), ein
 Browserspiel oder ein Video, kommt statt „Entwurf zuerst“ der Hinweis auf den Fach-Skill mit seinem Prüfer – nie das
 volle Team. Und wie früher im Spiele-Bauer (hinweis.mjs): Liegt ein Ordner spiele/ im Projekt und klingt die
 Nachricht nach einem Spiel, erinnert er an den Skill dev-team:spiel.
@@ -30,7 +30,10 @@ HINWEIS = ("ENTWURF ZUERST (Dev-Team, Mechanik zur Regel „Mini-Entwurf“): De
 FAECHER = (
     ("Video", re.compile(r"\b(videos?|erkl[äa]rvideos?|vorf[üu]hrvideos?|reels?|trailer|teaser|imagefilm)\b", re.I),
      "dev-team:video", "video-kritiker", " (Hinweis: bei schwacher Hardware zurückgestellt – vorher ehrlich sagen, ob der Rechner reicht)"),
-    ("Spiel", re.compile(r"(?<!bei)spiel(e|chen)?\b|\bgames?\b", re.I), "dev-team:spiel", "spiele-pruefer", ""),
+    ("Spiel", re.compile(r"(?<!bei)spiel(e|chen)?\b|\bgames?\b", re.I), "dev-team:spiel", "spiele-pruefer",
+     " – bei einem neuen Spiel ist der erste Schritt ein Mini-Entwurf: `spiele/<name>/arbeit/ideen.html` mit den 2–3 Ideen"
+     " als anklickbarer Skizze der ersten Minute, im Chat nur Dateiname, die Wahl mit Empfehlung und höchstens 4 kurze"
+     " Fragen, keine Agenten"),
     ("Erscheinungsbild", re.compile(r"\blogos?\b|erscheinungsbild|corporate[ -]?(design|identity)|markenauftritt|brandbook"
                                     r"|visitenkarte|gesch[äa]ftsausstattung|ci-gestaltung", re.I), "dev-team:ci", "ci-kritiker", ""),
     ("Website", re.compile(r"\b(website|webseite|homepage|landing ?page|one-?pager|internetauftritt|internetseite"
@@ -55,6 +58,21 @@ def weiche(prompt):
     return None
 
 
+BAUEN = re.compile(r"\b(bau|baue|bauen|mach|mache|machen|erstell\w*|gestalt\w*|entwirf|entwerfen|überarbeite\w*|schneid\w*)\b", re.I)
+
+
+def fach_hinweis(prompt):
+    """Ohne /dev-team:auftrag: Bitte, etwas aus einem Fach zu bauen → kurzer Hinweis auf den Fach-Skill (Messung 3.58:
+    „Landingpage … mach einfach“ lief sonst teils ohne den Website-Bauer und schrieb den Google-Fonts-Link)."""
+    if not BAUEN.search(prompt or "") or SOFTWARE.search(prompt or ""):
+        return None
+    for name, muster, skill, pruefer, _ in FAECHER:
+        if muster.search(prompt):
+            return ("Das klingt nach einem %s-Auftrag: Dafür gilt der Skill `%s` des Dev-Teams mit seinem Prüfer `%s` "
+                    "(nicht das Team-Verfahren). Lade ihn zuerst." % (name, skill, pruefer))
+    return None
+
+
 def spiel_hinweis(prompt, projekt):
     """Probearbeit 24.11.2026: Bei Aufträgen zu einem vorhandenen Spiel („ruckelt“, „stell's online“) lud Claude den
     Skill nie. Liegt ein Ordner spiele/ im Projekt und klingt die Nachricht nach einem Spiel: Erinnerung."""
@@ -75,7 +93,7 @@ def spiel_hinweis(prompt, projekt):
 
 def hinweis(prompt, projekt):
     if not re.match(r"\s*/dev-team:auftrag\b", prompt or ""):
-        return spiel_hinweis(prompt, projekt)
+        return spiel_hinweis(prompt, projekt) or fach_hinweis(prompt)
     w = weiche(prompt)
     if w:
         return w

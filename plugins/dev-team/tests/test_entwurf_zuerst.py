@@ -17,7 +17,7 @@ class EntwurfZuerst(unittest.TestCase):
         self.assertIn("entwurf.html", ez.hinweis("/dev-team:auftrag Bau mir eine kleine App für die Urlaubsplanung im Team", self.tmp))
 
     def test_andere_eingaben_nicht(self):
-        self.assertIsNone(ez.hinweis("Bau mir ein Spiel", self.tmp))
+        self.assertIsNone(ez.hinweis("Bau mir ein Skript für die Rechnungen", self.tmp))
         self.assertIsNone(ez.hinweis("/dev-team:auftrag Skript, das CSV zusammenführt", self.tmp))
         self.assertIsNone(ez.hinweis("/dev-team:auftrag ohne Entwurf: Login reparieren", self.tmp))
 
@@ -28,7 +28,7 @@ class EntwurfZuerst(unittest.TestCase):
 
 
 class FachWeiche(unittest.TestCase):
-    """Seit 3.55: Fach-Aufträge laufen über den Fach-Skill und seinen Prüfer, nie über das volle Team."""
+    """Seit 3.58: Fach-Aufträge laufen über den Fach-Skill und seinen Prüfer, nie über das volle Team."""
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
@@ -67,5 +67,17 @@ class FachWeiche(unittest.TestCase):
     def test_spiel_hinweis_bei_vorhandenem_spiel(self):
         os.makedirs(os.path.join(self.tmp, "spiele", "funken"))
         self.assertIn("dev-team:spiel", ez.hinweis("Das Spiel in spiele/funken ruckelt auf meinem Handy", self.tmp))
-        self.assertIsNone(ez.hinweis("Mach die Vereinsseite fertig", self.tmp))
+        self.assertNotIn("dev-team:spiel", ez.hinweis("Mach die Vereinsseite fertig", self.tmp))
         self.assertIsNone(ez.hinweis("Das Spiel ruckelt", tempfile.mkdtemp()))
+
+    def test_fach_hinweis_ohne_auftrag(self):
+        # seit 3.58: Bitte um einen Fach-Bau ohne /dev-team:auftrag → kurzer Hinweis auf den Fach-Skill
+        self.assertIn("dev-team:website", ez.hinweis("Bau mir schnell eine einfache Landingpage für meinen Kumpel", self.tmp))
+        self.assertIn("dev-team:spiel", ez.hinweis("Bau mir ein Spiel", self.tmp))
+        self.assertIn("dev-team:ci", ez.hinweis("Mach mir ein Logo für die Bäckerei", self.tmp))
+        for text in ["Recherchiere, was auf der Website von X steht", "Was kostet ein Logo?",
+                     "Bau mir eine Landingpage für meine App", "Mach eine Web-App mit Login", "Wie geht es dir?"]:
+            self.assertIsNone(ez.hinweis(text, self.tmp), text)
+
+    def test_neues_spiel_mini_entwurf(self):
+        self.assertIn("ideen.html", ez.hinweis("/dev-team:auftrag Neues Projekt: Bau mir ein kleines Browserspiel", self.tmp))

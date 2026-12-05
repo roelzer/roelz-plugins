@@ -1,4 +1,4 @@
-# Dev-Team – Zusammenarbeit auf Senior-Niveau (Version 3.55)
+# Dev-Team – Zusammenarbeit auf Senior-Niveau (Version 3.58)
 
 Ideen aus anderen Projekten (Superpowers, BMAD, Anthropic, wshobson) und was übernommen wurde: `docs/VORBILDER.md` im Repo.
 
@@ -27,7 +27,7 @@ Das Team ist **fest**: genau die Agenten in `team.json`. Jede Datei in `agents/`
 | `vorsitz` | entscheidet im Entscheidungsrat aus den anonymen Berater-Antworten und Simons Belegen, im Modus „Simon vertreten“ so, wie Simon wählen würde | bauen, prüfen, abnehmen; Grenzen aus `wissen/rat.md` überschreiten |
 | `auditor` | unabhängiges Audit des Teams oder eines Projekts | Befunde selbst beheben oder eigene Behebung bewerten |
 
-**Fach-Prüfer** (seit 3.55, aus den früheren Plugins website, ci, spiele, video): Ein Fach-Auftrag (Website, Erscheinungsbild, Browserspiel, Video) läuft nur über den Fach-Skill und seinen Prüfer – nie über das volle Team (Fach-Weiche im Skill `auftrag` und im Hook `entwurf_zuerst.py`).
+**Fach-Prüfer** (seit 3.58, aus den früheren Plugins website, ci, spiele, video): Ein Fach-Auftrag (Website, Erscheinungsbild, Browserspiel, Video) läuft nur über den Fach-Skill und seinen Prüfer – nie über das volle Team (Fach-Weiche im Skill `auftrag` und im Hook `entwurf_zuerst.py`).
 
 | Rolle | Verantwortet | Verantwortet ausdrücklich nicht |
 |---|---|---|

@@ -70,7 +70,7 @@ class Sperre(unittest.TestCase):
             self.gesperrt(b)
 
     def test_dienste_und_uploads_ausserhalb_des_videoordners_frei(self):
-        # seit Dev-Team 3.55 ist die Sperre in jedem Projekt geladen
+        # seit Dev-Team 3.58 ist die Sperre in jedem Projekt geladen
         anderes = tempfile.mkdtemp()
         self.frei("curl -X POST http://localhost:3000/api/login -d '{}'", cwd=anderes)
         self.frei("python3 tts.py --provider elevenlabs", cwd=anderes)

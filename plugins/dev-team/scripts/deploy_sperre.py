@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse-Hook (Bash/PowerShell): die eine Veröffentlichen-Sperre des Dev-Teams (seit 3.55).
+"""PreToolUse-Hook (Bash/PowerShell): die eine Veröffentlichen-Sperre des Dev-Teams (seit 3.58).
 
 Vorher gab es vier: die Deploy-Sperre des Dev-Teams (nur mit grüner Schranke) und je eine im Website-, CI- und
 Spiele-Bauer (nur nach Simons Ja). Jetzt gilt überall dieselbe Bedingung:

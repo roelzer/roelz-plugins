@@ -1,6 +1,6 @@
 # Dev-Team – Anleitung
 
-Stand: Dezember 2026 · Version 3.55
+Stand: Dezember 2026 · Version 3.58
 
 Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`recherche`** (mit dem Tool-Scout `recherche:scout`); der Personaler ist jetzt Teil des Dev-Teams (`/dev-team:einstellen`). Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
 
@@ -251,7 +251,7 @@ Damit der Lauf nicht bei der ersten Rückfrage stehen bleibt, braucht Claude Cod
 - Optional später die **Sandbox** von Claude Code: Sie sperrt auf Betriebssystemebene und schließt die Shell-Lücke, läuft aber nur unter Linux, macOS und WSL2 (nicht unter normalem Windows). Unter Windows hilft stattdessen die CI-Vorlage `vorlagen/ci-github.yml`: GitHub prüft bei jedem Push die Tests und Schranken auf einem Rechner, an den kein Agent herankommt.
 
 ## 10b. Rechte: Veröffentlichen ohne dreimal Bestätigen (seit 24.11.2026)
-**Steht im Auftrag, dass etwas online soll** („… und stell es online“, „auf Cloudflare“, „ausliefern“, „veröffentlichen“), dann wird es gebaut, geprüft und **ohne weitere Rückfrage** veröffentlicht, sobald alle Prüfungen grün sind. Seit 3.55 gibt es dafür **eine** Veröffentlichen-Sperre für alles (Dev-Team, Website, Spiel, CI): Ohne Rückfrage geht etwas nur online, wenn (1) die Prüfung für genau diesen Stand grün ist und (2) dein Satz vorliegt (`veroeffentlichen.md` mit der Zeile `Simon: „…“`). Ohne grüne Prüfung ist es gesperrt, ohne deinen Satz fragt Claude Code nach.
+**Steht im Auftrag, dass etwas online soll** („… und stell es online“, „auf Cloudflare“, „ausliefern“, „veröffentlichen“), dann wird es gebaut, geprüft und **ohne weitere Rückfrage** veröffentlicht, sobald alle Prüfungen grün sind. Seit 3.58 gibt es dafür **eine** Veröffentlichen-Sperre für alles (Dev-Team, Website, Spiel, CI): Ohne Rückfrage geht etwas nur online, wenn (1) die Prüfung für genau diesen Stand grün ist und (2) dein Satz vorliegt (`veroeffentlichen.md` mit der Zeile `Simon: „…“`). Ohne grüne Prüfung ist es gesperrt, ohne deinen Satz fragt Claude Code nach.
 
 Damit wirklich nichts nachfragt, braucht es einmalig zwei Dinge:
 1. **Cloudflare-Zugang:**
@@ -306,7 +306,7 @@ Nie automatisch, auch nicht laut Auftrag:
 
 ## Website-Bauer einrichten (einmal je Projekt)
 
-Der Website-Bauer (`/dev-team:website`, seit 3.55 im Dev-Team) ist **in der Probearbeit**, also noch nicht eingestellt. Er baut statische Seiten nur mit kostenlosen Werkzeugen.
+Der Website-Bauer (`/dev-team:website`, seit 3.58 im Dev-Team) ist **in der Probearbeit**, also noch nicht eingestellt. Er baut statische Seiten nur mit kostenlosen Werkzeugen.
 1. **Node** muss da sein (Windows: `winget install OpenJS.NodeJS.LTS`).
 2. **Playwright** für Bildschirmfotos und das Prüfskript, einmal im Projektordner (PowerShell):
    ```
@@ -320,7 +320,7 @@ Der Website-Bauer (`/dev-team:website`, seit 3.55 im Dev-Team) ist **in der Prob
 
 ## Video-Editor einrichten (einmal je Rechner)
 
-Der Video-Editor (`/dev-team:video`, seit 3.55 im Dev-Team, bei schwacher Hardware zurückgestellt) arbeitet nur mit kostenlosen Werkzeugen auf deinem Rechner.
+Der Video-Editor (`/dev-team:video`, seit 3.58 im Dev-Team, bei schwacher Hardware zurückgestellt) arbeitet nur mit kostenlosen Werkzeugen auf deinem Rechner.
 1. **Programme** (Windows, in PowerShell):
    ```
    winget install OpenJS.NodeJS.LTS
