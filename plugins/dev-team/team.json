@@ -163,6 +163,14 @@
       "modelle": [
         "opus"
       ]
+    },
+    "website-kritiker": {
+      "phase": "Prüfer des Fach-Skills website",
+      "schreibt": [],
+      "modell": "opus",
+      "modelle": [
+        "opus"
+      ]
     }
   },
   "projektleiter_schreibt": [

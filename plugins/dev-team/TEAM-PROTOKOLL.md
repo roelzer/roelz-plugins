@@ -27,6 +27,12 @@ Das Team ist **fest**: genau die Agenten in `team.json`. Jede Datei in `agents/`
 | `vorsitz` | entscheidet im Entscheidungsrat aus den anonymen Berater-Antworten und Simons Belegen, im Modus „Simon vertreten“ so, wie Simon wählen würde | bauen, prüfen, abnehmen; Grenzen aus `wissen/rat.md` überschreiten |
 | `auditor` | unabhängiges Audit des Teams oder eines Projekts | Befunde selbst beheben oder eigene Behebung bewerten |
 
+**Fach-Prüfer** (seit 3.55, aus den früheren Plugins website, ci, spiele, video): Ein Fach-Auftrag (Website, Erscheinungsbild, Browserspiel, Video) läuft nur über den Fach-Skill und seinen Prüfer – nie über das volle Team (Fach-Weiche im Skill `auftrag` und im Hook `entwurf_zuerst.py`).
+
+| Rolle | Verantwortet | Verantwortet ausdrücklich nicht |
+|---|---|---|
+| `website-kritiker` | Prüfer von `dev-team:website`: öffnet die Seite selbst, Merk-Urteil, Kriterien gegen Vorbilder mit Bildbeleg | bauen oder ändern; Begründungen des Erbauers vor dem Urteil lesen |
+
 ## Warum diese Agenten eigenständig sind und andere zusammengelegt wurden
 - **Eigenständig** bleibt, wer einen eigenen Blickwinkel hat, andere Rechte braucht oder vom Ersteller unabhängig sein muss (wer baut, prüft nicht).
 - **Zusammengelegt** wurden Rollen mit gleichem Blickwinkel: Rechercheur und Quellenprüfer sind jetzt ein Agent mit zwei Modi. Die Unabhängigkeit bleibt, weil die Gegenprüfung immer ein **frischer Aufruf** ohne Gedächtnis ist.

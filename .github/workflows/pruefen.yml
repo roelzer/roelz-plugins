@@ -20,7 +20,7 @@ jobs:
   tests:
     name: Tests (${{ matrix.plugin }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -29,6 +29,8 @@ jobs:
             pip: pillow numpy scipy fonttools cairosvg uharfbuzz
             browser: true
           - plugin: dev-team
+            pip: pillow
+            browser: true
           - plugin: personal
           - plugin: recherche
             apt: ffmpeg
@@ -37,9 +39,6 @@ jobs:
           - plugin: video
             apt: ffmpeg
             pip: numpy
-          - plugin: website
-            pip: pillow
-            browser: true
     steps:
       - uses: actions/checkout@v4
         with:

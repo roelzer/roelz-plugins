@@ -56,7 +56,7 @@ class FremdeDateien(unittest.TestCase):
 
     def test_ausnahme_mit_grund(self):
         self.assertTrue(all(len(g) > 10 for g in lizenzen.AUSNAHMEN.values()))
-        self.assertEqual(pruefen({"plugins/website/wissen/recht.md": "„© OpenStreetMap-Mitwirkende“".encode()}), [])
+        self.assertEqual(pruefen({"plugins/dev-team/fach/website/wissen/recht.md": "„© OpenStreetMap-Mitwirkende“".encode()}), [])
 
 
 if __name__ == "__main__":
