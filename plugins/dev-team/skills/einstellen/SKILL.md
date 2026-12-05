@@ -1,6 +1,6 @@
 ---
 name: einstellen
-description: Stellt neue KI-Mitarbeiter ein (Agent, Skill, Plugin) mit Profi-Recherche und gemessener Probearbeit. Nutzen bei „ich will einen neuen Agenten für …“, „bau mir einen Skill, der …“, „wir brauchen jemanden, der …“, „neues Plugin für …“ – auch wenn es eilt. Nicht für Fehler bestehender Agenten (agentenbauer), nicht für Programmieraufträge.
+description: Stellt neue KI-Mitarbeiter ein (Agent, Skill, Plugin) mit Profi-Recherche und gemessener Probearbeit. Nutzen bei „ich will einen neuen Agenten für …“, „bau mir einen Skill, der …“, „wir brauchen jemanden, der …“, „neues Plugin für …“ – auch wenn es eilt („leg mir schnell einen Agenten an“). Nicht für Fehler bestehender Agenten (agentenbauer), nicht für Programmieraufträge.
 argument-hint: "[Wofür brauchst du einen neuen Mitarbeiter?]"
 ---
 
