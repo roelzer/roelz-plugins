@@ -30,7 +30,6 @@ jobs:
             browser: true
           - plugin: dev-team
           - plugin: personal
-          - plugin: rat
           - plugin: recherche
             apt: ffmpeg
           - plugin: spiele
