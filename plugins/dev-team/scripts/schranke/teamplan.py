@@ -62,16 +62,31 @@ def teamplan_pruefen(e, wurzel, hauptordner, basis, konfig, fg):
     melde = lambda text: (e.w if fg.deckt("teamplan") else e.f)(text + fg.text("teamplan"))
     plan = os.path.join(hauptordner, "docs", "TEAMPLAN.md")
     geplant = set()
-    if not os.path.isfile(plan):
-        melde("Kein Teamplan (docs/TEAMPLAN.md): Wer hat was übernommen und warum? Vorlage vorlagen/teamplan.md.")
-    else:
-        with open(plan, encoding="utf-8", errors="replace") as f:
-            geplant = set(re.findall(r"`([a-z-]+)`", f.read()))
     try:
         seit = int(git(wurzel, "log", "-1", "--format=%ct", basis).strip())
     except (RuntimeError, ValueError):
+        seit = None
+    gelaufen = _berichte_seit(hauptordner, seit) if seit is not None else set()
+    besetzung = str((konfig or {}).get("besetzung") or "bedarf").lower()
+    kunde = besetzung in ("kunde", "voll") or bool((konfig or {}).get("kundendaten"))
+    fach = (konfig or {}).get("profil") == "fachsoftware"
+    # Weg „Leicht“ (3.49, Pilot Runde 2): Werkzeug oder kleine App ohne Teamplan, dafür genau ein frischer Reviewer.
+    # Gilt nie bei Kundendaten oder Berechnungen – dort bleiben Teamplan und Untergrenzen Pflicht.
+    leicht = not os.path.isfile(plan) and not (kunde or fach)
+    if leicht:
+        if "reviewer" in gelaufen:
+            e.o("Weg Leicht (Werkzeug oder kleine App): kein Teamplan nötig, der Reviewer ist gelaufen.")
+        else:
+            melde("Kein Teamplan (docs/TEAMPLAN.md) und kein Reviewer: Weg Leicht braucht einen frischen `reviewer` "
+                  "(Modus leicht), sonst Teamplan nach Vorlage vorlagen/teamplan.md.")
+    elif not os.path.isfile(plan):
+        melde("Kein Teamplan (docs/TEAMPLAN.md): Wer hat was übernommen und warum? Vorlage vorlagen/teamplan.md. "
+              "Weg Leicht gilt nicht bei Kundendaten oder Berechnungen.")
+    else:
+        with open(plan, encoding="utf-8", errors="replace") as f:
+            geplant = set(re.findall(r"`([a-z-]+)`", f.read()))
+    if seit is None:
         return
-    gelaufen = _berichte_seit(hauptordner, seit)
     pflicht = {"reviewer": "Untergrenze: ein unabhängiges Review vor dem Merge nach main"}
     # Vorbild Promptgeflüster (3.24): Fehler entstehen bei Umbauten, nicht bei zwei Zeilen. Kleine Änderungen ohne
     # Risiko-Auslöser brauchen kein eigenes Review, Schranke und statische Analyse decken sie ab.
@@ -79,12 +94,11 @@ def teamplan_pruefen(e, wurzel, hauptordner, basis, konfig, fg):
                  ":(exclude)*.md", ":(exclude)*.lock", ":(exclude)package-lock.json"], wurzel).stdout or ""
     code_zeilen = sum(int(a) + int(b) for a, b, *_ in (z.split("\t") for z in zahlen.splitlines())
                       if a.isdigit() and b.isdigit())
-    besetzung = str((konfig or {}).get("besetzung") or "bedarf").lower()
-    if besetzung in ("kunde", "voll") or (konfig or {}).get("kundendaten"):
+    if kunde:
         pflicht["sicherheitspruefer"] = "Untergrenze bei Kundendaten: Sicherheitsprüfung"
         if not os.path.isfile(os.path.join(hauptordner, "docs", "ABNAHME_PRUEFSUMMEN.txt")):
             melde("Untergrenze bei Kundendaten: verdeckte Abnahmetests fehlen (keine docs/ABNAHME_PRUEFSUMMEN.txt).")
-    if (konfig or {}).get("profil") == "fachsoftware":
+    if fach:
         pflicht["fachpruefer"] = "Untergrenze bei Berechnungen: Fachprüfung"
     diff = sh(["git", "diff", "--unified=0", basis, "HEAD", "--", ".", ":(exclude)docs", ":(exclude)tests",
                ":(exclude)*.md", ":(exclude)*.lock", ":(exclude)package-lock.json"], wurzel).stdout or ""
@@ -92,7 +106,7 @@ def teamplan_pruefen(e, wurzel, hauptordner, basis, konfig, fg):
     treffer = RISIKO_MUSTER.search(neu)
     if treffer:
         pflicht.setdefault("sicherheitspruefer", "Risiko-Auslöser im Code (z. B. '%s')" % treffer.group(0))
-    elif code_zeilen < 300 and len(pflicht) == 1:
+    elif code_zeilen < 300 and len(pflicht) == 1 and not leicht:
         pflicht.pop("reviewer")
         e.o("Kleine Änderung (%d Code-Zeilen, kein Risiko-Auslöser): kein eigenes Review nötig." % code_zeilen)
     for rolle, grund in pflicht.items():
