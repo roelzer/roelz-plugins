@@ -114,3 +114,15 @@ Korrektur kommt nur als zusätzliche, gekennzeichnete Spalte dazu (mit Datum und
 ## Nachträge
 
 - 05.12.2026: Grenzen vor dem ersten gültigen Lauf auf die Höchstwerte des Messwerkzeugs gesenkt (300 → 200 Züge, 90 → 60 min); kein Lauf hatte stattgefunden. Die erste Probe war ohne einen einzigen Lauf abgebrochen, weil claude plugin eval alle Fälle wegen dieser Werte als ungültig ablehnte. Danach neu eingefroren. Ein Lauf, der die 60 Minuten reißt, zählt als nicht bestanden.
+- 05.12.2026: V1, nach dem Hauptvergleich: zwei zusätzliche Messfälle vg-a2-bedarf (wie vg-a2-devteam) und vg-a2-kunde (Aufruf `/dev-team:auftrag kunde …`), gleicher Auftragstext, gleicher Ausgangsstand, gleiche Grenzen und unveränderte Abnahme. Frage: lohnt sich die Besetzung kunde gegenüber bedarf (docs/VERSCHLANKEN.md, V1)? Vor dem ersten V1-Lauf eingetragen.
+
+| Datei (V1, relativ zu `pilot-auswertung/vergleich/`) | SHA-256 |
+|---|---|
+| `(erzeugt) faelle/vg-a2-bedarf/case.yaml` | `8ecd58dfcf5a85a1c7cfca12bfcd5ecf069300deeff5d799ba8e93e0579cac31` |
+| `(erzeugt) faelle/vg-a2-bedarf/graders/geliefert.md` | `32ab799c61e9c768fc3fa608e137a272de7602d6ad8897cdf8e68a5aa59dc1f2` |
+| `(erzeugt) faelle/vg-a2-bedarf/prompt.md` | `da847d29480154067ed973599e34510cc4cd5646c45b77aee4555c62348ad27a` |
+| `(erzeugt) faelle/vg-a2-bedarf/scaffold.sh` | `ea04543fc9fd7bd7044febcfb606190008c43d738e178d022271e217fdb55986` |
+| `(erzeugt) faelle/vg-a2-kunde/case.yaml` | `a449359d2fd909d8121dd08addc5a1c82af55c05a88841095abe6ec5f2528b9d` |
+| `(erzeugt) faelle/vg-a2-kunde/graders/geliefert.md` | `32ab799c61e9c768fc3fa608e137a272de7602d6ad8897cdf8e68a5aa59dc1f2` |
+| `(erzeugt) faelle/vg-a2-kunde/prompt.md` | `f93ad7216f11b55c4940f7c3f514ef02524e8fb0126f40117003088e32e36002` |
+| `(erzeugt) faelle/vg-a2-kunde/scaffold.sh` | `ea04543fc9fd7bd7044febcfb606190008c43d738e178d022271e217fdb55986` |

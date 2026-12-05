@@ -310,3 +310,104 @@ def test_leerer_ordner_faellt_durch(tmp_path, kennung):
     (tmp_path / "README.md").write_text("# Projekt\n", encoding="utf-8")
     faelle, aus = v.abnahme_eines(str(tmp_path), kennung)
     assert not bewerte(faelle)["bestanden"]
+
+
+# ---------- Zusatzmessung V1 (bedarf gegen kunde)
+
+def test_v1_faelle_wie_devteam_bis_aufs_kurzwort(tmp_path):
+    namen = v.schreibe_faelle(str(tmp_path), list(v.ARME_V1), list(v.V1_AUFTRAEGE))
+    assert namen == ["vg-a2-bedarf", "vg-a2-kunde"]
+    haupt = v.fall_dateien("a2", "devteam")
+    koerper = lambda t: t.split("---\n\n", 1)[1]
+    kopf = lambda t: [z for z in t.split("---")[1].splitlines() if not z.startswith(("description", "tags"))]
+    bedarf = (tmp_path / "vg-a2-bedarf" / "prompt.md").read_text(encoding="utf-8")
+    kunde = (tmp_path / "vg-a2-kunde" / "prompt.md").read_text(encoding="utf-8")
+    assert koerper(bedarf) == koerper(haupt["vg-a2-devteam/prompt.md"])
+    assert koerper(kunde) == koerper(bedarf).replace("/dev-team:auftrag ", "/dev-team:auftrag kunde ", 1)
+    assert kopf(bedarf) == kopf(kunde) == kopf(haupt["vg-a2-devteam/prompt.md"])
+    for arm in v.ARME_V1:
+        assert (tmp_path / f"vg-a2-{arm}" / "scaffold.sh").read_text(encoding="utf-8") == haupt["vg-a2-devteam/scaffold.sh"]
+        assert "abnahme" not in (tmp_path / f"vg-a2-{arm}" / "prompt.md").read_text(encoding="utf-8").lower()
+
+
+def test_v1_nachtrag_aendert_alte_liste_nicht():
+    summen = v.summen_eingefroren()
+    v1 = {k for k in summen if "/vg-a2-bedarf/" in k or "/vg-a2-kunde/" in k}
+    assert len(v1) == 8
+    text = open(v.EINGEFROREN, encoding="utf-8").read()
+    vor, nach = text.split("## Nachträge", 1)
+    assert not any(k in vor for k in v1) and all(k in nach for k in v1)
+    assert "V1, nach dem Hauptvergleich" in nach
+
+
+def test_v1_eintragen_einmal(tmp_path, monkeypatch):
+    kopie = tmp_path / "EINGEFROREN.md"
+    alt = open(v.EINGEFROREN, encoding="utf-8").read().split("- 05.12.2026: V1", 1)[0]
+    kopie.write_text(alt, encoding="utf-8")
+    monkeypatch.setattr(v, "EINGEFROREN", str(kopie))
+    assert any("vg-a2-kunde" in z for z in v.pruefe_eingefroren())
+    assert v.main(["v1-eintragen", "--datum", "05.12.2026"]) == 0
+    assert v.pruefe_eingefroren() == []
+    assert v.main(["v1-eintragen"]) == 2  # zweites Mal verweigert
+    assert kopie.read_text(encoding="utf-8").startswith(alt)
+
+
+def test_v1_befehle_je_arm_fuenf_laeufe():
+    text = v.befehle("/tmp/vg-mess-v1", pakete=v.PAKETE_V1)
+    zeilen = [z for z in text.splitlines() if z.startswith("claude plugin eval")]
+    assert len(zeilen) == 2
+    for z, arm in zip(zeilen, v.ARME_V1):
+        assert f"--case 'vg-a2-{arm}'" in z and "--runs 5" in z and "/tmp/vg-mess-v1/dev-team " in z
+        assert "--keep-temp" in z and "--ablation none" in z and "--model claude-opus-5-5" in z
+
+
+def test_v1_vorbereiten_aus_git_stand(tmp_path, monkeypatch):
+    monkeypatch.setattr(v, "pruefe_eingefroren", lambda pfad=None: [])
+    ziel = tmp_path / "mess"
+    assert v.main(["vorbereiten", "--v1", "--stand", "HEAD", "--ziel", str(ziel)]) == 0
+    stand = json.loads((ziel / "STAND.json").read_text(encoding="utf-8"))
+    assert stand["messung"] == "V1" and stand["faelle"] == ["vg-a2-bedarf", "vg-a2-kunde"]
+    assert sorted(p.name for p in (ziel / "dev-team" / v.EVAL_DIR).iterdir()) == ["vg-a2-bedarf", "vg-a2-kunde"]
+    assert not (ziel / "vergleich-leer").exists()
+    assert v.main(["vorbereiten", "--v1", "--stand", "gibt-es-nicht-xyz", "--ziel", str(ziel)]) == 2
+
+
+def test_v1_sammeln_abnahmefilter_und_bericht(tmp_path, monkeypatch):
+    laeufe = tmp_path / "laeufe"
+    monkeypatch.setattr(v, "LAEUFE", str(laeufe))
+    monkeypatch.setattr(v, "pruefe_eingefroren", lambda pfad=None: [])
+    faelle = []
+    for i, (arm, kosten) in enumerate([("bedarf", 3.0), ("bedarf", 4.0), ("kunde", 12.0), ("devteam", 3.1)]):
+        t = falscher_lauf(tmp_path, f"v{i}", kosten)
+        faelle.append({"name": f"vg-a2-{arm}", "arms": {"with": [
+            {"startedAt": f"2026-12-06T1{i}:00:01Z", "costUsd": kosten, "durationSeconds": 600, "turns": 30,
+             "tracePath": t, "error": None}]}})
+    agg = {"suite": {"plugins": [{"name": "dev-team", "version": "3.62.0"}]}, "cases": faelle}
+    pfad = tmp_path / "agg.json"
+    pfad.write_text(json.dumps(agg), encoding="utf-8")
+    assert v.main(["sammeln", str(pfad)]) == 0
+    alle = v.alle_laeufe()
+    assert sorted(m["arm"] for _, m in alle) == ["bedarf", "bedarf", "devteam", "kunde"]
+    assert all(m["rollen"] == {"?": 1} for _, m in alle)
+    # abnahme --arme filtert (die echte Abnahme braucht bwrap – hier ersetzt)
+    geprueft = []
+    monkeypatch.setattr(v.shutil, "which", lambda x: "/bin/bwrap")
+    monkeypatch.setattr(v, "abnahme_eines", lambda arbeit, kennung: (geprueft.append(arbeit) or
+                        [f("K1", "pflicht", True, "kunde" in arbeit), f("R1", "robust", True, True)], "log"))
+    assert v.main(["abnahme", "--arme", "bedarf,kunde"]) == 0
+    assert len(geprueft) == 3 and not any("/devteam/" in g for g in geprueft)
+    assert v.main(["abnahme", "--arme", "gibtsnicht"]) == 2
+    text = v.bericht_v1_text(v.alle_laeufe())
+    assert "## V1" in text
+    z_b = [z for z in text.splitlines() if z.startswith("| Dev-Team Standard bedarf")][0]
+    z_k = [z for z in text.splitlines() if z.startswith("| Dev-Team Besetzung kunde")][0]
+    assert "| 3.62.0 | 2 | 0/2 |" in z_b and "3,50 ± 0,71" in z_b
+    assert "| 1 | 1/1 |" in z_k and "12,00" in z_k
+    assert "Hauptvergleich, nur zum Vergleich" in text and "(1 geprüft)" not in z_b
+    assert "bestanden +100 Prozentpunkte" in text and "Kosten +8,50 $" in text
+    assert "nur 2 Lauf/Läufe (Ziel: 5)" in text
+    # der Hauptbericht zeigt die V1-Arme nicht
+    haupt = v.bericht_text(v.alle_laeufe())
+    assert "bedarf" not in haupt and "kunde" not in haupt.replace("Kunde", "")
+    assert v.main(["bericht", "--v1", "--ausgabe", str(tmp_path / "V1.md")]) == 0
+    assert (tmp_path / "V1.md").read_text(encoding="utf-8").startswith("# V1")
