@@ -1,7 +1,7 @@
 ---
-description: "Herkunft: erfunden (Fehler eines bestehenden Agenten gehört zu nachschulen)"
+description: "Herkunft: erfunden (Fehler eines bestehenden Agenten gehört zum Agentenbauer, früher personal:nachschulen)"
 tags: [nicht-ausloesen]
-expected_outcome: "nachschulen statt einstellen"
+expected_outcome: "agentenbauer statt einstellen"
 max_turns: 6
 timeout_seconds: 300
 allowed_tools: [Read, Glob, Grep, Skill, Write]

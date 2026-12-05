@@ -1,6 +1,6 @@
 # Rechercheauftrag „Wie machen es die Besten in <Gebiet>?“
 
-Diesen Text gibt der Personaler jedem Recherche-Subagenten mit und füllt die Platzhalter aus.
+Diesen Text gibt `einstellen` (oder `agentenbauer`) jedem `rechercheur` mit und füllt die Platzhalter aus.
 
 ---
 

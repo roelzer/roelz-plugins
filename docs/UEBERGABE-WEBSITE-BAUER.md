@@ -1,6 +1,6 @@
 # Übergabe: Website-Bauer weiterentwickeln (Stand 23.11.2026)
 
-Für die nächste Sitzung mit Simon. Erst ganz lesen, dann `plugins/personal/wissen/handwerk.md` (Abschnitt 9) und `plugins/website/skills/bauen/SKILL.md`.
+Für die nächste Sitzung mit Simon. Erst ganz lesen, dann `plugins/dev-team/wissen/agentenbau/handwerk.md` (Abschnitt 9) und `plugins/website/skills/bauen/SKILL.md`.
 
 ## Simon in einem Absatz
 - Spricht Deutsch, ist kein Programmierer und will kurze, ehrliche Antworten mit Empfehlung.
