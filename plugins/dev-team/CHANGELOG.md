@@ -1,5 +1,8 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.58.2 – Vorbild-Galerien für den Website-Skill
+- `fach/website/wissen/handwerk.md` Abschnitt 2: Galerien zum Suchen von Vorbildern (onepagelove, siteinspire, lapa.ninja, godly, Awwwards; für Web-Apps saasui, Page Flows), übernommen aus Simons älterem claude.ai-Skill `website-bauen`. Alles andere aus diesem Skill steckt schon im Website-Skill. Reine Wissensänderung, kein Regeltext im Kern.
+
 ## 3.58.1 – Verweise nach dem Zusammenlegen
 - `wissen/grundgesetz/autonomie.md`: Lehren gehen an die Fach-Skills (website, ci, spiel, video) bzw. die Plugins recherche und dev-team-tafel statt an „andere Plugins (Website-Bauer, Spiele, Video)“, die es nicht mehr gibt.
 - `skills/ci/SKILL.md`: Pfad zum Foto-Skript des Website-Skills (`fach/website/scripts/foto.mjs`) statt `<website-plugin>`.
