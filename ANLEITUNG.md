@@ -1,6 +1,6 @@
 # Dev-Team – Anleitung
 
-Stand: Dezember 2026 · Version 3.59
+Stand: Dezember 2026 · Version 3.61
 
 Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`recherche`** (mit dem Tool-Scout `recherche:scout`); der Personaler ist jetzt Teil des Dev-Teams (`/dev-team:einstellen`). Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
 

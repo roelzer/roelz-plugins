@@ -5,6 +5,7 @@
 // Läuft nur einmal je Stopp (stop_hook_active), damit nie eine Endlosschleife entsteht.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { rechtLuecken } from "../scripts/recht.mjs";
 
 const NIE = new Set(["node_modules", ".git", ".cache"]);
 
@@ -56,6 +57,8 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     if (!geaendert || jetzt - geaendert > 6 * 3600 * 1000) continue;
     const letzte = Math.max(0, ...pruefungen(join(wurzel, name, "arbeit")));
     if (geaendert > letzte + 1000) { offen.push(`${relative(cwd, site)} (ungeprüft)`); continue; }
+    // Rechtsseiten vollständig (recht.md 3; Vergleich 05.12.2026: alle Dev-Team-Seiten ohne Beschwerderecht)
+    for (const l of rechtLuecken(site, { streng: false })) offen.push(`${relative(cwd, site)} (${l} – recht.md Abschnitt 3, Prüfung: node <Plugin>/fach/website/scripts/recht.mjs ${relative(cwd, site)})`);
     // Pflichtschritte, die im Probelauf übersprungen wurden: Vorbilder wirklich angesehen, Kritiker gerufen
     // foto.mjs --folge legt kleine JPEGs ab, auch in Unterordnern je Vorbild (Café/Praxis-Training 30.11.2026)
     const vorbilder = finde(join(wurzel, name, "arbeit", "vorbilder"), (f) => /\.(png|jpe?g|webp)$/i.test(f)).length;

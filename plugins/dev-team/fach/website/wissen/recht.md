@@ -18,15 +18,19 @@ Geprüfte Regeln mit Fundstellen. Primärquellen: gesetze-im-internet.de, Urteil
 - Karten und Videos nur als Link oder mit Zwei-Klick-Lösung (Platzhalter, Laden erst nach Klick, Hinweis). Standard ist der Link.
 
 ## 3. Datenschutzerklärung (Art. 13 DSGVO), auch ohne Cookies
-- Pflicht, weil der Hoster IP-Adressen verarbeitet und `mailto` Daten liefert. **Gerüst:**
-  1. Verantwortlicher.
-  2. Hosting, z. B. Cloudflare: Auftragsverarbeitung (DPA ist Teil auch des kostenlosen Vertrags), verarbeitete Daten (IP-Adresse, Zeitpunkt, Datei, Browserkennung), Zweck, Art. 6 Abs. 1 lit. f, Speicherdauer. USA: EU-US Data Privacy Framework, ersatzweise Standardvertragsklauseln. Das DPF ist beim EuGH angegriffen (C-703/25 P, offen), deshalb den Rückfall immer nennen.
-  3. Keine Cookies, kein Tracking, keine Fremdinhalte.
-  4. Kontakt per E-Mail.
-  5. Links zu Social Media (nur Links, keine Plugins).
-  6. Fotos (Rechtsgrundlage, Widerspruch).
-  7. Rechte und zuständige Aufsicht (Bayern: BayLDA).
-  8. Stand.
+- Pflicht, weil der Hoster IP-Adressen verarbeitet und `mailto` Daten liefert. Eigene Seite `datenschutz.html`, von jeder Seite verlinkt.
+- **Checkliste – jeder Punkt steht drin** (prüft `scripts/recht.mjs`, im Prüfskript P0; großer Vergleich 05.12.2026: alle drei Dev-Team-Seiten hatten kein Beschwerderecht):
+  1. **Verantwortlicher** mit Name, Anschrift, E-Mail (wie im Impressum).
+  2. **Zwecke und Rechtsgrundlagen** je Verarbeitung (Art. 6 Abs. 1 lit. b, c oder f DSGVO; bei Einwilligung lit. a).
+  3. **Empfänger und Hosting**, z. B. Cloudflare: Auftragsverarbeitung (DPA ist Teil auch des kostenlosen Vertrags), verarbeitete Daten (IP-Adresse, Zeitpunkt, Datei, Browserkennung), Zweck, Art. 6 Abs. 1 lit. f. USA: EU-US Data Privacy Framework, ersatzweise Standardvertragsklauseln. Das DPF ist beim EuGH angegriffen (C-703/25 P, offen), deshalb den Rückfall immer nennen. Anbieter unbekannt: markierter Platzhalter.
+  4. **Speicherdauer** (Server-Logs, E-Mails), sonst die Kriterien dafür.
+  5. **Kontakt per E-Mail, Telefon oder Formular:** welche Daten, Zweck (Anfrage beantworten), Rechtsgrundlage (lit. b bzw. f), Löschung nach Erledigung bzw. Aufbewahrungsfrist.
+  6. **Keine Cookies, kein Tracking, keine Fremdinhalte** – ausdrücklich sagen, wenn es so ist. Links zu Social Media nur als Link, keine Plugins.
+  7. **Betroffenenrechte:** Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit, Widerspruch (Art. 15–21 DSGVO).
+  8. **Widerruf** einer Einwilligung jederzeit mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO).
+  9. **Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde** (Art. 77 DSGVO), mit der zuständigen Behörde des Landes (Bayern: BayLDA; Bundesland unbekannt: markierter Platzhalter).
+  10. Fotos, falls Personen zu sehen sind (Rechtsgrundlage, Widerspruch), und **Stand** (Monat, Jahr).
+- Darunter der Hinweis, dass der Text ein Gerüst ist und der Betreiber ihn prüft (keine Rechtsberatung).
 
 ## 4. Personenbilder, vor allem Kinder (KUG §§ 22, 23, DSGVO)
 - Bildnisse nur mit Einwilligung, Ausnahmen eng (z. B. Versammlungen).
