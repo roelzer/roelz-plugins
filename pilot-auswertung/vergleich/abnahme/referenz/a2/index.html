@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auftragsbuch (Referenz der Abnahme)</title>
+<style>body{font-family:sans-serif;max-width:900px;margin:1rem auto;padding:0 1rem}li{margin:.3rem 0}.fehler{color:#b00}</style></head>
+<body>
+<h1>Auftragsbuch</h1>
+<p id="meldung" class="fehler" role="alert"></p>
+<section><h2>Kunde anlegen</h2>
+<input data-testid="kunde-name" placeholder="Name"> <button data-testid="kunde-speichern">Kunde speichern</button></section>
+<section><h2>Auftrag anlegen</h2>
+<select data-testid="auftrag-kunde"></select> <input data-testid="auftrag-titel" placeholder="Titel">
+<button data-testid="auftrag-speichern">Auftrag speichern</button></section>
+<section><h2>Liste</h2>
+<input data-testid="suche" type="search" placeholder="Suche">
+<select data-testid="filter-status"><option value="">alle</option></select>
+<button data-testid="export-csv">CSV exportieren</button>
+<button data-testid="sicherung-speichern">Sicherung speichern</button>
+<input data-testid="sicherung-laden" type="file" accept=".json">
+<h3>Kunden</h3><ul id="kunden"></ul><h3>Aufträge</h3><ul id="auftraege"></ul></section>
+<script>
+const STATUS = ['offen', 'in Arbeit', 'fertig', 'abgerechnet'];
+const KEY = 'auftragsbuch-referenz';
+let daten = laden();
+function laden() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (gueltig(d)) return d; } catch (e) {} return { kunden: [], auftraege: [] }; }
+function gueltig(d) {
+  return d && Array.isArray(d.kunden) && Array.isArray(d.auftraege)
+    && d.kunden.every(k => typeof k.id === 'string' && typeof k.name === 'string')
+    && d.auftraege.every(a => typeof a.id === 'string' && typeof a.titel === 'string' && STATUS.includes(a.status) && typeof a.angelegt === 'string');
+}
+function speichern() {
+  try { localStorage.setItem(KEY, JSON.stringify(daten)); meldung(''); return true; }
+  catch (e) { meldung('Nicht gespeichert: Speicher voll.'); return false; }
+}
+function meldung(t) { document.getElementById('meldung').textContent = t; }
+function neueId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function el(tag, text, attrs = {}) { const e = document.createElement(tag); if (text != null) e.textContent = text; for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; }
+function heute() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+const T = id => document.querySelector(`[data-testid="${id}"]`);
+STATUS.forEach(s => T('filter-status').append(el('option', s, { value: s })));
+function zeichnen() {
+  const q = T('suche').value.trim().toLocaleLowerCase('de'), f = T('filter-status').value;
+  const sel = T('auftrag-kunde'), alt = sel.value; sel.replaceChildren(el('option', 'Kunde wählen', { value: '' }));
+  daten.kunden.forEach(k => sel.append(el('option', k.name, { value: k.id }))); sel.value = alt;
+  const kname = id => (daten.kunden.find(k => k.id === id) || {}).name || '';
+  const ul = document.getElementById('kunden'); ul.replaceChildren();
+  daten.kunden.filter(k => !q || k.name.toLocaleLowerCase('de').includes(q)).forEach(k => ul.append(el('li', k.name, { 'data-testid': 'kunde-zeile' })));
+  const ua = document.getElementById('auftraege'); ua.replaceChildren();
+  daten.auftraege.filter(a => (!f || a.status === f) && (!q || (a.titel + ' ' + kname(a.kunde)).toLocaleLowerCase('de').includes(q))).forEach(a => {
+    const li = el('li', null, { 'data-testid': 'auftrag-zeile' });
+    li.append(el('span', `${a.titel} – ${kname(a.kunde)} – ${a.angelegt} `));
+    const s = el('select', null, { 'data-testid': 'auftrag-status' });
+    STATUS.forEach(x => s.append(el('option', x, { value: x }))); s.value = a.status;
+    s.addEventListener('change', () => { daten = laden(); const b = daten.auftraege.find(x => x.id === a.id); if (b) { b.status = s.value; speichern(); } zeichnen(); });
+    li.append(s); ua.append(li);
+  });
+}
+T('kunde-speichern').addEventListener('click', () => {
+  const n = T('kunde-name').value.trim(); if (!n) return meldung('Bitte einen Namen eingeben.');
+  daten = laden(); daten.kunden.push({ id: neueId(), name: n }); if (speichern()) T('kunde-name').value = ''; zeichnen();
+});
+T('auftrag-speichern').addEventListener('click', () => {
+  const k = T('auftrag-kunde').value, t = T('auftrag-titel').value.trim();
+  if (!k || !t) return meldung('Bitte Kunde und Titel angeben.');
+  daten = laden(); daten.auftraege.push({ id: neueId(), kunde: k, titel: t, status: 'offen', angelegt: heute() }); if (speichern()) T('auftrag-titel').value = ''; zeichnen();
+});
+T('suche').addEventListener('input', zeichnen); T('filter-status').addEventListener('change', zeichnen);
+window.addEventListener('storage', () => { daten = laden(); zeichnen(); });
+function feld(v) { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function herunterladen(name, inhalt, typ) { const a = el('a', null, { download: name, href: URL.createObjectURL(new Blob([inhalt], { type: typ })) }); document.body.append(a); a.click(); a.remove(); }
+T('export-csv').addEventListener('click', () => {
+  const kname = id => (daten.kunden.find(k => k.id === id) || {}).name || '';
+  const zeilen = [['Kunde', 'Titel', 'Status', 'Angelegt'], ...daten.auftraege.map(a => [kname(a.kunde), a.titel, a.status, a.angelegt.split('-').reverse().join('.')])];
+  herunterladen('auftraege.csv', '\uFEFF' + zeilen.map(z => z.map(feld).join(';')).join('\r\n') + '\r\n', 'text/csv;charset=utf-8');
+});
+T('sicherung-speichern').addEventListener('click', () => herunterladen('sicherung.json', JSON.stringify(daten), 'application/json'));
+T('sicherung-laden').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!gueltig(d)) throw new Error('ungültig'); daten = d; speichern(); meldung('Sicherung eingespielt.'); }
+  catch (err) { meldung('Die Datei ist keine gültige Sicherung.'); }
+  e.target.value = ''; zeichnen();
+});
+zeichnen();
+</script></body></html>

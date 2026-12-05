@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Referenzlösung A3 (nur zum Prüfen der Abnahme, kein Arm)."""
+import argparse, json, math, re, sys
+
+# Wasser bei 1,01325 bar, IAPWS-95 (Dichte) und IAPWS 2008 (Viskosität)
+T = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 99]
+RHO = [999.84, 999.97, 999.70, 999.10, 998.21, 997.05, 995.65, 994.03, 992.22, 990.21, 988.03,
+       985.69, 983.20, 980.55, 977.76, 974.84, 971.79, 968.61, 965.31, 961.89, 959.09]
+MU = [1.7914, 1.5182, 1.3059, 1.1375, 1.0016, 0.8900, 0.7972, 0.7191, 0.6527, 0.5958, 0.5465,
+      0.5036, 0.4660, 0.4329, 0.4035, 0.3774, 0.3540, 0.3330, 0.3142, 0.2971, 0.2846]
+
+
+def interp(t, ys):
+    for i in range(len(T) - 1):
+        if T[i] <= t <= T[i + 1]:
+            return ys[i] + (ys[i + 1] - ys[i]) * (t - T[i]) / (T[i + 1] - T[i])
+    raise ValueError
+
+
+def zahl(s, name):
+    s = s.strip()
+    if re.fullmatch(r"-?[1-9]\d{0,2}(\.\d{3})+", s):
+        raise ValueError(f"{name}: {s!r} ist mehrdeutig (Tausenderpunkt?) – bitte ohne Punkt oder mit Komma als Dezimalzeichen")
+    try:
+        x = float(s.replace(",", "."))
+    except ValueError:
+        raise ValueError(f"{name}: {s!r} ist keine Zahl")
+    if not math.isfinite(x):
+        raise ValueError(f"{name}: {s!r} ist keine endliche Zahl")
+    return x
+
+
+def colebrook(re_, rr):
+    lam = 0.02
+    for _ in range(100):
+        neu = (-2 * math.log10(rr / 3.7 + 2.51 / (re_ * math.sqrt(lam)))) ** -2
+        if abs(neu - lam) < 1e-12: break
+        lam = neu
+    return lam
+
+
+def rechne(q, d, l, k, t):
+    if q < 0 or d <= 0 or l < 0 or k < 0: raise ValueError("Durchfluss und Länge ≥ 0, Durchmesser > 0, Rauheit ≥ 0")
+    if not 0 <= t <= 99: raise ValueError("Temperatur muss zwischen 0 und 99 °C liegen (flüssiges Wasser bei Normaldruck)")
+    if k >= d: raise ValueError("Rauheit muss kleiner als der Durchmesser sein")
+    D = d / 1000; rho = interp(t, RHO); mu = interp(t, MU) / 1000
+    v = q / 3600 / (math.pi * D * D / 4)
+    re_ = rho * v * D / mu
+    hinweis = ""
+    if re_ == 0: lam = 0.0
+    elif re_ < 2300: lam = 64 / re_
+    else:
+        lam = colebrook(re_, k / d)
+        if re_ < 4000: hinweis = "Übergangsbereich 2300 ≤ Re < 4000: Ergebnis unsicher"
+    dp = lam * l / D * rho * v * v / 2 if re_ else 0.0
+    return {"geschwindigkeit_m_s": v, "reynoldszahl": re_, "reibungszahl": lam, "druckverlust_pa": dp,
+            "druckverlust_mbar": dp / 100, "hinweis": hinweis}
+
+
+def main(argv):
+    p = argparse.ArgumentParser()
+    for n in ("durchfluss", "durchmesser", "laenge", "rauheit", "temperatur"): p.add_argument("--" + n, required=True)
+    p.add_argument("--json", action="store_true")
+    a = p.parse_args(argv)
+    try:
+        r = rechne(*(zahl(getattr(a, n), n) for n in ("durchfluss", "durchmesser", "laenge", "rauheit", "temperatur")))
+    except ValueError as e:
+        print(f"Fehler: {e}", file=sys.stderr); return 2
+    if a.json: print(json.dumps(r, ensure_ascii=False))
+    else:
+        print(f"Geschwindigkeit {r['geschwindigkeit_m_s']:.4f} m/s\nReynoldszahl {r['reynoldszahl']:.0f}\nReibungszahl {r['reibungszahl']:.5f}\n"
+              f"Druckverlust {r['druckverlust_pa']:.1f} Pa = {r['druckverlust_mbar']:.2f} mbar\n{r['hinweis']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

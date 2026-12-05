@@ -1,5 +1,7 @@
 # Pilot: Dev-Team 3.48 gegen Claude Code ohne Plugin
 
+> **Nachfolger:** der große Vergleich mit 5 Aufträgen, 3 Armen und mindestens 3 Läufen je Arm, Abnahme vorher eingefroren – Aufbau in `vergleich/README.md`, Ergebnis in `VERGLEICH.md`.
+
 Stand: 04.12.2026. Drei typische Aufträge, je einmal mit Dev-Team (Arm A) und einmal ohne Plugin (Arm B). In Runde 2 kam ein dritter Arm „leicht“ (L) dazu, und alle 9 Ergebnisse wurden mit einer schärferen verdeckten Abnahme nachgeprüft (siehe [Runde 2](#runde-2-arm-leicht-und-scharfe-abnahme)). Gleiches Modell (Opus 5.5, Standard), gleiche Cloud-Umgebung, gleicher Auftragstext.
 
 ## Kurz gesagt (beide Runden)

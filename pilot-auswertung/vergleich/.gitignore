@@ -1,0 +1,8 @@
+# Rohdaten der Messläufe: Arbeitsordner und Spuren bleiben lokal (groß, enthalten fremden Code).
+# Ins Repo kommen je Lauf meta.json, abnahme.json und blind.json.
+laeufe/roh/
+laeufe/*/*/*/arbeit/
+laeufe/*/*/*/trace.jsonl
+laeufe/*/*/*/abnahme.log
+laeufe/blind-material/
+__pycache__/
