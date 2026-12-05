@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.51.0 – Weg „Leicht“ wird Standard für Werkzeug und kleine App
+Beleg: `pilot-auswertung/BERICHT.md`, Runde 2 (3 Aufträge): scharfe Abnahme leicht 96 % (voll 89 %, ohne Plugin 67 %), schwere Fehler 0 (voll 0, ohne 2), Kosten 11 $ (voll 30 $, ohne 3 $), Zeit 29 Min. (voll 104, ohne 8).
+- **Skill `auftrag`:** Werkzeug und kleine App laufen über „Leicht“: Mini-Entwurf bei Oberfläche, selbst bauen mit Tests, danach **genau ein** kurzer, frischer `reviewer` mit Sonnet (neuer Modus `leicht`: nur Auftrag, Code und Prüfauftrag – Zeichenkodierung, leere/kaputte/extreme Eingaben, deutsche Zahlenschreibweise, Zeit/Zeitzone; höchstens 15 Werkzeugaufrufe), bei Web-Oberfläche mit angezeigten Eingaben, fremden Dateien/Pfaden oder Netz zusätzlich `sicherheitspruefer` (ein lokales Skript auf eigenen Dateien nicht); Befunde mit Test beheben, Bericht mit Verbrauch. Volles Team nur bei großer App, Geld-/Fachwerten, Kundendaten, Risiko-Auslösern oder auf Simons Wort.
+- **Grundgesetz-Kern:** Werkzeug-Regel „kein Agent“ ersetzt durch „ein Reviewer nach dem Bau“; Untergrenzen für Geld/Fachwerte und Kundendaten unverändert.
+- **Test-Schranke** (`schranke/teamplan.py`): ohne `docs/TEAMPLAN.md` genügt ein gelaufener `reviewer` (Weg Leicht); ohne Reviewer rot. Bei `profil: fachsoftware`, Kundendaten oder `kunde`/`voll` bleiben Teamplan, `fachpruefer` bzw. `sicherheitspruefer` und verdeckte Abnahmetests Pflicht. Zwei neue Tests.
+- **Messfälle:** neu `leicht-reviewer` (Excel-CSV in Windows-1252 mit `1.250,5`; PASS = genau ein Reviewer, Befund mit Test behoben). `werkzeug-schnell` lässt jetzt höchstens einen Reviewer nach dem Bau zu (vorher 0 Agenten), mehr Züge und Zeit.
+
 ## 3.50.0 – Ein einziger Rat: Plugin rat geht als `dev-team:rat` im Dev-Team auf
 Anlass: Zusammenlegen auf drei Plugins (Simon, 04.12.2026: Fach-Skills „ins Dev-Team“). Bisher gab es zwei Räte: den Entscheidungsrat im Auftrag (`wissen/rat.md`) und das eigene Plugin `rat` mit einstellbaren Mitgliedern. Jetzt ist es einer.
 - **Neuer Skill `rat`** (`/dev-team:rat <Frage>`, Besetzung mit `/dev-team:rat mitglieder`): ruft den Rat direkt, auch außerhalb eines Projekts. Die Besetzungs-Anleitung liegt in `skills/rat/mitglieder.md` und wird nur bei Bedarf gelesen; ein Skill statt zwei hält den Start schlank.
