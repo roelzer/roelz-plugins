@@ -10,7 +10,11 @@ import re
 import subprocess
 import sys
 
-import pytest
+try:
+    import pytest
+except ImportError:  # pruefe-plugin.sh nutzt unittest ohne pytest; der Job „Tests (dev-team)“ führt diese Datei mit pytest aus
+    import unittest
+    raise unittest.SkipTest("pytest fehlt")
 
 PLUGIN = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SKRIPT = os.path.join(PLUGIN, "scripts", "rat.py")
