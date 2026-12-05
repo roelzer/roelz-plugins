@@ -26,14 +26,12 @@ jobs:
       matrix:
         include:
           - plugin: dev-team
+            apt: ffmpeg
             pip: pillow numpy scipy fonttools cairosvg uharfbuzz
             browser: true
           - plugin: personal
           - plugin: recherche
             apt: ffmpeg
-          - plugin: video
-            apt: ffmpeg
-            pip: numpy
     steps:
       - uses: actions/checkout@v4
         with:

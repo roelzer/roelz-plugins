@@ -2,7 +2,7 @@
 """Probearbeit des Spiele-Bauers (abgeleitet vom Läufer des Website-Bauers): führt Testfälle aus evals/ mit `claude -p`
 aus – mit und ohne Plugin – und bewertet sie mit denselben graders/*.md. Nach jedem Lauf misst scripts/spielpruefen.mjs
 das gebaute Spiel (spiele/*/index.html) in BEIDEN Armen, damit Δ nicht davon abhängt, ob der Spiele-Bauer sein eigenes
-Skript benutzt. Beide Arme haben das Website-Plugin geladen (Nachbar), der Mit-Arm zusätzlich den Spiele-Bauer.
+Skript benutzt. Der Mit-Arm lädt das Dev-Team (mit Website- und Spiele-Bauer), der Ohne-Arm nichts.
 llm-Prüfpunkte bewertet ein unabhängiger `claude -p --model sonnet` mit Antwort, arbeit/*.md und Spielcode-Auszug.
 
 Warum: `claude plugin eval` versiegelt das Dateisystem schreibgeschützt, wenn es als root läuft (Cloud-Container),

@@ -196,6 +196,14 @@
         "sonnet",
         "opus"
       ]
+    },
+    "video-kritiker": {
+      "phase": "Prüfer des Fach-Skills video",
+      "schreibt": [],
+      "modell": "opus",
+      "modelle": [
+        "opus"
+      ]
     }
   },
   "projektleiter_schreibt": [
