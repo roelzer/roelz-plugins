@@ -11,6 +11,7 @@ id_ed25519*, Ordner secrets/ und .dev-team/geheim/ – über Read/Grep sowie typ
 Erlaubt: Schreiben/Anlegen solcher Dateien, Prüfen auf Existenz (test -f, ls), Programme, die die Datei selbst
 laden (z. B. wrangler, npm run), ohne sie auszugeben.
 """
+import glob
 import json
 import os
 import re
@@ -31,11 +32,37 @@ LESEN = re.compile(r"(^|[\s;|&(])(cat|type|head|tail|less|more|bat|grep|rg|egrep
                    re.I)
 
 
+# Seit 3.53 (Gegenprobe): Shell-Umwege – Namen mit Anführungszeichen zerlegt (.e""nv), Platzhalter (.en?, .e*),
+# „source .env“ mit anschließender Ausgabe.
+QUELLE = re.compile(r"(^|[\s;|&(])(source|\.)\s", re.I)
+AUSGABE = re.compile(r"(^|[\s;|&(])(echo|printf|printenv|env|set|declare|export\s+-p|cat|tee)(\s|$)", re.I)
+PLATZHALTER = re.compile(r"[^\s;|&()<>]*[*?\[][^\s;|&()<>]*")
+
+
+def ohne_anfuehrung(befehl):
+    return re.sub(r"[\"'\\]", "", befehl or "")
+
+
+def platzhalter_treffer(befehl, ort):
+    """Platzhalter im Befehl im Arbeitsordner auflösen: zeigt einer auf eine Schlüsseldatei?"""
+    if not ort or not os.path.isdir(ort):
+        return False
+    for wort in PLATZHALTER.findall(ohne_anfuehrung(befehl))[:20]:
+        muster = wort if os.path.isabs(wort) else os.path.join(ort, wort)
+        try:
+            treffer = glob.glob(muster)[:200]
+        except (OSError, ValueError, re.error):
+            continue
+        if any(geheimer_pfad(t) for t in treffer):
+            return True
+    return False
+
+
 def geheimer_pfad(pfad):
     return bool(pfad) and bool(GEHEIM.search(" " + pfad.replace("\\", "/")))
 
 
-def pruefen(werkzeug, eingabe):
+def pruefen(werkzeug, eingabe, ort=None):
     eingabe = eingabe or {}
     if werkzeug == "Read":
         if geheimer_pfad(eingabe.get("file_path", "")):
@@ -46,8 +73,13 @@ def pruefen(werkzeug, eingabe):
             return "Schlüsseldatei"
     elif werkzeug in ("Bash", "PowerShell"):
         befehl = eingabe.get("command") or ""
-        if GEHEIM.search(" " + befehl) and LESEN.search(befehl):
-            return "Befehl, der eine Schlüsseldatei liest oder kopiert"
+        for b in (befehl, ohne_anfuehrung(befehl)):
+            if GEHEIM.search(" " + b) and LESEN.search(b):
+                return "Befehl, der eine Schlüsseldatei liest oder kopiert"
+            if GEHEIM.search(" " + b) and QUELLE.search(b) and AUSGABE.search(b):
+                return "Befehl, der eine Schlüsseldatei lädt und Werte ausgibt"
+        if LESEN.search(befehl) and platzhalter_treffer(befehl, ort):
+            return "Befehl, der über einen Platzhalter eine Schlüsseldatei liest"
     return None
 
 
@@ -56,7 +88,7 @@ def main():
         daten = json.load(sys.stdin)
     except ValueError:
         return 0
-    grund = pruefen(daten.get("tool_name"), daten.get("tool_input"))
+    grund = pruefen(daten.get("tool_name"), daten.get("tool_input"), daten.get("cwd") or os.getcwd())
     if grund:
         sys.stderr.write(
             f"Geheimnis-Sperre (Dev-Team): {grund}. Inhalte von .env, Schlüsseln und secrets/ werden nie gelesen oder in "
