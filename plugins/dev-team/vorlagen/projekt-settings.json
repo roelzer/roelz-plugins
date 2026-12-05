@@ -29,6 +29,7 @@
       "Read(**/.env.*)",
       "Read(**/*.pem)",
       "Read(**/*.key)",
+      "Read(//proc/**/environ)",
       "Bash(git push * --force*)",
       "Bash(git push * -f*)",
       "Bash(git push * -f)",

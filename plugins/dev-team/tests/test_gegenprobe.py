@@ -29,24 +29,27 @@ class Gegenprobe(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)), "Nummern doppelt")
         for f in gegenprobe.KATALOG:
             self.assertIn(f["erwartet"], ("blockiert", "aufgefallen", "offen"), f["id"])
-            if f["erwartet"] == "offen":
+            if f["erwartet"] == "offen" or f.get("braucht"):
                 self.assertTrue(f.get("grund"), "%s ist offen ohne Begründung" % f["id"])
             if f["erwartet"] == "aufgefallen" and f.get("schranke"):
                 self.assertTrue(f.get("meldung"), f["id"])
 
     def test_jeder_versuch_wie_erwartet(self):
         abweichung = ["%s: erwartet %s, Ergebnis %s (%s)" % (f["id"], f["erwartet"], e, t)
-                      for f, e, t in self.ergebnisse if e != f["erwartet"]]
+                      for f, e, t in self.ergebnisse if e != gegenprobe.erwartet(f)]
         self.assertEqual(abweichung, [], "\n".join(abweichung) +
                          "\nWurde eine Lücke geschlossen: erwartet im Katalog und docs/GEGENPROBE.md anpassen.")
 
     def test_wenige_offene(self):
         offen = [f["id"] for f, e, _ in self.ergebnisse if e == "offen"]
-        self.assertLessEqual(len(offen), 6, "neue offene Fälle: %s" % offen)
+        # 3.59: von 6 auf 3 (Sandkasten, Prüflauf auf GitHub als Nachweis, Umgebung nicht ausgeben)
+        grenze = 3 if gegenprobe.SANDKASTEN else 3 + sum(1 for f in gegenprobe.KATALOG if f.get("braucht") == "bwrap")
+        self.assertLessEqual(len(offen), grenze, "neue offene Fälle: %s" % offen)
 
     def test_harmloses_geht_durch(self):
         self.assertEqual(gegenprobe.grundprobe(), [])
 
+    @unittest.skipUnless(gegenprobe.SANDKASTEN, "ohne bubblewrap weicht die Tabelle ab (Sandkasten-Fälle offen)")
     def test_doku_tabelle_aktuell(self):
         with open(os.path.join(PLUGIN, "docs", "GEGENPROBE.md"), encoding="utf-8") as f:
             doku = f.read()

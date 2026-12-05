@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import importlib.util
 import unittest
 
 PLUGIN = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "fach", "ci"))
@@ -29,6 +30,12 @@ def p0(ergebnis):
     return [b for b in ergebnis["befunde"] if b["schwere"] == "P0"]
 
 
+# Ohne die Python-Pakete cairosvg und Pillow (SVG → PNG) sauber überspringen statt abbrechen (Audit 05.12.2026).
+# Auf GitHub installiert der Prüflauf beide (.github/workflows/pruefen.yml).
+BILDPAKETE = all(importlib.util.find_spec(m) for m in ("cairosvg", "PIL"))
+
+
+@unittest.skipUnless(BILDPAKETE, "cairosvg/Pillow fehlen (pip install cairosvg pillow)")
 class Eichung(unittest.TestCase):
     def test_gute_ohne_p0(self):
         for n in sorted(os.listdir(os.path.join(BSP, "gut"))):
