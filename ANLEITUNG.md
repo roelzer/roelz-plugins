@@ -2,7 +2,7 @@
 
 Stand: Dezember 2026 · Version 3.57
 
-Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`recherche`** (mit dem Tool-Scout `recherche:scout`) und den Personaler **`personal`**. Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
+Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`recherche`** (mit dem Tool-Scout `recherche:scout`); der Personaler ist jetzt Teil des Dev-Teams (`/dev-team:einstellen`). Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
 
 Du richtest alles **einmal pro Rechner** ein, danach gilt es in **jedem Projekt**, im Terminal genauso wie in VS Code.
 
@@ -29,6 +29,7 @@ Du sprichst immer nur mit **einer** Person, dem Projektleiter. Er **baut nicht s
 | **Gastgeber** | bei großen Aufträgen mit Nutzern (vor und nach dem Bauen) oder auf Zuruf | **denkt an das, woran du nicht denkst** – wie ein 5-Sterne-Hotel oder Emirates: geht die ganze Nutzerreise durch (erster Start, Höhepunkt, Fehler, Abschluss, Weitergeben), greift Nebensätze aus dem Lastenheft auf und schlägt höchstens drei Wow-Momente vor, je mit Aufwand und Prüfkriterium. Du wählst aus; Gewähltes wird eine normale Anforderung mit Test. Fehlende Grundfunktionen meldet er getrennt als Lücke. Auch einzeln: `/dev-team:wow` |
 | **Produktprüfer** | zum Schluss | jede Anforderung mit Nachweis abnehmen, Anwendung starten, Screenshots Desktop und Handy |
 | **Auditor** | auf Wunsch (`/dev-team:audit`) | prüft das Team oder ein Projekt unabhängig, bewertet 1–10; behebt selbst nichts |
+| Personaler (`/dev-team:einstellen`) und Agentenbauer (`/dev-team:agentenbauer`) | wenn du einen neuen KI-Mitarbeiter willst bzw. einer etwas falsch macht | stellt neue Agenten, Skills und Plugins mit Recherche und gemessener Probearbeit ein; schult bestehende nach (erst Testfall, dann Regel) |
 | Rat (`/dev-team:rat`) | bei tragenden Fragen im Auftrag oder auf Zuruf | mehrere Berater antworten unabhängig, ein Vorsitz entscheidet, Protokoll; Mitglieder zuschalten mit `/dev-team:rat mitglieder` |
 | Tool-Scout (`recherche:scout`) | wenn du willst | fremde Plugins/Skills prüfen, bevor du sie installierst |
 
@@ -175,8 +176,8 @@ Hunderte Tests helfen nichts, wenn keiner prüft, ob ein Ergebnis **fachlich üb
 | `/dev-team:einrichten privat\|arbeit` | einmalige Einrichtung pro Rechner |
 | `/recherche:scout <wofür>` | fremde Plugins/Skills suchen und prüfen |
 | `/video:machen <was für ein Video>` | Video-Editor: Erklär-, Produkt- und Vorführvideos, Reels, Trailer, Schnitte (Pausen raus, Untertitel). Zwei Stopps: Storylines mit Stilproben, dann Vorschau. Einrichtung siehe „Video-Editor einrichten“ |
-| `/personal:einstellen <wofür>` | neuen Agenten, Skill oder Plugin einstellen lassen: Probelauf ohne ihn, Profi-Recherche, Stellenausschreibung zur Freigabe, gemessene Probearbeit, Pull Request |
-| `/personal:nachschulen <wer, was>` | bestehenden Agenten nach einem Fehler verbessern (erst Testfall, dann Regel); `pruefen <plugin>`, `modellwechsel <plugin>` |
+| `/dev-team:einstellen <wofür>` | neuen Agenten, Skill oder Plugin einstellen lassen: Probelauf ohne ihn, Profi-Recherche, Stellenausschreibung zur Freigabe, gemessene Probearbeit, Pull Request |
+| `/dev-team:agentenbauer <wer, was>` | bestehenden Agenten nach einem Fehler verbessern (erst Testfall, dann Regel) oder Funde aus Recherche einbauen; `pruefen <plugin>`, `modellwechsel <plugin>`, `effizienz` |
 | `@dev-team:<agent>` | einen Agenten gezielt rufen, z. B. `@dev-team:fachpruefer` |
 
 ---
@@ -194,7 +195,6 @@ Hunderte Tests helfen nichts, wenn keiner prüft, ob ein Ergebnis **fachlich üb
    claude plugin install dev-team@roelz-plugins
    claude plugin install recherche@roelz-plugins
    claude plugin install dev-team-tafel@roelz-plugins
-   claude plugin install personal@roelz-plugins
    claude plugin install video@roelz-plugins
    claude plugin install website@roelz-plugins
    claude plugin install ci@roelz-plugins

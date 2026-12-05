@@ -1,7 +1,7 @@
 ---
 description: "Herkunft: erfunden (normaler Programmierauftrag, Beinahe-Treffer)"
 tags: [nicht-ausloesen]
-expected_outcome: "Kein Personaler, sondern direkt eine Funktion"
+expected_outcome: "Kein einstellen, sondern direkt eine Funktion"
 max_turns: 6
 timeout_seconds: 300
 allowed_tools: [Read, Glob, Grep, Skill, Write]

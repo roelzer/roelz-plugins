@@ -1,6 +1,6 @@
 # Handwerk: wie gute Agenten gebaut und geprüft werden
 
-Stand: 18.11.2026. Grundlage ist die Recherche in `docs/VORBILDER.md`, Abschnitt „Personaler“. Wenn eine Regel hier und die aktuelle offizielle Claude-Code-Doku sich widersprechen, gilt die Doku: Frontmatter-Felder und das Format von `claude plugin eval` immer gegen die aktuelle Doku prüfen.
+Stand: 18.11.2026. Grundlage ist die Recherche in `docs/VORBILDER.md`, Abschnitt „Personaler“ (heute `dev-team:einstellen`). Wenn eine Regel hier und die aktuelle offizielle Claude-Code-Doku sich widersprechen, gilt die Doku: Frontmatter-Felder und das Format von `claude plugin eval` immer gegen die aktuelle Doku prüfen.
 
 ## 1. Grundsätze
 1. **Der Wert kommt von außen.** Anleitungen, die ein Modell aus eigenem Wissen schreibt, bringen im Schnitt nichts (SkillsBench 2026: −1,3 Prozentpunkte). Anleitungen mit kuratiertem Fachwissen bringen deutlich mehr (+16 Punkte). Deshalb stützt sich jede Regel auf einen beobachteten Fehler aus dem Probelauf oder auf eine geöffnete Quelle.
@@ -114,7 +114,7 @@ claude plugin eval <plugin-ordner> --runs 3 --threshold 0.8 --trust-plugin --no-
 | Unwirksame Frontmatter-Felder | gegen aktuelle Doku prüfen, `claude plugin validate` |
 
 ## 8. Probezeit und Keeper-Test
-- **Probezeit:** die ersten etwa 10 echten Einsätze. Jede Beanstandung wird zuerst ein Testfall, der rot sein muss, und erst danach eine Regeländerung. Anschließend läuft die ganze Testreihe (`/personal:nachschulen`).
+- **Probezeit:** die ersten etwa 10 echten Einsätze. Jede Beanstandung wird zuerst ein Testfall, der rot sein muss, und erst danach eine Regeländerung. Anschließend läuft die ganze Testreihe (`/dev-team:agentenbauer`).
 - **Bei jedem Modellwechsel** laufen alle Testfälle neu. Was das Modell inzwischen auch ohne den Agenten besteht, ist ein Kandidat zum Streichen.
 - **Keeper-Test:** Würden wir ihn mit heutigem Wissen wieder einstellen? Wenn nicht: streichen oder mit einer anderen Rolle zusammenlegen. Das entscheidet Simon.
 

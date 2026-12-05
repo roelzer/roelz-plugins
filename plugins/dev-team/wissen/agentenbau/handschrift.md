@@ -57,7 +57,7 @@ maxTurns: <passend, z. B. 30–80>
 - Frontmatter mit `name` (gleich dem Ordnernamen), `description` (mit Auslösesätzen) und `argument-hint`.
 - Danach `Auftrag: $ARGUMENTS`, die Dateien, die zuerst zu lesen sind (`${CLAUDE_PLUGIN_ROOT}/wissen/…`), und die Stopps für Simon.
 - Nummerierte Schritte, je mit Erfolgskriterium, und ein Abschnitt zum ehrlichen Abbrechen.
-- Vorbild für den Aufbau: `plugins/recherche/skills/scout/SKILL.md` und `plugins/personal/skills/einstellen/SKILL.md` (Briefing, wenige Freigaben, dann eigenständig bis zum Ergebnis).
+- Vorbild für den Aufbau: `plugins/recherche/skills/scout/SKILL.md` und `plugins/dev-team/skills/einstellen/SKILL.md` (Briefing, wenige Freigaben, dann eigenständig bis zum Ergebnis).
 
 ## Repo-Regeln
 - **Das Repo ist öffentlich:** keine Passwörter, Schlüssel, Kunden-, Firmen- oder Arbeitgeberdaten, auch nicht in Testfällen, Beispielen oder Recherche-Notizen.

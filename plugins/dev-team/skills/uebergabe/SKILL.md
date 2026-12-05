@@ -15,6 +15,7 @@ Voraussetzung: Reviewer, Produktprüfer und (bei Risiko-Auslösern) Sicherheitsp
 5. Betriebs-App (wird von anderen installiert/betrieben): gültige Betriebsprobe nach `${CLAUDE_PLUGIN_ROOT}/skills/uebergabe/betriebsprobe.md`, erst wenn `installation.md` steht (die Schranke prüft es).
 
 Du bist der Projektleiter und schreibst die Unterlagen in `docs/uebergabe/` selbst (Prozessunterlagen, kein Code).
+Mit übergeben: `docs/DATENSCHUTZ.md` (bei Kunden- oder Personendaten Pflicht, Vorlage `vorlagen/datenschutz.md`, der Betreiber lässt sie prüfen) und `docs/FLUGSCHREIBER.md` (frisch erzeugt: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/flugschreiber.py"`).
 
 Lege im Projekt den Ordner `docs/uebergabe/` an mit:
 
