@@ -19,7 +19,7 @@ Wer arbeitet damit, wie oft, mit welchem Vorwissen?
 ## 5. Rahmenbedingungen
 - Bestehende Systeme / Schnittstellen (Excel, AutoCAD, ERP …):
 - IT-Umgebung (Windows-Version, Office-Version, Admin-Rechte, Netzwerk, Cloud erlaubt?):
-- Daten: welche, wie viele, personenbezogen ja/nein:
+- Daten: welche, wie viele, personenbezogen ja/nein (ja → Pflicht-Anforderungen D1–D6 aus `vorlagen/datenschutz.md` übernehmen):
 - Termine / Budgetrahmen:
 
 ## 6. Nicht im Umfang
