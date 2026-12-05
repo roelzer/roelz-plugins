@@ -1,5 +1,8 @@
 # Änderungsprotokoll CI-Bauer
 
+## 0.5.3 – Lizenzangabe (04.12.2026)
+- `plugin.json` hat jetzt das Feld `license` (`UNLICENSED`: wie bisher keine Lizenz erteilt, alle Rechte beim Autor). Der Prüflauf verlangt die Angabe für jedes Plugin.
+
 ## 0.5.2 – Messfälle laden wieder (03.12.2026)
 Kein Messfall des CI-Bauers ließ sich mit dem aktuellen `claude plugin eval` laden (Schema 1.1).
 - Inline-`(?i)` in `input_match` durch Klassen wie `[Mm]` ersetzt (`(?i)` lehnt das Werkzeug ab).

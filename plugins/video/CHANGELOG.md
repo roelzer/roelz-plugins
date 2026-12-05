@@ -1,5 +1,8 @@
 # Änderungsprotokoll Video-Editor
 
+## 0.2.1 – Lizenzangabe (04.12.2026)
+- `plugin.json` hat jetzt das Feld `license` (`UNLICENSED`: wie bisher keine Lizenz erteilt, alle Rechte beim Autor). Der Prüflauf verlangt die Angabe für jedes Plugin.
+
 ## 0.2.0 – Erklärvideo aus 3D-Szenen einer Website
 - Neuer Weg `wissen/aus-website.md`: vorhandene three.js-Szenen einer Website ohne Echtzeit Bild für Bild rendern (ersetzte Uhr, volle Qualität auch ohne Grafikkarte), Texte als Bauchbinden/Untertitel, lokale Stimme, Schnitt mit ffmpeg.
 - Grund: Simon, 30.11.2026, zur Firmenseite: „für eine normale Website zu viel animiert … super für ein kleines Erklärvideo … das hat mir extrem gut gefallen.“ Damit ist das „Wow“, das 0.1.1 fehlte, vorhanden (die animierten 3D-Szenen), und das Rendern braucht keine starke Hardware.

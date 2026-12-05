@@ -11,6 +11,13 @@ Anlass: Zusammenlegen auf drei Plugins (Simon, 04.12.2026: Fach-Skills „ins De
 - **Neuer Messfall** `evals/rat-mit-zugeschaltetem-mitglied`: im Projekt ist der Advocatus Diaboli zugeschaltet; geprüft wird, dass er als eigener Agent mitredet, die Berater weiter als Dev-Team-Agenten laufen und der Vorsitz entscheidet.
 - Plugin `rat` aus dem Marktplatz genommen und entfernt (wie tool-scout in recherche 0.9.0).
 
+## 3.48.5 – Übergabe im Ablauf, Cloud-Ladeweg, Lizenzangabe
+- **Fehler behoben:** Der Skill `uebergabe` hatte `disable-model-invocation: true`, der Ablauf (`abschnitte/pruefen-bericht.md`, `kunde-voll.md`) lässt den Projektleiter `/dev-team:uebergabe` aber selbst ausführen – bei Aufträgen ohne Simon fiel die Übergabe samt Sicherheits-Tor aus. Die Sperre ist weg; Simon ruft ihn weiter selbst auf, die Beschreibung grenzt ihn auf Auftragsende/Auslieferung ein. `pruefe-plugin.sh` meldet künftig jeden Skill, den `skills/auftrag` ausführen lässt und der für das Modell gesperrt ist (Ausnahmen mit Grund: `lektion`, `projekt-aufnehmen`).
+- **Versionskopf:** `TEAM-PROTOKOLL.md` nannte „Version 3.8“, jetzt 3.48; `pruefe-plugin.sh` prüft den Kopf wie beim Grundgesetz.
+- **Cloud-Sitzungen laden das Team zuverlässig:** Neue Datei `wissen/cloud-laden.md` (belegt mit der offiziellen Doku und einem Ladetest auf `pilot/ladetest`): Ein Marktplatz in `.claude/settings.json` wird in Cloud-Sitzungen nicht installiert; Repo-Hooks laufen nicht in Projekt-Threads und nicht bei mehreren Repos. Drei Wege in dieser Reihenfolge: Plugin im claude.ai-Konto, Setup-Skript der Umgebung (neue Vorlage `vorlagen/cloud-setup.sh`, installiert `dev-team` per `claude plugin install … --marketplace roelzer/roelz-plugins` vor dem Start – getestet), Rückfall `.claude/dev-team-start.sh`. `projekt-aufnehmen` und `neues-projekt` verweisen darauf. Das Startskript kopiert nichts mehr, wenn das Plugin aus dem claude.ai-Konto kommt, und nennt im Rückfall den zuverlässigeren Weg.
+- **Lizenz:** `plugin.json` mit `license`; Lizenztexte der Vorlagen von `zerlegen` (leanrea, REA, beide MIT) in `skills/zerlegen/LIZENZEN.md`.
+- Tests: `tests/test_ablauf_cloud.py` (11 Fälle).
+
 ## 3.48.4 – Projektvorlage: recherche statt tool-scout
 - tool-scout ist jetzt `recherche:scout`; die Projektvorlage (`vorlagen/projekt-settings.json`) schaltet `recherche@roelz-plugins` statt des entfernten `tool-scout@roelz-plugins` ein. Keine Regeländerung.
 
