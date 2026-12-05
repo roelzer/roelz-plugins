@@ -12,7 +12,9 @@ Ziel erfüllt heißt (jeder Punkt prüfbar, ohne KI):
 4. keine Lektion steckt noch in docs/LEKTIONEN_VORSCHLAEGE.md oder docs/GEHIRN_NACHTRAG.md (jede Zeile ist
    übertragen ✅, nur Projekt 📁 oder verworfen ✗),
 5. docs/features.json (falls vorhanden): alle Anforderungen bestanden,
-6. jede Aufgabe in docs/ZIEL.md ist abgehakt (- [x]); die Liste enthält jede Anweisung von Simon, auch Nachträge
+6. Betriebs-App (wird von anderen installiert): gültige Betriebsprobe in docs/uebergabe/BETRIEBSPROBE.md
+   (Prüfung wie in der Schranke, schranke/betriebsprobe.py),
+7. jede Aufgabe in docs/ZIEL.md ist abgehakt (- [x]); die Liste enthält jede Anweisung von Simon, auch Nachträge
    (Simon, 02.12.2026: „die Hälfte wurde vergessen“). docs/ZIEL.md liegt im Repo und übersteht Neustarts.
 
   python3 ziel_pruefen.py [projektordner] [--json]
@@ -23,6 +25,9 @@ import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from schranke import betriebsprobe  # noqa: E402
 
 OFFENE_LEKTION = re.compile(r"^\s*-\s+(?!.*(✅|📁|✗)).*\S", re.M)
 
@@ -111,6 +116,16 @@ def offene_punkte(ordner):
                 offen.append(f"Feature-Liste: {len(nicht)} Anforderungen nicht bestanden ({', '.join(nicht[:5])})")
         except ValueError:
             offen.append("docs/features.json ist kein gültiges JSON")
+    try:
+        konfig = json.loads(lesen(os.path.join(ordner, ".claude", "dev-team.json")) or "{}")
+    except ValueError:
+        konfig = {}
+    ist, grund = betriebsprobe.ist_betriebs_app(ordner, konfig if isinstance(konfig, dict) else {})
+    if ist:
+        fehler = betriebsprobe.probe_fehler(ordner)
+        if fehler:
+            offen.append(f"Betriebs-App ({grund}) ohne gültige Betriebsprobe: {'; '.join(fehler[:4])} – Ablauf "
+                         f"skills/uebergabe/betriebsprobe.md")
     return offen
 
 

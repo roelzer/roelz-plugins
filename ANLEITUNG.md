@@ -172,7 +172,8 @@ Hunderte Tests helfen nichts, wenn keiner prüft, ob ein Ergebnis **fachlich üb
 | `/dev-team:lektion <…>` | Lektion aus einem Fehler festhalten |
 | `/dev-team:lektion vorschlaege` | gesammelte Lektionsvorschläge eines Projekts übernehmen |
 | `/dev-team:audit plugin\|projekt` | unabhängiges Audit, Behebung, Nachprüfung durch frischen Auditor |
-| `/dev-team:uebergabe` | Übergabe an Kunden vorbereiten |
+| `/dev-team:uebergabe` | Übergabe an Kunden vorbereiten (bei Apps, die andere installieren: mit Betriebsprobe) |
+| `/dev-team:fehlermeldung <Text des Kunden>` | Fehlermeldung eines Kunden: nachstellen, beheben, prüfen lassen, neue Version, fertiger Antworttext für den Kunden |
 | `/dev-team:einrichten privat\|arbeit` | einmalige Einrichtung pro Rechner |
 | `/recherche:scout <wofür>` | fremde Plugins/Skills suchen und prüfen |
 | `/dev-team:website <für wen, wozu>` | Website-Bauer: Vereins-, Firmen-, Landing- und Projektseiten ohne KI-Look; Prüfer `website-kritiker`. Bausteine pflegen: `/dev-team:website bibliothek` |

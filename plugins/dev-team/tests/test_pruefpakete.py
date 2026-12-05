@@ -23,7 +23,7 @@ import pruefe_tests  # noqa: E402
 
 PAKETE = {
     "schranke": ("pruefe_tests", ["grundlagen", "testinhalt", "freigabe", "teamkonfig", "diff", "abnahme",
-                                  "teamplan", "sicherheit", "testlauf"]),
+                                  "teamplan", "sicherheit", "testlauf", "betriebsprobe"]),
     "angriff": ("angriff_scope", ["listen", "rechner", "scope", "zerlegen", "ziele", "werkzeugpruefung",
                                   "analyse", "hook", "funde"]),
 }

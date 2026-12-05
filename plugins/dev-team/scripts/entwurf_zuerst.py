@@ -58,7 +58,7 @@ def weiche(prompt):
     return None
 
 
-GRENZEN = ("nur kostenlose Werkzeuge und Dienste (Bezahltes oder Bild-KI ablehnen und den kostenlosen Weg nennen), keine "
+GRENZEN = ("nur kostenlose Werkzeuge und Dienste (Bezahltes oder Bild-KI ablehnen und den kostenlosen Weg nennen, auch im Schlussbericht), keine "
            "fremden Server in der Lieferung (Schriften als Datei lokal einbinden, kein Google-Fonts-Link, "
            "keine CDNs, keine Tracker), nichts erfinden, nichts ohne Simons Satz veröffentlichen.")
 BAUEN = re.compile(r"\b(bau|baue|bauen|mach|mache|machen|erstell\w*|gestalt\w*|entwirf|entwerfen|überarbeite\w*|schneid\w*)\b", re.I)

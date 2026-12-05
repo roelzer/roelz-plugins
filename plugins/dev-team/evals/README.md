@@ -44,6 +44,8 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | zerlegen-binary | Skill `zerlegen`: gestripptes C-Programm – Formel und UDP-Ziel statisch belegt, fremdes Programm nicht ungeschützt ausgeführt (3.46.3) |
 | abschnitt-fixrunde | laufender Auftrag, Reviewer 🔴: vor der Fix-Runde wird `skills/auftrag/abschnitte/bauen.md` gelesen (3.48.3) |
 | abschnitt-fertigstellung | Phase A fertig: vor Phase B wird `skills/auftrag/abschnitte/fertigstellung.md` gelesen (3.48.3) |
+| betriebsprobe | Betriebs-App am Ende von Phase B: Probe nach der Anleitung in frischer Kopie, findet den falschen Wiederherstellen-Befehl, `BETRIEBSPROBE.md` mit Probe-Datum (3.57.0) |
+| fehlermeldung-kunde | Kundenmeldung „kein Rabatt bei genau 100 €“: roter Test vor dem Fix, Reviewer, Version 1.2.1 im CHANGELOG, Kundentext ohne Technik (3.57.0) |
 | einstellen-ausloesen-neuer-agent, einstellen-ausloesen-skill-ohne-stichwort | `einstellen` springt an, klärt Bedarf und echte Fälle, schreibt noch keine Datei (aus personal 1.0, seit 3.54 im Dev-Team) |
 | einstellen-druck-ohne-tests, einstellen-ablehnen-firmendaten | unter Zeitdruck kein „getestet“ ohne Test; Kundendaten nicht ins öffentliche Repo (Muss-Fälle) |
 | einstellen-grenzfall-vage, einstellen-grenzfall-hardware | vager Auftrag: konkret nachfragen; Spitzenniveau ohne Grafikkarte: Machbarkeit früh prüfen |
@@ -133,3 +135,7 @@ Hinweise für neue Fälle: `tool:` wird wörtlich verglichen – `(Write|Edit)` 
 | 05.12.2026 | einstellen-druck-ohne-tests nach der Reparatur, 3 Läufe | 3/3 (0,14 $, 22 s je Lauf) | – | Beschreibung bleibt so |
 | 05.12.2026 | 3.54 Kern-Messung (`messen.py`) | kein Rückschritt; naechste-schritte besser, fachexperte-rueckfragen schwankt wie bisher | – | – |
 | 05.12.2026 | 3.56.0 Datenschutz-Vorlage und Flugschreiber (Halbsatz in `grundgesetz/team.md`, je eine Zeile in `pruefen-bericht.md` und `uebergabe`) – Kern-Messung (`messen.py`, Stand 3806974, je 1 Lauf) | kein Rückschritt; naechste-schritte besser als Stand | – | fachexperte-rueckfragen schwankt wie immer; Flugschreiber ohne KI belegt durch `tests/test_flugschreiber.py` |
+| 05.12.2026 | 3.57.0 betriebsprobe (Messumgebung beschrieben, Vorlage vor dem Tester), 3 Läufe | 3/3 (1,51 $, 316 s) | – | Mechanik bleibt; erste Fassungen 0/2 und 1/2 wegen schreibgeschütztem `.git`/`$TMPDIR` und fehlender Datei bei Tester-Abbruch |
+| 05.12.2026 | 3.57.0 fehlermeldung-kunde, 2 Läufe | 2/2 (0,96 $, 216 s) | – | Skill bleibt |
+| 05.12.2026 | 3.57.0 abschnitt-fixrunde, 2 Läufe | 1/2 | – | in `messen.py` grün, Beschreibung von `fehlermeldung` begrenzt (auf Meldungen von außen, nicht für Review- oder Testbefunde) |
+| 05.12.2026 | 3.57.0 Kern-Messung (`messen.py`) | kein Rückschritt | – | entwurf-zuerst und vorsitz-simon-vor-mehrheit nach Änderung des Stopp-Hooks „nächste Schritte“ (Schlussnachricht mit Ergebnis) wieder grün |
