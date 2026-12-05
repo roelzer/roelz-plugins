@@ -29,7 +29,6 @@ jobs:
             pip: pillow numpy scipy fonttools cairosvg uharfbuzz
             browser: true
           - plugin: dev-team
-          - plugin: rat
           - plugin: recherche
             apt: ffmpeg
           - plugin: spiele

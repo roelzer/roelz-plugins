@@ -10,6 +10,17 @@ Anlass: Zusammenlegen auf drei Plugins (Simon, 04.12.2026: Fach-Skills „ins De
 - **Startkosten:** Beschreibungen, die beim Start geladen werden: Dev-Team 9.150 → 9.595 Zeichen (+445, etwa +140 Tokens); zusammen mit dem wegfallenden Plugin personal (1.211 Zeichen) etwa 240 Tokens weniger als vorher. Der Grundgesetz-Kern und der Sitzungsstart (zusammen etwa 16.300 Zeichen) laden unverändert.
 - Plugin `personal` aus dem Marktplatz und der CI-Matrix genommen und entfernt (wie tool-scout in recherche 0.9.0). Verweise in ci, spiele, website und video zeigen auf `/dev-team:agentenbauer`.
 
+## 3.50.0 – Ein einziger Rat: Plugin rat geht als `dev-team:rat` im Dev-Team auf
+Anlass: Zusammenlegen auf drei Plugins (Simon, 04.12.2026: Fach-Skills „ins Dev-Team“). Bisher gab es zwei Räte: den Entscheidungsrat im Auftrag (`wissen/rat.md`) und das eigene Plugin `rat` mit einstellbaren Mitgliedern. Jetzt ist es einer.
+- **Neuer Skill `rat`** (`/dev-team:rat <Frage>`, Besetzung mit `/dev-team:rat mitglieder`): ruft den Rat direkt, auch außerhalb eines Projekts. Die Besetzungs-Anleitung liegt in `skills/rat/mitglieder.md` und wird nur bei Bedarf gelesen; ein Skill statt zwei hält den Start schlank.
+- **Eine Besetzung:** `wissen/rat-mitglieder.json` (vorher `plugins/rat/mitglieder.json`). Die fünf Standard-Mitglieder sind die bisherigen Berater (neues Feld `agent`: fachexperte, pragmatiker, langfrist-architekt, produktpruefer, sicherheitspruefer). Zuschaltbar wie bisher Advocatus Diaboli, Erste Prinzipien, Außenseiter, Chancen und eigene; sie laufen als allgemeiner Agent mit ihrem Rollenauftrag und zählen voll mit. Das gilt jetzt auch für den Rat im Auftrag.
+- **Ein Ablauf (`wissen/rat.md`):** Runde 2 nur bei knapper Lage (höchstens eine Stimme Vorsprung oder keine absolute Mehrheit), Vorsitz immer der Agent `vorsitz`. Der alte Plugin-Rat machte immer Runde 2 und den Vorsitz selbst; das entfällt. Gleichstand-Regel (+1 „beste“, −1 „schlechteste“, dann die leichter umkehrbare) übernommen.
+- **`scripts/rat.py`** (vorher im Plugin rat): liest zusätzlich die Projekt-Datei `.claude/rat-mitglieder.json` (nur lesen, geht Simons eigener Datei vor), zeigt den Agenten je Mitglied und die neuen Kosten (Mitglieder + 1 Vorsitz, bei knapper Lage mit Runde 2). Simons eigene Datei `~/.claude/rat/mitglieder.json` gilt unverändert weiter. Das Feld `agent` kann nur der Standard setzen.
+- **Oberfläche** `oberflaeche/rat-einstellungen.html` mit umgezogen.
+- **Tests:** `tests/test_rat.py` (27 Tests des Plugins rat, eine Kostenzeile angepasst) plus 6 neue (Standard = Dev-Team-Agenten, Agent-Feld nicht überschreibbar, Projekt-Datei schaltet zu, Projekt geht vor, Anzeige, kaputte Projekt-Datei).
+- **Neuer Messfall** `evals/rat-mit-zugeschaltetem-mitglied`: im Projekt ist der Advocatus Diaboli zugeschaltet; geprüft wird, dass er als eigener Agent mitredet, die Berater weiter als Dev-Team-Agenten laufen und der Vorsitz entscheidet.
+- Plugin `rat` aus dem Marktplatz genommen und entfernt (wie tool-scout in recherche 0.9.0).
+
 ## 3.48.6 – Kostenwächter: Budget für Agentenläufe
 Anlass: Pilot mit vollem Team 30 $ gegen 3 $ ohne Plugin, ein Arm lief ins 5-Stunden-Limit; Pilot M7: 87 Agentenläufe in 11,5 Stunden – es gab keine Obergrenze. Mechanik statt Text:
 - **Zähler im Agenten-Protokoll** (`scripts/agenten-log.sh` → neues `scripts/budget.py`): jeder Agentenstart in `.dev-team/kennzahlen.jsonl` zählt gegen das Budget, ab Auftragsbeginn (Zeitpunkt von `.dev-team/budget`), ohne diese Datei die letzten 12 Stunden.

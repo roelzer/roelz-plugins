@@ -30,6 +30,7 @@ Du sprichst immer nur mit **einer** Person, dem Projektleiter. Er **baut nicht s
 | **Produktprüfer** | zum Schluss | jede Anforderung mit Nachweis abnehmen, Anwendung starten, Screenshots Desktop und Handy |
 | **Auditor** | auf Wunsch (`/dev-team:audit`) | prüft das Team oder ein Projekt unabhängig, bewertet 1–10; behebt selbst nichts |
 | Personaler (`/dev-team:einstellen`) und Agentenbauer (`/dev-team:agentenbauer`) | wenn du einen neuen KI-Mitarbeiter willst bzw. einer etwas falsch macht | stellt neue Agenten, Skills und Plugins mit Recherche und gemessener Probearbeit ein; schult bestehende nach (erst Testfall, dann Regel) |
+| Rat (`/dev-team:rat`) | bei tragenden Fragen im Auftrag oder auf Zuruf | mehrere Berater antworten unabhängig, ein Vorsitz entscheidet, Protokoll; Mitglieder zuschalten mit `/dev-team:rat mitglieder` |
 | Tool-Scout (`recherche:scout`) | wenn du willst | fremde Plugins/Skills prüfen, bevor du sie installierst |
 
 **Woher die Regeln kommen:** Die Agententexte bauen auf den stärksten öffentlichen Vorbildern auf (vor allem Superpowers und BMAD, dazu Ideen aus Anthropics Plugins). Was übernommen wurde und was bewusst nicht: [docs/VORBILDER.md](docs/VORBILDER.md).

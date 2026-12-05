@@ -46,12 +46,6 @@
       "source": "./plugins/recherche",
       "description": "Profi-Recherche: wie die besten Fachleute in einem Gebiet arbeiten, was es schon gibt (vor allem auf GitHub: Projekte, Plugins, Skills, Agenten, Werkzeuge) und was davon nutzbar ist, mit Quellen und Belastbarkeit. Dazu der Tool-Scout (sucht und prüft fertige Skills, Agenten, Plugins und MCP-Server, installiert nie selbst), YouTube-Recherche über die offizielle Data API, Videos ansehen (Bilder und Abschrift, z. B. Instagram-Reels) und ein Trend-Scout mit internem Auditor, der neue Trends prüft und belegte Verbesserungen vorschlägt. Nur lesen, kostenlos.",
       "category": "productivity"
-    },
-    {
-      "name": "rat",
-      "source": "./plugins/rat",
-      "description": "KI-Rat: mehrere Mitglieder mit eigenem Blickwinkel antworten unabhängig, bewerten sich anonym, ein Vorsitz entscheidet und schreibt ein Protokoll. Mitglieder per Befehl oder Oberfläche an- und ausschalten. Läuft über das Abo, ohne Zusatzkosten.",
-      "category": "productivity"
     }
   ]
 }

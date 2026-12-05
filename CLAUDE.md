@@ -1,6 +1,6 @@
 # roelz-plugins – Regeln für Claude
 
-Öffentliches Repo mit Simons Claude-Code-Plugins (dev-team, recherche, ci, website, spiele, rat, video, dev-team-tafel; tool-scout ist jetzt `recherche:scout`, personal ist jetzt `dev-team:einstellen` und `dev-team:agentenbauer`). Deutsch, einfach; Simon liest keinen Code.
+Öffentliches Repo mit Simons Claude-Code-Plugins (dev-team, recherche, ci, website, spiele, video, dev-team-tafel; tool-scout ist jetzt `recherche:scout`, rat ist jetzt `dev-team:rat`, personal ist jetzt `dev-team:einstellen` und `dev-team:agentenbauer`). Deutsch, einfach; Simon liest keinen Code.
 
 - **Nie direkt auf `main` pushen.** Arbeit auf einem Zweig `claude/<thema>`, dann Pull Request über `gh api repos/roelzer/roelz-plugins/pulls` und zusammenführen (`gh api -X PUT …/pulls/<n>/merge -f merge_method=merge`).
 - Bei jedem Pull Request läuft `.github/workflows/pruefen.yml`; zusammenführen erst, wenn er grün ist.
