@@ -14,6 +14,7 @@ Voraussetzung: Reviewer, Produktprüfer und (bei Risiko-Auslösern) Sicherheitsp
 4. Ergebnis mit Datum in `docs/uebergabe/abnahmeprotokoll.md`.
 
 Du bist der Projektleiter und schreibst die Unterlagen in `docs/uebergabe/` selbst (Prozessunterlagen, kein Code).
+Mit übergeben: `docs/DATENSCHUTZ.md` (bei Kunden- oder Personendaten Pflicht, Vorlage `vorlagen/datenschutz.md`, der Betreiber lässt sie prüfen) und `docs/FLUGSCHREIBER.md` (frisch erzeugt: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/flugschreiber.py"`).
 
 Lege im Projekt den Ordner `docs/uebergabe/` an mit:
 

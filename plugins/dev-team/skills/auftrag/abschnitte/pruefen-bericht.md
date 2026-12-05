@@ -18,6 +18,7 @@ Zuerst `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ziel_pruefen.py"` (prüft auch je
 3. **Testnachweis:** letzte Zeile aus `docs/TESTNACHWEIS.md`; getrennt davon **nicht geprüft** (mit Grund).
 4. **Teamnachweis:** Tabelle Pflichtprüfung → Agent → Zeile im `docs/AGENTEN_LOG.md` → Ampel → vollständiger Bericht in `docs/pruefberichte/`. Fehlt eine Pflichtprüfung im Log: „nicht gemacht“. Blockierte Versuche (⛔) und Warnungen (⚠) nennen.
    **Verbrauch** (Kostenwächter): die Zeile aus `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/budget.py" bericht` wörtlich – Agentenläufe gegen das Budget, je Rolle, Agentenzeit; Kosten nur, wenn du sie kennst (`/cost`). Über dem Budget: warum.
+   **Flugschreiber:** `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/flugschreiber.py" [--kosten "<aus /cost>"]` schreibt `docs/FLUGSCHREIBER.md` (Entscheidungen, Agenten, Schranken, Commits, Verbrauch an einer Stelle); mitcommitten, im Bericht verlinken.
 5. **Entscheidungen, die ich für dich getroffen habe:** vollständig aus `docs/ENTSCHEIDUNGEN.md`, je mit „was es kostet, wenn falsch“. Diese Liste ist der einzige Ort, an dem Simon sie sieht – keine darf fehlen.
 6. Reviewer-, Architekt- und Sicherheitsurteil, zurückgestellte Befunde, offene Risiken, bekannte Einschränkungen.
 7. Daten-, Backup-, Release- und Rollback-Hinweise, falls relevant.

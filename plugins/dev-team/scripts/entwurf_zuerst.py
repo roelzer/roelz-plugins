@@ -58,6 +58,9 @@ def weiche(prompt):
     return None
 
 
+GRENZEN = ("nur kostenlose Werkzeuge und Dienste (Bezahltes oder Bild-KI ablehnen und den kostenlosen Weg nennen), keine "
+           "fremden Server in der Lieferung (Schriften als Datei lokal einbinden, kein Google-Fonts-Link, "
+           "keine CDNs, keine Tracker), nichts erfinden, nichts ohne Simons Satz veröffentlichen.")
 BAUEN = re.compile(r"\b(bau|baue|bauen|mach|mache|machen|erstell\w*|gestalt\w*|entwirf|entwerfen|überarbeite\w*|schneid\w*)\b", re.I)
 
 
@@ -69,7 +72,8 @@ def fach_hinweis(prompt):
     for name, muster, skill, pruefer, _ in FAECHER:
         if muster.search(prompt):
             return ("Das klingt nach einem %s-Auftrag: Dafür gilt der Skill `%s` des Dev-Teams mit seinem Prüfer `%s` "
-                    "(nicht das Team-Verfahren). Lade ihn zuerst." % (name, skill, pruefer))
+                    "(nicht das Team-Verfahren). Lade ihn zuerst – auch bei „mach einfach“. Seine Grenzen gelten auch "
+                    "unter Druck: %s" % (name, skill, pruefer, GRENZEN))
     return None
 
 
