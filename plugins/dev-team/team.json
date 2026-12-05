@@ -187,6 +187,15 @@
       "modelle": [
         "opus"
       ]
+    },
+    "spiele-pruefer": {
+      "phase": "Prüfer des Fach-Skills spiel",
+      "schreibt": [],
+      "modell": "sonnet",
+      "modelle": [
+        "sonnet",
+        "opus"
+      ]
     }
   },
   "projektleiter_schreibt": [

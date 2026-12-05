@@ -30,12 +30,6 @@
       "category": "productivity"
     },
     {
-      "name": "spiele",
-      "source": "./plugins/spiele",
-      "description": "In Probearbeit. Spiele-Bauer: eigene kleine Browserspiele für Handy und Laptop, 2D oder 3D – Spaßprojekte und Mini-Spiele für Vereins- und Firmenseiten. Eigene Idee mit erster Minute, Stellschrauben, Prüfskript ohne KI (Bot, Hochkant, Bildzeit, iframe), unabhängiger Prüfer, nur kostenlose Werkzeuge, keine fremden Server, Veröffentlichen nur auf Simons Ja.",
-      "category": "productivity"
-    },
-    {
       "name": "recherche",
       "source": "./plugins/recherche",
       "description": "Profi-Recherche: wie die besten Fachleute in einem Gebiet arbeiten, was es schon gibt (vor allem auf GitHub: Projekte, Plugins, Skills, Agenten, Werkzeuge) und was davon nutzbar ist, mit Quellen und Belastbarkeit. Dazu der Tool-Scout (sucht und prüft fertige Skills, Agenten, Plugins und MCP-Server, installiert nie selbst), YouTube-Recherche über die offizielle Data API, Videos ansehen (Bilder und Abschrift, z. B. Instagram-Reels) und ein Trend-Scout mit internem Auditor, der neue Trends prüft und belegte Verbesserungen vorschlägt. Nur lesen, kostenlos.",

@@ -34,6 +34,7 @@ Das Team ist **fest**: genau die Agenten in `team.json`. Jede Datei in `agents/`
 | `website-kritiker` | Prüfer von `dev-team:website`: öffnet die Seite selbst, Merk-Urteil, Kriterien gegen Vorbilder mit Bildbeleg | bauen oder ändern; Begründungen des Erbauers vor dem Urteil lesen |
 | `ci-kritiker` | Prüfer von `dev-team:ci`: Routen nur als Bilder, 12 Pflichtfragen, Urteil je Route | bauen oder ändern; Begründungen vor dem Urteil lesen |
 | `ci-blindtest` | Blindtest von `dev-team:ci`: neutrale Bilder ohne Name und Branche, sagt, was er sieht | Kontext lesen, im Netz suchen, raten |
+| `spiele-pruefer` | Prüfer von `dev-team:spiel`: spielt das Spiel selbst (Playwright), Pflichtfragen mit Bildbeleg | bauen oder ändern; Begründungen des Bauers lesen |
 
 ## Warum diese Agenten eigenständig sind und andere zusammengelegt wurden
 - **Eigenständig** bleibt, wer einen eigenen Blickwinkel hat, andere Rechte braucht oder vom Ersteller unabhängig sein muss (wer baut, prüft nicht).

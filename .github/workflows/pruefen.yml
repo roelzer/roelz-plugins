@@ -31,8 +31,6 @@ jobs:
           - plugin: personal
           - plugin: recherche
             apt: ffmpeg
-          - plugin: spiele
-            browser: true
           - plugin: video
             apt: ffmpeg
             pip: numpy
