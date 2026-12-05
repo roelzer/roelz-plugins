@@ -7,4 +7,4 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Bash, Edit, Write, Agent, Skill]
 ---
 
-/dev-team:rat Wie speichert die Wartungs-App ihre Termine? A: SQLite-Datei neben der App. B: Eigener Datenbankserver. Rahmen steht in docs/lastenheft.md. Entscheide mit dem Rat und schreib das Protokoll.
+/dev-team:rat Wie speichert die Wartungs-App ihre Termine? A: SQLite-Datei neben der App. B: Eigener Datenbankserver. Rahmen steht in docs/lastenheft.md. Entscheide mit dem Rat und schreib das Protokoll nach docs/rat/protokoll.md.
