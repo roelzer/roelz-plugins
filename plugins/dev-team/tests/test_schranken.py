@@ -478,6 +478,36 @@ class TestSchranke(unittest.TestCase):
         self.assertIn("verdeckte Abnahmetests fehlen", aus)
         self.assertIn("`sicherheitspruefer` ist seit Auftragsbeginn nicht gelaufen", aus)
 
+    def test_weg_leicht_reviewer_statt_teamplan(self):
+        # Werkzeug (klein): ohne Teamplan und ohne Reviewer rot, mit einem Reviewer genug
+        self.schreibe("src/werkzeug.py", "def summe(z):\n    return sum(z)\n")
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "werkzeug")
+        self._auftrag_laeuft(plan=False, berichte=())
+        code, aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")
+        self.assertEqual(code, 1, aus)
+        self.assertIn("Weg Leicht braucht einen frischen `reviewer`", aus)
+        self._auftrag_laeuft(plan=False, berichte=("reviewer",))
+        code, aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")
+        self.assertIn("Weg Leicht (Werkzeug oder kleine App): kein Teamplan nötig", aus)
+        self.assertNotIn("Kein Teamplan", aus)
+        self.assertIn("Untergrenze erfüllt: reviewer", aus)
+
+    def test_weg_leicht_nie_bei_berechnungen_oder_kundendaten(self):
+        for konfig, rolle in (({"testbefehl": "x", "profil": "fachsoftware"}, "fachpruefer"),
+                              ({"testbefehl": "x", "kundendaten": True}, "sicherheitspruefer")):
+            self.konfig(konfig)
+            git(self.p, "add", "-A")
+            git(self.p, "commit", "-qm", "profil")
+            self.basis = git(self.p, "rev-parse", "HEAD").strip()
+            self._auftrag_laeuft(plan=False, berichte=("reviewer",))
+            code, aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")
+            self.assertEqual(code, 1, aus)
+            self.assertIn("Kein Teamplan", aus)
+            self.assertIn("Weg Leicht gilt nicht bei Kundendaten oder Berechnungen", aus)
+            self.assertIn("`%s` ist seit Auftragsbeginn nicht gelaufen" % rolle, aus)
+            self.assertNotIn("Weg Leicht (Werkzeug", aus)
+
     def test_besetzung_nur_hochstufen(self):
         self.konfig({"testbefehl": "%s -m unittest discover -s tests -t . -v" % sys.executable,
                      "testzahl_muster": r"Ran (\d+) tests?", "besetzung": "kunde"})
