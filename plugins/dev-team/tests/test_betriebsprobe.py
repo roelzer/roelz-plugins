@@ -1,4 +1,4 @@
-"""Betriebsprobe (3.52.0): Schranke und Ziel-Prüfung blockieren Betriebs-Apps ohne gültige Probe. Ohne KI.
+"""Betriebsprobe (3.57.0): Schranke und Ziel-Prüfung blockieren Betriebs-Apps ohne gültige Probe. Ohne KI.
 
     python3 -m pytest -q plugins/dev-team/tests/test_betriebsprobe.py
 """

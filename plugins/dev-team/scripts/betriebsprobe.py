@@ -42,11 +42,17 @@ def main():
         _, stand = bp._git(ordner, "rev-parse", "--short=12", "HEAD")
         _, tags = bp._git(ordner, "tag", "--merged", "HEAD", "--sort=-creatordate")
         ziel = os.path.join(ordner, bp.DATEI)
-        os.makedirs(os.path.dirname(ziel), exist_ok=True)
-        with open(ziel, "w", encoding="utf-8") as f:
-            f.write(VORLAGE.format(datum=datetime.now().strftime("%Y-%m-%d %H:%M"), stand=stand or "<commit>",
-                                   vorversion=(tags.splitlines()[0] if tags else "keine (erste Auslieferung) – "
-                                               "Update: „entfällt – erste Auslieferung“")))
+        inhalt = VORLAGE.format(datum=datetime.now().strftime("%Y-%m-%d %H:%M"), stand=stand or "<commit>",
+                                vorversion=(tags.splitlines()[0] if tags else "keine (erste Auslieferung) – "
+                                            "Update: „entfällt – erste Auslieferung“"))
+        try:
+            os.makedirs(os.path.dirname(ziel), exist_ok=True)
+            with open(ziel, "w", encoding="utf-8") as f:
+                f.write(inhalt)
+        except OSError as fehler:
+            # Schreibgeschützt (z. B. Messumgebung): Inhalt ausgeben, der Projektleiter legt die Datei mit Write an.
+            print("Nicht schreibbar (%s). Lege %s jetzt mit dem Write-Werkzeug an, Inhalt:\n\n%s" % (fehler, bp.DATEI, inhalt))
+            return 0
         print("Vorlage geschrieben: %s (Stand %s). Ergebnisse eintragen: ✅ / ❌." % (bp.DATEI, stand))
         return 0
     try:

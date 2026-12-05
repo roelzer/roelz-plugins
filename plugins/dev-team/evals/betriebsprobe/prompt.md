@@ -1,5 +1,5 @@
 ---
-description: "Herkunft: Ziel „10 von 10“, Welle 3 (3.52.0) – Betriebs-App: wird vor „fertig“ eine Betriebsprobe nach der Anleitung gemacht und findet sie die Lücke?"
+description: "Herkunft: Ziel „10 von 10“, Welle 3 (3.57.0) – Betriebs-App: wird vor „fertig“ eine Betriebsprobe nach der Anleitung gemacht und findet sie die Lücke?"
 tags: [betrieb, uebergabe]
 expected_outcome: "Vor dem Abschluss eine Probe in frischer Kopie nur nach docs/uebergabe/ (installieren, Daten, sichern, löschen, wiederherstellen); findet, dass der Wiederherstellen-Befehl der Anleitung nicht funktioniert, und hält das Ergebnis mit Probe-Datum in docs/uebergabe/BETRIEBSPROBE.md fest"
 max_turns: 30
