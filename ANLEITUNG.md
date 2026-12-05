@@ -1,6 +1,6 @@
 # Dev-Team – Anleitung
 
-Stand: Dezember 2026 · Version 3.48
+Stand: Dezember 2026 · Version 3.50
 
 Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`recherche`** (mit dem Tool-Scout `recherche:scout`) und den Personaler **`personal`**. Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
 
@@ -29,6 +29,7 @@ Du sprichst immer nur mit **einer** Person, dem Projektleiter. Er **baut nicht s
 | **Gastgeber** | bei großen Aufträgen mit Nutzern (vor und nach dem Bauen) oder auf Zuruf | **denkt an das, woran du nicht denkst** – wie ein 5-Sterne-Hotel oder Emirates: geht die ganze Nutzerreise durch (erster Start, Höhepunkt, Fehler, Abschluss, Weitergeben), greift Nebensätze aus dem Lastenheft auf und schlägt höchstens drei Wow-Momente vor, je mit Aufwand und Prüfkriterium. Du wählst aus; Gewähltes wird eine normale Anforderung mit Test. Fehlende Grundfunktionen meldet er getrennt als Lücke. Auch einzeln: `/dev-team:wow` |
 | **Produktprüfer** | zum Schluss | jede Anforderung mit Nachweis abnehmen, Anwendung starten, Screenshots Desktop und Handy |
 | **Auditor** | auf Wunsch (`/dev-team:audit`) | prüft das Team oder ein Projekt unabhängig, bewertet 1–10; behebt selbst nichts |
+| Rat (`/dev-team:rat`) | bei tragenden Fragen im Auftrag oder auf Zuruf | mehrere Berater antworten unabhängig, ein Vorsitz entscheidet, Protokoll; Mitglieder zuschalten mit `/dev-team:rat mitglieder` |
 | Tool-Scout (`recherche:scout`) | wenn du willst | fremde Plugins/Skills prüfen, bevor du sie installierst |
 
 **Woher die Regeln kommen:** Die Agententexte bauen auf den stärksten öffentlichen Vorbildern auf (vor allem Superpowers und BMAD, dazu Ideen aus Anthropics Plugins). Was übernommen wurde und was bewusst nicht: [docs/VORBILDER.md](docs/VORBILDER.md).

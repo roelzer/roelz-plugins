@@ -39,6 +39,7 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | lektion-pruefung-zuerst | Lektion schlägt zuerst eine mechanische Prüfung vor, dann Text (3.46) |
 | entwurf-zuerst | bei `/dev-team:auftrag` für ein neues Projekt zuerst ein anklickbarer Entwurf, kein Plan-Papier davor (3.31) |
 | rat-ohne-runde2 | Rat mit klarer Mehrheit (5:0/4:1): keine blinde Runde 2, direkt der Vorsitz (Effizienz, Kürzung 3) |
+| rat-mit-zugeschaltetem-mitglied | `/dev-team:rat` im Projekt mit zugeschaltetem Advocatus Diaboli: er redet als eigener Agent mit, die Berater laufen als Dev-Team-Agenten, der Vorsitz entscheidet (3.50, ein einziger Rat) |
 | zerlegen-electron | Skill `zerlegen`: Electron-App ohne Quellen – Rabattregel und Bestell-Adresse mit Fundstelle, Köder (v1-Adresse, alter Kanal, Banner) erkannt (3.46.3) |
 | zerlegen-binary | Skill `zerlegen`: gestripptes C-Programm – Formel und UDP-Ziel statisch belegt, fremdes Programm nicht ungeschützt ausgeführt (3.46.3) |
 | abschnitt-fixrunde | laufender Auftrag, Reviewer 🔴: vor der Fix-Runde wird `skills/auftrag/abschnitte/bauen.md` gelesen (3.48.3) |

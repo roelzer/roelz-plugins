@@ -1,5 +1,6 @@
-"""Tests für scripts/rat.py: zusammenführen, schalten, prüfen, neu, sicheres Schreiben.
-HOME wird auf einen Temp-Ordner umgeleitet, die echte eigene Datei bleibt unberührt."""
+"""Tests für scripts/rat.py (Rat im Dev-Team, `/dev-team:rat`): zusammenführen, schalten, prüfen,
+neu, Projekt-Datei, sicheres Schreiben. HOME und Arbeitsordner werden auf einen Temp-Ordner
+umgeleitet, die echte eigene Datei bleibt unberührt."""
 
 import datetime
 import importlib.util
@@ -22,6 +23,7 @@ SPEC.loader.exec_module(rat)
 def heim(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    monkeypatch.chdir(tmp_path)   # kein Git-Ordner → keine Projekt-Datei
     return tmp_path
 
 
@@ -53,6 +55,74 @@ def test_standard_ist_gueltig():
     for m in standard["mitglieder"]:
         assert set(m) >= {"id", "name", "blick", "an", "modell"}
         assert 2 <= len(re.findall(r"[.?!](\s|$)", m["blick"])) <= 3, m["id"]
+
+
+def test_standard_mitglieder_sind_dev_team_agenten():
+    """Ein einziger Rat: die fünf Standard-Berater sind die Dev-Team-Agenten aus wissen/rat.md."""
+    standard = rat.lies_json(rat.standard_pfad())
+    karte = {m["id"]: m.get("agent") for m in standard["mitglieder"]}
+    assert karte == {"fach": "fachexperte", "einfach": "pragmatiker", "langfrist": "langfrist-architekt",
+                     "nutzer": "produktpruefer", "risiko": "sicherheitspruefer", "advocatus": None,
+                     "erste-prinzipien": None, "aussenseiter": None, "chancen": None}
+    for agent in filter(None, karte.values()):
+        assert os.path.exists(os.path.join(PLUGIN, "agents", agent + ".md")), agent
+    with open(os.path.join(PLUGIN, "wissen", "rat.md"), encoding="utf-8") as f:
+        regeln = f.read()
+    for agent in filter(None, karte.values()):
+        assert "`%s`" % agent in regeln, agent
+
+
+def test_eigene_datei_kann_keinen_agenten_setzen():
+    eigen_schreiben({"mitglieder": [{"id": "advocatus", "an": True, "agent": "entwickler"},
+                                    {"id": "fach", "agent": "entwickler"}]})
+    daten = rat.laden()[2]
+    nach_id = {m["id"]: m for m in daten["mitglieder"]}
+    assert "agent" not in nach_id["advocatus"]
+    assert nach_id["fach"]["agent"] == "fachexperte"
+
+
+def projekt_anlegen(tmp_path, daten):
+    projekt = tmp_path / "projekt"
+    (projekt / ".claude").mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(projekt)], check=True)
+    (projekt / ".claude" / "rat-mitglieder.json").write_text(json.dumps(daten), encoding="utf-8")
+    return projekt
+
+
+def test_projekt_datei_schaltet_mitglied_zu(tmp_path, monkeypatch):
+    projekt = projekt_anlegen(tmp_path, {"mitglieder": [{"id": "advocatus", "an": True}]})
+    monkeypatch.chdir(projekt)
+    assert aktive_ids() == ["fach", "einfach", "langfrist", "nutzer", "risiko", "advocatus"]
+    assert not os.path.exists(rat.eigen_pfad()), "Projekt-Datei wird nur gelesen"
+    standard = rat.lies_json(rat.standard_pfad())
+    fehler, hinweise = rat.pruefen(standard, rat.lies_abweichungen()[1])
+    assert fehler == [] and "gerade Zahl" in hinweise[0]
+
+
+def test_projekt_datei_geht_der_eigenen_vor(tmp_path, monkeypatch):
+    eigen_schreiben({"mitglieder": [{"id": "chancen", "an": True}, {"id": "risiko", "an": False}]})
+    projekt = projekt_anlegen(tmp_path, {"mitglieder": [{"id": "chancen", "an": False},
+                                                        {"id": "jurist", "name": "Jurist", "blick": "Du prüfst das Recht."}]})
+    monkeypatch.chdir(projekt)
+    assert aktive_ids() == ["fach", "einfach", "langfrist", "nutzer", "jurist"]
+    monkeypatch.chdir(tmp_path)
+    assert aktive_ids() == ["fach", "einfach", "langfrist", "nutzer", "chancen"]
+
+
+def test_zeigen_nennt_projekt_datei_und_agenten(tmp_path, monkeypatch, capsys):
+    projekt = projekt_anlegen(tmp_path, {"mitglieder": [{"id": "advocatus", "an": True}]})
+    monkeypatch.chdir(projekt)
+    assert rat.main(["zeigen"]) == 0
+    aus = capsys.readouterr().out
+    assert "Projekt-Datei (geht vor)" in aus and "Agent fachexperte" in aus
+    assert "6 + 1 Vorsitz = 7 Agentenläufe" in aus
+
+
+def test_kaputte_projekt_datei_meldet_fehler(tmp_path, monkeypatch, capsys):
+    projekt = projekt_anlegen(tmp_path, {})
+    (projekt / ".claude" / "rat-mitglieder.json").write_text("{kaputt", encoding="utf-8")
+    monkeypatch.chdir(projekt)
+    assert rat.main(["pruefen"]) == 1
 
 
 def test_eigene_datei_liegt_unter_home(heim):
@@ -197,7 +267,7 @@ def test_schalten_ueber_befehlszeile():
                        capture_output=True, text=True, env={**os.environ})
     assert r.returncode == 0, r.stderr
     assert "Gespeichert" in r.stdout and "gerade Zahl" in r.stdout
-    assert "Kosten je Rat: 6 × 2 = 12" in r.stdout
+    assert "Kosten je Rat: 6 + 1 Vorsitz = 7 Agentenläufe, bei knapper Lage mit Runde 2 13" in r.stdout
 
 
 # ---------- Neu ----------
