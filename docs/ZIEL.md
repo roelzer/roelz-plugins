@@ -19,9 +19,9 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 
 ## Welle 1 – Fundament (Stunde 0–3)
 - [x] Ergebnisse einsammeln: Leicht-Modus-Messung (Pilot-Arm L mit scharfer Abnahme) und Prüfung „Plugins als Skills ins Dev-Team“
-- [ ] Fehler aus der Rollen-Prüfung beheben: `uebergabe` ist für den Projektleiter nicht aufrufbar (`disable-model-invocation`), Versionskopf in `TEAM-PROTOKOLL.md`
-- [ ] Dev-Team lädt in Cloud-Projekt-Sitzungen zuverlässig (Pilot-Befund: Marktplatz-Eintrag in `.claude/settings.json` wurde nicht installiert) – Weg finden, testen, in `projekt-aufnehmen` und Chef-Startauftrag einbauen
-- [ ] Prüflauf erweitern: Geheimnis-Suche (ohne Fremddienst), Lizenz-/Abhängigkeitsprüfung der eigenen Plugins
+- [x] Fehler aus der Rollen-Prüfung beheben: `uebergabe` ist für den Projektleiter nicht aufrufbar (`disable-model-invocation`), Versionskopf in `TEAM-PROTOKOLL.md`
+- [x] Dev-Team lädt in Cloud-Projekt-Sitzungen zuverlässig (Pilot-Befund: Marktplatz-Eintrag in `.claude/settings.json` wurde nicht installiert) – Weg finden, testen, in `projekt-aufnehmen` und Chef-Startauftrag einbauen
+- [x] Prüflauf erweitern: Geheimnis-Suche (ohne Fremddienst), Lizenz-/Abhängigkeitsprüfung der eigenen Plugins
 - [ ] Kostenwächter: Budget je Auftrag (`agentenlaeufe_max`), Hinweis bei 80 %, bei 100 % herunterstufen oder fragen; Verbrauch im Abschlussbericht (Tests ohne KI + Messfall)
 
 ## Welle 2 – Schlanker und schneller (Stunde 3–7)
@@ -62,6 +62,9 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 ## Für Simon (vorbereitet, nur klicken)
 - [ ] Zweigschutz `main`: https://github.com/roelzer/roelz-plugins/settings/branch_protection_rules/new (Muster `main`; „Require a pull request“ mit 0 Freigaben; „Require status checks“ → „Alles grün“; „Do not allow bypassing“)
 
+- [ ] Dev-Team im claude.ai-Konto einschalten (macht das Dev-Team in allen Cloud-Sitzungen verfügbar, auch in Projekt-Sitzungen): https://claude.ai/customize/plugins → Marktplatz `roelzer/roelz-plugins` hinzufügen → `dev-team`, `recherche`, `dev-team-tafel` einschalten
+- [ ] Lizenz entscheiden (rechtlich, darum Simon): bisher hat kein Plugin eine Lizenz; eingetragen ist jetzt „UNLICENSED“ (alle Rechte bei Simon, nichts Neues erteilt). Alternative: MIT (jeder darf nutzen und ändern). Empfehlung: MIT, weil das Repo ohnehin öffentlich ist und andere es sonst rechtlich nicht nutzen dürfen.
+
 ## Fertig heißt
 - alle Haken gesetzt, je mit Nachweis (Messwert, PR-Nummer)
 - alles auf `main`, Prüflauf grün
@@ -72,4 +75,5 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 - Pilot Runde 2 (PR #89): leicht = 96 % scharfe Abnahme, 0 schwere Fehler, 11 $, 29 Min; voll = 89 %, 0, 30 $, 104 Min; ohne = 67 %, 2, 3 $, 8 Min. Entscheidung: Leicht wird Standard für Werkzeuge und kleine Apps (Einbau läuft).
 - Prüfung Zusammenlegen: Zielbild 3 Plugins; Kontextkosten aller Zusatz-Plugins zusammen ~5.300 Tokens (gemessen), Zusammenlegen spart Pflege, nicht Kontext.
 - tool-scout → recherche:scout (PR #90, recherche 0.9.0); Fallmessung gibt-es-schon vorher/nachher: alt 0/3 bestanden, 0,49 $, 72 s; neu 0/3, 0,20 $, 40 s. Beide scheitern gleich, weil die Prüf-Sandbox GitHub sperrt (kein Belegen möglich). Also gleich gut, neu billiger und schneller, kein Rückschritt.
+- Welle 1 (PR #91, dev-team 3.48.5): Übergabe-Skill für den Projektleiter aufrufbar, Versionskopf TEAM-PROTOKOLL + Prüfung, 11 neue Tests; Cloud-Ladeweg geklärt (Marktplatz in settings.json wird in Cloud-Sitzungen laut Doku nicht geladen → Weg 1 Konto-Plugin, Weg 2 Setup-Skript `vorlagen/cloud-setup.sh` getestet, Weg 3 Rückfall-Hook getestet); Prüflauf-Stufe „Geheimnisse und Lizenzen“ ohne Fremddienst (14 Tests), fehlende Lizenztexte ergänzt. Kern-Messung: kein Rückschritt.
 - Wochenlimit am 04.12. gegen 23 Uhr erreicht, nach Simons Reset am 05.12. gegen 0:10 UTC fortgesetzt.
