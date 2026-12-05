@@ -30,12 +30,6 @@
       "category": "productivity"
     },
     {
-      "name": "ci",
-      "source": "./plugins/ci",
-      "description": "In Probearbeit. CI-Bauer: Erscheinungsbild für kleine Unternehmen, Handwerk, Gründer und Vereine – Wesen und Idee, drei Routen gleich in Anwendungen, Logo-Satz, Farbe, Schrift, Brandbook und Design-Tokens für den Website-Bauer. Nur kostenlose Werkzeuge, keine Bildgeneratoren, Logo-Prüfskript ohne KI, unabhängiger Kritiker, Markenvorrecherche ohne Rechtszusage.",
-      "category": "productivity"
-    },
-    {
       "name": "spiele",
       "source": "./plugins/spiele",
       "description": "In Probearbeit. Spiele-Bauer: eigene kleine Browserspiele für Handy und Laptop, 2D oder 3D – Spaßprojekte und Mini-Spiele für Vereins- und Firmenseiten. Eigene Idee mit erster Minute, Stellschrauben, Prüfskript ohne KI (Bot, Hochkant, Bildzeit, iframe), unabhängiger Prüfer, nur kostenlose Werkzeuge, keine fremden Server, Veröffentlichen nur auf Simons Ja.",

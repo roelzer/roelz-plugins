@@ -171,6 +171,22 @@
       "modelle": [
         "opus"
       ]
+    },
+    "ci-kritiker": {
+      "phase": "Prüfer des Fach-Skills ci",
+      "schreibt": [],
+      "modell": "opus",
+      "modelle": [
+        "opus"
+      ]
+    },
+    "ci-blindtest": {
+      "phase": "Prüfer des Fach-Skills ci",
+      "schreibt": [],
+      "modell": "opus",
+      "modelle": [
+        "opus"
+      ]
     }
   },
   "projektleiter_schreibt": [

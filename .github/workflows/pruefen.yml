@@ -25,11 +25,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - plugin: ci
-            pip: pillow numpy scipy fonttools cairosvg uharfbuzz
-            browser: true
           - plugin: dev-team
-            pip: pillow
+            pip: pillow numpy scipy fonttools cairosvg uharfbuzz
             browser: true
           - plugin: personal
           - plugin: recherche
