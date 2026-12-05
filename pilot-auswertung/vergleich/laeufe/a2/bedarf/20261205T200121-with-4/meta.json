@@ -1,0 +1,29 @@
+{
+  "auftrag": "a2",
+  "arm": "bedarf",
+  "eval_arm": "with",
+  "lauf": "20261205T200121-with-4",
+  "gestartet": "2026-12-05T20:01:21.080Z",
+  "kosten_usd": 3.2749884000000002,
+  "dauer_s": 574,
+  "zuege": 34,
+  "agentenlaeufe": 2,
+  "agent_aufrufe": 2,
+  "skills": [],
+  "rollen": {
+    "reviewer": 1,
+    "sicherheitspruefer": 1
+  },
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "dev-team",
+      "version": "3.62.0",
+      "path": "/tmp/claude-0/-home-user-roelz-plugins/76ae788a-24f5-55cd-abab-158cb16c6480/scratchpad/vg-mess-v1/dev-team"
+    }
+  ],
+  "claude_version": "2.1.337",
+  "quelle": "pilot-auswertung/vergleich/laeufe/roh/v1-bedarf.json"
+}
