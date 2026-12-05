@@ -1,4 +1,4 @@
-# Grundgesetz des Dev-Teams (Version 3.53) – Kern
+# Grundgesetz des Dev-Teams (Version 3.56) – Kern
 
 Dieser Kern gilt in jeder Sitzung und wird immer geladen. Die Einzelheiten stehen in Abschnitts-Dateien unter `wissen/grundgesetz/` im Plugin-Ordner und gelten genauso: **Lies den passenden Abschnitt, bevor du in die Lage kommst** (Landkarte unten; nur die passende Datei).
 
