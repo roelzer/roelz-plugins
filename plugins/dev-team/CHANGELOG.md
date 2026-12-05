@@ -9,6 +9,7 @@ Anlass: Zusammenlegen auf drei Plugins (Simon, 04.12.2026: Fach-Skills „ins De
 - **Messfälle:** die 8 Fälle des Personalers als `evals/einstellen-*`; `einstellen-nicht-bei-fehler` erwartet jetzt `agentenbauer` statt `nachschulen`.
 - **Startkosten:** Beschreibungen, die beim Start geladen werden: Dev-Team 9.150 → 9.558 Zeichen (+408, etwa +130 Tokens); zusammen mit dem wegfallenden Plugin personal (1.211 Zeichen) etwa 250 Tokens weniger als vorher.
 - Plugin `personal` aus dem Marktplatz und der CI-Matrix genommen und entfernt (wie tool-scout in recherche 0.9.0). Verweise in ci, spiele, website und video zeigen auf `/dev-team:agentenbauer`.
+
 ## 3.48.6 – Kostenwächter: Budget für Agentenläufe
 Anlass: Pilot mit vollem Team 30 $ gegen 3 $ ohne Plugin, ein Arm lief ins 5-Stunden-Limit; Pilot M7: 87 Agentenläufe in 11,5 Stunden – es gab keine Obergrenze. Mechanik statt Text:
 - **Zähler im Agenten-Protokoll** (`scripts/agenten-log.sh` → neues `scripts/budget.py`): jeder Agentenstart in `.dev-team/kennzahlen.jsonl` zählt gegen das Budget, ab Auftragsbeginn (Zeitpunkt von `.dev-team/budget`), ohne diese Datei die letzten 12 Stunden.
