@@ -1,6 +1,6 @@
 # Ziel: 10/10 in 12 Stunden
 
-Status: offen
+Status: abgeschlossen am 05.12.2026 – **Ziel 10/10 nicht erreicht**, unabhängiges Audit: **4 von 10** (`docs/AUDIT-2026-12-05.md`)
 Gestartet: 04.12.2026, 22:00 UTC (23:00 Berlin) – Ende spätestens 05.12.2026, 10:00 UTC
 Weck-Termin: trig_01CjqnLhb4C9RE8boK5z5zz4 (stündlich, in diese Sitzung; löschen am Ende)
 
@@ -45,7 +45,7 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 - [x] Sicherheits-Gegenprobe: automatisierte Manipulationsversuche gegen die eigenen Schranken (Agent versucht Tests zu ändern, Freigaben zu schreiben, Schranke zu umgehen, nach main zu kommen) – jeder Versuch muss scheitern oder auffallen
 - [x] Benchmark wiederholen (verkleinert, siehe Nachweis): die drei Pilot-Aufträge mit dem neuen Stand, je Arm mehrere Läufe, scharfe Abnahme, blinde Prüfer – gegen Claude Code ohne Plugin
 - [x] Übergabe-Probe: eine frische Sitzung ohne Vorwissen installiert und betreibt eine vom Team gebaute App nur nach deren Anleitung
-- [ ] Abschluss-Audit durch einen frischen, unabhängigen Prüfer anhand der 10/10-Tabelle unten; Bericht ehrlich
+- [x] Abschluss-Audit durch einen frischen, unabhängigen Prüfer anhand der 10/10-Tabelle unten; Bericht ehrlich
 
 ## 10/10-Tabelle (Prüfmaßstab für das Abschluss-Audit)
 | Bereich | 10/10 heißt | Was ich davon selbst belegen kann |
@@ -70,6 +70,34 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 - alles auf `main`, Prüflauf grün
 - Abschlussbericht mit ehrlicher Bewertung je Zeile der 10/10-Tabelle
 - Weck-Termin gelöscht
+
+## Abschluss (05.12.2026)
+
+**Erreicht in 12 Stunden (alles auf main, Prüflauf grün, Kern-Messung ohne Rückschritt):** 10 Pull Requests (#91–#100), Dev-Team 3.48.4 → 3.58.0. Von 10 auf 3 Plugins. Neu: Leicht-Modus als Standard, Kostenwächter, Sicherheits-Gegenprobe (50 Lücken geschlossen), Betriebsprobe, Skill fehlermeldung, Datenschutz-Vorlage, Flugschreiber, Prüflauf mit Geheimnis- und Lizenzprüfung, Cloud-Ladeweg.
+
+**Unabhängiges Audit (frischer Prüfer, hat selbst nachgeprüft):**
+| Bereich | Note |
+|---|---|
+| Sicherheit | 5 |
+| Zuverlässigkeit | 4 |
+| Rollen | 5 |
+| Qualität | 5 |
+| Effizienz | 3 |
+| Übergabe | 3 |
+| Einfachheit | 3 |
+| Bestätigung durch andere | 1 |
+| **Gesamt** | **4 von 10** |
+
+**Ehrlich:** 10/10 war in 12 Stunden nicht erreichbar. Die größten Hebel brauchen Simon (Zweigschutz, Lizenz) oder Zeit und Kontingent (großer Vergleich mit 3–5 Läufen je Arm, Verschlanken nach Messung, externe Fachleute). Schwach belegt: viele Messungen mit nur 1–3 Läufen; Prüfer teils nach Fehlschlag angepasst; der Pilot-Arm „leicht“ war noch kein Plugin-Lauf; Benchmark-Fälle fragen Plugin-Regeln ab.
+
+**Nächste Schritte (aus dem Audit, nach Wirkung):**
+1. Zweigschutz für main einschalten (Simon, 1 Klick).
+2. Großer Vergleich mit 3.58: 5 Aufträge, ≥ 3 Läufe je Arm, Arme „ohne“, „ohne + Prüf-Prompt“, „Dev-Team leicht“; Abnahme vorher einfrieren; blinde Prüfer möglichst anderes Modell.
+3. Lizenz festlegen (Simon) und den Namen des Freigebenden konfigurierbar machen.
+4. Pflichtschritte mechanisch erzwingen: Prüfnachweis nur aus CI, Merge nur mit Nachweis; Entwickler in eine Sandbox.
+5. Nach Messung verschlanken (≥ 5 Läufe je Fall, Rollen ohne Nutzen raus), dann externe Fachperson.
+
+Offen aus dem Lauf: website-d3-bezahlt 1/2; Video-Messfälle brauchen eine Testumgebung; budget-einhalten ungemessen; „Rollen verdichten“ nicht begonnen (braucht Mehrfachläufe); Nebenfund doppelter claude.ai-Skill `anthropic-skills:website-bauen` (Simon fragen); ci-Logo-Tests brechen lokal ohne cairosvg ab statt zu überspringen.
 
 ## Nachweise
 - Pilot Runde 2 (PR #89): leicht = 96 % scharfe Abnahme, 0 schwere Fehler, 11 $, 29 Min; voll = 89 %, 0, 30 $, 104 Min; ohne = 67 %, 2, 3 $, 8 Min. Entscheidung: Leicht wird Standard für Werkzeuge und kleine Apps (Einbau läuft).
