@@ -1,5 +1,10 @@
 # Änderungsprotokoll Website-Bauer
 
+## Dev-Team 3.61.0 – Datenschutz-Checkliste, recht.mjs, Kurzweg ohne Netz (05.12.2026)
+- `wissen/recht.md` 3 als Checkliste mit Beschwerderecht (Art. 77 DSGVO), Widerruf, Speicherdauer, Kontakt-Daten.
+- `scripts/recht.mjs`: Pflichtpunkte von Datenschutzerklärung und Impressum ohne Browser; P0 in `pruefen.mjs`, Teil der Abschluss-Sperre.
+- Skill: Kurzweg 0b für kleine Service-Seiten ohne Netz. Einzelheiten im CHANGELOG des Dev-Teams.
+
 ## 0.10.5 – Verweis auf den Agentenbauer (05.12.2026)
 - Das Plugin personal ist im Dev-Team aufgegangen: Nachschulen nach einer Beanstandung läuft jetzt über `/dev-team:agentenbauer` (vorher `/personal:nachschulen`).
 

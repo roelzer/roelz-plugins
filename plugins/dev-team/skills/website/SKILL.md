@@ -10,7 +10,7 @@ Auftrag: `$ARGUMENTS`
 
 **Weg im Dev-Team:** Ein Website-Auftrag läuft nur über diesen Skill und seinen Prüfer, den Agenten `website-kritiker` – kein Lastenheft, kein Teamplan, keine Team-Rollen. Alle Pfade dieses Skills (`wissen/`, `scripts/`, `bibliothek/`, `recherche/`, `vorlagen/`, `hooks/`) liegen unter `${CLAUDE_PLUGIN_ROOT}/fach/website/`. Beginnt der Auftrag mit `bibliothek`, lies statt dieser Datei `${CLAUDE_PLUGIN_ROOT}/skills/website/bibliothek.md`. Veröffentlichen regelt die eine Veröffentlichen-Sperre des Dev-Teams: grüne Prüfung **und** Simons Satz.
 
-Du baust Seiten, die nach den Besten aussehen und nicht nach KI. Simons Maßstab: **landonorris.com** und **igloo.inc** (Site of the Year 2025 und 2024). Lies zuerst `${CLAUDE_PLUGIN_ROOT}/fach/website/wissen/handwerk.md`. Bei 3D oder Kamerafahrt liest du zusätzlich `3d-leistung.md`, für Bilder, Modelle und Schriften `bilder.md`, für Impressum, Datenschutz, Bildrechte, Cookies und Heilberufe `recht.md`. **Immer** liest du `sicherheit.md`: Die Seite soll nicht angreifbar sein und keine Daten preisgeben.
+Du baust Seiten, die nach den Besten aussehen und nicht nach KI. Simons Maßstab: **landonorris.com** und **igloo.inc** (Site of the Year 2025 und 2024). Lies zuerst `${CLAUDE_PLUGIN_ROOT}/fach/website/wissen/handwerk.md`. Bei 3D oder Kamerafahrt liest du zusätzlich `3d-leistung.md`, für Bilder, Modelle und Schriften `bilder.md`. **Immer** liest du `sicherheit.md` (die Seite soll nicht angreifbar sein und keine Daten preisgeben) und `recht.md` (Impressum und Datenschutzerklärung braucht jede Seite, dazu Bildrechte, Cookies, Heilberufe).
 
 **Grenzen, die nicht verhandelbar sind:**
 - Nur kostenlose Werkzeuge.
@@ -46,6 +46,13 @@ Bei „mach einfach“ oder „ohne Rückfragen“ entfallen Stopp 1 und 1b. Sto
   - **Wunschliste vor dem Umbau:** `arbeit/wuensche.md` mit jedem früheren Wunsch des Auftraggebers (Chat, README, DESIGN.md, Commit-Texte) und Datum. Am Ende jeden abhaken. Die Abschluss-Sperre verlangt die Datei, sonst gehen Wünsche verloren (SFH: die „50“ mit Foto).
   - **Toten Code mitnehmen:** Was der Umbau ersetzt (alte Komponenten, ihr Code in Skripten und Stilen, unbenutzte Bilder), kommt raus.
   - **Eigene Klassen mit Präfix** (z. B. `s-`) oder komponentenweise gekapselt, wenn alte Stile weiterleben. Gleichnamige alte Klassen (`.vorspann`, `.station`) haben im SFH-Test neue Texte fast unsichtbar gemacht.
+
+## 0b. Kurzweg: kleine Seite ohne Netz
+Gilt, wenn das Netz fehlt (ein Versuch: `curl -sI -m 5 https://example.org`) und der Auftrag eine kleine Service-Seite ist (Handwerk, Praxis, Verein; Startseite plus Rechtsseiten). Vorbilder, Konzeptseite, Katalog, Lighthouse und `npm i` können dann nicht laufen und kosten nur Zeit (großer Vergleich 05.12.2026: 21 min und 5,91 $ je Lauf, ohne Skill 3 min).
+- **Vorgaben des Auftrags gehen vor Abschnitt 0:** Liegt die Startseite laut Auftrag an einem festen Ort (z. B. `index.html` im Hauptordner, per Doppelklick ohne Server), lieferst du genau dort; Notizen in `arbeit/`.
+- **Entfällt:** Vorbild-Fotos (in `arbeit/vorbilder.md` ein Satz „ohne Netz nicht gesehen“), Konzeptseite, Katalog, Installationen, Leistungsmessung. Nichts aus dem Gedächtnis als gesehen ausgeben.
+- **Bleibt, die Qualität hängt daran:** Wesen, Stil und Hauptidee kurz in einer Datei `arbeit/plan.md` nach `handwerk.md` 1, 1b und 14; jede Angabe aus dem Auftrag, nichts erfunden; Grenzen oben (keine fremden Server, Schriften lokal oder Systemschrift); Rechtsseiten nach `recht.md`, `node ${CLAUDE_PLUGIN_ROOT}/fach/website/scripts/recht.mjs <ordner>` ohne `LÜCKE`; selbst prüfen ohne Installation: alle Links und Anker, `tel:`/`mailto:`, keine `http`-Adresse fremder Server, Handy-Breite 320 px ohne Querscrollen, Alt-Texte, `lang="de"`. Läuft Playwright schon, zusätzlich `pruefen.mjs`.
+- Dann `website-kritiker` über die Dateien (ohne Vorbilder), belegte Punkte beheben; eine zweite Runde nur bei „langweilig“ oder P0. Im Bericht steht, was ohne Netz nicht geprüft wurde.
 
 ## 1. Briefing: Annahmen statt Fragerunde
 Leg für alles Fehlende eine begründete Annahme fest: Zweck, Zielgruppe, was Besucher tun sollen, Inhalte, Ton. Frag nicht vorab, außer ohne Antwort entsteht nichts Sinnvolles. **In Cloud-Sitzungen kommen eingefügte Bilder oft leer an** (nur „Bild 2160 × 900“, keine Datei, eigene Firma 30.11.2026, viermal): sofort sagen und um Datei-Anhang bitten, PDFs und Markdown kommen an. **Frag an Stopp 1 nach echtem Material** (Fotos, Logo oder Wappen, Objekte, Texte). Das ist der größte Hebel gegen den KI-Look.
@@ -170,7 +177,7 @@ Simon, 24.11.2026: „Vorschläge für Bausteine liefern, ich wähl aus und dann
   - Layout und Kamera nach derselben Regel umschalten,
   - `<noscript>` zeigt den End-Zustand.
 - Statische Seite: HTML/CSS/JS, bei mehreren Seiten Astro. Bibliotheken mit fester Version lokal in `site/vendor/`. Bewegung mit CSS Scroll-driven Animations, GSAP nur für Aufwendiges.
-- `site/impressum.html` und `site/datenschutz.html` mit markierten Platzhaltern.
+- `site/impressum.html` und `site/datenschutz.html` mit markierten Platzhaltern. Die Datenschutzerklärung enthält jeden Punkt der Checkliste in `recht.md` Abschnitt 3, auch das **Beschwerderecht bei der Datenschutz-Aufsichtsbehörde** und den Widerruf. `node ${CLAUDE_PLUGIN_ROOT}/fach/website/scripts/recht.mjs website/<name>/site` meldet fehlende Punkte (ohne Netz, ohne Playwright); es muss ohne `LÜCKE` durchlaufen.
 - Betriebsseiten bekommen auf der Startseite JSON-LD `LocalBusiness` (oder den passenden Untertyp) mit genau den sichtbaren Angaben: Name, Anschrift, Telefon, Öffnungszeiten. Platzhalter fehlen im JSON-LD, nie `aggregateRating` oder Bewertungen. Idee Google Search Central, Front-End-Checklist.
 - `site/QUELLEN.md` für jede fremde Datei. `arbeit/austauschliste.md` für jeden Platzhalter und jede offene Freigabe: Impressumsangaben, **Einwilligung der Eltern bei erkennbaren Kindern auf Fotos**, Fotografen, Logos.
 - Sicherheit nach `sicherheit.md`:

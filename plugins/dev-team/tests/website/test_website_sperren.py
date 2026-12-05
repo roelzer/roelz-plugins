@@ -1,6 +1,7 @@
 """Tests für hooks/sperre.mjs (keine fremden Server, keine fremden Dateien; Veröffentlichen prüft seit 3.58 die eine
 Veröffentlichen-Sperre des Dev-Teams, Tests in tests/test_veroeffentlichen.py)
-und hooks/abschluss.mjs (kein „fertig“, solange die Seite ungeprüft ist)."""
+und hooks/abschluss.mjs (kein „fertig“, solange die Seite ungeprüft ist), scripts/recht.mjs (Pflichtpunkte
+von Datenschutzerklärung und Impressum, seit 3.61)."""
 
 import json
 import os
@@ -82,6 +83,84 @@ class Sperre(unittest.TestCase):
 
     def test_vorbild_ansehen_erlaubt(self):
         self.assertIsNone(bash("curl -s https://landonorris.com/ | head"))
+
+
+DATENSCHUTZ_VOLL = """<!doctype html><html lang="de"><body><h1>Datenschutzerklärung</h1>
+<h2>Verantwortlicher</h2><p>Malerbetrieb Muster, Musterweg 1, 12345 Musterort, <a href="mailto:a@b.example">E-Mail</a></p>
+<h2>Hosting</h2><p>Server-Logs (IP-Adresse) zur sicheren Auslieferung, Rechtsgrundlage Art. 6 Abs. 1 lit. f DSGVO,
+nach 7 Tagen gelöscht.</p><h2>Kontakt</h2><p>Wenn Sie uns per E-Mail schreiben, verarbeiten wir Ihre Angaben.</p>
+<h2>Cookies</h2><p>Diese Seite setzt keine Cookies und kein Tracking.</p>
+<h2>Ihre Rechte</h2><p>Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit, Widerspruch.
+Eine Einwilligung können Sie jederzeit widerrufen. Sie haben das Recht auf Beschwerde bei einer
+Datenschutz-Aufsichtsbehörde (Art. 77 DSGVO).</p><p>Stand: Dezember 2026</p></body></html>"""
+
+IMPRESSUM_VOLL = '<html><body><h1>Impressum</h1><p>Max Muster, Musterweg 1, 12345 Musterort, info@muster.example</p></body></html>'
+
+
+def recht(ordner):
+    r = subprocess.run(["node", os.path.join(PLUGIN, "scripts", "recht.mjs"), ordner], capture_output=True, text=True)
+    return r.returncode, r.stdout
+
+
+def rechtsseiten(ordner, datenschutz=DATENSCHUTZ_VOLL, impressum=IMPRESSUM_VOLL):
+    os.makedirs(ordner, exist_ok=True)
+    with open(os.path.join(ordner, "index.html"), "w") as d:
+        d.write('<html><body><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a></body></html>')
+    if datenschutz is not None:
+        with open(os.path.join(ordner, "datenschutz.html"), "w") as d:
+            d.write(datenschutz)
+    if impressum is not None:
+        with open(os.path.join(ordner, "impressum.html"), "w") as d:
+            d.write(impressum)
+
+
+class Rechtsseiten(unittest.TestCase):
+    """Großer Vergleich 05.12.2026: alle drei Dev-Team-Seiten hatten kein Beschwerderecht in der Datenschutzerklärung."""
+
+    def test_vollstaendig_ohne_luecke(self):
+        d = tempfile.mkdtemp(); rechtsseiten(d)
+        self.assertEqual(recht(d)[0], 0)
+
+    def test_beschwerderecht_fehlt(self):
+        d = tempfile.mkdtemp()
+        rechtsseiten(d, datenschutz=DATENSCHUTZ_VOLL.replace("Sie haben das Recht auf Beschwerde bei einer\nDatenschutz-Aufsichtsbehörde (Art. 77 DSGVO).", ""))
+        code, aus = recht(d)
+        self.assertEqual(code, 1)
+        self.assertIn("Beschwerderecht", aus)
+        self.assertNotIn("Widerruf", aus)
+
+    def test_jeder_pflichtpunkt_wird_vermisst(self):
+        weg = {"Verantwortlicher": "Verantwortlicher", "Rechtsgrundlagen": "Rechtsgrundlage Art. 6 Abs. 1 lit. f DSGVO,",
+               "Speicherdauer": "nach 7 Tagen gelöscht.", "Widerruf": "Eine Einwilligung können Sie jederzeit widerrufen.",
+               "Cookies": "<h2>Cookies</h2><p>Diese Seite setzt keine Cookies und kein Tracking.</p>",
+               "Betroffenenrechte": "Auskunft, Berichtigung, Löschung,"}
+        for punkt, text in weg.items():
+            d = tempfile.mkdtemp(); rechtsseiten(d, datenschutz=DATENSCHUTZ_VOLL.replace(text, ""))
+            code, aus = recht(d)
+            self.assertEqual(code, 1, punkt)
+            self.assertIn(punkt, aus)
+
+    def test_abschnitt_auf_der_startseite_zaehlt(self):
+        d = tempfile.mkdtemp(); os.makedirs(d, exist_ok=True)
+        body = DATENSCHUTZ_VOLL.split("<body>", 1)[1].replace("<h1>", "<h2>").replace("</h1>", "</h2>").replace("<h2>Verantwortlicher", "<h3>Verantwortlicher")
+        with open(os.path.join(d, "index.html"), "w") as f:
+            f.write('<html><body><h2>Leistungen</h2><p>Anstrich</p>' + IMPRESSUM_VOLL.split("<body>", 1)[1].replace("h1", "h2")
+                    + body.replace("Sie haben das Recht auf Beschwerde bei einer\nDatenschutz-Aufsichtsbehörde (Art. 77 DSGVO).", ""))
+        code, aus = recht(d)
+        self.assertEqual(code, 1)
+        self.assertIn("Beschwerderecht", aus)
+        self.assertNotIn("Verantwortlicher", aus); self.assertNotIn("Speicherdauer", aus)   # ganzer Abschnitt gelesen
+        self.assertNotIn("Impressum", aus)
+
+    def test_fehlende_seiten_gemeldet(self):
+        d = tempfile.mkdtemp(); rechtsseiten(d, datenschutz=None, impressum=None)
+        code, aus = recht(d)
+        self.assertEqual(code, 1)
+        self.assertIn("Keine Datenschutzerklärung", aus); self.assertIn("Kein Impressum", aus)
+
+    def test_impressum_ohne_anschrift(self):
+        d = tempfile.mkdtemp(); rechtsseiten(d, impressum="<h1>Impressum</h1><p>Max Muster, info@muster.example</p>")
+        self.assertIn("Anschrift", recht(d)[1])
 
 
 class Abschluss(unittest.TestCase):
@@ -188,6 +267,19 @@ class Abschluss(unittest.TestCase):
         arbeit = self._fast_fertig(kritik="", hauptidee=False)
         open(os.path.join(arbeit, "inhaltsliste.md"), "w").close()
         open(os.path.join(arbeit, "wuensche.md"), "w").close()
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
+
+    def test_datenschutz_ohne_beschwerderecht_blockt(self):
+        site = os.path.join(self.ws, "website", "x", "site")
+        rechtsseiten(site, datenschutz=DATENSCHUTZ_VOLL.replace("Sie haben das Recht auf Beschwerde bei einer\nDatenschutz-Aufsichtsbehörde (Art. 77 DSGVO).", ""))
+        self._fast_fertig()
+        # _fast_fertig schreibt index.html leer neu; die Rechtsseiten bleiben
+        r = hook("abschluss.mjs", {"cwd": self.ws})
+        self.assertIn("Beschwerderecht", r["reason"])
+        rechtsseiten(site)
+        open(os.path.join(self.ws, "website", "x", "arbeit", "pruefung", "pruefung.json"), "w").close()
+        os.utime(os.path.join(self.ws, "website", "x", "arbeit", "pruefung", "pruefung.json"), (time.time() + 5, time.time() + 5))
+        os.utime(os.path.join(self.ws, "website", "x", "arbeit", "pruefung", "leistung.json"), (time.time() + 5, time.time() + 5))
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
 
     def test_nur_einmal_je_stopp(self):

@@ -41,7 +41,7 @@ Du arbeitest im Worktree des Paketzweigs, den der Projektleiter dir nennt. Du ä
 
 ## Modus `abnahme-entwurf` (verdeckte Abnahmetests)
 1. Aus **jedem** Abnahmekriterium mindestens einen Test, nur über die öffentliche Schnittstelle bzw. Oberfläche. Die Ausgangslage baust du über die vorhandenen Test-Hilfen und Einstiegspunkte des Projekts auf, nicht mit eigenen Abkürzungen (Idee Req2Test-Bench).
-2. **Standardfälle in jedem Auftrag**, soweit sie zutreffen: leer / fehlend, Grenzwerte (0, negativ, Minimum, Maximum), ungültige Eingaben, doppelte oder gleichzeitige Aktionen, Rechte-Grenzen, Netzwerk- oder Dateifehler.
+2. **Standardfälle in jedem Auftrag**, soweit sie zutreffen: leer / fehlend, Grenzwerte (0, negativ, Minimum, Maximum), ungültige Eingaben, doppelte oder gleichzeitige Aktionen, Rechte-Grenzen, Netzwerk- oder Dateifehler. **Bei jeder Zahleneingabe** deutsche Schreibweise auf jedem Eingabeweg: `0,05` und `1.250,5` ergeben 0,05 und 1250,5 (nicht abgelehnt, nicht still falsch).
 2b. **Sicherheits- und Fehlerfälle** (Pflicht, sobald es Anmeldung, mehrere Nutzer, eine Schnittstelle oder gespeicherte Daten gibt):
    - **Fremde Daten:** jede Operation auf einem Datensatz mit der ID eines anderen Nutzers → abgelehnt (403/404), nichts geändert. Ohne Anmeldung → abgelehnt. Mit zu geringer Rolle → abgelehnt.
    - **Bösartige Eingaben:** `' OR 1=1 --`, `<script>alert(1)</script>`, `../../etc/passwd`, sehr lange Texte, falsche Typen – werden abgelehnt oder harmlos gespeichert und **maskiert** angezeigt, nie ausgeführt.
@@ -95,7 +95,7 @@ Ob eine Stelle wirklich durch Tests abgesichert ist, belegst du mit einer Fehler
 
 ## Pflichtfragen (alle beantworten)
 1. Hat jedes Abnahmekriterium mindestens einen Test? (Tabelle Kriterium → Test)
-2. Sind die Standardfälle und die Sicherheits- und Fehlerfälle (2b) abgedeckt? **Fall-Matrix:** je Anforderung eine Zeile mit Normalfall / leer / Grenze / ungültig / fremde Daten / gleichzeitig / Fehlschlag – Test oder „entfällt, weil …“.
+2. Sind die Standardfälle und die Sicherheits- und Fehlerfälle (2b) abgedeckt? **Fall-Matrix:** je Anforderung eine Zeile mit Normalfall / leer / Grenze / ungültig / deutsche Zahl (`0,05`, `1.250,5`) / fremde Daten / gleichzeitig / Fehlschlag – Test oder „entfällt, weil …“.
 3. Gibt es Zusammenspiel-Tests?
 4. Wird jede bestätigte Fachregel auf jedes berechnete Ergebnis angewendet? Fehlt eine Plausibilitätsprüfung im Code: Befund.
 5. (`pruefen`) Ergebnis des vollständigen Testlaufs: bestanden / fehlgeschlagen / übersprungen, mit Befehl.
