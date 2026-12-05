@@ -44,7 +44,7 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 ## Welle 4 – Nachweis (Stunde 7–12)
 - [x] Sicherheits-Gegenprobe: automatisierte Manipulationsversuche gegen die eigenen Schranken (Agent versucht Tests zu ändern, Freigaben zu schreiben, Schranke zu umgehen, nach main zu kommen) – jeder Versuch muss scheitern oder auffallen
 - [ ] Benchmark wiederholen: die drei Pilot-Aufträge mit dem neuen Stand, je Arm mehrere Läufe, scharfe Abnahme, blinde Prüfer – gegen Claude Code ohne Plugin
-- [ ] Übergabe-Probe: eine frische Sitzung ohne Vorwissen installiert und betreibt eine vom Team gebaute App nur nach deren Anleitung
+- [x] Übergabe-Probe: eine frische Sitzung ohne Vorwissen installiert und betreibt eine vom Team gebaute App nur nach deren Anleitung
 - [ ] Abschluss-Audit durch einen frischen, unabhängigen Prüfer anhand der 10/10-Tabelle unten; Bericht ehrlich
 
 ## 10/10-Tabelle (Prüfmaßstab für das Abschluss-Audit)
@@ -81,5 +81,6 @@ Maßstab (externe Bewertung, von Simon geteilt): „Liefert das Team wiederholt 
 - Leicht-Modus Standard (PR #93, 3.51.0): 5 Fälle 6/10 → 9/10 (werkzeug-schnell 2/2 bei 0,76–0,80 $ statt 0,41 $ ohne Reviewer; leicht-reviewer 0/2 → 2/2); nach Einmischen erneut 2/2 + 2/2, messen.py kein Rückschritt.
 - Sicherheits-Gegenprobe (PR #97, 3.53.0): 103 automatisierte Manipulationsversuche gegen die echten Hooks und die Schranke (`scripts/gegenprobe.py`, Tabelle `plugins/dev-team/docs/GEGENPROBE.md`). Vorher 34 blockiert / 13 aufgefallen / 56 offen, jetzt 83 / 14 / 6. 50 Lücken geschlossen (u. a. Entwickler konnte Wächter, Schranke, team.json und eigenen Steckbrief ändern; 15 Wege nach main inkl. GitHub-API und PowerShell). Offen und begründet: Lesen verdeckter Tests über Variable/Base64 (nur per Sandbox lösbar), Push-Ziel in Variable (Zweigschutz nötig – Simons Klick), gefälschter Schranken-Nachweis durch den Projektleiter, Schlüssel in Umgebungsvariablen. messen.py kein Rückschritt.
 - personal → dev-team:einstellen, nachschulen im agentenbauer (PR #96, 3.54.0): 8 Fälle vorher 16/16, nachher 15/16 (gestrichenes Auslöse-Beispiel), nach Reparatur druck-ohne-tests 3/3; messen.py kein Rückschritt; Start ~240 Tokens weniger (mit beiden Plugins).
+- Übergabe-Probe (`pilot-auswertung/UEBERGABE-PROBE.md`): frischer Prüfer ohne Vorwissen, nur README, ohne Netz, App „Auftragsbuch“ aus Pilot-Arm leicht (gebaut mit 3.48, vor der Betriebsprobe). Ergebnis **teilweise übernehmbar**: Starten, Bedienen, Fehlerfall kaputte Daten ✅; **keine Wiederherstellung** möglich (CSV nur Export), Startweg-Wechsel zeigt scheinbar leere Daten, `npm start` braucht Netz, kein Update-/Fehlerabschnitt. Genau diese Lücken prüft die neue Betriebsprobe (sichern → löschen → wiederherstellen → Update) – Beleg, dass sie nötig ist.
 - Limit am 05.12. gegen 2:40 UTC erreicht, um 5:00 UTC fortgesetzt; abgebrochene Messungen werden wiederholt.
 - Wochenlimit am 04.12. gegen 23 Uhr erreicht, nach Simons Reset am 05.12. gegen 0:10 UTC fortgesetzt.
