@@ -29,7 +29,6 @@ jobs:
             apt: ffmpeg
             pip: pillow numpy scipy fonttools cairosvg uharfbuzz
             browser: true
-          - plugin: personal
           - plugin: recherche
             apt: ffmpeg
     steps:

@@ -1,6 +1,6 @@
 {
   "name": "roelz-plugins",
-  "description": "Simons Claude-Code-Plugins: Dev-Team, Team-Tafel, Personaler, Video-Editor, Website-Bauer, CI-Bauer, Spiele-Bauer und Recherche (mit Tool-Scout). Ohne Firmen- oder Kundenwissen, auch auf Arbeitsrechnern nutzbar.",
+  "description": "Simons Claude-Code-Plugins: Dev-Team (mit Personaler), Team-Tafel, Video-Editor, Website-Bauer, CI-Bauer, Spiele-Bauer und Recherche (mit Tool-Scout). Ohne Firmen- oder Kundenwissen, auch auf Arbeitsrechnern nutzbar.",
   "owner": {
     "name": "Simon Rölz"
   },
@@ -16,12 +16,6 @@
       "source": "./plugins/dev-team-tafel",
       "description": "Tafel neben dem Chat: wer im Dev-Team gerade arbeitet (Rolle, Modell, Laufzeit), letzte Ergebnisse mit Ampel, Sperren des Wächters, Teststand. Nur lesend.",
       "category": "development"
-    },
-    {
-      "name": "personal",
-      "source": "./plugins/personal",
-      "description": "Personaler: stellt neue KI-Mitarbeiter ein – Agenten, Skills und Plugins mit Profi-Recherche, Stellenausschreibung zur Freigabe und gemessener Probearbeit; schult bestehende Agenten nach.",
-      "category": "productivity"
     },
     {
       "name": "recherche",

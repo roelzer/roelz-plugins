@@ -108,7 +108,7 @@ Simon bekommt **eine einzelne HTML-Datei** `spiele/<name>/arbeit/<name>-vorschau
 - **Stellschrauben-Liste** mit Wert und Bereich, z. B. „Schusskraft 6,5 (3–10): höher = Ball fliegt öfter drüber“, und der Hinweis auf `?tune`.
 - Was der Prüfer noch bemängelt.
 
-Seine Rückmeldung setzt du um und prüfst neu (Abschnitt 5). Veröffentlichen nach seinem ausdrücklichen Ja zu dieser Fassung oder laut Auftrag (`arbeit/veroeffentlichen.md`). Danach nennst du die Adresse und wie man zurückrollt. Hat Simon etwas beanstandet, das wieder passieren könnte, schlägst du `/personal:nachschulen` vor.
+Seine Rückmeldung setzt du um und prüfst neu (Abschnitt 5). Veröffentlichen nach seinem ausdrücklichen Ja zu dieser Fassung oder laut Auftrag (`arbeit/veroeffentlichen.md`). Danach nennst du die Adresse und wie man zurückrollt. Hat Simon etwas beanstandet, das wieder passieren könnte, schlägst du `/dev-team:agentenbauer` vor.
 
 ## Ehrlich abbrechen
 Halte an und sag es Simon, wenn:
