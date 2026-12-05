@@ -1,5 +1,9 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.58.1 – Verweise nach dem Zusammenlegen
+- `wissen/grundgesetz/autonomie.md`: Lehren gehen an die Fach-Skills (website, ci, spiel, video) bzw. die Plugins recherche und dev-team-tafel statt an „andere Plugins (Website-Bauer, Spiele, Video)“, die es nicht mehr gibt.
+- `skills/ci/SKILL.md`: Pfad zum Foto-Skript des Website-Skills (`fach/website/scripts/foto.mjs`) statt `<website-plugin>`.
+
 ## 3.58.0 – Fach-Skills im Dev-Team (website, ci, spiel, video) und eine Veröffentlichen-Sperre
 Anlass: Zusammenlegen auf drei Plugins (Simon, 04.12.2026: Fach-Skills „ins Dev-Team“, „auch den Video-Skill“; `docs/ZIEL.md` Welle 2). Die Plugins website, ci, spiele und video gehen im Dev-Team auf; ihre Prüfer werden Dev-Team-Agenten.
 - **Vier neue Skills:** `/dev-team:website` (Website-Bauer, Baustein-Bibliothek mit `/dev-team:website bibliothek`), `/dev-team:ci` (CI-Bauer), `/dev-team:spiel` (Spiele-Bauer), `/dev-team:video` (Video-Editor, **bei schwacher Hardware zurückgestellt**: vor einem Render ehrlich sagen, ob der Rechner reicht). Die Beschreibungen sind kurz; Wissen, Skripte, Bibliothek und Fach-Sperren liegen unter `fach/<fach>/` und werden nur bei Bedarf gelesen.
