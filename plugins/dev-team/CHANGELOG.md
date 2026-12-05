@@ -1,6 +1,7 @@
 # Änderungsprotokoll Dev-Team
 
-## 3.58.2 – Vorbild-Galerien für den Website-Skill
+## 3.58.2 – Vorbild-Galerien für den Website-Skill, MIT-Lizenz
+- `license` jetzt `MIT` (Datei `LICENSE` im Repo; Entscheidung Simon, 05.12.2026).
 - `fach/website/wissen/handwerk.md` Abschnitt 2: Galerien zum Suchen von Vorbildern (onepagelove, siteinspire, lapa.ninja, godly, Awwwards; für Web-Apps saasui, Page Flows), übernommen aus Simons älterem claude.ai-Skill `website-bauen`. Alles andere aus diesem Skill steckt schon im Website-Skill. Reine Wissensänderung, kein Regeltext im Kern.
 
 ## 3.58.1 – Verweise nach dem Zusammenlegen
