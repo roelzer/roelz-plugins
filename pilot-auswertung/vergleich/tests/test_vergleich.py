@@ -40,7 +40,7 @@ def test_fuenfzehn_faelle_und_arme(tmp_path):
         gemeinsam = v.lies(os.path.join(v.ARME_DIR, "gemeinsam.md"))
         for t in (ohne, pruef, dev):
             assert auftrag in t and gemeinsam in t
-            assert "max_turns: 300" in t and "timeout_seconds: 5400" in t
+            assert "max_turns: 200" in t and "timeout_seconds: 3600" in t
         # gleiche Grenzen und Werkzeuge für alle Arme
         kopf = lambda t: [z for z in t.split("---")[1].splitlines() if not z.startswith(("description", "tags"))]
         assert kopf(ohne) == kopf(pruef) == kopf(dev)

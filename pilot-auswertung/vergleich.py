@@ -59,8 +59,14 @@ ARME = {
     "pruef": "ohne Plugin + Prüf-Prompt",
     "devteam": "Dev-Team (/dev-team:auftrag)",
 }
-# Für alle Arme gleich. Großzügig, weil das Dev-Team im Pilot bis 89 min Arbeitszeit brauchte.
-GRENZEN = {"max_turns": 300, "timeout_seconds": 5400}
+# Für alle Arme gleich: die Höchstwerte des Messwerkzeugs (claude plugin eval erlaubt höchstens 200 Züge und 3600 s).
+# Am 05.12.2026 vor dem ersten gültigen Lauf von 300 Zügen / 90 min gesenkt; kein Lauf hatte stattgefunden.
+# Ein Lauf, der die Grenze reißt, zählt so, wie er am Ende im Ordner liegt (meist nicht bestanden).
+GRENZEN = {"max_turns": 200, "timeout_seconds": 3600}
+NACHTRAG_GRENZEN = ("05.12.2026: Grenzen vor dem ersten gültigen Lauf auf die Höchstwerte des Messwerkzeugs gesenkt "
+                    "(300 → 200 Züge, 90 → 60 min); kein Lauf hatte stattgefunden. Die erste Probe war ohne einen "
+                    "einzigen Lauf abgebrochen, weil claude plugin eval alle Fälle wegen dieser Werte als ungültig ablehnte. "
+                    "Danach neu eingefroren. Ein Lauf, der die 60 Minuten reißt, zählt als nicht bestanden.")
 WERKZEUGE = ["Read", "Glob", "Grep", "Bash", "Edit", "Write", "Agent", "Skill"]
 MODELL = "claude-opus-5-5"
 # Nicht an den blinden Prüfer: Spuren des Arms (Ablauf-Unterlagen, Versionsverwaltung, Abhängigkeiten).
@@ -160,7 +166,7 @@ def cmd_einfrieren(a):
         "|---|---|",
     ]
     zeilen += [f"| `{k}` | `{v}` |" for k, v in summen_jetzt().items()]
-    zeilen += ["", "## Nachträge", "", "(keine)", ""]
+    zeilen += ["", "## Nachträge", "", f"- {NACHTRAG_GRENZEN}", ""]
     with open(EINGEFROREN, "w", encoding="utf-8") as f:
         f.write("\n".join(zeilen))
     print(f"eingefroren: {len(summen_jetzt())} Dateien, {jetzt}")
@@ -765,6 +771,9 @@ def bericht_text(laeufe):
     z.append("- Blindheit nur teilweise: Ablauf-Unterlagen (`docs/`, `.dev-team/`, Entwurf) sind entfernt, Menge und Art der Tests verraten den Arm aber oft.")
     z.append("- Kleine Aufträge in einer Messumgebung ohne Netz, mit schreibgeschütztem `.git`: Zweige, Pull Requests und Übergaben des Dev-Teams laufen hier nicht.")
     z.append("- Kosten sind Listenpreise; Wartezeit durch Nutzungslimits ist nicht eingerechnet.")
+    z.append("- Grenze je Lauf: 200 Züge und 60 Minuten (Höchstwerte des Messwerkzeugs, für alle Arme gleich). Ein Lauf, "
+             "der sie reißt, zählt als nicht bestanden, wenn sein Ergebnis die Pflichtfälle nicht schafft – das trifft vor "
+             "allem das Dev-Team, das im Pilot bis 89 Minuten brauchte.")
     z.append("")
     return "\n".join(z)
 

@@ -9,7 +9,7 @@ Antwort auf die unabhängige Prüfung vom 05.12.2026 (`docs/AUDIT-2026-12-05.md`
 | Aufträge | a1 Stundenzettel (Werkzeug, Pilot P1), a2 Auftragsbuch (kleine App, P2), a3 Druckverlust (Fachberechnung, P3), **a4 Internetauftritt Malerbetrieb (neu)**, **a5 Angebotsrechner: gemeldeten Fehler beheben + Rabatt einbauen (neu, bestehendes Projekt)** – Texte in `auftraege/<auftrag>/auftrag.md`, Ausgangsstand von a5 in `auftraege/a5-angebot/ausgang/` |
 | Arme | `ohne` (kein Plugin), `pruef` (kein Plugin, allgemeiner Prüf-Prompt), `devteam` (echtes Plugin, Standardweg `/dev-team:auftrag`) – Einzelheiten in `arme/README.md` |
 | Läufe | mindestens 3 je Arm und Auftrag (45 Läufe), dazu Probe-Läufe |
-| Gleich für alle | Auftragstext, Ausgangsstand, Schlussabsatz `arme/gemeinsam.md`, Modell `claude-opus-5-5`, höchstens 300 Züge und 90 Minuten, Werkzeuge Read, Glob, Grep, Bash, Edit, Write, Agent, Skill |
+| Gleich für alle | Auftragstext, Ausgangsstand, Schlussabsatz `arme/gemeinsam.md`, Modell `claude-opus-5-5`, höchstens 200 Züge und 60 Minuten (Höchstwerte von `claude plugin eval`), Werkzeuge Read, Glob, Grep, Bash, Edit, Write, Agent, Skill |
 | Ausführung | `claude plugin eval` mit `--scaffold` (Ausgangsstand) und `--keep-temp` (Arbeitsordner bleibt für die Abnahme) |
 | Verdeckte Abnahme | `abnahme/` – automatisch, im Sandkasten (bwrap, kein Netz), **eingefroren vor dem ersten Lauf** (`EINGEFROREN.md`) |
 | Blinde Fehlersuche | ein anderes Modell (Gemini) sieht nur Code und README, ohne `docs/`, `.dev-team/`, `.claude/`, Entwurf und Versionsverwaltung; Zuordnung zum Arm nur in `laeufe/blind-zuordnung.json` |
@@ -51,6 +51,8 @@ python3 pilot-auswertung/vergleich.py bericht                    # ../VERGLEICH.
 `sammeln` liest Kosten, Dauer, Züge und Agentenläufe aus der Spur und meldet, wenn ein Lauf Pfade der Abnahme berührt hat (`leck_verdacht`). Läufe mit Fehler des Messwerkzeugs zählen als nicht bestanden.
 
 ## Grenzen (vorher bekannt)
+
+- **Grenzen am 05.12. vor dem ersten gültigen Lauf auf die Höchstwerte des Messwerkzeugs gesenkt (300 → 200 Züge, 90 → 60 min); kein Lauf hatte stattgefunden.** Die erste Probe brach ab, bevor ein Lauf startete, weil `claude plugin eval` alle Fälle mit den alten Werten als ungültig ablehnte. Danach neu eingefroren. Ein Lauf, der die 60 Minuten reißt, zählt als nicht bestanden – das trifft vor allem das Dev-Team (im Pilot bis 89 Minuten).
 
 - Messumgebung ohne Netz, `.git` und `$TMPDIR` schreibgeschützt: Zweige, Pull Requests, Übergaben und Vorschau des Dev-Teams laufen nicht. Alle Arme bekommen dazu denselben Hinweis.
 - Ein Durchgang ohne Rückfragen: Der Standardweg des Dev-Teams zeigt bei Oberflächen erst einen Entwurf und fragt nach der Richtung. Alle Arme hören: „nicht erreichbar, entscheide selbst“. Bleibt das Dev-Team trotzdem nach dem Entwurf stehen, ist das ein echtes Ergebnis dieses Wegs (Probe-Paket zeigt es vorher).

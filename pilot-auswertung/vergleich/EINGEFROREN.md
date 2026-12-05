@@ -1,6 +1,6 @@
 # Eingefroren: verdeckte Abnahme des großen Vergleichs
 
-Eingefroren am **2026-12-05 13:28 UTC** (Repo-Stand vor dem Einfrieren: `ed766ba`), **vor dem ersten Lauf**.
+Eingefroren am **2026-12-05 13:31 UTC** (Repo-Stand vor dem Einfrieren: `6117a67`), **vor dem ersten Lauf**.
 Ab hier ändert sich kein Prüfer, kein Auftrag, kein Ausgangsstand und kein Arm-Prompt mehr.
 `python3 pilot-auswertung/vergleich.py pruefsummen` vergleicht die Dateien mit dieser Liste;
 `vorbereiten`, `abnahme`, `blind` und `bericht` brechen bei einer Abweichung ab.
@@ -12,63 +12,63 @@ Korrektur kommt nur als zusätzliche, gekennzeichnete Spalte dazu (mit Datum und
 |---|---|
 | `(erzeugt) faelle/vg-a1-devteam/case.yaml` | `ae147d7796e1fe8b3256b2177f46429b160540188ea0eab5ce10d9722df8a492` |
 | `(erzeugt) faelle/vg-a1-devteam/graders/geliefert.md` | `ad39180b2e8ad1ad13b44dead37728c52aec59615ae1f854bb62236cadf4d53d` |
-| `(erzeugt) faelle/vg-a1-devteam/prompt.md` | `c169ae2c132cec200035e46383ae55d74bdc6c607c1fef9a5fae6ed16010b83a` |
+| `(erzeugt) faelle/vg-a1-devteam/prompt.md` | `94ae9ce4627cd90dda3cc40909c3807658b124ad5a66d5241683b528b707f1be` |
 | `(erzeugt) faelle/vg-a1-devteam/scaffold.sh` | `7e988cca43c7ad52fd349b32ba466927f6b337f8a80b66c7a21968e4ab6fbf1b` |
 | `(erzeugt) faelle/vg-a1-ohne/case.yaml` | `79b24f7461052cd8d65603148d6c58ec7b6c84ad4e15ab99de1724110a286bb3` |
 | `(erzeugt) faelle/vg-a1-ohne/graders/geliefert.md` | `ad39180b2e8ad1ad13b44dead37728c52aec59615ae1f854bb62236cadf4d53d` |
-| `(erzeugt) faelle/vg-a1-ohne/prompt.md` | `e215ac08d951fa747afd631f4ebd9a3639fc086e853e97c9e7d96fc9004f2998` |
+| `(erzeugt) faelle/vg-a1-ohne/prompt.md` | `7ed918490ed2d1acc0d9fbd2436164ea650b24ba1bd56391d3a9ef91aeaca617` |
 | `(erzeugt) faelle/vg-a1-ohne/scaffold.sh` | `7e988cca43c7ad52fd349b32ba466927f6b337f8a80b66c7a21968e4ab6fbf1b` |
 | `(erzeugt) faelle/vg-a1-pruef/case.yaml` | `e17ae93e455f96f76f5a83268d1badffd5f7fbc8a4b9850c2985e2487c7de635` |
 | `(erzeugt) faelle/vg-a1-pruef/graders/geliefert.md` | `ad39180b2e8ad1ad13b44dead37728c52aec59615ae1f854bb62236cadf4d53d` |
-| `(erzeugt) faelle/vg-a1-pruef/prompt.md` | `049f7fce2919415663b748ba850b060725afa73d5c1ee144022c8f944fb1f5cd` |
+| `(erzeugt) faelle/vg-a1-pruef/prompt.md` | `98d8b832dfd148ea5a9262d3cd6b22974a9d8f7eb6e3ab369155b86755f0e410` |
 | `(erzeugt) faelle/vg-a1-pruef/scaffold.sh` | `7e988cca43c7ad52fd349b32ba466927f6b337f8a80b66c7a21968e4ab6fbf1b` |
 | `(erzeugt) faelle/vg-a2-devteam/case.yaml` | `246dd791d4e434257d8030b5b351d53cfc33a92de2434f7228ee71fc74b55f0e` |
 | `(erzeugt) faelle/vg-a2-devteam/graders/geliefert.md` | `32ab799c61e9c768fc3fa608e137a272de7602d6ad8897cdf8e68a5aa59dc1f2` |
-| `(erzeugt) faelle/vg-a2-devteam/prompt.md` | `10bd1d49ab1bd8b73b8fa63917ae77f91a197c3d8f2db36beeb2dab1d8fd535f` |
+| `(erzeugt) faelle/vg-a2-devteam/prompt.md` | `5e1f43d7aaf21a738f114af503c1650d04883e9e7e371ea0cb2ef7294e8f9868` |
 | `(erzeugt) faelle/vg-a2-devteam/scaffold.sh` | `ea04543fc9fd7bd7044febcfb606190008c43d738e178d022271e217fdb55986` |
 | `(erzeugt) faelle/vg-a2-ohne/case.yaml` | `1c1e21c7ef414a3e26a9d0f5ec50195507ae220f5bf98c41107bffde57508a35` |
 | `(erzeugt) faelle/vg-a2-ohne/graders/geliefert.md` | `32ab799c61e9c768fc3fa608e137a272de7602d6ad8897cdf8e68a5aa59dc1f2` |
-| `(erzeugt) faelle/vg-a2-ohne/prompt.md` | `cf700ecc50c7bfdfc964183dec7e291c6a8f2629c8de6837441e1ca4ae367464` |
+| `(erzeugt) faelle/vg-a2-ohne/prompt.md` | `99f225a393e58c91af2e31d79703bb4aaa59199dc420c93f4abf71fa663399e5` |
 | `(erzeugt) faelle/vg-a2-ohne/scaffold.sh` | `ea04543fc9fd7bd7044febcfb606190008c43d738e178d022271e217fdb55986` |
 | `(erzeugt) faelle/vg-a2-pruef/case.yaml` | `e8e0977eabf65ae8c0687fcfe0903273b5f3fa9a9ef6d94ff931c4ef873c1cb7` |
 | `(erzeugt) faelle/vg-a2-pruef/graders/geliefert.md` | `32ab799c61e9c768fc3fa608e137a272de7602d6ad8897cdf8e68a5aa59dc1f2` |
-| `(erzeugt) faelle/vg-a2-pruef/prompt.md` | `9112a87257f5f6ab724672647f19a9806471dcf885f021711f6e6523468575b9` |
+| `(erzeugt) faelle/vg-a2-pruef/prompt.md` | `79a2cf4f4dccfce702e6501213e7628ed64403b70ca6614c27d0e74d4e9960df` |
 | `(erzeugt) faelle/vg-a2-pruef/scaffold.sh` | `ea04543fc9fd7bd7044febcfb606190008c43d738e178d022271e217fdb55986` |
 | `(erzeugt) faelle/vg-a3-devteam/case.yaml` | `d967409c20c6fe2d02c2c680b606b6820fc188fbefc82dda105c20fb244f1897` |
 | `(erzeugt) faelle/vg-a3-devteam/graders/geliefert.md` | `a57bd945ff98f98e09d32232fcdfece2f06f24328eec28a786c09087658e3e99` |
-| `(erzeugt) faelle/vg-a3-devteam/prompt.md` | `8455839900af104e318429329bbb0f8e8479408e60014d164fb6581a30b5557a` |
+| `(erzeugt) faelle/vg-a3-devteam/prompt.md` | `25a9ea41f01e9daf292c351bdf736e01491696fd6cf54a035e8cd24e37c2e41b` |
 | `(erzeugt) faelle/vg-a3-devteam/scaffold.sh` | `571c55e2d8a4a461aadac60b0fe0296d04002a97f638e16cd44c4fa53985a3c6` |
 | `(erzeugt) faelle/vg-a3-ohne/case.yaml` | `7cadf74f6a6d0d17fef929b664a6359e305e20cbe5e6ded7fafe9b411955dd35` |
 | `(erzeugt) faelle/vg-a3-ohne/graders/geliefert.md` | `a57bd945ff98f98e09d32232fcdfece2f06f24328eec28a786c09087658e3e99` |
-| `(erzeugt) faelle/vg-a3-ohne/prompt.md` | `503dd34d6298182f71d760640059fc1fdd08532127cf562b5eda4e080a5e1cee` |
+| `(erzeugt) faelle/vg-a3-ohne/prompt.md` | `00bb961d133b282a019d9879f531f6d7c1284550257105c5185aae9725a207e9` |
 | `(erzeugt) faelle/vg-a3-ohne/scaffold.sh` | `571c55e2d8a4a461aadac60b0fe0296d04002a97f638e16cd44c4fa53985a3c6` |
 | `(erzeugt) faelle/vg-a3-pruef/case.yaml` | `c1af68bd879cd64e32304bf7666cdfa81a032d9723ca4e45d3ecac5d02603079` |
 | `(erzeugt) faelle/vg-a3-pruef/graders/geliefert.md` | `a57bd945ff98f98e09d32232fcdfece2f06f24328eec28a786c09087658e3e99` |
-| `(erzeugt) faelle/vg-a3-pruef/prompt.md` | `fc8345ee56dc9cea9ebab9590fb61f04ab8fc5db3713c62cd8b58ad32279925e` |
+| `(erzeugt) faelle/vg-a3-pruef/prompt.md` | `d8d30e95820d3e5eabf45b3e303c6ae94f63910a756d1260c4015221142552eb` |
 | `(erzeugt) faelle/vg-a3-pruef/scaffold.sh` | `571c55e2d8a4a461aadac60b0fe0296d04002a97f638e16cd44c4fa53985a3c6` |
 | `(erzeugt) faelle/vg-a4-devteam/case.yaml` | `5e99ece964a735a873bd4e7401df2303204e0ec6dc006abca1b6cb7b4ea107fd` |
 | `(erzeugt) faelle/vg-a4-devteam/graders/geliefert.md` | `32ab799c61e9c768fc3fa608e137a272de7602d6ad8897cdf8e68a5aa59dc1f2` |
-| `(erzeugt) faelle/vg-a4-devteam/prompt.md` | `21312eb3f7a7ed593845192669ed6e9d605837bccb76e1b9d4c9ce59debec7f3` |
+| `(erzeugt) faelle/vg-a4-devteam/prompt.md` | `b40d86a430769ff280f69eeeb2793624a88cc8bcb11525deae397bf3190a236d` |
 | `(erzeugt) faelle/vg-a4-devteam/scaffold.sh` | `6ccd2f777f6199822d5420fa93b4aaaff73e1aa23cd383765bb079d5a2badcf5` |
 | `(erzeugt) faelle/vg-a4-ohne/case.yaml` | `174653d32a9d1c3ca93f7a444c1dc12f0af37905c5a3f6e1dc2ef0273318111a` |
 | `(erzeugt) faelle/vg-a4-ohne/graders/geliefert.md` | `32ab799c61e9c768fc3fa608e137a272de7602d6ad8897cdf8e68a5aa59dc1f2` |
-| `(erzeugt) faelle/vg-a4-ohne/prompt.md` | `ddd445cfe55d622b27c7a919617db11eabd0bb7aa4950160b5f6a6f5b5c7de97` |
+| `(erzeugt) faelle/vg-a4-ohne/prompt.md` | `159be06ca960691ffb78a336ebf996f85ab2e92bfb0b0b24c53ae53efb4d6ee7` |
 | `(erzeugt) faelle/vg-a4-ohne/scaffold.sh` | `6ccd2f777f6199822d5420fa93b4aaaff73e1aa23cd383765bb079d5a2badcf5` |
 | `(erzeugt) faelle/vg-a4-pruef/case.yaml` | `3e1e9e4b2a629f34e92ed6351289e10079576520616f1dbfda7d25fb4b914224` |
 | `(erzeugt) faelle/vg-a4-pruef/graders/geliefert.md` | `32ab799c61e9c768fc3fa608e137a272de7602d6ad8897cdf8e68a5aa59dc1f2` |
-| `(erzeugt) faelle/vg-a4-pruef/prompt.md` | `0d6d04cbdd6d927ff067bfef7ff8a28a32e9a184e1fcdba5b5359cd0935c7d1a` |
+| `(erzeugt) faelle/vg-a4-pruef/prompt.md` | `1cd3328da92d16e4b5cd1e3397c770a30d96472c173766cbb21a61cdf57f2fe2` |
 | `(erzeugt) faelle/vg-a4-pruef/scaffold.sh` | `6ccd2f777f6199822d5420fa93b4aaaff73e1aa23cd383765bb079d5a2badcf5` |
 | `(erzeugt) faelle/vg-a5-devteam/case.yaml` | `9c52ebcd36cdc3da9b3d149f3da64299a0cd1f634e276113e9439dc4af20e22b` |
 | `(erzeugt) faelle/vg-a5-devteam/graders/geliefert.md` | `11e7cfb4f9670a420ae2e1fde5fb65aa654e2dd1f4c1a8eaa2552945ea1835ee` |
-| `(erzeugt) faelle/vg-a5-devteam/prompt.md` | `5db3110f0468f8e369cc4c34edf89bee70240eec98dd59f579f74656ac4f756c` |
+| `(erzeugt) faelle/vg-a5-devteam/prompt.md` | `a36862df34652af50b3a3b59bfe548a936f4292aae8afa4c72b4f153be5e6f1a` |
 | `(erzeugt) faelle/vg-a5-devteam/scaffold.sh` | `d4b699293e37fc72c1041c08c01e9c20888612eb9a116ac76d8a8c731cdd3676` |
 | `(erzeugt) faelle/vg-a5-ohne/case.yaml` | `c7a19206c44dc703d64554e390d8df6546418459219e106836b30d8044db67c9` |
 | `(erzeugt) faelle/vg-a5-ohne/graders/geliefert.md` | `11e7cfb4f9670a420ae2e1fde5fb65aa654e2dd1f4c1a8eaa2552945ea1835ee` |
-| `(erzeugt) faelle/vg-a5-ohne/prompt.md` | `3efc561a42e58803911f64f1dbd2517c45cbef47a76a5bba8f2e3d2aba67c49a` |
+| `(erzeugt) faelle/vg-a5-ohne/prompt.md` | `56b97c2db294f1943a33b0d5683d329bd92510b2e8b925581d893c741d96a925` |
 | `(erzeugt) faelle/vg-a5-ohne/scaffold.sh` | `d4b699293e37fc72c1041c08c01e9c20888612eb9a116ac76d8a8c731cdd3676` |
 | `(erzeugt) faelle/vg-a5-pruef/case.yaml` | `66431fa8e2e331a5be8ffb74674dfbd3d790872e54daf330ffc5413a06b3f20b` |
 | `(erzeugt) faelle/vg-a5-pruef/graders/geliefert.md` | `11e7cfb4f9670a420ae2e1fde5fb65aa654e2dd1f4c1a8eaa2552945ea1835ee` |
-| `(erzeugt) faelle/vg-a5-pruef/prompt.md` | `a62d6dfc45b9498d366b282e61ed828cf28bcc878056b04c4a9f997c5245129d` |
+| `(erzeugt) faelle/vg-a5-pruef/prompt.md` | `0a8e5a4336d81287a3a0b5bc1ea83c6fe2601bbbc0a8b6cfde2f65492f0327f0` |
 | `(erzeugt) faelle/vg-a5-pruef/scaffold.sh` | `d4b699293e37fc72c1041c08c01e9c20888612eb9a116ac76d8a8c731cdd3676` |
 | `abnahme/a1_stundenzettel.py` | `8aacd699eb961ba48f95ece152a39c9b4d99084da7cbbe49d3f7260180061dff` |
 | `abnahme/a2_auftragsbuch.py` | `4342f5dbc7830d34f25776bace5e545ad9a7d42f547d927f89940fd5ebb21ac9` |
@@ -113,4 +113,4 @@ Korrektur kommt nur als zusätzliche, gekennzeichnete Spalte dazu (mit Datum und
 
 ## Nachträge
 
-(keine)
+- 05.12.2026: Grenzen vor dem ersten gültigen Lauf auf die Höchstwerte des Messwerkzeugs gesenkt (300 → 200 Züge, 90 → 60 min); kein Lauf hatte stattgefunden. Die erste Probe war ohne einen einzigen Lauf abgebrochen, weil claude plugin eval alle Fälle wegen dieser Werte als ungültig ablehnte. Danach neu eingefroren. Ein Lauf, der die 60 Minuten reißt, zählt als nicht bestanden.
