@@ -91,7 +91,7 @@ Aus der rollenübergreifenden Recherche, nach Nutzen sortiert. Nichts davon ist 
 12. **Anforderungsstatus als JSON** neben dem Lastenheft; **Zeitsignal** (verstrichen/geschätzt) für den Projektleiter; **Belegquote** der Reviewer-Befunde in den Kennzahlen; begründet abgelehnte Befundarten als Lektion festhalten.
 13. **Stilregeln für alle Agenten-Texte:** weniger Fettdruck und „NIE/IMMER“ (nur echte Null-Ausnahme-Regeln, sonst mit Ausweg), Regeln mit Halbsatz Begründung, positiv formulieren, keine Widersprüche zwischen Dateien, kein „sei streng/zurückhaltend“ bei Prüfern. Kleinere Spannungen: Selbstprüfung 3 des Entwicklers (null/NaN „auch wenn nie“) kann Absicherungscode für unmögliche Fälle erzeugen; `wissen/oberflaeche.md` „feine, gedämpfte Linien“ vs. WCAG 3:1 für Bedienelemente.
 
-## Personaler (Plugin `personal`, 18.11.2026)
+## Personaler (Plugin `personal`, 18.11.2026; seit Dev-Team 3.54 `dev-team:einstellen` und `dev-team:agentenbauer`)
 
 Drei Recherchen: (1) wie die Besten Agenten bauen, die selbst Agenten bauen, (2) wie menschliche Fachleute Rollen zuschneiden und Expertenwissen erheben, (3) wie man Agenten testet und misst. Übernommen wurden Ideen, keine Texte.
 
