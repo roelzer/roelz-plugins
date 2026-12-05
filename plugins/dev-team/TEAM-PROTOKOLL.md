@@ -1,4 +1,4 @@
-# Dev-Team – Zusammenarbeit auf Senior-Niveau (Version 3.57)
+# Dev-Team – Zusammenarbeit auf Senior-Niveau (Version 3.58)
 
 Ideen aus anderen Projekten (Superpowers, BMAD, Anthropic, wshobson) und was übernommen wurde: `docs/VORBILDER.md` im Repo.
 
@@ -26,6 +26,16 @@ Das Team ist **fest**: genau die Agenten in `team.json`. Jede Datei in `agents/`
 | `produktpruefer` | Abnahme jeder Anforderung, echte Abläufe, Aussehen Desktop + Handy | technische oder Sicherheitsfreigabe |
 | `vorsitz` | entscheidet im Entscheidungsrat aus den anonymen Berater-Antworten und Simons Belegen, im Modus „Simon vertreten“ so, wie Simon wählen würde | bauen, prüfen, abnehmen; Grenzen aus `wissen/rat.md` überschreiten |
 | `auditor` | unabhängiges Audit des Teams oder eines Projekts | Befunde selbst beheben oder eigene Behebung bewerten |
+
+**Fach-Prüfer** (seit 3.58, aus den früheren Plugins website, ci, spiele, video): Ein Fach-Auftrag (Website, Erscheinungsbild, Browserspiel, Video) läuft nur über den Fach-Skill und seinen Prüfer – nie über das volle Team (Fach-Weiche im Skill `auftrag` und im Hook `entwurf_zuerst.py`).
+
+| Rolle | Verantwortet | Verantwortet ausdrücklich nicht |
+|---|---|---|
+| `website-kritiker` | Prüfer von `dev-team:website`: öffnet die Seite selbst, Merk-Urteil, Kriterien gegen Vorbilder mit Bildbeleg | bauen oder ändern; Begründungen des Erbauers vor dem Urteil lesen |
+| `ci-kritiker` | Prüfer von `dev-team:ci`: Routen nur als Bilder, 12 Pflichtfragen, Urteil je Route | bauen oder ändern; Begründungen vor dem Urteil lesen |
+| `ci-blindtest` | Blindtest von `dev-team:ci`: neutrale Bilder ohne Name und Branche, sagt, was er sieht | Kontext lesen, im Netz suchen, raten |
+| `spiele-pruefer` | Prüfer von `dev-team:spiel`: spielt das Spiel selbst (Playwright), Pflichtfragen mit Bildbeleg | bauen oder ändern; Begründungen des Bauers lesen |
+| `video-kritiker` | Prüfer von `dev-team:video`: urteilt nach Spezifikation, Prüfbildern und Messwerten (Video bei schwacher Hardware zurückgestellt) | bauen oder ändern; Begründungen des Erbauers lesen |
 
 ## Warum diese Agenten eigenständig sind und andere zusammengelegt wurden
 - **Eigenständig** bleibt, wer einen eigenen Blickwinkel hat, andere Rechte braucht oder vom Ersteller unabhängig sein muss (wer baut, prüft nicht).

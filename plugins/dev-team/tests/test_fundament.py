@@ -85,7 +85,7 @@ class DeploySperre(unittest.TestCase):
         r = subprocess.run([sys.executable, os.path.join(PLUGIN, "scripts", "deploy_sperre.py")], input=daten,
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 2)
-        self.assertIn("Deploy-Sperre", r.stderr)
+        self.assertIn("Veröffentlichen-Sperre", r.stderr)
 
 
 class AutonomVorlage(unittest.TestCase):

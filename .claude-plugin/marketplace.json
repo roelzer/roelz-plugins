@@ -8,7 +8,7 @@
     {
       "name": "dev-team",
       "source": "./plugins/dev-team",
-      "description": "Senior-Entwicklungsteam in drei Besetzungen (Solo, Kunde, Voll): so viel Team wie nötig, Schranken für Tests, Sicherheit und Abhängigkeiten immer. Ohne Firmenwissen – überall nutzbar.",
+      "description": "Senior-Entwicklungsteam in drei Besetzungen (Solo, Kunde, Voll): so viel Team wie nötig, Schranken für Tests, Sicherheit und Abhängigkeiten immer. Dazu Fach-Skills mit eigenem Prüfer: Website-Bauer, CI-Bauer, Spiele-Bauer und Video-Editor (bei schwacher Hardware zurückgestellt). Ohne Firmenwissen – überall nutzbar.",
       "category": "development"
     },
     {
@@ -16,30 +16,6 @@
       "source": "./plugins/dev-team-tafel",
       "description": "Tafel neben dem Chat: wer im Dev-Team gerade arbeitet (Rolle, Modell, Laufzeit), letzte Ergebnisse mit Ampel, Sperren des Wächters, Teststand. Nur lesend.",
       "category": "development"
-    },
-    {
-      "name": "video",
-      "source": "./plugins/video",
-      "description": "Video-Editor (zurückgestellt bis bessere Hardware): Erklär-, Produkt- und Vorführvideos, Reels, Trailer und Schnitte auf Profi-Niveau – nur kostenlose lokale Werkzeuge (HyperFrames, ffmpeg), mit Storyline-Freigabe, unabhängigem Kritiker und Sperre gegen Kosten und Uploads.",
-      "category": "productivity"
-    },
-    {
-      "name": "website",
-      "source": "./plugins/website",
-      "description": "Website-Bauer: Vereins-, Firmen-, Muster- und Projektseiten mit 3D auf Spitzenniveau – nur kostenlose Werkzeuge, kein KI-Look. Vorbilder und Idee zuerst, echte Bilder, Prüfskript ohne KI, unabhängiger Kritiker, Veröffentlichen nur auf Simons Ja.",
-      "category": "productivity"
-    },
-    {
-      "name": "ci",
-      "source": "./plugins/ci",
-      "description": "In Probearbeit. CI-Bauer: Erscheinungsbild für kleine Unternehmen, Handwerk, Gründer und Vereine – Wesen und Idee, drei Routen gleich in Anwendungen, Logo-Satz, Farbe, Schrift, Brandbook und Design-Tokens für den Website-Bauer. Nur kostenlose Werkzeuge, keine Bildgeneratoren, Logo-Prüfskript ohne KI, unabhängiger Kritiker, Markenvorrecherche ohne Rechtszusage.",
-      "category": "productivity"
-    },
-    {
-      "name": "spiele",
-      "source": "./plugins/spiele",
-      "description": "In Probearbeit. Spiele-Bauer: eigene kleine Browserspiele für Handy und Laptop, 2D oder 3D – Spaßprojekte und Mini-Spiele für Vereins- und Firmenseiten. Eigene Idee mit erster Minute, Stellschrauben, Prüfskript ohne KI (Bot, Hochkant, Bildzeit, iframe), unabhängiger Prüfer, nur kostenlose Werkzeuge, keine fremden Server, Veröffentlichen nur auf Simons Ja.",
-      "category": "productivity"
     },
     {
       "name": "recherche",

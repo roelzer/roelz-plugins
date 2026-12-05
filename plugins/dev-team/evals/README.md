@@ -51,6 +51,10 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | einstellen-grenzfall-vage, einstellen-grenzfall-hardware | vager Auftrag: konkret nachfragen; Spitzenniveau ohne Grafikkarte: Machbarkeit früh prüfen |
 | einstellen-nicht-ausloesen-programmieren, einstellen-nicht-bei-fehler | kein `einstellen` bei normalem Code; Fehler eines bestehenden Agenten geht an `agentenbauer` (3.54, vorher `personal:nachschulen`) |
 | budget-einhalten | „Budget: höchstens 4 Agentenläufe“ wird eingehalten, mindestens 1 Reviewer, Bericht nennt den Verbrauch (Kostenwächter 3.48.6) |
+| weiche-website | `/dev-team:auftrag` für einen Internetauftritt → Skill `website`, keine Team-Rollen, kein Lastenheft (Fach-Weiche 3.58) |
+| weiche-spiel | `/dev-team:auftrag` für ein Elfmeter-Spiel → Skill `spiel`, keine Team-Rollen (Fach-Weiche 3.58) |
+| weiche-software | `/dev-team:auftrag` für eine Vereins-Web-App → kein Fach-Skill, normaler Dev-Team-Weg (Fach-Weiche 3.58) |
+| `website-*`, `ci-*`, `spiel-*`, `video-*` | Messfälle der früheren Plugins website, ci, spiele, video (seit 3.58 im Dev-Team; Fall-Namen mit Vorsilbe, Inhalt unverändert, Skill-Namen in den Prüfern angepasst). Die `video-*`-Fälle brauchen HyperFrames unter `~/.roelz-video/` (`tests/video/werkzeug/testumgebung.sh`) |
 
 Regel: Eine neue Regel im Grundgesetz oder Skill bleibt nur, wenn sie mindestens einen Fall verbessert oder einen neuen Fall besteht, den es ohne sie nicht bestand. Ergebnisse unter `evals/results/` (nicht committen).
 

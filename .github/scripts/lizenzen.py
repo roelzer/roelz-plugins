@@ -27,7 +27,7 @@ LIZENZDATEI = re.compile(r"^(?:LICEN[CS]E|LIZENZ|OFL|COPYING|NOTICE)[^/]*$|^QUEL
 
 # Pfad → Grund
 AUSNAHMEN = {
-    "plugins/website/wissen/recht.md": "nennt den Pflichtvermerk „© OpenStreetMap-Mitwirkende“ nur als Regel, keine fremde Datei",
+    "plugins/dev-team/fach/website/wissen/recht.md": "nennt den Pflichtvermerk „© OpenStreetMap-Mitwirkende“ nur als Regel, keine fremde Datei",
     ".github/scripts/lizenzen.py": "diese Datei (Muster)",
     ".github/scripts/test_lizenzen.py": "Testfälle dieser Prüfung",
 }
