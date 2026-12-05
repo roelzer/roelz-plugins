@@ -22,8 +22,9 @@ VORSCHLAG = re.compile(
 # Messung, die nur die letzte Nachricht bewertet) nicht mehr, was entstanden ist – darum zuerst ein Satz Ergebnis.
 GRUND = ("Bevor du aufhörst: Schließ mit 1–3 konkreten nächsten Schritten zum Anklicken ab (je ein Satz was und "
          "warum, geschätzte Dauer, deine Empfehlung zuerst; Frage-Werkzeug mit Auswahl, wenn vorhanden). "
-         "Beginne diese Schlussnachricht mit einem Satz, was entstanden ist und wo (Datei, Adresse, Ergebnis), "
-         "damit sie für sich allein verständlich ist. Nur diese Ergänzung, keine neue Arbeit. "
+         "Diese Schlussnachricht muss für sich allein verständlich sein: beginne mit dem Ergebnis deiner letzten "
+         "Antwort in Kurzform – was entstanden ist und wo (Datei, Adresse), bei Berichten und Beschlüssen jede "
+         "Entscheidung mit Begründung und Sicherheit. Nur diese Ergänzung, keine neue Arbeit. "
          "Grundgesetz „Am Ende fragst du, was als Nächstes kommt“.")
 
 

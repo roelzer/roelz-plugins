@@ -1,6 +1,6 @@
 ---
 name: fehlermeldung
-description: Fehlermeldung eines Kunden bearbeiten – nachstellen als roter Test, Fix mit Review, Patch-Version, Kundentext zum Weitergeben. Bei „Kunde meldet …“ und Fehlerberichten von Nutzern.
+description: Fehlermeldung von außen (Kunde, Nutzer) zu ausgelieferter Software – nachstellen als roter Test, Fix mit Review, Patch-Version, Kundentext. Nicht für Review- oder Testbefunde im laufenden Auftrag.
 ---
 
 # Kunden-Fehlermeldung

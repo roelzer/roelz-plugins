@@ -6,7 +6,10 @@ bei Dateien unter .claude/ aber immer nach („sensitive file“), im unbeaufsic
 Schranke lief deshalb nie grün, und die statische Analyse wurde nie eingerichtet. Dieses Skript schreibt die Datei
 über die Shell, erkennt die Technik und trägt Testbefehl, Zählmuster und statische Analyse ein.
 
-  python3 einstellungen.py --anlegen [--profil web|fachsoftware] [--ordner <projekt>]
+  python3 einstellungen.py --anlegen [--profil web|fachsoftware] [--groesse werkzeug|app|gross] [--ordner <projekt>]
+
+Trägt auch das Budget der Agentenläufe ein (agentenlaeufe_max, Kostenwächter budget.py): werkzeug 4, app 25 (Standard),
+gross 60.
 
 Überschreibt nie eine vorhandene Datei (Änderungen danach nur mit Freigabe über geschuetzt_schreiben.py).
 Ausgabe: was eingetragen wurde und was fehlt (z. B. ein nicht installiertes Analysewerkzeug).
@@ -116,6 +119,8 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--anlegen", action="store_true", required=True)
     a.add_argument("--profil", choices=["web", "fachsoftware"])
+    a.add_argument("--groesse", choices=["werkzeug", "app", "gross"], default="app",
+                   help="Budget der Agentenläufe je Auftrag: werkzeug 4, app 25, gross 60")
     a.add_argument("--ordner", default=".")
     a.add_argument("--neu", action="store_true", help="unversionierte, noch unfertige Datei neu erkennen")
     arg = a.parse_args()
@@ -137,6 +142,9 @@ def main():
     daten.update(erkannt)
     if arg.profil:
         daten["profil"] = arg.profil
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import budget
+    daten["agentenlaeufe_max"] = budget.STANDARD[arg.groesse]
     if not erkannt:
         for k in ("setup", "testbefehl", "testzahl_muster", "sicherheitsbefehl"):
             daten[k] = ""
@@ -146,7 +154,8 @@ def main():
         json.dump(daten, f, ensure_ascii=False, indent=2)
         f.write("\n")
     print("ANGELEGT: %s" % ziel)
-    for k in ("profil", "setup", "testbefehl", "testzahl_muster", "zusatzbefehle", "sicherheitsbefehl"):
+    for k in ("profil", "setup", "testbefehl", "testzahl_muster", "zusatzbefehle", "sicherheitsbefehl",
+              "agentenlaeufe_max"):
         print("  %s: %s" % (k, daten.get(k)))
     for h in hinweise:
         print("HINWEIS: " + h)

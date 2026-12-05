@@ -13,6 +13,7 @@
   "besetzung": "",
   "schnelltestbefehl": "",
   "kundendaten": false,
+  "agentenlaeufe_max": 25,
   "_hilfe": {
     "profil": "web (Websites, Web-Apps, Automatisierungen) oder fachsoftware (Berechnungs-/Planungstools)",
     "setup": "Befehl, mit dem ein frischer Worktree lauffähig wird (Abhängigkeiten installieren)",
@@ -29,6 +30,7 @@
     "kundendaten": "true, sobald echte Kunden- oder Personendaten verarbeitet werden: dann verlangt die Schranke verdeckte Abnahmetests und eine Sicherheitsprüfung vor dem Merge. Auf true darf der Projektleiter selbst stellen, zurück nur mit Simons Freigabe.",
     "schnelltestbefehl": "optional, frei einstellbar: schnelle Teilmenge der Tests (unter 30 s, z. B. nur Kernlogik ohne Ende-zu-Ende-Tests) für die Schnellprüfung in der Aufbau-Phase (Solo, Schranke --schnell). Ergibt nie einen Grün-Nachweis; den liefert erst die volle Schranke in der Fertigstellung.",
     "betrieb": "optional: true = Betriebs-App (andere installieren oder betreiben sie) – dann verlangen Schranke und Ziel-Prüfung eine gültige Betriebsprobe (docs/uebergabe/BETRIEBSPROBE.md). Fehlt der Schlüssel, gilt eine App mit docs/uebergabe/installation.md als Betriebs-App. false = Werkzeug für den Eigengebrauch, nur mit Simons Freigabe; auf true darf der Projektleiter selbst stellen.",
-    "besetzung": "optional, Mindestmaß für den Teamplan: bedarf (Standard – der Projektleiter holt je Aufgabe nur die Rollen, die er braucht), kunde (Kundenprojekte: verdeckte Abnahmetests, Sicherheitsprüfung, Prüfung je Meilenstein, Übergabe) oder voll (alle Prüfer je Paket). solo wirkt wie bedarf."
+    "besetzung": "optional, Mindestmaß für den Teamplan: bedarf (Standard – der Projektleiter holt je Aufgabe nur die Rollen, die er braucht), kunde (Kundenprojekte: verdeckte Abnahmetests, Sicherheitsprüfung, Prüfung je Meilenstein, Übergabe) oder voll (alle Prüfer je Paket). solo wirkt wie bedarf.",
+    "agentenlaeufe_max": "Budget der Agentenläufe je Auftrag (Kostenwächter, scripts/budget.py): Hinweis ab 80 %, ab 100 % herunterstufen (nur noch reviewer, bei Risiko sicherheitspruefer) oder Simon fragen; andere Rollen werden über dem Budget gesperrt. Zahl oder Größe: werkzeug (4), app (25, Standard), gross (60; Standard bei besetzung kunde/voll). Nennt Simon im Auftrag ein Budget, gilt .dev-team/budget (wird automatisch geschrieben)."
   }
 }
