@@ -219,6 +219,7 @@ def ausgang_tar(kennung):
                     info.uid = info.gid = 0
                     info.uname = info.gname = ""
                     info.mtime = 0
+                    info.mode = 0o755 if info.mode & 0o111 else 0o644  # unabhängig von der umask der Arbeitskopie
                     with open(pfad, "rb") as fh:
                         tar.addfile(info, fh)
     return base64.b64encode(puffer.getvalue()).decode()
