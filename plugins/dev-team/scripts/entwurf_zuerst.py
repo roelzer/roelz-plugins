@@ -5,6 +5,8 @@ auch für so kleinere Sachen … diese Demo dann einfach kleiner“). Text-Regel
 - der Auftrag mit /dev-team:auftrag beginnt,
 - kein Auftrag läuft (keine docs/STATUS.md im Projekt) und
 - es nicht ausdrücklich ohne Oberfläche ist (Skript, Rechenhilfe, Kommandozeile) oder „ohne Entwurf“ sagt.
+Seit 3.48.5 auch Kostenwächter: Nennt der Auftrag „Budget: höchstens N Agentenläufe“, schreibt budget.py die Zahl
+nach .dev-team/budget (ein Hook statt eines zweiten Programmstarts je Nachricht).
 """
 import json
 import os
@@ -33,7 +35,17 @@ def main():
         daten = json.load(sys.stdin)
     except ValueError:
         return 0
+    projekt = os.environ.get("CLAUDE_PROJECT_DIR") or daten.get("cwd") or os.getcwd()
     text = hinweis(daten.get("prompt", ""), daten.get("cwd") or os.getcwd())
+    if "agentenl" in (daten.get("prompt") or "").lower():
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import budget
+            notiz = budget.merken(projekt, daten.get("prompt", ""))
+            if notiz:
+                text = notiz + ("\n\n" + text if text else "")
+        except Exception:
+            pass
     if text:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}},
                          ensure_ascii=False))

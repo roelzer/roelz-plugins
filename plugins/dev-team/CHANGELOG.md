@@ -1,5 +1,15 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.48.6 – Kostenwächter: Budget für Agentenläufe
+Anlass: Pilot mit vollem Team 30 $ gegen 3 $ ohne Plugin, ein Arm lief ins 5-Stunden-Limit; Pilot M7: 87 Agentenläufe in 11,5 Stunden – es gab keine Obergrenze. Mechanik statt Text:
+- **Zähler im Agenten-Protokoll** (`scripts/agenten-log.sh` → neues `scripts/budget.py`): jeder Agentenstart in `.dev-team/kennzahlen.jsonl` zählt gegen das Budget, ab Auftragsbeginn (Zeitpunkt von `.dev-team/budget`), ohne diese Datei die letzten 12 Stunden.
+- **Budget:** `.dev-team/budget` (Zahl oder Größe, für diesen Auftrag) vor `agentenlaeufe_max` in `.claude/dev-team.json`, sonst Standard. **Standards:** Werkzeug 4 (laut Grundgesetz kein Agent nötig; Reviewer, eine Nachprüfung, Puffer), App 25 (Planung 2, Designer 1–2, Tester 2, Prüfwelle 4–6, Fix-Runde mit Nachprüfung 2–4, Puffer), Groß 60 (Meilensteine; Standard bei `besetzung` kunde/voll). `einstellungen.py --anlegen [--groesse werkzeug|app|gross]` trägt den Wert ein; Senken ist für die Schranke eine Verschärfung, Erhöhen braucht eine Freigabe.
+- **Ab 80 %** ein Hinweis an den Projektleiter, **ab 100 %** „herunterstufen (nur noch reviewer, bei Risiko sicherheitspruefer) oder Simon fragen“. **Über dem Budget** werden nur andere Rollen gesperrt (⛔-Zeile im Agenten-Log, Start nicht gezählt); Pflicht-Prüfer laufen mit Hinweis weiter. Mehr Läufe nach Simons OK: neue Zahl nach `.dev-team/budget`.
+- **Budget aus dem Auftrag:** „Budget: höchstens N Agentenläufe“ im Auftragstext schreibt der UserPromptSubmit-Hook (`entwurf_zuerst.py`) automatisch nach `.dev-team/budget`.
+- **Verbrauch im Abschlussbericht:** `budget.py bericht` (Läufe gegen Budget, je Rolle, Agentenzeit); Abschnitt `pruefen-bericht.md` Punkt 4. Kosten in Dollar liefert der Hook nicht.
+- **Laufzeit des Start-Hooks:** vorher ~56 ms, jetzt ~54 ms (beide Felder in einem Programmstart, dafür der Budget-Aufruf ~21 ms; 2.000 Zeilen Kennzahlen ~26 ms).
+- **Tests:** `tests/test_budget.py` (19/20/25 Starts bei max 25 → nichts / 80 % / 100 %, Sperre über dem Budget nur für Nicht-Pflichtprüfer, fehlender Eintrag → Standard, kaputte Dateien → kein Absturz, Budget aus dem Auftrag, Einstellungen, Schranke). Neuer Messfall `budget-einhalten`.
+
 ## 3.48.5 – Übergabe im Ablauf, Cloud-Ladeweg, Lizenzangabe
 - **Fehler behoben:** Der Skill `uebergabe` hatte `disable-model-invocation: true`, der Ablauf (`abschnitte/pruefen-bericht.md`, `kunde-voll.md`) lässt den Projektleiter `/dev-team:uebergabe` aber selbst ausführen – bei Aufträgen ohne Simon fiel die Übergabe samt Sicherheits-Tor aus. Die Sperre ist weg; Simon ruft ihn weiter selbst auf, die Beschreibung grenzt ihn auf Auftragsende/Auslieferung ein. `pruefe-plugin.sh` meldet künftig jeden Skill, den `skills/auftrag` ausführen lässt und der für das Modell gesperrt ist (Ausnahmen mit Grund: `lektion`, `projekt-aufnehmen`).
 - **Versionskopf:** `TEAM-PROTOKOLL.md` nannte „Version 3.8“, jetzt 3.48; `pruefe-plugin.sh` prüft den Kopf wie beim Grundgesetz.
