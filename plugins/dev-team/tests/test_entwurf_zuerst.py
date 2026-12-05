@@ -14,7 +14,7 @@ class EntwurfZuerst(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
 
     def test_neuer_auftrag_bekommt_hinweis(self):
-        self.assertIn("entwurf.html", ez.hinweis("/dev-team:auftrag Bau mir ein kleines Browserspiel", self.tmp))
+        self.assertIn("entwurf.html", ez.hinweis("/dev-team:auftrag Bau mir eine kleine App für die Urlaubsplanung im Team", self.tmp))
 
     def test_andere_eingaben_nicht(self):
         self.assertIsNone(ez.hinweis("Bau mir ein Spiel", self.tmp))
@@ -24,4 +24,48 @@ class EntwurfZuerst(unittest.TestCase):
     def test_laufender_auftrag_nicht(self):
         os.makedirs(os.path.join(self.tmp, "docs"))
         open(os.path.join(self.tmp, "docs", "STATUS.md"), "w").close()
-        self.assertIsNone(ez.hinweis("/dev-team:auftrag Bau mir ein Spiel", self.tmp))
+        self.assertIsNone(ez.hinweis("/dev-team:auftrag Bau mir eine App", self.tmp))
+
+
+class FachWeiche(unittest.TestCase):
+    """Seit 3.55: Fach-Aufträge laufen über den Fach-Skill und seinen Prüfer, nie über das volle Team."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def weiche(self, text):
+        h = ez.hinweis("/dev-team:auftrag " + text, self.tmp) or ""
+        return h.split("`")[1] if h.startswith("FACH-WEICHE") else None
+
+    def test_fach_auftraege(self):
+        faelle = {
+            "Unsere Schreinerei braucht einen Internetauftritt": "dev-team:website",
+            "Mach die Vereinsseite schöner, mit Spielplan": "dev-team:website",
+            "Bau uns ein kleines Elfmeter-Spiel für die Vereinsseite": "dev-team:spiel",
+            "Was zum Zocken für den Kindergeburtstag, ein Kegelspiel in 3D": "dev-team:spiel",
+            "Mach mir ein Logo und Visitenkarten für die Bäckerei": "dev-team:ci",
+            "Neues Erscheinungsbild für den Hofladen": "dev-team:ci",
+            "Schneid aus dem Material einen Trailer für mein Spiel": "dev-team:video",
+            "Ein Reel für LinkedIn": "dev-team:video",
+        }
+        for text, skill in faelle.items():
+            self.assertEqual(self.weiche(text), skill, text)
+
+    def test_software_bleibt_beim_team(self):
+        for text in ["Eine Web-App für unseren Verein: Mitgliederliste mit Suche und CSV-Export",
+                     "Skript, das CSV zusammenführt", "Login für die Website reparieren",
+                     "Video-Upload in meiner App einbauen", "Ein Beispiel-Dashboard für Umsätze",
+                     "Rechenhilfe für Rohrdurchmesser"]:
+            self.assertIsNone(self.weiche(text), text)
+
+    def test_pruefer_und_video_hinweis(self):
+        h = ez.hinweis("/dev-team:auftrag Bau eine Website für den Tennisverein", self.tmp)
+        self.assertIn("website-kritiker", h)
+        self.assertNotIn("entwurf.html", h)
+        self.assertIn("schwacher Hardware", ez.hinweis("/dev-team:auftrag Erklärvideo zur Wärmepumpe", self.tmp))
+
+    def test_spiel_hinweis_bei_vorhandenem_spiel(self):
+        os.makedirs(os.path.join(self.tmp, "spiele", "funken"))
+        self.assertIn("dev-team:spiel", ez.hinweis("Das Spiel in spiele/funken ruckelt auf meinem Handy", self.tmp))
+        self.assertIsNone(ez.hinweis("Mach die Vereinsseite fertig", self.tmp))
+        self.assertIsNone(ez.hinweis("Das Spiel ruckelt", tempfile.mkdtemp()))
