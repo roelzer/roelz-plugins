@@ -40,6 +40,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nachweis  # noqa: E402
+from schranke import befunde as rote_befunde  # noqa: E402
 
 # Echte Veröffentlichung in Dev-Team-Projekten (versions upload ist nur eine Vorschau, siehe wissen/vorschau.md).
 DEPLOY = re.compile(
@@ -192,17 +193,10 @@ def _unquote(t):
     return t.strip().strip("'\"")
 
 
-def merge_sperre(befehl, ordner):
-    """Merge nach main nur mit grünem Prüflauf auf GitHub für den Kopf des Zweigs. None = kein Einwand."""
-    if "merge" not in befehl:
-        return None
-    w = wurzel(ordner) or ordner
-    if not os.path.isfile(os.path.join(w, ".claude", "dev-team.json")):
-        return None
-    repo = nachweis.github_repo(w)
-    if not repo:
-        return None   # ohne GitHub kein Nachweis von außen; lokale Schranke gilt (Lücke S12 dort offen, ehrlich)
-    gruende = []
+def _git_merges_auf_main(befehl, ordner, w):
+    """[(ziel_ordner, zweig_auf_dem_man_steht, quellen)] je `git merge` in einen Hauptzweig; Merges in Arbeitszweige
+    und --abort/--quit/--continue fallen weg."""
+    treffer = []
     for m in GIT_MERGE.finditer(befehl):
         optionen, rest = m.group(1) or "", m.group(2) or ""
         ziel = w
@@ -221,14 +215,56 @@ def merge_sperre(befehl, ordner):
             continue   # Merge in einen Arbeitszweig (z. B. git merge main): kein Einwand
         quellen = [_unquote(t) for t in teile if not t.startswith("-")]
         # -m "Nachricht": das Wort nach -m ist keine Quelle
-        roh = rest.split()
-        for i, t in enumerate(roh):
-            if t in ("-m", "-F", "--strategy", "-s", "-X") and i + 1 < len(roh):
-                n = _unquote(roh[i + 1])
+        for i, t in enumerate(teile):
+            if t in ("-m", "-F", "--strategy", "-s", "-X") and i + 1 < len(teile):
+                n = _unquote(teile[i + 1])
                 if n in quellen:
                     quellen.remove(n)
+        treffer.append((ziel, zweig.stdout.strip() if zweig else "main", quellen))
+    return treffer
+
+
+def rote_befunde_sperre(befehl, ordner):
+    """Seit 3.64: Merge nach main gesperrt, solange ein Reviewer-Bericht mit Urteil 🔴 offen ist
+    (scripts/schranke/befunde.py). Gilt auch ohne GitHub-Repo und im Weg Leicht. None = kein Einwand."""
+    if "merge" not in befehl:
+        return None
+    w = wurzel(ordner) or ordner
+    if not os.path.isfile(os.path.join(w, ".claude", "dev-team.json")):
+        return None
+    pruefen_fuer = []   # (ordner, kopf des Zweigs, der nach main kommt – None, wenn unbekannt)
+    for ziel, _, quellen in _git_merges_auf_main(befehl, ordner, w):
+        for q in quellen:
+            sha = git(ziel, "rev-parse", "--verify", "-q", q + "^{commit}") if "$" not in q and "`" not in q else None
+            pruefen_fuer.append((ziel, sha.stdout.strip() if sha and sha.returncode == 0 else None))
+    if GH_PR_MERGE.search(befehl) or API_MERGE.search(befehl):
+        pruefen_fuer.append((w, None))   # Kopf des Pull Requests liegt auf GitHub; Berichte ab Abzweig von HEAD
+    offen = []
+    for ziel, kopf in pruefen_fuer:
+        seit = rote_befunde.seit_abzweig(ziel, kopf or "HEAD")
+        for name, grund in rote_befunde.offene_rote(rote_befunde.hauptordner_von(ziel), ziel, seit, kopf):
+            if name not in [n for n, _ in offen]:
+                offen.append((name, grund))
+    if not offen:
+        return None
+    return ("deny", "Schwerer Befund offen – kein Merge nach main: " + "; ".join(
+        "docs/pruefberichte/%s hat Urteil 🔴 (%s)" % (n, g) for n, g in offen[:3]) + ". " + rote_befunde.BEFUND_HILFE)
+
+
+def merge_sperre(befehl, ordner):
+    """Merge nach main nur mit grünem Prüflauf auf GitHub für den Kopf des Zweigs. None = kein Einwand."""
+    if "merge" not in befehl:
+        return None
+    w = wurzel(ordner) or ordner
+    if not os.path.isfile(os.path.join(w, ".claude", "dev-team.json")):
+        return None
+    repo = nachweis.github_repo(w)
+    if not repo:
+        return None   # ohne GitHub kein Nachweis von außen; lokale Schranke gilt (Lücke S12 dort offen, ehrlich)
+    gruende = []
+    for ziel, zweig, quellen in _git_merges_auf_main(befehl, ordner, w):
         if not quellen:
-            gruende.append("git merge auf %s ohne erkennbaren Zweig – Zweig ausschreiben." % zweig.stdout.strip())
+            gruende.append("git merge auf %s ohne erkennbaren Zweig – Zweig ausschreiben." % zweig)
             continue
         for q in quellen:
             if "$" in q or "`" in q:
@@ -423,7 +459,8 @@ def entscheiden(daten):
         return None
     befehl = ohne_heredoc_text(befehl_aus_eingabe(daten))
     ordner = projektordner(daten)
-    return zusammen([dev_team(befehl, ordner), merge_sperre(befehl, ordner), fach(befehl, ordner)])
+    return zusammen([dev_team(befehl, ordner), merge_sperre(befehl, ordner), rote_befunde_sperre(befehl, ordner),
+                     fach(befehl, ordner)])
 
 
 def main():

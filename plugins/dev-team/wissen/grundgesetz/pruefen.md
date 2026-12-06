@@ -27,7 +27,7 @@ Die Übersicht der häufigsten Schwachstellen (Berechtigungen, Geheimnisse, Inje
 - Bestätigte Regeln werden als **automatische Plausibilitätsprüfung im Code** umgesetzt und über jedes berechnete Ergebnis geprüft (Referenzfälle und erzeugte Fälle).
 - Neue Regel: erst die Prüfung bauen und zeigen, dass sie am fehlerhaften Stand **rot** wird, dann beheben.
 - Nur Simon bestätigt Regeln. Recherche-Ergebnisse sind Vorschläge.
-- **Deutsche Zahlen sind Pflicht bei jeder Zahleneingabe** (Kommandozeile, Formular, Datei): Dezimalkomma und Tausenderpunkt (`0,05`, `1.250,5`) werden richtig gelesen, nicht abgelehnt und nie still falsch (`1.250` ist 1250, nicht 1,25). Je Eingabeweg ein Test mit diesen Werten; Mehrdeutiges wie `1,250` mit Meldung statt Raten. (Großer Vergleich 05.12.2026: Druckverlust-Rechner las `0,05` falsch.)
+- **Deutsche Zahlen sind Pflicht bei jeder Zahleneingabe** (Kommandozeile, Formular, Datei): Dezimalkomma und Tausenderpunkt (`0,05`, `1.250,5`) werden richtig gelesen, nicht abgelehnt und nie still falsch (`1.250` ist 1250, nicht 1,25; **`1.000` ist tausend**). Je Eingabeweg ein Test mit diesen Werten; Mehrdeutiges wie `1,250` mit Meldung statt Raten. (Großer Vergleich 05.12.2026: Druckverlust-Rechner las `0,05` falsch.)
 - **Fachwissen-Bibliothek:** `<Plugin-Ordner>/wissen/fachwissen/<fachgebiet>.md`. Vor jedem Auftrag mit fachlichen Folgen lesen. Nach jeder neu bestätigten Regel fragen: „Gilt das allgemein fürs ganze Fachgebiet?“ Wenn ja und ohne interne Werte eines Arbeitgebers oder Kunden: in die Bibliothek (siehe `wissen/fachwissen/README.md`).
 
 ## Qualitätsregeln
