@@ -81,7 +81,7 @@ Auch ein Teaser, ein Interview-Schnitt oder ein Formatwechsel mit ffmpeg wird ge
 - Messen: `python3 ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/messen.py <entwurf> --plattform <…> --format <…> --dauer <…> [--srt …] --hf-check <check.json> --json video/<name>/pruefung/messung.json` (bei reinem Schnitt mit `--art schnitt` und ohne `--hf-check`). Es prüft Seitenverhältnis, Mindestauflösung, Codec, Lautheit, Länge und Untertitel; jedes P0 wird behoben.
 - Prüfbilder: `python3 ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/boegen.py <entwurf> video/<name>/pruefung/bilder`. Sieh sie selbst an.
 - Zweiter Blick mit Gemini (Grenzen oben beachten): `python3 ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/ansehen.py <entwurf> --beschreibung "<Auftrag in 1–3 Sätzen>" --format <…> --dauer <…> [--srt …] --json video/<name>/pruefung/ansehen.json`. Gemini sieht und **hört** das Video und liefert eine Prüfliste (Bild, Ton, Text lesbar, Länge, Auflösung, Untertitel, passt zur Beschreibung). Meldet es „KEIN GEMINI-BLICK“ (Exit 3), sag das in einem Satz und mach mit der Selbstprüfung weiter. Messwerte schlagen das Gemini-Urteil.
-- Agent `video-kritiker` rufen. Er bekommt die Pfade zu SPEC, Prüfbildern, `messung.json`, `ansehen.json` (falls vorhanden), Check-Ausgabe und `${CLAUDE_PLUGIN_ROOT}/fach/video/wissen/handwerk.md`, **nicht** deine Begründungen.
+- Agent `video-kritiker` rufen, **im Vordergrund** (`run_in_background: false`) und ohne Wartehelfer wie Monitor: Du wartest auf sein Urteil, damit dein Bericht an Simon die letzte Nachricht bleibt (Messlauf q1: eine späte Hintergrund-Meldung verdrängte den Bericht). Er bekommt die Pfade zu SPEC, Prüfbildern, `messung.json`, `ansehen.json` (falls vorhanden), Check-Ausgabe und `${CLAUDE_PLUGIN_ROOT}/fach/video/wissen/handwerk.md`, **nicht** deine Begründungen.
 - P0 beheben, erneut messen und prüfen. Nach **höchstens 3 Runden** entscheiden: abgeben oder Simon ehrlich sagen, was offen ist.
 
 ## 6. Vorschau (Stopp 2)
@@ -89,7 +89,7 @@ Schick Simon den Entwurf als Datei, damit er ihn **anschauen und anhören** kann
 - was der Film in einem Satz macht,
 - die Messwerte (Dauer, Format, Lautheit),
 - was der Kritiker noch bemängelt,
-- was niemand geprüft hat (mindestens: Ton hat höchstens Gemini gehört, kein Mensch außer Simon).
+- was niemand geprüft hat, mindestens der Satz „Den Ton hat niemand von uns gehört“ (lief der Gemini-Blick: „nur Gemini“).
 
 Seine Rückmeldung setzt du um. Ohne seine Freigabe gibt es kein Endrendering, außer bei „mach einfach“.
 

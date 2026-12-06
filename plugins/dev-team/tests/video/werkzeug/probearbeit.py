@@ -157,7 +157,8 @@ def ein_lauf(fall, arm, nr, ziel, hf_plugin):
     video = os.path.join(ws, "ausgabe", "video.mp4")
     if os.path.exists(video):
         aus = os.path.join(lauf, "messung.json")
-        subprocess.run([sys.executable, os.path.join(PLUGIN, "scripts", "messen.py"), video, "--json", aus],
+        art = ["--art", "schnitt"] if fall.startswith(("q3", "q5")) else []   # Schnitt aus Material, keine Komposition
+        subprocess.run([sys.executable, os.path.join(PLUGIN, "scripts", "messen.py"), video, "--json", aus] + art,
                        capture_output=True, text=True)
         subprocess.run([sys.executable, os.path.join(PLUGIN, "scripts", "boegen.py"), video, os.path.join(lauf, "bilder")],
                        capture_output=True, text=True)
