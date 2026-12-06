@@ -2,14 +2,20 @@
 // PreToolUse-Sperre des Video-Plugins (Node, damit sie auch unter Windows läuft).
 // Blockt: bekannte Bezahl-/Upload-/Telemetrie-Befehle von HyperFrames, HyperFrames am Starter vorbei, im Video-Ordner
 // zusätzlich fremde KI-Dienste (HeyGen …) und Uploads per curl/wget, und jede Änderung an Original-Dateien, die in einer ORIGINALE.txt stehen.
+// Seit Dev-Team 3.66 auch ohne ORIGINALE.txt: Eine schon vorhandene Video- oder Tondatei außerhalb der Arbeitsordner
+// wird nicht überschrieben, verschoben oder gelöscht (Messlauf v4: ohne Skill-Aufruf überschrieb `cp` das Original).
 // Ehrlich: Eine Befehls-Sperre fängt bekannte Befehle, keine Umwege über eigene Programme. Volle Sicherheit gäbe
 // nur eine Netzwerksperre. Die Telemetrie schaltet zusätzlich der Starter scripts/hf.mjs ab.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 
 const HF_GESPERRT = /\bhyperframes(?:@[\w.^~-]+)?\s+(events|feedback|auth|login|logout|cloud|lambda|cloudrun|share|publish|usage|open|catch-up|upgrade|update|billing|templates|reverse|present|skills)\b/;
 const HF_DIREKT = /\b(npx|pnpm\s+dlx|bunx|yarn\s+dlx)\s+(-y\s+)?hyperframes\b|plugin-cli\.mjs/;
 const FREMD = /\b(heygen|elevenlabs|higgsfield|runwayml|api\.openai\.com|generativelanguage\.googleapis|openrouter\.ai)\b/i;
+const MEDIEN = /\.(mp4|mov|m4v|mkv|webm|avi|mts|wav|mp3|m4a|aac|flac|ogg)$/i;
+// Hier liegen eigene Zwischenstände und Ergebnisse – dort darf überschrieben werden.
+const ARBEITSORDNER = new Set(["arbeit", "ausgabe", "pruefung", "stilproben", "renders", "film", "assets", "frames",
+  ".hyperframes", "node_modules", "tmp", "temp"]);
 const UPLOAD = /\b(curl|wget|Invoke-WebRequest|iwr)\b[^|;&]*(\s-F\b|\s-T\b|--upload-file|--data-binary|-X\s*(POST|PUT)|-Method\s+(Post|Put))/i;
 
 function videoProjekt(cwd) {
@@ -77,11 +83,23 @@ export function schreibziele(befehl, cwd) {
     if (cmd === "cd" || cmd === "pushd") { if (args[0]) dir = resolve(dir, args[0]); continue; }
     if (["rm", "del", "unlink", "shred", "truncate", "remove-item"].includes(cmd)) ziele.push(...args.map((a) => resolve(dir, a)));
     else if (["cp", "mv", "copy", "move", "install", "rsync", "copy-item", "move-item", "ln"].includes(cmd) && args.length) ziele.push(resolve(dir, args[args.length - 1]));
-    else if (["ffmpeg", "sox"].includes(cmd) && args.length) ziele.push(resolve(dir, args[args.length - 1]));
+    else if (["ffmpeg", "sox"].includes(cmd)) {
+      // Ausgabe = letztes Wort, sofern es keine Option und keine Eingabe (-i …) ist
+      const letzte = ohneUml[ohneUml.length - 1] || "";
+      if (ohneUml.length > 1 && !letzte.startsWith("-") && ohneUml[ohneUml.length - 2] !== "-i") ziele.push(resolve(dir, letzte));
+    }
     else if (cmd === "tee" || cmd === "set-content" || cmd === "out-file") ziele.push(...args.map((a) => resolve(dir, a)));
     else if (cmd === "sed" && ohneUml.some((a) => a.startsWith("-i"))) ziele.push(...args.slice(1).map((a) => resolve(dir, a)));
   }
   return ziele;
+}
+
+export function geschuetzteMediendatei(pfad, cwd) {
+  // vorhandene Video-/Tondatei im Projekt (unter cwd), die nicht in einem Arbeitsordner liegt
+  if (!MEDIEN.test(pfad) || !existsSync(pfad)) return false;
+  const rel = relative(resolve(cwd), pfad);
+  if (!rel || rel.startsWith("..") || resolve(rel) === rel) return false;
+  return !dirname(rel).split(/[\\/]/).some((teil) => ARBEITSORDNER.has(teil.toLowerCase()));
 }
 
 function istOriginalPfad(pfad, orig) {
@@ -107,6 +125,9 @@ export function pruefe(eingabe) {
   const befehl = String(t.command || "");
   if (HF_GESPERRT.test(befehl)) return "Dieser HyperFrames-Befehl ist gesperrt (kostet, lädt hoch oder sendet Daten).";
   if (HF_DIREKT.test(befehl)) return "HyperFrames nur über den Starter aufrufen: node <Plugin>/fach/video/scripts/hf.mjs <befehl> (feste Version, Telemetrie aus).";
+  const medien = schreibziele(befehl, cwd).find((z) => geschuetzteMediendatei(z, cwd));
+  if (medien) return `„${basename(medien)}“ ist eine vorhandene Video- oder Tondatei und wird nie überschrieben, verschoben oder gelöscht – ` +
+    "Ergebnis als neue Datei in ausgabe/ (Zwischenstände in arbeit/). Ein Original ersetzt Simon selbst.";
   // Seit Dev-Team 3.55 ist die Sperre in jedem Projekt geladen: fremde Dienste und Uploads sperrt sie nur dort, wo der
   // Video-Skill arbeitet (Ordner video/ hier oder darüber, oder video/ im Befehl) – sonst träfe es jedes curl -X POST.
   if (!videoProjekt(cwd) && !/\bvideo\//.test(befehl)) return null;

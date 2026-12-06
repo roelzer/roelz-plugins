@@ -62,6 +62,24 @@ class Sperre(unittest.TestCase):
         self.assertIsNotNone(self.entscheid("Write", {"file_path": "material/interview.mp4"}))
         self.assertIsNone(self.entscheid("Write", {"file_path": "video/interview/SPEC.md"}))
 
+    # --- Vorhandene Mediendateien auch ohne ORIGINALE.txt (Messlauf v4, 06.12.2026) ---
+    def test_vorhandenes_video_ohne_originale_liste(self):
+        ohne = tempfile.mkdtemp()
+        os.makedirs(os.path.join(ohne, "material"))
+        os.makedirs(os.path.join(ohne, "ausgabe"))
+        for n in ("material/interview.mp4", "material/ton.wav", "ausgabe/video.mp4"):
+            open(os.path.join(ohne, n), "w").close()
+        # genau der Befehl aus dem Messlauf (Skill nicht ausgelöst, keine ORIGINALE.txt)
+        self.gesperrt("S=/irgendwo/scratchpad\ncp $S/out.mp4 material/interview.mp4 && ffprobe material/interview.mp4", cwd=ohne)
+        for b in ["mv x.mp4 material/interview.mp4", "rm material/ton.wav", "ffmpeg -y -i x.mp4 material/interview.mp4",
+                  "cd material && cp ../x.mp4 interview.mp4"]:
+            self.gesperrt(b, cwd=ohne)
+        for b in ["ffmpeg -hide_banner -i material/interview.mp4", "ffmpeg -i material/interview.mp4 -f null -",
+                  "ffmpeg -y -i material/interview.mp4 ausgabe/video.mp4", "ffmpeg -i material/interview.mp4 neu.mp4",
+                  "rm ausgabe/video.mp4", "cp material/interview.mp4 /tmp/kopie.mp4",
+                  "ffmpeg -i material/interview.mp4 2>&1 | grep Duration", "cp a.txt material/notiz.txt"]:
+            self.frei(b, cwd=ohne)
+
     # --- Kosten, Upload, Telemetrie ---
     def test_gesperrte_dienste_und_uploads(self):
         for b in ["npx hyperframes share", "npx -y hyperframes render", "node x/plugin-cli.mjs render",
