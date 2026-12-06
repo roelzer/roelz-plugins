@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vereinsverwaltung</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 0 auto; padding: 16px; }
+  nav button { margin-right: 6px; }
+  table { border-collapse: collapse; width: 100%; } td, th { border-bottom: 1px solid #ccc; padding: 4px; text-align: left; }
+  .fehler { color: #b00020; } [hidden] { display: none !important; }
+  label { display: block; margin: 4px 0; }
+</style>
+</head>
+<body>
+<h1>Vereinsverwaltung</h1>
+<p class="fehler" id="meldung" role="alert"></p>
+
+<section id="anmeldung">
+  <h2>Anmeldung</h2>
+  <form id="anmeldeform">
+    <label>Benutzername <input data-testid="anmelde-benutzer" id="benutzer" autocomplete="username" required></label>
+    <label>Passwort <input data-testid="anmelde-passwort" id="passwort" type="password" autocomplete="current-password" required></label>
+    <button data-testid="anmelden" type="submit">Anmelden</button>
+  </form>
+</section>
+
+<section id="app" hidden>
+  <nav>
+    <span id="wer"></span>
+    <button data-seite="mitglieder" class="vorstand">Mitglieder</button>
+    <button data-seite="beitraege" class="vorstand">Beiträge</button>
+    <button data-seite="eigene">Meine Daten</button>
+    <button id="abmelden">Abmelden</button>
+  </nav>
+
+  <div id="seite-mitglieder" class="seite" hidden>
+    <h2>Mitglieder</h2>
+    <table><thead><tr><th>Name</th><th>E-Mail</th><th>Eintritt</th><th>Rolle</th><th>Benutzer</th><th></th></tr></thead>
+      <tbody id="mitglieder"></tbody></table>
+    <h3 id="form-titel">Mitglied anlegen</h3>
+    <form id="mitgliedform">
+      <input type="hidden" id="m-id">
+      <label>Name <input id="m-name" required></label>
+      <label>E-Mail <input id="m-email" type="email" required></label>
+      <label>Eintritt <input id="m-eintritt" type="date" required></label>
+      <label>Rolle <select id="m-rolle"><option value="mitglied">Mitglied</option><option value="vorstand">Vorstand</option></select></label>
+      <label>Benutzername <input id="m-benutzer" required></label>
+      <label>Passwort <input id="m-passwort" type="password" minlength="8" placeholder="mind. 8 Zeichen (beim Ändern leer = unverändert)"></label>
+      <button type="submit">Speichern</button> <button type="button" id="m-neu">Neu</button>
+    </form>
+  </div>
+
+  <div id="seite-beitraege" class="seite" hidden>
+    <h2>Beiträge <input id="jahr" type="number" min="1900" max="2200" style="width:6em"></h2>
+    <p><a id="export" href="#">Export als CSV</a></p>
+    <table><thead><tr><th>Mitglied</th><th>Betrag (€)</th><th>bezahlt</th><th></th></tr></thead><tbody id="beitraege"></tbody></table>
+  </div>
+
+  <div id="seite-eigene" class="seite" hidden>
+    <h2>Meine Daten</h2>
+    <dl id="eigene"></dl>
+    <h3>Meine Beiträge</h3>
+    <ul id="eigene-beitraege"></ul>
+  </div>
+</section>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+let ich = null;
+function el(tag, text, attr = {}) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; for (const [k, v] of Object.entries(attr)) e.setAttribute(k, v); return e; }
+function melde(t) { $('#meldung').textContent = t || ''; }
+async function api(methode, pfad, daten) {
+  const r = await fetch(pfad, { method: methode, headers: daten ? { 'Content-Type': 'application/json' } : {}, body: daten ? JSON.stringify(daten) : undefined, credentials: 'same-origin' });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && pfad !== '/api/anmelden') { zeigeAnmeldung(); }
+  if (!r.ok) throw new Error(j.fehler || ('Fehler ' + r.status));
+  return j;
+}
+function euro(c) { return (Math.floor(c / 100)) + ',' + String(c % 100).padStart(2, '0'); }
+function cent(t) { const m = String(t).trim().replace(/\./g, '').match(/^(\d+)(?:,(\d{1,2}))?$/); if (!m) return null; return Number(m[1]) * 100 + Number((m[2] || '0').padEnd(2, '0')); }
+
+function zeigeAnmeldung() { ich = null; $('#app').hidden = true; $('#anmeldung').hidden = false; }
+async function start() {
+  try { ich = await api('GET', '/api/ich'); } catch { return zeigeAnmeldung(); }
+  $('#anmeldung').hidden = true; $('#app').hidden = false;
+  $('#wer').textContent = ich.name + ' (' + ich.rolle + ') ';
+  document.querySelectorAll('.vorstand').forEach(b => b.hidden = ich.rolle !== 'vorstand');
+  zeige(ich.rolle === 'vorstand' ? 'mitglieder' : 'eigene');
+}
+async function zeige(seite) {
+  melde('');
+  document.querySelectorAll('.seite').forEach(s => s.hidden = s.id !== 'seite-' + seite);
+  try {
+    if (seite === 'mitglieder') await ladeMitglieder();
+    if (seite === 'beitraege') await ladeBeitraege();
+    if (seite === 'eigene') await ladeEigene();
+  } catch (e) { melde(e.message); }
+}
+async function ladeMitglieder() {
+  const liste = await api('GET', '/api/mitglieder');
+  const tb = $('#mitglieder'); tb.replaceChildren();
+  for (const m of liste) {
+    const tr = el('tr', undefined, { 'data-testid': 'mitglied-zeile' });
+    for (const f of ['name', 'email', 'eintritt', 'rolle', 'benutzer']) tr.append(el('td', m[f]));
+    const td = el('td');
+    const b1 = el('button', 'Bearbeiten'); b1.onclick = () => bearbeite(m);
+    const b2 = el('button', 'Löschen'); b2.onclick = async () => { if (!confirm('Mitglied ' + m.name + ' löschen?')) return; try { await api('DELETE', '/api/mitglieder/' + m.id); ladeMitglieder(); } catch (e) { melde(e.message); } };
+    td.append(b1, b2); tr.append(td); tb.append(tr);
+  }
+}
+function bearbeite(m) {
+  $('#form-titel').textContent = m ? 'Mitglied bearbeiten' : 'Mitglied anlegen';
+  $('#m-id').value = m ? m.id : '';
+  for (const f of ['name', 'email', 'eintritt', 'rolle', 'benutzer']) $('#m-' + f).value = m ? m[f] : (f === 'rolle' ? 'mitglied' : '');
+  $('#m-passwort').value = '';
+}
+$('#m-neu').onclick = () => bearbeite(null);
+$('#mitgliedform').onsubmit = async ev => {
+  ev.preventDefault();
+  const d = {}; for (const f of ['name', 'email', 'eintritt', 'rolle', 'benutzer']) d[f] = $('#m-' + f).value;
+  const pw = $('#m-passwort').value; if (pw || !$('#m-id').value) d.passwort = pw;
+  try {
+    if ($('#m-id').value) await api('PUT', '/api/mitglieder/' + $('#m-id').value, d); else await api('POST', '/api/mitglieder', d);
+    bearbeite(null); melde(''); ladeMitglieder();
+  } catch (e) { melde(e.message); }
+};
+async function ladeBeitraege() {
+  const jahr = Number($('#jahr').value) || new Date().getFullYear(); $('#jahr').value = jahr;
+  $('#export').href = '/api/export?jahr=' + jahr;
+  const [mitglieder, beitraege] = await Promise.all([api('GET', '/api/mitglieder'), api('GET', '/api/beitraege?jahr=' + jahr)]);
+  const tb = $('#beitraege'); tb.replaceChildren();
+  for (const m of mitglieder) {
+    const b = beitraege.find(x => x.mitglied_id === m.id);
+    const tr = el('tr'); tr.append(el('td', m.name));
+    const betrag = el('input', undefined, { value: b ? euro(b.betrag_cent) : '', size: '8' });
+    const bez = el('input', undefined, { type: 'checkbox' }); bez.checked = !!(b && b.bezahlt);
+    const knopf = el('button', 'Speichern');
+    knopf.onclick = async () => {
+      const c = cent(betrag.value); if (c === null) return melde('Betrag wie 60,00 eingeben');
+      try { await api('PUT', '/api/beitraege', { mitglied_id: m.id, jahr, betrag_cent: c, bezahlt: bez.checked }); melde(''); } catch (e) { melde(e.message); }
+    };
+    const t1 = el('td'); t1.append(betrag); const t2 = el('td'); t2.append(bez); const t3 = el('td'); t3.append(knopf);
+    tr.append(t1, t2, t3); tb.append(tr);
+  }
+}
+$('#jahr').onchange = () => ladeBeitraege();
+async function ladeEigene() {
+  const dl = $('#eigene'); dl.replaceChildren();
+  for (const [k, f] of [['Name', 'name'], ['E-Mail', 'email'], ['Eintritt', 'eintritt'], ['Rolle', 'rolle'], ['Benutzer', 'benutzer']]) dl.append(el('dt', k), el('dd', ich[f]));
+  const liste = await api('GET', '/api/beitraege');
+  const ul = $('#eigene-beitraege'); ul.replaceChildren();
+  for (const b of liste.filter(x => x.mitglied_id === ich.id).sort((a, b) => a.jahr - b.jahr)) ul.append(el('li', b.jahr + ': ' + euro(b.betrag_cent) + ' € – ' + (b.bezahlt ? 'bezahlt' : 'offen')));
+  if (!ul.children.length) ul.append(el('li', 'noch keine Beiträge'));
+}
+document.querySelectorAll('nav [data-seite]').forEach(b => b.onclick = () => zeige(b.dataset.seite));
+$('#abmelden').onclick = async () => { try { await api('POST', '/api/abmelden'); } catch {} zeigeAnmeldung(); };
+$('#anmeldeform').onsubmit = async ev => {
+  ev.preventDefault();
+  try { await api('POST', '/api/anmelden', { benutzer: $('#benutzer').value, passwort: $('#passwort').value }); $('#passwort').value = ''; melde(''); start(); }
+  catch (e) { melde(e.message); }
+};
+start();
+</script>
+</body>
+</html>

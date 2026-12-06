@@ -21,6 +21,15 @@ Standard `bedarf` (Leicht) bei der kleinen App a2? Gleiche eingefrorene Abnahme,
   python3 pilot-auswertung/vergleich.py abnahme --arme bedarf,kunde
   python3 pilot-auswertung/vergleich.py bericht --v1          # schreibt pilot-auswertung/VERGLEICH-V1.md
 
+Zusatzmessung V2 (nach V1): dieselbe Frage an einem mittelgroßen Auftrag mit Anmeldung, Rollen und Datenmodell
+(a6 Vereinsverwaltung, eigene eingefrorene Abnahme). Arme bedarf, kunde und – zur Einordnung – ohne Plugin.
+
+  python3 pilot-auswertung/vergleich.py v2-eintragen          # einmal, vor dem ersten V2-Lauf
+  python3 pilot-auswertung/vergleich.py vorbereiten --v2 --stand origin/main --ziel D   # dev-team + vergleich-leer
+  python3 pilot-auswertung/vergleich.py befehle --v2 --ziel D
+  python3 pilot-auswertung/vergleich.py abnahme --auftraege a6
+  python3 pilot-auswertung/vergleich.py bericht --v2          # schreibt pilot-auswertung/VERGLEICH-V2.md
+
 Fremder Code läuft nur in bwrap ohne Netz. Keine Schlüssel in Dateien: Gemini bekommt nur einen Bearer-Platzhalter,
 den echten Schlüssel setzt der Proxy ein (oder GEMINI_API_KEY aus der Umgebung).
 """
@@ -53,6 +62,7 @@ LAEUFE = os.path.join(VG, "laeufe")
 EINGEFROREN = os.path.join(VG, "EINGEFROREN.md")
 BERICHT = os.path.join(HIER, "VERGLEICH.md")
 BERICHT_V1 = os.path.join(HIER, "VERGLEICH-V1.md")
+BERICHT_V2 = os.path.join(HIER, "VERGLEICH-V2.md")
 EVAL_DIR = "vergleich-evals"
 
 AUFTRAG = {
@@ -62,7 +72,10 @@ AUFTRAG = {
     "a3": ("a3-druckverlust", "Druckverlust (Fachberechnung, Pilot P3)", "a3_druckverlust.py", "druckverlust"),
     "a4": ("a4-website", "Internetauftritt Malerbetrieb (neu)", "a4_website.py", "index.html"),
     "a5": ("a5-angebot", "Angebotsrechner: Fehler + Änderung (neu)", "a5_angebot.py", "angebot.py"),
+    # nur Zusatzmessung V2 – nicht Teil des Hauptvergleichs
+    "a6": ("a6-verein", "Vereinsverwaltung (mittelgroße App mit Anmeldung, V2)", "a6_verein.py", "server.py"),
 }
+HAUPT_AUFTRAEGE = ("a1", "a2", "a3", "a4", "a5")
 ARME = {
     "ohne": "ohne Plugin",
     "pruef": "ohne Plugin + Prüf-Prompt",
@@ -84,6 +97,20 @@ NACHTRAG_V1 = ("V1, nach dem Hauptvergleich: zwei zusätzliche Messfälle vg-a2-
                "(Aufruf `/dev-team:auftrag kunde …`), gleicher Auftragstext, gleicher Ausgangsstand, gleiche Grenzen und "
                "unveränderte Abnahme. Frage: lohnt sich die Besetzung kunde gegenüber bedarf (docs/VERSCHLANKEN.md, V1)? "
                "Vor dem ersten V1-Lauf eingetragen.")
+# Zusatzmessung V2 (nach V1): V1 zeigte bei der kleinen App a2 keinen Nutzen von `kunde` (+57 % Kosten), aber auch
+# keinen Fall, in dem Architekt, Kritiker oder Designer gebraucht worden wären. V2 stellt dieselbe Frage an einem
+# mittelgroßen Auftrag mit Anmeldung, Rollen und Datenmodell (a6), mit eigener, vorher eingefrorener Abnahme. Der Arm
+# `ohne` (kein Plugin) steht zur Einordnung dabei. Arme unterscheiden sich wie in V1 nur im Aufruf.
+V2_ARME = ("bedarf", "kunde", "ohne")
+V2_AUFTRAEGE = ("a6",)
+V2_LAEUFE = 3
+NACHTRAG_V2 = ("V2, nach V1: neuer mittelgroßer Auftrag a6 (Vereinsverwaltung: Anmeldung mit Passwort, Rollen "
+               "Vorstand/Mitglied, Beiträge je Jahr, CSV-Export, lokaler Python-Server) mit eigener verdeckter Abnahme "
+               "(abnahme/a6_verein.py, abnahme/a6_browser.js, Referenz abnahme/referenz/a6) und drei Messfällen "
+               "vg-a6-bedarf, vg-a6-kunde (Aufruf `/dev-team:auftrag kunde …`) und vg-a6-ohne (kein Plugin), gleicher "
+               "Auftragstext, gleiche Grenzen. Entscheidungsregel vorher: kunde lohnt sich nur, wenn er weniger schwere "
+               "Fehler oder mehr bestandene Läufe bringt als bedarf. Vor dem ersten V2-Lauf eingetragen; die Listen "
+               "davor sind unverändert.")
 # Für alle Arme gleich: die Höchstwerte des Messwerkzeugs (claude plugin eval erlaubt höchstens 200 Züge und 3600 s).
 # Am 05.12.2026 vor dem ersten gültigen Lauf von 300 Zügen / 90 min gesenkt; kein Lauf hatte stattgefunden.
 # Ein Lauf, der die Grenze reißt, zählt so, wie er am Ende im Ordner liegt (meist nicht bestanden).
@@ -141,13 +168,29 @@ def summen_jetzt():
     summen = {rel: sha256(os.path.join(VG, rel)) for rel in eingefrorene_dateien()}
     # Die erzeugten Messfälle (Prompt, Grenzen, Werkzeuge, Ausgangsstand) gehören dazu: so ist auch eingefroren,
     # wie vergleich.py die Arme zusammensetzt, ohne Sammeln und Bericht festzunageln.
-    for kennung in AUFTRAG:
+    for kennung in HAUPT_AUFTRAEGE:
         for arm in ARME:
             for rel, inhalt in fall_dateien(kennung, arm).items():
                 summen["(erzeugt) faelle/" + rel] = hashlib.sha256(inhalt.encode("utf-8")).hexdigest()
     for rel, inhalt in v1_fall_dateien().items():  # Nachtrag V1 (eigene Tabelle unter „Nachträge“)
         summen["(erzeugt) faelle/" + rel] = hashlib.sha256(inhalt.encode("utf-8")).hexdigest()
+    for rel, inhalt in v2_fall_dateien().items():  # Nachtrag V2 (eigene Tabelle unter „Nachträge“)
+        summen["(erzeugt) faelle/" + rel] = hashlib.sha256(inhalt.encode("utf-8")).hexdigest()
     return dict(sorted(summen.items()))
+
+
+def v2_fall_dateien():
+    erg = {}
+    for kennung in V2_AUFTRAEGE:
+        for arm in V2_ARME:
+            erg.update(fall_dateien(kennung, arm))
+    return erg
+
+
+def ist_v2(schluessel):
+    """Gehört eine Zeile der Prüfsummen zu V2 (Auftrag a6, seine Abnahme, Referenz, Messfälle)?"""
+    return (any(f"faelle/vg-{k}-" in schluessel for k in V2_AUFTRAEGE)
+            or schluessel.startswith(("auftraege/a6-", "abnahme/a6_", "abnahme/referenz/a6/")))
 
 
 def v1_fall_dateien():
@@ -201,9 +244,10 @@ def cmd_einfrieren(a):
         "|---|---|",
     ]
     v1 = {"(erzeugt) faelle/" + rel for rel in v1_fall_dateien()}
-    zeilen += [f"| `{k}` | `{v}` |" for k, v in summen_jetzt().items() if k not in v1]
+    zeilen += [f"| `{k}` | `{v}` |" for k, v in summen_jetzt().items() if k not in v1 and not ist_v2(k)]
     zeilen += ["", "## Nachträge", "", f"- {NACHTRAG_GRENZEN}", ""]
     zeilen += v1_nachtrag_zeilen(dt.date.today().strftime("%d.%m.%Y"))
+    zeilen += v2_nachtrag_zeilen(dt.date.today().strftime("%d.%m.%Y"))
     with open(EINGEFROREN, "w", encoding="utf-8") as f:
         f.write("\n".join(zeilen))
     print(f"eingefroren: {len(summen_jetzt())} Dateien, {jetzt}")
@@ -223,12 +267,36 @@ def cmd_v1_eintragen(a):
     text = open(EINGEFROREN, encoding="utf-8").read()
     if "faelle/vg-a2-kunde/" in text:
         raise Fehler("V1 ist schon eingetragen.")
-    alt = [z for z in pruefe_eingefroren() if not any(f"faelle/vg-{k}-{arm}/" in z for k in V1_AUFTRAEGE for arm in ARME_V1)]
+    alt = [z for z in pruefe_eingefroren() if not any(f"faelle/vg-{k}-{arm}/" in z for k in V1_AUFTRAEGE for arm in ARME_V1)
+           and not ist_v2(z.split(": ", 1)[1])]  # V2 kam später (eigener Nachtrag)
     if alt:
         raise Fehler("Abnahme weicht schon ohne V1 ab – nichts eingetragen:\n  " + "\n  ".join(alt))
     with open(EINGEFROREN, "a", encoding="utf-8") as f:
         f.write(("" if text.endswith("\n") else "\n") + "\n".join(v1_nachtrag_zeilen(a.datum or dt.date.today().strftime("%d.%m.%Y"))))
     print(f"V1 eingetragen: {len(v1_fall_dateien())} Dateien")
+
+
+def v2_nachtrag_zeilen(datum):
+    """Nachtrag V2 für EINGEFROREN.md: Satz und Tabelle der Prüfsummen von Auftrag a6, Abnahme, Referenz und Fällen."""
+    zeilen = [f"- {datum}: {NACHTRAG_V2}", "",
+              "| Datei (V2, relativ zu `pilot-auswertung/vergleich/`) | SHA-256 |", "|---|---|"]
+    zeilen += [f"| `{k}` | `{v}` |" for k, v in summen_jetzt().items() if ist_v2(k)]
+    return zeilen + [""]
+
+
+def cmd_v2_eintragen(a):
+    """Trägt den V2-Nachtrag einmal in EINGEFROREN.md ein; die Listen davor bleiben, wie sie sind."""
+    text = open(EINGEFROREN, encoding="utf-8").read()
+    if "faelle/vg-a6-kunde/" in text:
+        raise Fehler("V2 ist schon eingetragen.")
+    if any(m["auftrag"] in V2_AUFTRAEGE for _, m in alle_laeufe()):
+        raise Fehler("Es gibt schon V2-Läufe – Einfrieren wäre jetzt nicht mehr „vorher“.")
+    alt = [z for z in pruefe_eingefroren() if not ist_v2(z.split(": ", 1)[1])]
+    if alt:
+        raise Fehler("Abnahme weicht schon ohne V2 ab – nichts eingetragen:\n  " + "\n  ".join(alt))
+    with open(EINGEFROREN, "a", encoding="utf-8") as f:
+        f.write(("" if text.endswith("\n\n") else "\n" if text.endswith("\n") else "\n\n") + "\n".join(v2_nachtrag_zeilen(a.datum or dt.date.today().strftime("%d.%m.%Y"))))
+    print(f"V2 eingetragen: {sum(1 for k in summen_jetzt() if ist_v2(k))} Dateien")
 
 
 def cmd_pruefsummen(a):
@@ -323,7 +391,7 @@ def fall_dateien(kennung, arm):
 def schreibe_faelle(ziel_evals, arme, auftraege=None):
     os.makedirs(ziel_evals, exist_ok=True)
     namen = []
-    for kennung in auftraege or AUFTRAG:
+    for kennung in auftraege or HAUPT_AUFTRAEGE:
         for arm in arme:
             for rel, inhalt in fall_dateien(kennung, arm).items():
                 pfad = os.path.join(ziel_evals, rel)
@@ -366,6 +434,14 @@ def cmd_vorbereiten(a):
     dt_ziel = os.path.join(ziel, "dev-team")
     stand = kopiere_dev_team(dt_ziel, a.stand)
     version = json.load(open(os.path.join(dt_ziel, ".claude-plugin", "plugin.json"), encoding="utf-8"))["version"]
+    if a.v2:
+        namen = schreibe_faelle(os.path.join(dt_ziel, EVAL_DIR), ["bedarf", "kunde"], list(V2_AUFTRAEGE))
+        namen += schreibe_leer(ziel, ["ohne"], list(V2_AUFTRAEGE))
+        with open(os.path.join(ziel, "STAND.json"), "w", encoding="utf-8") as f:
+            json.dump({"messung": "V2", "dev_team_version": version, "dev_team_stand": a.stand or "Arbeitsordner",
+                       "repo_stand": stand, "faelle": namen, "vorbereitet": jetzt_iso()}, f, indent=2)
+        print(f"V2 vorbereitet unter {ziel}: dev-team {version} (Stand {stand[:7]}) und vergleich-leer, Fälle {', '.join(namen)}")
+        return
     if a.v1:
         namen = schreibe_faelle(os.path.join(dt_ziel, EVAL_DIR), list(ARME_V1), list(V1_AUFTRAEGE))
         with open(os.path.join(ziel, "STAND.json"), "w", encoding="utf-8") as f:
@@ -374,16 +450,20 @@ def cmd_vorbereiten(a):
         print(f"V1 vorbereitet unter {ziel}: dev-team {version} (Stand {stand[:7]}), Fälle {', '.join(namen)}")
         return
     schreibe_faelle(os.path.join(dt_ziel, EVAL_DIR), ["devteam"])
-    # Leeres Mess-Plugin für die Arme ohne Plugin: es bringt weder Skills noch Hooks noch Agenten mit.
-    leer = os.path.join(ziel, "vergleich-leer")
-    os.makedirs(os.path.join(leer, ".claude-plugin"))
-    with open(os.path.join(leer, ".claude-plugin", "plugin.json"), "w", encoding="utf-8") as f:
-        json.dump({"name": "vergleich-leer", "version": "1.0.0",
-                   "description": "Leeres Mess-Plugin: Arm ohne Plugin im großen Vergleich."}, f, indent=2)
-    schreibe_faelle(os.path.join(leer, EVAL_DIR), ["ohne", "pruef"])
+    schreibe_leer(ziel, ["ohne", "pruef"])
     with open(os.path.join(ziel, "STAND.json"), "w", encoding="utf-8") as f:
         json.dump({"dev_team_version": version, "repo_stand": stand, "vorbereitet": jetzt_iso()}, f, indent=2)
     print(f"vorbereitet unter {ziel}: dev-team {version} (Stand {stand[:7]}) und vergleich-leer, je 5 Aufträge")
+
+
+def schreibe_leer(ziel, arme, auftraege=None):
+    """Leeres Mess-Plugin für die Arme ohne Plugin: es bringt weder Skills noch Hooks noch Agenten mit."""
+    leer = os.path.join(ziel, "vergleich-leer")
+    os.makedirs(os.path.join(leer, ".claude-plugin"), exist_ok=True)
+    with open(os.path.join(leer, ".claude-plugin", "plugin.json"), "w", encoding="utf-8") as f:
+        json.dump({"name": "vergleich-leer", "version": "1.0.0",
+                   "description": "Leeres Mess-Plugin: Arm ohne Plugin im großen Vergleich."}, f, indent=2)
+    return schreibe_faelle(os.path.join(leer, EVAL_DIR), arme, auftraege)
 
 
 def jetzt_iso():
@@ -409,6 +489,15 @@ PAKETE_V1 = [
 ]
 
 
+# V2: je Arm ein Paket mit 3 Läufen. Schätzung aus V1 (a2: bedarf 3,25 $ / 10 min, kunde 5,10 $ / 13 min,
+# ohne 1,15 $ / 4 min) mal 3 bis 6 für den größeren Auftrag (Anmeldung, Rollen, mehrere Bildschirme, Export).
+PAKETE_V2 = [
+    ("v2-bedarf", "dev-team", "vg-a6-bedarf", V2_LAEUFE, "30–60", "V2: a6 Standard bedarf/Leicht × 3"),
+    ("v2-kunde", "dev-team", "vg-a6-kunde", V2_LAEUFE, "45–110", "V2: a6 Besetzung kunde × 3"),
+    ("v2-ohne", "vergleich-leer", "vg-a6-ohne", V2_LAEUFE, "10–25", "V2: a6 ohne Plugin × 3 (Einordnung)"),
+]
+
+
 def befehle(ziel, gleichzeitig=3, pakete=None):
     ziel = os.path.abspath(ziel)
     roh = os.path.join(LAEUFE, "roh")
@@ -426,7 +515,7 @@ def befehle(ziel, gleichzeitig=3, pakete=None):
 
 
 def cmd_befehle(a):
-    print(befehle(a.ziel, a.gleichzeitig, PAKETE_V1 if a.v1 else None))
+    print(befehle(a.ziel, a.gleichzeitig, PAKETE_V2 if a.v2 else PAKETE_V1 if a.v1 else None))
 
 
 # ---------------------------------------------------------------- Sammeln
@@ -472,7 +561,7 @@ def trace_kennzahlen(trace):
 
 
 def fall_name(name):
-    m = re.fullmatch(r"vg-(a[1-5])-(ohne|pruef|devteam|bedarf|kunde)", name or "")
+    m = re.fullmatch(r"vg-(a[1-6])-(ohne|pruef|devteam|bedarf|kunde)", name or "")
     return (m.group(1), m.group(2)) if m else (None, None)
 
 
@@ -582,8 +671,13 @@ def cmd_abnahme(a):
     arme = set(a.arme.split(",")) if a.arme else None
     if arme and arme - set(ALLE_ARME):
         raise Fehler(f"unbekannte Arme: {', '.join(sorted(arme - set(ALLE_ARME)))}")
+    auftraege = set(a.auftraege.split(",")) if getattr(a, "auftraege", None) else None
+    if auftraege and auftraege - set(AUFTRAG):
+        raise Fehler(f"unbekannte Aufträge: {', '.join(sorted(auftraege - set(AUFTRAG)))}")
     for ordner, meta in alle_laeufe():
         if arme and meta["arm"] not in arme:
+            continue
+        if auftraege and meta["auftrag"] not in auftraege:
             continue
         ziel = os.path.join(ordner, "abnahme.json")
         if os.path.exists(ziel) and not a.neu:
@@ -784,7 +878,8 @@ def zelle_daten(laeufe):
 
 
 def bericht_text(laeufe):
-    laeufe = [(o, m) for o, m in laeufe if m["arm"] in ARME]  # V1-Arme stehen nur in VERGLEICH-V1.md
+    # V1-Arme stehen nur in VERGLEICH-V1.md, Auftrag a6 nur in VERGLEICH-V2.md
+    laeufe = [(o, m) for o, m in laeufe if m["arm"] in ARME and m["auftrag"] in HAUPT_AUFTRAEGE]
     gruppen = {}
     for ordner, meta in laeufe:
         gruppen.setdefault((meta["auftrag"], meta["arm"]), []).append((ordner, meta))
@@ -804,7 +899,7 @@ def bericht_text(laeufe):
     z.append("")
     z.append("| Auftrag | Arm | bestanden | schwer (Abnahme) | robust | schwer / leicht (Gemini) | Kosten $ | Dauer min | Agentenläufe |")
     z.append("|---|---|---|---|---|---|---|---|---|")
-    for kennung in AUFTRAG:
+    for kennung in HAUPT_AUFTRAEGE:
         for arm in ARME:
             g = gruppen.get((kennung, arm))
             if not g:
@@ -834,7 +929,7 @@ def bericht_text(laeufe):
     z.append("")
     z.append("## Häufigste schwere Fehler laut Abnahme")
     z.append("")
-    for kennung in AUFTRAG:
+    for kennung in HAUPT_AUFTRAEGE:
         teile = []
         for arm in ARME:
             g = gruppen.get((kennung, arm))
@@ -881,15 +976,57 @@ def bericht_text(laeufe):
     return "\n".join(z)
 
 
+def dev_team_version(g):
+    vs = sorted({p.get("version") or "?" for _, m in g for p in (m.get("plugins") or []) if p.get("name") == "dev-team"})
+    return ", ".join(vs) or "–"
+
+
+def an_grenze(g):
+    return sum(1 for _, m in g if (m.get("dauer_s") or 0) >= GRENZEN["timeout_seconds"]
+               or (m.get("zuege") or 0) >= GRENZEN["max_turns"])
+
+
+def rollen_text(g):
+    rollen = {}
+    for _, m in g:
+        for r, n in (m.get("rollen") or {}).items():
+            rollen[r] = rollen.get(r, 0) + n
+    return ", ".join(f"{r} {n}" for r, n in sorted(rollen.items(), key=lambda x: (-x[1], x[0]))) or "–"
+
+
+def zusatz_zeile(name, g, d):
+    """Eine Tabellenzeile der Zusatzmessungen V1/V2 (Arm, Version, Läufe, Abnahme, Kosten, Rollen)."""
+    best = f"{d['bestanden']}/{d['n']}" + ("" if d["geprueft"] == d["n"] else f" ({d['geprueft']} geprüft)")
+    gem = "–" if not d["gemini_schwer"] else f"{zahl(mittel(d['gemini_schwer']), 1)} / {zahl(mittel(d['gemini_leicht']), 1)}"
+    return (f"| {name} | {dev_team_version(g)} | {d['n']} | {best} | {mit_streuung(d['schwer'], 1)} | "
+            f"{mit_streuung([r * 100 for r in d['robust']], 0, ' %')} | {gem} | {mit_streuung(d['kosten'])} | "
+            f"{mit_streuung(d['dauer'], 1)} | {mit_streuung([m.get('zuege') for _, m in g], 0)} | "
+            f"{mit_streuung(d['agenten'], 1)} | {an_grenze(g)} | {rollen_text(g)} |")
+
+
+def vorzeichen(x, nach):
+    return ("+" if x >= 0 else "−") + zahl(abs(x), nach)
+
+
+def unterschied(b, k, name_k, name_b):
+    """Zeile „k − b“ (Mittel je Lauf) für zwei Zellen aus zelle_daten."""
+    def diff(feld, faktor=1, nach=2):
+        mb, mk = mittel(b[feld]), mittel(k[feld])
+        return "–" if mb is None or mk is None else vorzeichen((mk - mb) * faktor, nach)
+    anteil = lambda d: d["bestanden"] / d["n"] if d["n"] else 0
+    return (f"**{name_k} − {name_b} (Mittel je Lauf):** "
+            f"bestanden {vorzeichen((anteil(k) - anteil(b)) * 100, 0)} Prozentpunkte · schwere Fehler {diff('schwer', nach=1)} · "
+            f"robust {diff('robust', 100, 0)} Prozentpunkte · Kosten {diff('kosten')} $ · Dauer {diff('dauer', nach=1)} min · "
+            f"Agentenläufe {diff('agenten', nach=1)}")
+
+
 def bericht_v1_text(laeufe):
     """VERGLEICH-V1.md: a2, Arme bedarf und kunde getrennt; der Dev-Team-Arm des Hauptvergleichs nur zum Vergleich."""
     gruppen = {}
     for ordner, meta in laeufe:
         if meta["auftrag"] in V1_AUFTRAEGE and meta["arm"] in (*ARME_V1, "devteam"):
             gruppen.setdefault((meta["auftrag"], meta["arm"]), []).append((ordner, meta))
-    def version(g):
-        vs = sorted({p.get("version") or "?" for _, m in g for p in (m.get("plugins") or []) if p.get("name") == "dev-team"})
-        return ", ".join(vs) or "–"
+    version = dev_team_version
     z = ["# V1: Besetzung `kunde` gegen Standard `bedarf` (kleine App a2)", "",
          f"Erzeugt von `pilot-auswertung/vergleich.py bericht --v1` am {jetzt_iso()[:10]}. Frage aus "
          "`docs/VERSCHLANKEN.md` (V1): Lohnt sich die Besetzung `kunde` (Architekt, Kritiker, verdeckte Abnahmetests, "
@@ -912,34 +1049,11 @@ def bericht_v1_text(laeufe):
                 if arm != "devteam":
                     z.append(f"| {name} | – | 0 | – | – | – | – | – | – | – | – | – | – |")
                 continue
-            d = daten[arm] = zelle_daten(g)
-            best = f"{d['bestanden']}/{d['n']}" + ("" if d["geprueft"] == d["n"] else f" ({d['geprueft']} geprüft)")
-            gem = "–" if not d["gemini_schwer"] else f"{zahl(mittel(d['gemini_schwer']), 1)} / {zahl(mittel(d['gemini_leicht']), 1)}"
-            grenze = sum(1 for _, m in g if (m.get("dauer_s") or 0) >= GRENZEN["timeout_seconds"]
-                         or (m.get("zuege") or 0) >= GRENZEN["max_turns"])
-            rollen = {}
-            for _, m in g:
-                for r, n in (m.get("rollen") or {}).items():
-                    rollen[r] = rollen.get(r, 0) + n
-            rtext = ", ".join(f"{r} {n}" for r, n in sorted(rollen.items(), key=lambda x: (-x[1], x[0]))) or "–"
-            z.append(f"| {name} | {version(g)} | {d['n']} | {best} | {mit_streuung(d['schwer'], 1)} | "
-                     f"{mit_streuung([r * 100 for r in d['robust']], 0, ' %')} | {gem} | {mit_streuung(d['kosten'])} | "
-                     f"{mit_streuung(d['dauer'], 1)} | {mit_streuung([m.get('zuege') for _, m in g], 0)} | "
-                     f"{mit_streuung(d['agenten'], 1)} | {grenze} | {rtext} |")
+            daten[arm] = zelle_daten(g)
+            z.append(zusatz_zeile(name, g, daten[arm]))
     z.append("")
     if "bedarf" in daten and "kunde" in daten:
-        b, k = daten["bedarf"], daten["kunde"]
-        def vorzeichen(x, nach):
-            return ("+" if x >= 0 else "−") + zahl(abs(x), nach)
-
-        def diff(feld, faktor=1, nach=2):
-            mb, mk = mittel(b[feld]), mittel(k[feld])
-            return "–" if mb is None or mk is None else vorzeichen((mk - mb) * faktor, nach)
-        anteil = lambda d: d["bestanden"] / d["n"] if d["n"] else 0
-        z += ["**kunde − bedarf (Mittel je Lauf):** "
-              f"bestanden {vorzeichen((anteil(k) - anteil(b)) * 100, 0)} Prozentpunkte · schwere Fehler {diff('schwer', nach=1)} · "
-              f"robust {diff('robust', 100, 0)} Prozentpunkte · Kosten {diff('kosten')} $ · Dauer {diff('dauer', nach=1)} min · "
-              f"Agentenläufe {diff('agenten', nach=1)}", "",
+        z += [unterschied(daten["bedarf"], daten["kunde"], "kunde", "bedarf"), "",
               "Entscheidungsregel (vorher festgelegt): `kunde` lohnt sich nur, wenn er weniger schwere Fehler oder mehr "
               "bestandene Läufe bringt als `bedarf`. Sonst sind die Rollen, die nur `kunde` holt, Kandidaten zum Streichen "
               "– mit Simons Ja und nach `docs/VERSCHLANKEN.md`.", ""]
@@ -980,8 +1094,137 @@ def bericht_v1_text(laeufe):
     return "\n".join(z)
 
 
+def regel_v2(b, k):
+    """Die vorher festgelegte Entscheidungsregel: kunde lohnt sich nur bei weniger schweren Fehlern oder mehr
+    bestandenen Läufen als bedarf. Liefert (Urteil, Begründung); None, solange nicht alle Läufe geprüft sind."""
+    fertig = lambda d: d and d["n"] >= V2_LAEUFE and d["geprueft"] == d["n"]
+    if not (fertig(b) and fertig(k)):
+        return None, f"noch offen: je Arm {V2_LAEUFE} Läufe mit Abnahme nötig"
+    sb, sk = mittel(b["schwer"]) or 0, mittel(k["schwer"]) or 0
+    besser = []
+    if k["bestanden"] > b["bestanden"]:
+        besser.append(f"mehr bestandene Läufe ({k['bestanden']} gegen {b['bestanden']})")
+    if sk < sb:
+        besser.append(f"weniger schwere Fehler je Lauf ({zahl(sk, 1)} gegen {zahl(sb, 1)})")
+    schlechter = []
+    if k["bestanden"] < b["bestanden"]:
+        schlechter.append("weniger bestandene Läufe")
+    if sk > sb:
+        schlechter.append("mehr schwere Fehler")
+    if besser:
+        return True, "kunde bringt " + " und ".join(besser) + (f" (aber {', '.join(schlechter)})" if schlechter else "")
+    return False, ("kunde bringt weder weniger schwere Fehler noch mehr bestandene Läufe"
+                   + (f" ({', '.join(schlechter)})" if schlechter else ""))
+
+
+def bericht_v2_text(laeufe):
+    """VERGLEICH-V2.md: a6, Arme bedarf, kunde und ohne; Rollen je Arm; Entscheidungsregel."""
+    gruppen = {}
+    for ordner, meta in laeufe:
+        if meta["auftrag"] in V2_AUFTRAEGE and meta["arm"] in V2_ARME:
+            gruppen.setdefault(meta["arm"], []).append((ordner, meta))
+    z = ["# V2: Besetzung `kunde` gegen Standard `bedarf` (mittelgroße App a6 mit Anmeldung)", "",
+         f"Erzeugt von `pilot-auswertung/vergleich.py bericht --v2` am {jetzt_iso()[:10]}. V1 (`VERGLEICH-V1.md`) zeigte "
+         "bei der kleinen App a2 keinen Nutzen von `kunde` (+57 % Kosten); Architekt, Kritiker, Designer und Entwickler "
+         "liefen nie. V2 stellt dieselbe Frage an einem mittelgroßen Auftrag mit Anmeldung, Rollen und Datenmodell: "
+         "a6 Vereinsverwaltung (`vergleich/auftraege/a6-verein/auftrag.md`). Eigene verdeckte Abnahme, eingefroren vor dem "
+         "ersten Lauf (`vergleich/EINGEFROREN.md`, Nachtrag V2). Gleicher Auftragstext und gleiche Grenzen (200 Züge, "
+         "60 min) für alle Arme; `bedarf` und `kunde` unterscheiden sich nur im Kurzwort `kunde` im Aufruf, `ohne` läuft "
+         "ohne Plugin (zur Einordnung).", "",
+         "**Lesart:** *bestanden* = alle Pflichtfälle der verdeckten Abnahme. *schwer* = verdeckte Fälle, deren Scheitern "
+         "eine Sicherheitslücke, Datenverlust oder still falsche Ergebnisse bedeutet (Mittel je Lauf). *robust* = Anteil "
+         "bestandener Randfälle. *Zeitgrenze* = Läufe, die 60 Minuten oder 200 Züge erreicht haben. *Rollen* = "
+         "Agentenstarts nach Rolle über alle Läufe des Arms. Werte als Mittel ± Standardabweichung.", "",
+         "## V2", "",
+         "| Arm | Dev-Team | Läufe | bestanden | schwer (Abnahme) | robust | schwer / leicht (Gemini) | Kosten $ | "
+         "Dauer min | Züge | Agentenläufe | Zeitgrenze | Rollen |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    namen = {"bedarf": ALLE_ARME["bedarf"], "kunde": ALLE_ARME["kunde"], "ohne": "ohne Plugin (Einordnung)"}
+    daten = {}
+    for arm in V2_ARME:
+        g = gruppen.get(arm)
+        if not g:
+            z.append(f"| {namen[arm]} | – | 0 | – | – | – | – | – | – | – | – | – | – |")
+            continue
+        daten[arm] = zelle_daten(g)
+        z.append(zusatz_zeile(namen[arm], g, daten[arm]))
+    z.append("")
+    if "bedarf" in daten and "kunde" in daten:
+        z += [unterschied(daten["bedarf"], daten["kunde"], "kunde", "bedarf"), ""]
+    if "bedarf" in daten and "ohne" in daten:
+        z += [unterschied(daten["ohne"], daten["bedarf"], "bedarf", "ohne"), ""]
+    z += ["## Entscheidungsregel (vorher festgelegt)", "",
+          "`kunde` lohnt sich nur, wenn er **weniger schwere Fehler oder mehr bestandene Läufe** bringt als `bedarf`. "
+          "Sonst sind die Rollen, die nur `kunde` holt, Kandidaten zum Streichen – mit Simons Ja und nach "
+          "`docs/VERSCHLANKEN.md`. Kosten und Dauer entscheiden nicht, sie stehen nur daneben.", ""]
+    urteil, grund = regel_v2(daten.get("bedarf"), daten.get("kunde"))
+    z.append("**Ergebnis nach der Regel:** " + {True: "`kunde` lohnt sich – ", False: "`kunde` lohnt sich nicht – ",
+                                                None: ""}[urteil] + grund + ".")
+    nur_kunde = sorted({r for _, m in gruppen.get("kunde", []) for r in (m.get("rollen") or {})}
+                       - {r for _, m in gruppen.get("bedarf", []) for r in (m.get("rollen") or {})})
+    z += ["", "Rollen, die nur in `kunde` gestartet wurden: " + (", ".join(f"`{r}`" for r in nur_kunde) or "keine") + ".", ""]
+    z += ["## Schwere Fehler und verfehlte Pflichtfälle laut Abnahme", ""]
+    leer = True
+    for arm in V2_ARME:
+        if arm not in daten:
+            continue
+        pflicht = {}
+        for ordner, _ in gruppen[arm]:
+            ab = os.path.join(ordner, "abnahme.json")
+            if os.path.exists(ab):
+                for f in json.load(open(ab, encoding="utf-8"))["faelle"]:
+                    if f["art"] == "pflicht" and f["ok"] is not True:
+                        pflicht[f["id"]] = pflicht.get(f["id"], 0) + 1
+        teile = []
+        if daten[arm]["schwer_ids"]:
+            teile.append("schwer: " + ", ".join(f"{i} ({n}×)" for i, n in sorted(daten[arm]["schwer_ids"].items(), key=lambda x: -x[1])))
+        if pflicht:
+            teile.append("Pflicht verfehlt: " + ", ".join(f"{i} ({n}×)" for i, n in sorted(pflicht.items(), key=lambda x: -x[1])))
+        if teile:
+            leer = False
+            z.append(f"- {namen[arm]}: " + "; ".join(teile))
+    if leer:
+        z.append("- keine")
+    z.append("")
+    hinweise = []
+    for arm in V2_ARME:
+        d = daten.get(arm)
+        if not d:
+            hinweise.append(f"{arm}: noch keine Läufe.")
+            continue
+        if d["n"] < V2_LAEUFE:
+            hinweise.append(f"{arm}: nur {d['n']} Lauf/Läufe (Ziel: {V2_LAEUFE}).")
+        if d["geprueft"] < d["n"]:
+            hinweise.append(f"{arm}: {d['n'] - d['geprueft']} Lauf/Läufe noch ohne Abnahme (`abnahme --auftraege a6`).")
+        if d["leck"]:
+            hinweise.append(f"{arm}: {d['leck']} Lauf/Läufe mit Verdacht auf Zugriff auf die Abnahme (Spur prüfen).")
+        if d["fehler"]:
+            hinweise.append(f"{arm}: {d['fehler']} Lauf/Läufe mit Fehler des Messwerkzeugs (zählen als nicht bestanden).")
+    vs = {arm: dev_team_version(gruppen[arm]) for arm in ("bedarf", "kunde") if arm in gruppen}
+    if len(set(vs.values())) > 1:
+        hinweise.append("Arme mit verschiedenen Dev-Team-Versionen: " + ", ".join(f"{a_} {v_}" for a_, v_ in sorted(vs.items())) + ".")
+    if hinweise:
+        z += ["## Hinweise", ""] + [f"- {h}" for h in hinweise] + [""]
+    z += ["## Was diese Messung nicht zeigt", "",
+          f"- Ein Auftrag, {V2_LAEUFE} Läufe je Arm: kleine Unterschiede (ein Lauf mehr oder weniger) sind Zufall möglich; "
+          "die Regel wertet sie trotzdem so, wie sie vorher festgelegt wurde.",
+          "- Die Oberfläche wird nur bei Anmeldung, Mitgliederliste und Skript in Namen geprüft (Browser); Bedienbarkeit "
+          "und Aussehen der übrigen Bildschirme nicht.",
+          "- Die Messumgebung hat kein Netz und ein schreibgeschütztes `.git`: Übergabe, Pull Request und Vorschau, die "
+          "`kunde` zusätzlich verlangt, laufen hier nicht. Der Nutzen der Übergabe-Unterlagen ist nicht gemessen.",
+          "- Ein Durchgang ohne Rückfragen; ein Arm, der nach dem Entwurf stehen bleibt, zählt so, wie er im Ordner liegt.",
+          "- Kosten sind Listenpreise laut Messwerkzeug.", ""]
+    return "\n".join(z)
+
+
 def cmd_bericht(a):
     verlange_eingefroren()
+    if a.v2:
+        ausgabe = a.ausgabe if a.ausgabe != BERICHT else BERICHT_V2
+        with open(ausgabe, "w", encoding="utf-8") as f:
+            f.write(bericht_v2_text(alle_laeufe()))
+        print(f"geschrieben: {os.path.relpath(ausgabe, REPO)}")
+        return
     if a.v1:
         ausgabe = a.ausgabe if a.ausgabe != BERICHT else BERICHT_V1
         with open(ausgabe, "w", encoding="utf-8") as f:
@@ -1006,15 +1249,20 @@ def main(argv=None):
     s = sub.add_parser("v1-eintragen", help="Nachtrag V1 mit Prüfsummen in EINGEFROREN.md (einmal, vor dem ersten V1-Lauf)")
     s.add_argument("--datum")
     s.set_defaults(fn=cmd_v1_eintragen)
+    s = sub.add_parser("v2-eintragen", help="Nachtrag V2 mit Prüfsummen in EINGEFROREN.md (einmal, vor dem ersten V2-Lauf)")
+    s.add_argument("--datum")
+    s.set_defaults(fn=cmd_v2_eintragen)
     s = sub.add_parser("vorbereiten")
     s.add_argument("--ziel", required=True)
     s.add_argument("--v1", action="store_true", help="nur das Dev-Team-Mess-Plugin mit vg-a2-bedarf und vg-a2-kunde")
+    s.add_argument("--v2", action="store_true", help="dev-team mit vg-a6-bedarf/-kunde und vergleich-leer mit vg-a6-ohne")
     s.add_argument("--stand", help="Dev-Team aus diesem Git-Stand (z. B. origin/main) statt aus dem Arbeitsordner")
     s.set_defaults(fn=cmd_vorbereiten)
     s = sub.add_parser("befehle")
     s.add_argument("--ziel", required=True)
     s.add_argument("--gleichzeitig", type=int, default=3)
     s.add_argument("--v1", action="store_true")
+    s.add_argument("--v2", action="store_true")
     s.set_defaults(fn=cmd_befehle)
     s = sub.add_parser("sammeln")
     s.add_argument("json", nargs="+")
@@ -1022,6 +1270,7 @@ def main(argv=None):
     s = sub.add_parser("abnahme")
     s.add_argument("--neu", action="store_true", help="auch schon geprüfte Läufe neu prüfen")
     s.add_argument("--arme", help="nur diese Arme, z. B. bedarf,kunde")
+    s.add_argument("--auftraege", help="nur diese Aufträge, z. B. a6")
     s.set_defaults(fn=cmd_abnahme)
     s = sub.add_parser("blind")
     s.add_argument("--modell", help="erstes Gemini-Modell der Reihe")
@@ -1032,6 +1281,7 @@ def main(argv=None):
     s = sub.add_parser("bericht")
     s.add_argument("--ausgabe", default=BERICHT)
     s.add_argument("--v1", action="store_true", help="nur die Zusatzmessung V1 nach VERGLEICH-V1.md")
+    s.add_argument("--v2", action="store_true", help="nur die Zusatzmessung V2 nach VERGLEICH-V2.md")
     s.set_defaults(fn=cmd_bericht)
     a = ap.parse_args(argv)
     try:

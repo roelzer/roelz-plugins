@@ -1,0 +1,26 @@
+{
+  "auftrag": "a6",
+  "arm": "ohne",
+  "eval_arm": "with",
+  "lauf": "20261206T002400-with-1",
+  "gestartet": "2026-12-06T00:24:00.619Z",
+  "kosten_usd": 2.0496858000000002,
+  "dauer_s": 471,
+  "zuege": 49,
+  "agentenlaeufe": 0,
+  "agent_aufrufe": 0,
+  "skills": [],
+  "rollen": {},
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "vergleich-leer",
+      "version": "1.0.0",
+      "path": "/tmp/claude-0/-home-user-roelz-plugins/76ae788a-24f5-55cd-abab-158cb16c6480/scratchpad/vg-mess-v2/vergleich-leer"
+    }
+  ],
+  "claude_version": "2.1.337",
+  "quelle": "pilot-auswertung/vergleich/laeufe/roh/v2-ohne.json"
+}
