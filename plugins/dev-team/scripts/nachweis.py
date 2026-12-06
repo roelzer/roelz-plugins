@@ -18,7 +18,8 @@ einzige Vorprüfung, und die Lücke S12 bleibt dort offen (docs/GEGENPROBE.md).
 
 Ehrlich: Der Aufruf geht über `gh` aus dem Suchpfad der Sitzung. Wer einen eigenen `gh` vorne in den Suchpfad legen
 kann, kann auch diese Abfrage fälschen – das ist schwerer als eine Datei anlegen, aber nicht unmöglich. Den letzten
-Riegel bildet der Zweigschutz auf GitHub („Alles grün“ Pflicht), den nur Simon einschaltet.
+Riegel bildet der Zweigschutz auf GitHub (Pflicht-Check „schranken“), den scripts/zweigschutz.py beim Anlegen bzw.
+Aufnehmen des Projekts einrichtet (oder Simon nach Anleitung, wenn die Rechte fehlen).
 """
 import json
 import os

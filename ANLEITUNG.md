@@ -1,6 +1,6 @@
 # Dev-Team – Anleitung
 
-Stand: Dezember 2026 · Version 3.66
+Stand: Dezember 2026 · Version 3.67
 
 Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`recherche`** (mit dem Tool-Scout `recherche:scout`); der Personaler ist jetzt Teil des Dev-Teams (`/dev-team:einstellen`). Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
 
@@ -127,7 +127,7 @@ Für alle anderen Aufrufe endet er sofort. Kann er nicht laufen (Last, fehlende 
 
 Was es außerdem gibt, ohne zu bremsen:
 - Die **Test-Schranke** nach jedem Paket und Merge erkennt geänderte Tests und Referenzwerte – auch wenn jemand sie über die Shell geändert hat.
-- **Sperrregeln in den Projekteinstellungen:** kein Force-Push, keine Geheimnisse (`.env`, Schlüssel) lesen. Noch stärker: auf GitHub für `main` den Branch-Schutz einschalten.
+- **Sperrregeln in den Projekteinstellungen:** kein Force-Push, keine Geheimnisse (`.env`, Schlüssel) lesen. Noch stärker: der Zweigschutz für `main` auf GitHub – seit 3.67 richtet das Team ihn beim Anlegen, Aufnehmen und Online-Stellen eines Projekts selbst ein (Pull Request Pflicht, Prüflauf Pflicht, kein Force-Push, kein Löschen). Geht das nicht (z. B. privates Repo im kostenlosen GitHub-Konto), steht unter „Nur Simon“ eine Anleitung mit Link.
 - **Prüfsummen und blinder Lauf** der verdeckten Tests, Reviewer, Teamnachweis im Abschlussbericht.
 
 ## 3. Wie viel Prüfung? Stufen und Profile
@@ -327,6 +327,17 @@ Damit der Lauf nicht bei der ersten Rückfrage stehen bleibt, braucht Claude Cod
 - **Laptop nicht schlafen lassen,** solange ein Lauf arbeiten soll (Windows: Energieoptionen → „Nie“ im Netzbetrieb, oder einmalig `powercfg /change standby-timeout-ac 0`). Endet die Sitzung (App zu, Laptop aus), stehen die Agenten bis zur nächsten Sitzung. Echte Nachtarbeit geht nur als **Cloud-Sitzung/Routine** auf GitHub – das richten wir gezielt ein.
 - **Nicht** `bypassPermissions`: Dann fallen alle Rückfragen weg, auch für Befehle außerhalb des Projekts.
 - Optional später die **Sandbox** von Claude Code: Sie sperrt auf Betriebssystemebene und schließt die Shell-Lücke, läuft aber nur unter Linux, macOS und WSL2 (nicht unter normalem Windows). Unter Windows hilft stattdessen die CI-Vorlage `vorlagen/ci-github.yml`: GitHub prüft bei jedem Push die Tests und Schranken auf einem Rechner, an den kein Agent herankommt.
+
+## 10a.1 Langer Auftrag über mehrere Tage (seit 3.67)
+
+**Starten:** Schreib es in den Auftrag, z. B. `/dev-team:auftrag Ich brauche eine Stundenerfassung für 12 Leute mit Monatsauswertung. Mehrtägig: bau drei Tage durch, bis es fertig ist.` Die Wörter „mehrtägig“, „drei Tage durch“, „über mehrere Tage“ oder „Budget: lang“ schalten den Kostenwächter auf die Stufe **lang**: bis zu 200 Agentenläufe statt 25 bzw. 60, harte Obergrenze 300. Ohne diese Wörter bleibt alles wie gehabt: Ein normaler Auftrag wird nie zum langen. Das Team hält dein Ziel in `docs/ZIEL.md` fest (mit `Budget: lang`) und meldet bei 25, 50 und 75 % „Abschnitt sichern“.
+
+**Was nach dem 5-Stunden-Limit passiert:** Das Limit beendet die Sitzung mitten in der Arbeit. Weil das Team nach jedem Abschnitt den Stand sichert (Übergabe mit nächstem Schritt und offenen Paketen, Status, Haken im Ziel; committet und gepusht), geht nichts verloren. Sobald das Limit zurückgesetzt ist, öffnest du das Projekt und schreibst **„weiter“**. Der Sitzungsstart zeigt dann den Kasten „Weitermachen“: nächster Schritt, offene Pakete, vom Limit abgebrochene Agenten, Budget. Das Team arbeitet dort weiter, ohne dich etwas zu fragen.
+
+**Automatisch weiterlaufen lassen (geplante Aufgaben):**
+- **Cloud-Sitzung:** Das Team legt mit dem Start einen stündlichen Weck-Termin in dieselbe Sitzung an und sagt dir das. Er steht in `docs/ZIEL.md`. Solange das Limit gilt, scheitert der Termin. Danach weckt er die Sitzung, und sie arbeitet weiter. Bei `Status: erfüllt` löscht er sich selbst. Er läuft nur im Abo, Geld kostet er nicht extra. Abschalten: in claude.ai unter den geplanten Aufgaben löschen oder „stopp“ schreiben.
+- **Selbst einrichten** (wenn das Team kein Werkzeug dafür hat): in claude.ai bzw. der Claude-App unter „Geplante Aufgaben“ eine Aufgabe für dieses Projekt anlegen, alle 1–2 Stunden, Text: `weiter – lies docs/ZIEL.md; Status erfüllt → nichts tun und diese Aufgabe löschen`. Am Laptop hält `/loop 60m weiter` die offene Sitzung in Gang, solange Claude Code läuft und der Laptop wach ist.
+- Ohne Weck-Termin passiert nach dem Limit nichts von selbst. Es kostet aber auch nichts, und „weiter“ genügt.
 
 ## 10b. Rechte: Veröffentlichen ohne dreimal Bestätigen (seit 24.11.2026)
 **Steht im Auftrag, dass etwas online soll** („… und stell es online“, „auf Cloudflare“, „ausliefern“, „veröffentlichen“), dann wird es gebaut, geprüft und **ohne weitere Rückfrage** veröffentlicht, sobald alle Prüfungen grün sind. Seit 3.58 gibt es dafür **eine** Veröffentlichen-Sperre für alles (Dev-Team, Website, Spiel, CI): Ohne Rückfrage geht etwas nur online, wenn (1) die Prüfung für genau diesen Stand grün ist und (2) dein Satz vorliegt (`veroeffentlichen.md` mit der Zeile `Simon: „…“`). Ohne grüne Prüfung ist es gesperrt, ohne deinen Satz fragt Claude Code nach. Seit 3.59 gilt bei Projekten auf GitHub zusätzlich: Veröffentlichen und Zusammenführen nach `main` gehen nur, wenn der Prüflauf auf GitHub (`.github/workflows/dev-team.yml`, legt das Team beim Einrichten an) für genau diesen Stand grün ist. Diesen Nachweis kann kein Agent selbst schreiben.

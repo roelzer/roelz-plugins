@@ -229,6 +229,21 @@ if grep -qiE '^Status:[[:space:]]*offen' "$projekt/docs/ZIEL.md" 2>/dev/null; th
   echo "In docs/ZIEL.md steht ein Auftrag von Simon, der noch nicht erfüllt ist. Lies die Datei, prüf den Stand mit git und arbeite die offenen Haken der Reihe nach ab – ohne Simon zu fragen, womit du weitermachen sollst. Der Stop-Hook lässt dich erst aufhören, wenn alles erfüllt ist. Ist kein Weck-Termin eingetragen und hast du das Werkzeug dafür (Cloud), lege einen stündlichen an (Skill auftrag, „Weiterlaufen über Nacht“)."
   grep -E '^\s*-\s*\[\s\]' "$projekt/docs/ZIEL.md" 2>/dev/null | grep -v '<' | head -n 15
 fi
+# Weitermachen nach Nutzungslimit oder Sitzungsende (3.67): ein Kasten mit nächstem Schritt, offenen Paketen,
+# abgebrochenen Agenten; stellt das Budget eines langen Auftrags aus docs/ZIEL.md wieder her. Kein Netz, keine Kosten.
+if [ "$quelle" != "compact" ] && { [ -f "$projekt/docs/SITZUNGSUEBERGABE.md" ] || grep -qiE '^Status:[[:space:]]*offen' "$projekt/docs/ZIEL.md" 2>/dev/null; }; then
+  for py in python3 python py; do
+    if command -v "$py" >/dev/null 2>&1; then
+      echo
+      if command -v timeout >/dev/null 2>&1; then
+        timeout 10 "$py" -X utf8 "$plugin/scripts/weitermachen.py" "$projekt" 2>/dev/null
+      else
+        "$py" -X utf8 "$plugin/scripts/weitermachen.py" "$projekt" 2>/dev/null
+      fi
+      break
+    fi
+  done
+fi
 # Zweig-Alarm: Arbeit, die nie auf main angekommen ist (02.12.2026, verlorene Oberfläche)
 if [ -d "$projekt/.git" ] || git -C "$projekt" rev-parse --git-dir >/dev/null 2>&1; then
   for py in python3 python py; do

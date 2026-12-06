@@ -15,7 +15,8 @@ Repo: `roelzer/$ARGUMENTS` (Worker-Name = Repo-Name in Kleinbuchstaben, nur a–
 - Werkzeug: der Cloudflare-Connector (`mcp__cloudflare__execute`, Code als async-Funktion mit `cloudflare.request`). Ohne Connector: Simon in einem Satz sagen, dass dieser Sitzung der Cloudflare-Zugang fehlt (Routine: Connector „cloudflare“ hinzufügen), und den Rest vorbereiten.
 
 ## Schritte
-1. **Im Repo:** `wrangler.jsonc` mit `"name": "<name>"`, `"compatibility_date"` (heute) und je nach Art `"main"` (Worker-Skript) oder `"assets": {"directory": "./public"}` (statische Seite). Build- und Deploy-Befehl festlegen (statisch: kein Build, Deploy `npx wrangler deploy`; mit Build: z. B. `npm ci && npm run build`). Committen und auf `main` pushen.
+1. **Im Repo:** `wrangler.jsonc` mit `"name": "<name>"`, `"compatibility_date"` (heute) und je nach Art `"main"` (Worker-Skript) oder `"assets": {"directory": "./public"}` (statische Seite). Build- und Deploy-Befehl festlegen (statisch: kein Build, Deploy `npx wrangler deploy`; mit Build: z. B. `npm ci && npm run build`). Committen und per Pull Request nach `main` (nie direkt pushen).
+1b. **Zweigschutz:** `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/zweigschutz.py" --eintragen` – ab jetzt geht jeder Push auf `main` online, darum kommt `main` nur noch über Pull Requests mit grünem Prüflauf (kein Force-Push, kein Löschen). Klappt es nicht, steht die Anleitung unter „Nur Simon“; weiter ohne Halt.
 2. **GitHub-Kennungen:** `gh api repos/roelzer/<repo> --jq '{repo_id: .id, owner_id: .owner.id}'`.
 3. **Platzhalter-Worker** (damit es den Worker gibt, Cloudflare ersetzt ihn beim ersten Build):
    ```js

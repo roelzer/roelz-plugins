@@ -9,7 +9,9 @@
 # Check-Lauf „schranken“ auf dem Commit. Check-Läufe kann nur eine GitHub-App anlegen, nicht die Sitzung mit gh.
 # Darum verlangen Veröffentlichen-Sperre und Merge (scripts/nachweis.py) bei GitHub-Repos genau diesen grünen Lauf
 # für genau diesen Commit; die lokale Datei .dev-team/schranke-ok ist nur noch Vorprüfung.
-# Für den Hauptbranch in GitHub "Branch protection" einschalten und "schranken" als Pflicht setzen (macht Simon).
+# Zweigschutz: scripts/zweigschutz.py richtet für den Hauptzweig einen Regelsatz ein (PR Pflicht, "schranken" als
+# Pflicht-Check, kein Force-Push, kein Löschen). Geht das nicht (Rechte, privates Repo im Gratis-Konto), steht die
+# Anleitung unter „Nur Simon“.
 #
 # Anpassen nur, wenn nötig: Python-/Node-Version an das Projekt (siehe .claude/dev-team.json, Schlüssel setup).
 
