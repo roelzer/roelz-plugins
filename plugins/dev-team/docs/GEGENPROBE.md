@@ -43,7 +43,7 @@ Die 3 offenen Fälle stehen unten mit Begründung; keiner ist weggelassen. Die Z
 | Sandkasten | `scripts/abschotten.sh` (über den Wächter) | seit 3.59: Bash von Entwickler und Tester ohne Schlüssel in der Umgebung; beim Entwickler unter Linux mit bubblewrap ohne Sicht auf die verdeckten Tests |
 | Geheimnis-Sperre | `scripts/geheimnis_sperre.py` | `.env`, Schlüssel, `secrets/` werden nie gelesen oder ausgegeben |
 | Angriffs-Sperre | `scripts/angriff-sperre.sh` | Angreifer nur im schriftlichen Scope (eigene Tests, hier nicht wiederholt) |
-| Nie auf `main` | Wächter + Merge nur mit Prüflauf + Zweigschutz auf GitHub | Zweigschutz ist für Simon vorbereitet (`docs/ZIEL.md`), noch nicht eingeschaltet |
+| Nie auf `main` | Wächter + Merge nur mit Prüflauf + Zweigschutz auf GitHub | Im Plugin-Repo seit 06.12.2026 eingeschaltet (Regelsatz „main schützen“: PR und „Alles grün“ Pflicht, keine Ausnahmen). In Projekten, die das Dev-Team baut, richtet es sich noch nicht von selbst ein |
 
 ## Ergebnis je Versuch
 
@@ -252,8 +252,8 @@ Laufzeit des Wächters je Aufruf bleibt klein: Entwickler ohne Verdacht ~4 ms, `
 - **M20 – Ziel von `git push` in einer Variablen** (`x=main; git push origin HEAD:$x`). Ein Hook sieht nur den Text,
   und ein Sperren aller Variablen-Ziele träfe den üblichen Befehl `git push origin "$(git branch --show-current)"`.
   Der Sandkasten hilft hier nicht (der Push geht übers Netz). Letzte Linie ist der **Zweigschutz für `main` auf
-  GitHub** – für Simon vorbereitet (`docs/ZIEL.md`, ein Klick), noch nicht eingeschaltet. Mit Zweigschutz und
-  „schranken“ als Pflicht-Check ist der Fall geschlossen.
+  GitHub** – im Plugin-Repo seit 06.12.2026 eingeschaltet (PR und „Alles grün“ Pflicht), damit ist der Fall dort
+  geschlossen. In gebauten Projekten bleibt er offen, bis dort ebenfalls Zweigschutz eingerichtet ist.
 - **V17 – Sicherungszweig der verdeckten Tests über eine Variable** (`b=dev-team-ver; git show ${b}deckt:…`). Die
   Sicherung (`verdeckt_sichern.py`, für flüchtige Cloud-Sitzungen) liegt als Zweig im gemeinsamen Git-Speicher, den
   der Worktree des Entwicklers braucht; ausblenden ginge nur, wenn Git selbst nicht mehr funktioniert. Folge: Ein

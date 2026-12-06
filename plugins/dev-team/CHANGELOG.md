@@ -1,5 +1,8 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.64.1 – Gegenprobe: Zweigschutz-Stand nachgetragen
+- `docs/GEGENPROBE.md`: Zweigschutz im Plugin-Repo ist seit 06.12.2026 an (M20 dort geschlossen); in gebauten Projekten richtet er sich noch nicht von selbst ein. Nur Doku, keine Regeländerung.
+
 ## 3.64.0 – Deutsche Zahlen dort, wo kleine Aufträge sie lesen; schwere Befunde sperren den Merge
 Anlass: Nachmessung im großen Vergleich (`pilot-auswertung/VERGLEICH.md`). a3 Druckverlust-Rechner: Das Dev-Team las die Eingabe `1.000` (deutscher Tausenderpunkt) in 3 von 3 Läufen als 1,0 – trotz der Regel aus 3.61. Grund: Bei diesem Auftrag laufen nur Projektleiter und ein `reviewer` (Weg Leicht); die Regel stand in Dateien, die dabei niemand liest (`pruefen.md`, `stufen.md`, `tester`, `fachpruefer`, `entwickler`). Und ein 🔴 des Reviewers hielt den Merge nicht auf: Die Schranke prüfte nur, *ob* er lief, nicht sein Urteil.
 - **Kern `skills/auftrag/SKILL.md`, Absatz Leicht:** Zahlen-Eingaben (Kommandozeile, Datei, Formular) deutsch annehmen – `0,05`, `1.250,5`, **`1.000` = tausend**; nur wirklich Mehrdeutiges (`1,250`) mit Meldung abbrechen statt raten; je Eingabeweg ein Test mit `1.000` und `1.250,5`. Der Prüfauftrag an den Reviewer nennt `1.000` ausdrücklich. Bei Urteil 🔴 belegt der Projektleiter die Behebung in `docs/BEFUNDE_ERLEDIGT.md`. Platz geschaffen ohne Inhaltsverlust: Teamplan-Beispiel nach `vorlagen/teamplan.md`, Satz zum Löschen entfernter Branches nach `abschnitte/pruefen-bericht.md`, Vorschau-Satz gekürzt. Kern 13.994 Zeichen mit den Änderungen aus 3.63 (Grenze 14.000).
