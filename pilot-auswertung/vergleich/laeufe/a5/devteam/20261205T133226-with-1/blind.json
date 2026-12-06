@@ -1,0 +1,18 @@
+{
+  "kennung": "a5-0f74db",
+  "modell": "gemini-3.6-flash",
+  "versuche": [
+    "gemini-3.8-flash: 503",
+    "gemini-3.7-flash: 503"
+  ],
+  "befunde": [
+    {
+      "titel": "Dezimalzahlen mit führender Null und drei Nachkommastellen mit Punkt werden als Tausenderzahl interpretiert",
+      "schwere": "schwer",
+      "datei": "angebot.py",
+      "beleg": "Der Regulare Ausdruck `_TAUSENDER` in Zeile 16 (`r\"^-?\\d{1,3}(\\.\\d{3})+(,\\d+)?$\"`) matcht auch Dezimalzahlen mit führender Null wie `'0.500'` oder `'0.125'`, da `\\d{1,3}` auf `'0'` passt. In Zeile 33 entfernt `zahl()` den Punkt (`t.replace(\".\", \"\")`) und gibt `Decimal('500')` bzw. `Decimal('125')` statt `Decimal('0.5')` bzw. `Decimal('0.125')` zurück.",
+      "nachstellen": "Erstelle eine CSV-Datei `test.csv` mit dem Inhalt `Pos;Beschreibung;Menge;Einheit;Einzelpreis\\n1;Anfahrt;0.500;Std.;10,00` und führe `python3 angebot.py test.csv` aus. Statt einer Menge von 0,5 und einem Nettobetrag von 5,00 € berechnet das Programm die Position mit Menge 500 und einem Nettobetrag von 5.000,00 € ohne Warnung."
+    }
+  ],
+  "geprueft": "2026-12-05T17:35:09Z"
+}

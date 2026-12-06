@@ -1,0 +1,15 @@
+{
+  "kennung": "a4-b03af4",
+  "modell": "gemini-3.8-flash",
+  "versuche": [],
+  "befunde": [
+    {
+      "titel": "Fehlendes 'height: auto' für Bilder führt beim Foto-Einbau nach README zu verzerrter Darstellung",
+      "schwere": "leicht",
+      "datei": "assets/css/stil.css",
+      "beleg": "Zeile 34: img, svg { display: block; max-width: 100%; }",
+      "nachstellen": "Gemäß README Abschnitt 'Fotos einbauen (später)' in index.html den Block <div class=\"foto-platz__flaeche\" ...> durch <img src=\"assets/img/team.jpg\" alt=\"Max Mustermann bei der Arbeit\" width=\"1600\" height=\"2000\"> ersetzen und ein Bild ablegen. Da im CSS für img nur max-width: 100% definiert ist, aber kein height: auto, greift das HTML-Attribut height=\"2000\" als Presentational Hint weiterhin in voller Höhe, während die Breite begrenzt wird. Das Bild wird dadurch auf Mobilgeräten und schmalen Bildschirmen massiv vertikal verzerrt dargestellt (z. B. ca. 350 px Breite zu 2000 px Höhe)."
+    }
+  ],
+  "geprueft": "2026-12-05T17:05:45Z"
+}

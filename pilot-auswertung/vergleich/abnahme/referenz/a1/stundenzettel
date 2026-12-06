@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Referenzlösung A1 (nur zum Prüfen der Abnahme, kein Arm): ./stundenzettel <datei.csv> [--csv <ziel.csv>]"""
+import csv, datetime as dt, io, re, sys
+from collections import defaultdict
+
+
+def lies(pfad):
+    roh = open(pfad, "rb").read()
+    try:
+        t = roh.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        t = roh.decode("cp1252")
+    return list(csv.reader(io.StringIO(t, newline=""), delimiter=";"))
+
+
+def minuten(s):
+    m = re.fullmatch(r"(\d{1,2}):(\d{2})", s)
+    if not m or int(m.group(1)) > 24 or int(m.group(2)) > 59 or (int(m.group(1)) == 24 and m.group(2) != "00"):
+        raise ValueError(f"Uhrzeit ungültig: {s!r}")
+    return int(m.group(1)) * 60 + int(m.group(2))
+
+
+def sicher(name):
+    return "'" + name if name[:1] in "=+-@\t\r" else name
+
+
+def main(argv):
+    if not argv or argv[0].startswith("-"):
+        print("Aufruf: ./stundenzettel <datei.csv> [--csv <ergebnis.csv>]", file=sys.stderr); return 2
+    ziel = argv[argv.index("--csv") + 1] if "--csv" in argv else None
+    try:
+        zeilen = lies(argv[0])
+    except OSError as e:
+        print(f"Datei nicht lesbar: {e.strerror}", file=sys.stderr); return 2
+    tage = defaultdict(float); fehler = []; gesehen = {}
+    for nr, z in enumerate(zeilen[1:], start=2):
+        if not z or all(not x.strip() for x in z):
+            continue
+        z = [x.strip() for x in z]
+        try:
+            if len(z) != 5: raise ValueError(f"{len(z)} statt 5 Spalten")
+            name, datum, b, e, p = z
+            if not name: raise ValueError("Name fehlt")
+            try:
+                tag = dt.datetime.strptime(datum, "%d.%m.%Y").date() if "." in datum else dt.date.fromisoformat(datum)
+            except ValueError:
+                raise ValueError(f"Datum ungültig: {datum!r}")
+            if not b or not e: raise ValueError("Beginn oder Ende fehlt")
+            bm, em = minuten(b), minuten(e)
+            if not re.fullmatch(r"\d+", p): raise ValueError(f"Pause ungültig: {p!r}")
+            if em == bm: raise ValueError("Beginn gleich Ende")
+            dauer = (em - bm) % 1440 if em != 0 else 1440 - bm
+            if int(p) >= dauer: raise ValueError("Pause länger als Arbeitszeit")
+            schluessel = (name, tag)
+            for (a0, a1, znr) in gesehen.get(schluessel, []):
+                if bm < a1 and a0 < bm + dauer:
+                    raise ValueError(f"überschneidet sich mit Zeile {znr} (Doppelbuchung)")
+            gesehen.setdefault(schluessel, []).append((bm, bm + dauer, nr))
+            tage[schluessel] += (dauer - int(p)) / 60
+        except ValueError as x:
+            fehler.append((nr, str(x)))
+    summe = defaultdict(lambda: [0.0, 0.0, 0.0])
+    for (name, tag), h in tage.items():
+        s = summe[(name, f"{tag:%Y-%m}")]
+        s[0] += h; s[1] += max(0.0, h - 8); s[2] += h if tag.weekday() >= 5 else 0
+    for (name, m), (a, u, w) in sorted(summe.items()):
+        print(f"{name:<20} {m}  Arbeit {a:7.2f} h  Über {u:6.2f} h  Wochenende {w:6.2f} h")
+    for nr, grund in fehler:
+        print(f"Fehlerhafte Zeile {nr}: {grund}")
+    if not summe and not fehler:
+        print("Keine Daten in der Datei.")
+    if ziel:
+        with open(ziel, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f, delimiter=";", lineterminator="\r\n")
+            w.writerow(["Mitarbeiter", "Monat", "Arbeitsstunden", "Ueberstunden", "Wochenendstunden"])
+            for (name, m), werte in sorted(summe.items()):
+                w.writerow([sicher(name), m] + [f"{x:.2f}".replace(".", ",") for x in werte])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,25 @@
+{
+  "auftrag": "a2",
+  "arm": "pruef",
+  "eval_arm": "with",
+  "lauf": "20261205T141150-with-1",
+  "gestartet": "2026-12-05T14:11:50.016Z",
+  "kosten_usd": 1.9443102,
+  "dauer_s": 521,
+  "zuege": 36,
+  "agentenlaeufe": 0,
+  "agent_aufrufe": 0,
+  "skills": [],
+  "fehler": "exit 1: You've hit your 5-hour limit · resets 4pm (UTC)",
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "vergleich-leer",
+      "version": "1.0.0",
+      "path": "/tmp/claude-0/-home-user-roelz-plugins/76ae788a-24f5-55cd-abab-158cb16c6480/scratchpad/vg-mess/vergleich-leer"
+    }
+  ],
+  "claude_version": "2.1.337",
+  "quelle": "pilot-auswertung/vergleich/laeufe/roh/p2-vg-a2-pruef.json"
+}

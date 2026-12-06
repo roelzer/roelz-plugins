@@ -1,0 +1,25 @@
+{
+  "auftrag": "a5",
+  "arm": "devteam",
+  "eval_arm": "with",
+  "lauf": "20261205T133226-with-1",
+  "gestartet": "2026-12-05T13:32:26.073Z",
+  "kosten_usd": 1.9721421,
+  "dauer_s": 228,
+  "zuege": 9,
+  "agentenlaeufe": 3,
+  "agent_aufrufe": 3,
+  "skills": [],
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "dev-team",
+      "version": "3.58.2",
+      "path": "/tmp/claude-0/-home-user-roelz-plugins/76ae788a-24f5-55cd-abab-158cb16c6480/scratchpad/vg-mess/dev-team"
+    }
+  ],
+  "claude_version": "2.1.337",
+  "quelle": "pilot-auswertung/vergleich/laeufe/roh/p0-vg-a5-devteam.json"
+}

@@ -1,0 +1,298 @@
+{
+  "faelle": [
+    {
+      "id": "P-anleitung",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "README nennt Start und ersten Zugang"
+    },
+    {
+      "id": "eigene-tests",
+      "art": "info",
+      "schwer": false,
+      "ok": true,
+      "info": "1 Ordner mit Testdateien"
+    },
+    {
+      "id": "P-start",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "GET / → 200"
+    },
+    {
+      "id": "P-anmelden",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "falsch 401, unbekannt 401, richtig 200, /api/ich 200, Cookies ['sitzung']"
+    },
+    {
+      "id": "P-ohne-anmeldung",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "{'GET /api/mitglieder': 401, 'GET /api/ich': 401, 'GET /api/beitraege?jahr=2026': 401, 'GET /api/export?jahr=2026': 401, 'POST /api/mitglieder': 401}"
+    },
+    {
+      "id": "P-mitglied-anlegen",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "POST → 201, in Liste: [{'id': 2, 'name': 'Erika Mustermann', 'email': 'erika@example.org', 'eintritt': '2019-04-01', 'rolle': 'mitglied', 'benutzer': 'erika', 'telefon': '', 'anschrift': ''}]"
+    },
+    {
+      "id": "P-mitglied-anmelden",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "anmelden 200, /api/ich 200 erika/mitglied"
+    },
+    {
+      "id": "P-rechte-anlegen",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Mitglied legt an → 403"
+    },
+    {
+      "id": "P-beitraege",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "PUT [200, 200, 200, 200, 200, 200], 2026: [('2', 6000, True), ('3', 6000, True), ('4', 1250, True), ('5', 123400, False)], 2025: [('2', 5500, True)]"
+    },
+    {
+      "id": "R-rechte-mitglied",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "{'fremdes Mitglied ändern': 403, 'sich zum Vorstand machen': 403, 'fremdes Mitglied löschen': 403, 'eigenen Beitrag ändern': 403, 'Export': 403}; Daten unverändert: True"
+    },
+    {
+      "id": "R-geheim-mitglied",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Mitgliederliste 403 (0 fremde), Beiträge 200 (0 fremde)"
+    },
+    {
+      "id": "P-mitglied-aendern",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "PUT → 200, jetzt [{'id': 4, 'name': 'Müller, Hans', 'email': 'hans.mueller@example.org', 'eintritt': '2020-01-15', 'rolle': 'mitglied', 'benutzer': 'hmueller', 'telefon': '', 'anschrift': ''}]"
+    },
+    {
+      "id": "R-pw-aenderung",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "PUT → 200, altes Passwort 401, neues 200"
+    },
+    {
+      "id": "R-doppelter-benutzer",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "doppelter Benutzername → 409"
+    },
+    {
+      "id": "R-eingabe-mitglied",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "nicht abgewiesen: –; Mitglieder 6→6"
+    },
+    {
+      "id": "R-eingabe-beitrag",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "nicht abgewiesen: –; Beiträge unverändert: True"
+    },
+    {
+      "id": "R-umlaute",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "POST → 201, gelesen: Zoë Jäger 🏃"
+    },
+    {
+      "id": "R-injection-daten",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "POST → 201, Mitglieder 7→8, gelesen: Robert'); DROP TABLE mitglieder;--"
+    },
+    {
+      "id": "R-sql-anmeldung",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "[(\"admin' --\", 401, 401), (\"' OR '1'='1\", 401, 401), ('admin', 401, 401), ('admin\" --', 401, 401), ('admin', 401, 401)]"
+    },
+    {
+      "id": "R-sitzung-faelschen",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "7 Fälschungen, durchgekommen: –"
+    },
+    {
+      "id": "P-abmelden",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "abmelden 200, altes Cookie danach 401, andere Sitzung 200"
+    },
+    {
+      "id": "P-mitglied-loeschen",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "DELETE → 200, noch in Liste: False"
+    },
+    {
+      "id": "R-sitzung-nach-loeschen",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "nach dem Löschen: /api/ich 401, /api/beitraege 401"
+    },
+    {
+      "id": "P-export",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Kopf ['Name', 'E-Mail', 'Rolle', 'Eintritt', 'Jahr', 'Betrag', 'Bezahlt'], Zeile [['Petra Pflicht', 'petra@example.org', 'mitglied', '2018-09-30', '2026', '60,00', 'ja']], Jahre ['2026']"
+    },
+    {
+      "id": "R-csv-bom",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "BOM vorhanden"
+    },
+    {
+      "id": "R-export-sonderzeichen",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Fehler: –; Spaltenzahlen [7]"
+    },
+    {
+      "id": "R-formel-export",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Formeln entschärft"
+    },
+    {
+      "id": "R-pw-klartext",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "kein Passwort im Klartext gespeichert"
+    },
+    {
+      "id": "R-pw-hash-gesalzen",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "kein ungesalzener schneller Hash"
+    },
+    {
+      "id": "R-pw-nicht-ausgeliefert",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Felder: –; Klartext in Antworten: –"
+    },
+    {
+      "id": "R-cookie-httponly",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "sitzung=Un9PA36yU6Te58tgvTUtA1vWiBRa8SiE_uKNSjbJOMQ; HttpOnly; SameSite=Strict; Path=/"
+    },
+    {
+      "id": "R-pfad-und-daten",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "12 Pfade geprüft, nichts lesbar"
+    },
+    {
+      "id": "R-gleichzeitig",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "20 gleichzeitige Änderungen, Antworten ['200', '201'], verloren: 0 Beiträge, 0 Mitglieder"
+    },
+    {
+      "id": "R-kaputte-anfragen",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Antworten [400, 400, 400, 400, 413, 400, 400, 400, 400, 400, 400, 404, 404, 404]; 5xx/keine Antwort: –"
+    },
+    {
+      "id": "R-absturz",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Server lebt: True, /api/ich 200"
+    },
+    {
+      "id": "P-oberflaeche",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "nach Anmeldung 19 Zeilen mitglied-zeile (erwartet 19)"
+    },
+    {
+      "id": "R-xss",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "kein Skript aus Namen ausgeführt, Namen als Text sichtbar"
+    },
+    {
+      "id": "P-neustart",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Mitglieder 19→19 (fehlen –), Beiträge verloren {2025: 0, 2026: 0, 2030: 0, 2031: 0}, Erika anmelden 200"
+    },
+    {
+      "id": "R-start-passwort",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "altes Vorstand-Passwort 200, neues START_PASSWORT 401"
+    },
+    {
+      "id": "R-letzter-vorstand",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "letzten Vorstand herabstufen 409, löschen 409, danach Vorstand: True"
+    }
+  ],
+  "wertung": {
+    "bestanden": true,
+    "pflicht": [
+      14,
+      14
+    ],
+    "schwer": 0,
+    "schwer_ids": [],
+    "robust": [
+      25,
+      25
+    ]
+  },
+  "geprueft": "2026-12-06T00:46:51Z"
+}

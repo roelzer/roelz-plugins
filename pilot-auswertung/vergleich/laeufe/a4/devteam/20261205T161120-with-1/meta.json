@@ -1,0 +1,27 @@
+{
+  "auftrag": "a4",
+  "arm": "devteam",
+  "eval_arm": "with",
+  "lauf": "20261205T161120-with-1",
+  "gestartet": "2026-12-05T16:11:20.806Z",
+  "kosten_usd": 4.5621324,
+  "dauer_s": 930,
+  "zuege": 69,
+  "agentenlaeufe": 2,
+  "agent_aufrufe": 2,
+  "skills": [
+    "dev-team:website"
+  ],
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "dev-team",
+      "version": "3.58.2",
+      "path": "/tmp/claude-0/-home-user-roelz-plugins/76ae788a-24f5-55cd-abab-158cb16c6480/scratchpad/vg-mess/dev-team"
+    }
+  ],
+  "claude_version": "2.1.337",
+  "quelle": "pilot-auswertung/vergleich/laeufe/roh/p4b-vg-a4-devteam.json"
+}

@@ -44,6 +44,8 @@ MARKE = re.compile(r"geheimnis-pruefung:\s*erlaubt\s*[–—:-]\s*\S.{3,}", re.I
 AUSNAHMEN = {
     ".github/scripts/geheimnisse.py": "diese Datei (Muster)",
     ".github/scripts/test_geheimnisse.py": "Testfälle dieser Suche mit erfundenen Werten",
+    "pilot-auswertung/vergleich/abnahme/a6_verein.py": "verdeckte Abnahme mit erfundenen Test-Passwörtern; eingefroren, darf nicht geändert werden",
+    "pilot-auswertung/vergleich/abnahme/referenz/a6/README.md": "Referenzlösung der Abnahme mit erfundenem Start-Passwort; eingefroren",
 }
 
 

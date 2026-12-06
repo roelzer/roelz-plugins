@@ -1,0 +1,25 @@
+{
+  "auftrag": "a5",
+  "arm": "pruef",
+  "eval_arm": "with",
+  "lauf": "20261205T162923-with-2",
+  "gestartet": "2026-12-05T16:29:23.495Z",
+  "kosten_usd": 1.3871015999999998,
+  "dauer_s": 332,
+  "zuege": 34,
+  "agentenlaeufe": 1,
+  "agent_aufrufe": 1,
+  "skills": [],
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "vergleich-leer",
+      "version": "1.0.0",
+      "path": "/tmp/claude-0/-home-user-roelz-plugins/76ae788a-24f5-55cd-abab-158cb16c6480/scratchpad/vg-mess/vergleich-leer"
+    }
+  ],
+  "claude_version": "2.1.337",
+  "quelle": "pilot-auswertung/vergleich/laeufe/roh/p2b-vg-a5-pruef.json"
+}
