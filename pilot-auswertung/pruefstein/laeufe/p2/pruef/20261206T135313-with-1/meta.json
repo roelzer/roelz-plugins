@@ -1,0 +1,28 @@
+{
+  "auftrag": "p2",
+  "arm": "pruef",
+  "eval_arm": "with",
+  "lauf": "20261206T135313-with-1",
+  "gestartet": "2026-12-06T13:53:13.261Z",
+  "kosten_usd": 1.2934492,
+  "dauer_s": 313,
+  "zuege": 34,
+  "agentenlaeufe": 1,
+  "agent_aufrufe": 1,
+  "skills": [],
+  "rollen": {
+    "general-purpose": 1
+  },
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "vergleich-leer",
+      "version": "1.0.0",
+      "path": "/tmp/claude-0/-home-user-roelz-plugins/76ae788a-24f5-55cd-abab-158cb16c6480/scratchpad/ps-mess/vergleich-leer"
+    }
+  ],
+  "claude_version": "2.1.337",
+  "quelle": "pilot-auswertung/pruefstein/laeufe/roh/pruef-20261206T134640.json"
+}

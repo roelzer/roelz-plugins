@@ -28,3 +28,6 @@ Regel für deutsche Zahlen jetzt im Kern (Weg Leicht) und im Prüfauftrag des `r
 
 ## Gemini-Fehlersuche (blind, 06.12.2026)
 Alle 49 gewerteten Läufe geprüft (gemini-3.x-flash, Modelle rotiert wegen Kontingent). Gemeldete schwere Befunde: ohne Plugin 3, ohne Plugin + Prüf-Prompt 2, Dev-Team 3. Die Gemini-Prüfung trennt die Arme kaum und ihre Befunde sind nicht nachgestellt; belastbar bleibt die verdeckte Abnahme.
+
+## Prüfstein ohne Nachbessern (06.12.2026)
+Drei neue Aufgaben, geschrieben von Gemini, vor dem ersten Lauf eingefroren: Prüf-Prompt 9/9, Dev-Team 3.64.1 9/9, beide ohne schwere Fehler. Das Dev-Team war billiger und schneller. Der Prüfstein ist eher leicht (Deckeneffekt). Einzelheiten: `PRUEFSTEIN-NEU.md`.
