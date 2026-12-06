@@ -4,7 +4,7 @@ Stand: 18.11.2026, HyperFrames 0.9.65. Herkunft jeder Regel: `docs/personal/vide
 
 ## Vorrang
 Die **HyperFrames-Skills** (Ordner: `node <Plugin>/fach/video/scripts/hf.mjs skills-pfad`) liefern das Handwerk für Story, Bewegung, Look, Ton und Prüfung. Lies sie, wie der Skill es sagt. **Wo sie etwas anderes sagen als diese Datei, gilt diese Datei.** Davon ausdrücklich ausgenommen und verboten:
-- „Usage beacon“ (`events`), `feedback`, `auth`/Anmeldung, `usage`, `cloud`, `share`, `publish`, `open`/`catch-up` (Desktop-App), `skills update`, `upgrade`, `snapshot --describe` und Bildbeschreibungen über fremde KI-Dienste.
+- „Usage beacon“ (`events`), `feedback`, `auth`/Anmeldung, `usage`, `cloud`, `share`, `publish`, `open`/`catch-up` (Desktop-App), `skills update`, `upgrade`, `snapshot --describe` und Bildbeschreibungen über fremde KI-Dienste. Einzige Ausnahme: der Prüfblick `scripts/ansehen.py` (Gemini, kostenlose Stufe) nach den Grenzen im Skill.
 - HeyGen-Stimmen, -Avatare, -Musik, -Video und jede Empfehlung „no cheaper or free swaps“. Bei uns gilt immer der kostenlose, lokale Weg. Beim Medien-Skill nur lokale Quellen (`resolve --local-only`).
 - `npx hyperframes …` direkt. Immer `node <Plugin>/fach/video/scripts/hf.mjs …` verwenden (feste Version, Telemetrie aus). Die Sperre blockt den direkten Aufruf.
 - Rendern ohne Freigabe bleibt wie bei HyperFrames verboten. Unsere Freigaben stehen im Skill.
@@ -53,7 +53,8 @@ Jedes Video bekommt `video/<name>/LIZENZEN.md`: jede Musik, jedes Geräusch, jed
 
 ## Prüfen (F8)
 1. `node hf.mjs check --json` → alle Fehler beheben, jede Warnung abwägen.
-2. `python3 <Plugin>/fach/video/scripts/messen.py <video> --format … --dauer … [--srt …] --json messung.json`.
+2. `python3 <Plugin>/fach/video/scripts/messen.py <video> --plattform … --format … --dauer … [--srt …] --json messung.json` (Seitenverhältnis, kürzere Seite ≥ 1080 px, H.264/yuv420p, Lautheit, Länge, Untertitel).
 3. `python3 <Plugin>/fach/video/scripts/boegen.py <video> <ordner>`: Kontaktbogen, Handy-Bogen, Streifen über jeden Schnitt. Selbst ansehen.
-4. Den Agenten `video-kritiker` mit SPEC, Prüfbildern und Messwerten rufen, **ohne** deine Begründungen. Er urteilt je F1–F8. Höchstens 3 Runden, dann ehrlich berichten, was offen ist.
-5. Nie den eigenen Film in Punkten bewerten. Immer auflisten, was niemand geprüft hat (Ton, Bewegung in Echtzeit, Windows).
+4. Wo erlaubt: `scripts/ansehen.py` als zweiter Blick (Gemini sieht und hört). Ohne Zugang weiter ohne.
+5. Den Agenten `video-kritiker` mit SPEC, Prüfbildern und Messwerten rufen, **ohne** deine Begründungen. Er urteilt je F1–F8. Höchstens 3 Runden, dann ehrlich berichten, was offen ist.
+6. Nie den eigenen Film in Punkten bewerten. Immer auflisten, was niemand geprüft hat (Ton, Bewegung in Echtzeit, Windows).

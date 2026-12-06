@@ -5,7 +5,7 @@
 set -euo pipefail
 ECHT="$(getent passwd "$(id -un)" | cut -d: -f6)"
 Q="$ECHT/.roelz-video"
-[ -d "$Q/hyperframes-0.9.65" ] || { echo "Testumgebung fehlt – tests/werkzeug/testumgebung.sh ausführen"; exit 1; }
+[ -d "$Q/hyperframes-0.9.65" ] || { echo "Testumgebung fehlt – tests/video/werkzeug/testumgebung.sh ausführen"; exit 1; }
 mkdir -p "$HOME/.roelz-video" "$HOME/.cache/huggingface/hub" material
 cp -a "$Q/hyperframes-0.9.65" "$HOME/.roelz-video/"
 [ -d "$ECHT/.cache/huggingface/hub/models--Systran--faster-whisper-small" ] && \

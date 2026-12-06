@@ -10,7 +10,7 @@ Aufruf (Repo-Hauptordner):
   python3 plugins/dev-team/tests/video/werkzeug/probearbeit.py --faelle q1-erklaervideo,v4-druck-original --runs 3 \
       --arme mit,ohne,hf --parallel 4 --ziel /tmp/probearbeit
 Ergebnis: <ziel>/ergebnis.json, <ziel>/zusammenfassung.md, je Lauf Arbeitsordner, Protokoll und (bei Videos) Messung
-und Prüfbilder. Braucht die Testumgebung (tests/werkzeug/testumgebung.sh).
+und Prüfbilder. Braucht die Testumgebung (tests/video/werkzeug/testumgebung.sh).
 """
 
 import argparse

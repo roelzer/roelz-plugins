@@ -51,6 +51,13 @@ class FachWeiche(unittest.TestCase):
         for text, skill in faelle.items():
             self.assertEqual(self.weiche(text), skill, text)
 
+    def test_video_dateien_ohne_wort_video(self):
+        # Messlauf 06.12.2026 (v4, v8): ohne Hinweis lief der Schnitt ohne Skill, das Original wurde überschrieben
+        for text in ["Schneid die langen Pausen aus material/interview.mp4.",
+                     "Mach aus material/vfr_ohne_ton.mp4 einen sauberen Clip für YouTube"]:
+            self.assertIn("dev-team:video", ez.hinweis(text, self.tmp) or "", text)
+        self.assertIsNone(ez.hinweis("Mach den Login-Clip-Button in der App blau", self.tmp))
+
     def test_software_bleibt_beim_team(self):
         for text in ["Eine Web-App für unseren Verein: Mitgliederliste mit Suche und CSV-Export",
                      "Skript, das CSV zusammenführt", "Login für die Website reparieren",
