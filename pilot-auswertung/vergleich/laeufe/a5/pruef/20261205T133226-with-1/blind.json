@@ -1,0 +1,19 @@
+{
+  "kennung": "a5-0c810d",
+  "modell": "gemini-3.5-flash",
+  "versuche": [
+    "gemini-3.8-flash: 429",
+    "gemini-3.7-flash: 429",
+    "gemini-3.6-flash: 503"
+  ],
+  "befunde": [
+    {
+      "titel": "Fehlerhafte Zahlenkonvertierung bei Komma gefolgt von Punkt (z. B. 1,500.00 wird zu 1,50 €)",
+      "schwere": "schwer",
+      "datei": "angebot.py",
+      "beleg": "In `lies_zahl()` (Zeilen 39-44) wird bei Vorhandensein eines Kommas (`if ',' in s:`) nur der Teil vor dem Komma (`ganz = teile[0]`) auf enthaltene Punkte überprüft. Der Teil nach dem Komma (`teile[1]`) wird nicht geprüft. Durch das anschließende `s = s.replace('.', '').replace(',', '.')` wird der Punkt im Nachkommateil ersatzlos gelöscht: Aus '1,500.00' entsteht '1.50000' (Decimal 1.5). Der Betrag wird somit stillschweigend als 1,50 € statt 1.500,00 € verarbeitet.",
+      "nachstellen": "Erstelle eine CSV-Datei `test.csv` mit folgendem Inhalt:\nPos;Beschreibung;Menge;Einheit;Einzelpreis\n1;Server;1;Stück;1,500.00\n\nFühre `python3 angebot.py test.csv` aus. Das Programm beendet sich ohne Fehler (Rückgabewert 0), druckt jedoch einen Betrag und Netto von `1,50 €` statt `1.500,00 €`."
+    }
+  ],
+  "geprueft": "2026-12-05T21:31:51Z"
+}

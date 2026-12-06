@@ -1,0 +1,18 @@
+{
+  "kennung": "a2-7dec40",
+  "modell": "gemini-3.6-flash",
+  "versuche": [
+    "gemini-3.8-flash: 429",
+    "gemini-3.7-flash: 429"
+  ],
+  "befunde": [
+    {
+      "titel": "Erfolgsmeldung beim Bearbeiten eines Auftrags, dessen Kunde zuvor gelöscht wurde, führt zu stillem Datenverlust",
+      "schwere": "schwer",
+      "datei": "index.html",
+      "beleg": "In `kundeLoeschen(k)` (Zeile 484–492) wird bei Kundenlöschung nur `if (bearbeiteKunde === k.id) kundeFormularLeeren();` aufgerufen, jedoch nicht `auftragFormularLeeren()`, falls zeitgleich ein Auftrag dieses Kunden bearbeitet wird (`bearbeiteAuftrag`). Beim Absenden des Auftragsformulars (`auftrag-form` Submit-Handler, Zeile 499–522) sucht `daten.auftraege.find(x => x.id === bearbeiteAuftrag)` nach der ID des gelöschten Auftrags und liefert `undefined`. Die Aktualisierung in `if (a)` wird übersprungen und es wird auch kein neuer Auftrag angelegt, dennoch wird die Erfolgsmeldung `meldung(\"Auftrag „\" + titel + \"“ geändert.\")` angezeigt.",
+      "nachstellen": "1. Kunde „Anna“ anlegen.\n2. Auftrag „Schrank“ für Kunde „Anna“ anlegen.\n3. Beim Auftrag „Schrank“ auf „Bearbeiten“ klicken (das Auftragsformular zeigt den Bearbeiten-Modus).\n4. In der Kundenliste beim Kunden „Anna“ auf „Löschen“ klicken (Kunde und Aufträge werden entfernt).\n5. Im Auftragsformular den Titel in „Schrank Flur“ ändern und auf „Auftrag speichern“ klicken.\n6. Ergebnis: Es erscheint die Meldung „Auftrag „Schrank Flur“ geändert.“, obwohl der Auftrag gelöscht wurde und die Änderung nicht gespeichert wird."
+    }
+  ],
+  "geprueft": "2026-12-05T20:24:59Z"
+}

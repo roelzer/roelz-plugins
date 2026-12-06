@@ -557,6 +557,20 @@ class AuftragSchlank(unittest.TestCase):
                                                                     "Entscheiden statt stehen bleiben", "## Denkaufwand"]:
             self.assertIn(titel, alles)
 
+    def test_kunde_rollen_eindeutig(self):
+        # Messung V1/V2 (docs/KUNDE-ROLLEN.md): kunde-voll.md nannte Architekt/Kritiker/Designer, team.md nicht –
+        # der Projektleiter ließ sie „wegen der Größe“ weg. Alle drei Stellen sagen jetzt dasselbe.
+        kv = open(os.path.join(PLUGIN, "skills", "auftrag", "abschnitte", "kunde-voll.md"), encoding="utf-8").read()
+        team = open(os.path.join(PLUGIN, "wissen", "grundgesetz", "team.md"), encoding="utf-8").read()
+        self.assertIn("**Jede Rolle unten ist bei `kunde` Untergrenze**", kv)
+        self.assertIn("Weg „Leicht“ gilt bei `kunde` nie", kv)
+        self.assertIn("--besetzung kunde", kv)
+        self.assertIn("nie bei `kunde`", self.kern())
+        self.assertIn("`abschnitte/kunde-voll.md` als Untergrenze", self.kern())
+        kurz = team.split("**Kurzwörter**", 1)[1].split("\n", 1)[0]
+        for rolle in ("`architekt`", "`kritiker`", "`designer`", "`produktpruefer`", "kunde-voll.md"):
+            self.assertIn(rolle, kurz)
+
     def test_sitzungsstart_verweist_auf_abschnitte(self):
         s = open(os.path.join(PLUGIN, "scripts", "sitzungsstart.sh"), encoding="utf-8").read()
         self.assertIn("skills/auftrag/abschnitte/", s)

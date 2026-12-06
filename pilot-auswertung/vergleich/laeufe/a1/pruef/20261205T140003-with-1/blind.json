@@ -1,0 +1,19 @@
+{
+  "kennung": "a1-08bb61",
+  "modell": "gemini-3.5-flash",
+  "versuche": [
+    "gemini-3.8-flash: 429",
+    "gemini-3.7-flash: 429",
+    "gemini-3.6-flash: 429"
+  ],
+  "befunde": [
+    {
+      "titel": "Absturz (KeyError) bei der Bildschirm-Ausgabe gültiger Daten",
+      "schwere": "schwer",
+      "datei": "stundenzettel",
+      "beleg": "In Zeile 232 wird in `bildschirm_text` auf den Dictionary-Schlüssel `e[\"wochenendstunden\"]` zugegriffen. In `auswerten()` (Zeilen 188-190) wird das Dictionary jedoch mit den Schlüsseln `\"arbeit\"`, `\"ueber\"` und `\"wochenende\"` angelegt.",
+      "nachstellen": "./stundenzettel mit einer CSV-Datei ausführen, die mindestens eine gültige Zeile enthält (z. B. `Anna;2024-03-04;08:00;16:00;0`). Das Programm bricht beim Erzeugen der Bildschirmausgabe mit einem unbehandelten `KeyError: 'wochenendstunden'` ab."
+    }
+  ],
+  "geprueft": "2026-12-05T21:46:40Z"
+}

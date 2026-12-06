@@ -1,0 +1,10 @@
+{
+  "kennung": "a5-cd5464",
+  "modell": "gemini-3.6-flash",
+  "versuche": [
+    "gemini-3.8-flash: 429",
+    "gemini-3.7-flash: 429"
+  ],
+  "befunde": [],
+  "geprueft": "2026-12-05T21:33:15Z"
+}
