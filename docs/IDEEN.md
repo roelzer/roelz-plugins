@@ -7,7 +7,7 @@ Grundsatz seit dem Wochenende: **benutzen statt bauen.** Der Kern bleibt schlank
 | Idee | Warum | Wie prüfen |
 |---|---|---|
 | Video-Skill selbst testen, mit eigener Testumgebung | Simon braucht bald Videos; der Skill ist nie gemessen (die 14 `video-*`-Fälle liefen nie mit HyperFrames) | die `video-*`-Fälle laufen lassen, dann ein echtes Video mit Simon |
-| Eigenes kleines Skript `fach/video/scripts/ansehen.py` (Gemini sieht sich das fertige Video an) | statt eines fremden MCP-Servers (`docs` im Notizblock: Risiko, fremder Code) | Gratis-Stufe: Google darf die Daten nutzen, also nur Testvideos ohne Vertrauliches. Veo kostet Geld, nur auf Simons Wort |
+| Eigenes kleines Skript `fach/video/scripts/ansehen.py` (Gemini sieht sich das fertige Video an) | statt eines fremden MCP-Servers (Risiko: fremder Code) | Gratis-Stufe: Google darf die Daten nutzen, also nur Testvideos ohne Vertrauliches. Veo kostet Geld, nur auf Simons Wort |
 | Strengere Selbstprüfung beim Video (Auflösung, Ton, Länge, Untertitel) | Idee aus den skills.sh-Skills | Video-Fälle alt gegen neu |
 | Kostenwächter-Grenze für mehrtägige Läufe anheben | heute 4/25/60 Agentenläufe, zu wenig für „drei Tage durchbauen“ | ein langer Testauftrag; prüfen, dass er nach der 5-Stunden-Grenze von selbst weitermacht |
 | Simons Namen einstellbar machen, kurze Einrichtungsanleitung | Kollegen und Freunde sollen das Plugin nutzen können | frische Installation in einem leeren Konto ausprobieren |
