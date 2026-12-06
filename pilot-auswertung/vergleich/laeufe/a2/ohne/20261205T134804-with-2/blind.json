@@ -1,0 +1,18 @@
+{
+  "kennung": "a2-ec76bc",
+  "modell": "gemini-3.6-flash",
+  "versuche": [
+    "gemini-3.8-flash: 503",
+    "gemini-3.7-flash: 429"
+  ],
+  "befunde": [
+    {
+      "titel": "Suche findet Aufträge bei Eingabe von Beträgen mit Tausendertrennzeichen nicht",
+      "schwere": "schwer",
+      "datei": "index.html",
+      "beleg": "In Zeile 273 wird im Suchtext `auftragText(a)` der Betrag mittels `zahl.format(a.betrag)` formatiert. Da `zahl` (Zeile 203) mit `useGrouping: false` definiert ist, wird ein Betrag von 1250 € im Suchtext als `1250,00` (ohne Punkt) abgelegt. In der Auftragsliste (Zeile 330) wird der Betrag jedoch mit `euro.format` als `1.250,00 €` dargestellt.",
+      "nachstellen": "1. Einen Kunden anlegen. 2. Einen Auftrag mit dem Betrag `1250` (oder `1.250,00`) anlegen. In der Auftragsliste erscheint `1.250,00 €`. 3. In das Suchfeld `1.250` oder `1.250,00` eingeben. Der Auftrag wird fälschlicherweise nicht gefunden und aus der Liste gefiltert."
+    }
+  ],
+  "geprueft": "2026-12-06T11:06:16Z"
+}

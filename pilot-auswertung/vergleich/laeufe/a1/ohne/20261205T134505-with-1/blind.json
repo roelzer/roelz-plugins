@@ -1,0 +1,17 @@
+{
+  "kennung": "a1-101126",
+  "modell": "gemini-3.7-flash",
+  "versuche": [
+    "gemini-3.8-flash: 429"
+  ],
+  "befunde": [
+    {
+      "titel": "Überschneidungsprüfung bevorzugt Schichten mit früherer Startzeit statt Zeilenreihenfolge",
+      "schwere": "schwer",
+      "datei": "stundenzettel",
+      "beleg": "Zeilen 147–157: `liste.sort(key=lambda s: (s.start, s.zeile))` sortiert alle Schichten eines Mitarbeiters nach Startzeitpunkt vor der Überlappungsprüfung. Bei einer zeitlichen Überschneidung wird `letzte` behalten und `s` verworfen.",
+      "nachstellen": "Eine CSV-Datei mit zwei sich überschneidenden Einträgen desselben Mitarbeiters erstellen, bei der die zeitlich früher beginnende Schicht in einer späteren Zeile steht (z. B. Zeile 2: 12:00 bis 16:00 Uhr; Zeile 3: 10:00 bis 14:00 Uhr). Laut README muss die spätere Zeile (Zeile 3) als fehlerhaft gemeldet werden und die frühere Zeile (Zeile 2) zählen. Das Programm meldet jedoch fälschlich Zeile 2 als fehlerhaft ('überschneidet sich mit Zeile 3') und zählt stattdessen Zeile 3."
+    }
+  ],
+  "geprueft": "2026-12-06T11:10:47Z"
+}
