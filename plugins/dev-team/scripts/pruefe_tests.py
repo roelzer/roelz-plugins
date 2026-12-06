@@ -13,6 +13,7 @@ Prüft gegen einen Basis-Commit:
      und (falls ein Zählmuster hinterlegt ist) sind es nicht weniger als beim letzten
      grünen Lauf.
   7. Zusatzbefehle (Lint, Build, Architekturtests …) laufen mit Exit 0.
+  8. Rolle projektleiter: kein offener 🔴-Bericht des Reviewers seit der Basis (schranke/befunde.py, seit 3.64).
 
 Aufruf (im Projekt- oder Worktree-Ordner):
   python3 pruefe_tests.py --basis <commit> [--rolle entwickler|tester|reviewer|projektleiter]
@@ -55,6 +56,8 @@ from schranke.abnahme import (  # noqa: F401,E402
     TESTNAME_JS, _testnamen, abdeckung_pruefen, pruefsummen_pruefen)
 from schranke.teamplan import (  # noqa: F401,E402
     ANALYSE_JE_SPRACHE, RISIKO_MUSTER, ROLLEN, _berichte_seit, analyse_pruefen, teamplan_pruefen)
+from schranke.befunde import (  # noqa: F401,E402
+    befunde_pruefen, offene_rote, urteil)
 from schranke.sicherheit import (  # noqa: F401,E402
     sicherheit_pruefen)
 from schranke.betriebsprobe import (  # noqa: F401,E402
@@ -138,6 +141,7 @@ def main():
     if arg.rolle == "projektleiter":
         abdeckung_pruefen(e, wurzel, hauptordner, konfig, fg)
         teamplan_pruefen(e, wurzel, hauptordner, basis, konfig, fg)
+        befunde_pruefen(e, wurzel, hauptordner, basis)
         betriebsprobe_pruefen(e, wurzel, konfig, fg, arg.auslieferung)
         if os.path.isfile(os.path.join(hauptordner, ".dev-team", "plugin-version")):
             analyse_pruefen(e, wurzel, konfig)

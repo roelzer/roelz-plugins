@@ -1,6 +1,7 @@
 # Teamplan
 
 Wer übernimmt was in diesem Auftrag – und warum. Der Projektleiter schreibt ihn vor der Startfreigabe, passt ihn unterwegs an (Änderung mit Datum und Grund unten) und zieht am Ende Bilanz. Rollen immer in `Backticks`, damit die Schranke sie erkennt.
+Beispiel: „Planung: architekt + kritiker (neues Datenmodell) · Tests vorab: tester (Spielregeln müssen stimmen) · Bauen: ich · Fertigstellung: tester härtet, reviewer, designer“.
 
 | Aufgabe | wer | warum |
 |---|---|---|
