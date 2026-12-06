@@ -45,6 +45,10 @@ def fehlend(einstellungen, vorlage):
 def main():
     if os.environ.get("CLAUDE_CODE_REMOTE"):
         return 0
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import auftraggeber
+    if auftraggeber.anderer():
+        return 0  # Die Vorlage beschreibt Simons Konten (GitHub, Cloudflare) – für andere Auftraggeber nicht vorschlagen.
     home = os.path.expanduser("~")
     if "--home" in sys.argv:
         home = sys.argv[sys.argv.index("--home") + 1]

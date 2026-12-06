@@ -39,6 +39,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import auftraggeber  # noqa: E402
 import nachweis  # noqa: E402
 from schranke import befunde as rote_befunde  # noqa: E402
 
@@ -60,6 +61,13 @@ FACH_DEPLOY = re.compile(
 )
 FACH_UMWEG = re.compile(r"\bgit\s+push\b|\b(rsync|scp|sftp|lftp)\b", re.I)
 SATZ = re.compile(r"^\s*[-*]?\s*Simon\s*:\s*\S", re.I | re.M)
+
+
+def satz_muster():
+    """Zeile „Simon: …“ – oder mit dem eingestellten Auftraggeber (auftraggeber.py) genau dessen Name."""
+    if not auftraggeber.anderer():
+        return SATZ
+    return re.compile(r"^\s*[-*]?\s*%s\s*:\s*\S" % auftraggeber.namen_muster(), re.I | re.M)
 SHELL = re.compile(r"\|\s*(sudo\s+)?(ba|z|da)?sh\b|\b(ba|z|da)?sh\s+(-s\s*)?<<|\|\s*(python3?|node)\b")
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
 
@@ -104,7 +112,7 @@ def wurzel(ordner):
 
 def hat_satz(datei):
     try:
-        return bool(SATZ.search(open(datei, encoding="utf-8", errors="replace").read()))
+        return bool(satz_muster().search(open(datei, encoding="utf-8", errors="replace").read()))
     except OSError:
         return False
 
@@ -421,8 +429,10 @@ def fach(befehl, ordner):
             continue
         projekte = [n for n in unterordner(os.path.join(w, sub))] if w else []
         mit_satz = [n for n in projekte if hat_satz(os.path.join(w, sub, n, "arbeit", "veroeffentlichen.md"))]
-        frage = ("Simon, willst du das jetzt wirklich online stellen? (Verlangt es der Auftrag: Simons Satz als Zeile "
-                 "„Simon: …“ nach %s/<name>/arbeit/veroeffentlichen.md, Prüfung laufen lassen, dann erneut – Skill %s.)" % (sub, skill))
+        wer = auftraggeber.anderer() or "Simon"
+        frage = ("%s, willst du das jetzt wirklich online stellen? (Verlangt es der Auftrag: %ss Satz als Zeile "
+                 "„%s: …“ nach %s/<name>/arbeit/veroeffentlichen.md, Prüfung laufen lassen, dann erneut – Skill %s.)"
+                 % (wer, wer, wer, sub, skill))
         if mit_satz:
             gruende = []
             for n in mit_satz:
