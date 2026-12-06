@@ -49,3 +49,6 @@ Dev-Team-Version in den Läufen: 3.58.2.
 - Kleine Aufträge in einer Messumgebung ohne Netz, mit schreibgeschütztem `.git`: Zweige, Pull Requests und Übergaben des Dev-Teams laufen hier nicht.
 - Kosten sind Listenpreise; Wartezeit durch Nutzungslimits ist nicht eingerechnet.
 - Grenze je Lauf: 200 Züge und 60 Minuten (Höchstwerte des Messwerkzeugs, für alle Arme gleich). Ein Lauf, der sie reißt, zählt als nicht bestanden, wenn sein Ergebnis die Pflichtfälle nicht schafft – das trifft vor allem das Dev-Team, das im Pilot bis 89 Minuten brauchte.
+
+
+**Nachträge** (Nachmessungen 3.61/3.64, ersetzte Läufe, Gemini): siehe `VERGLEICH-NACHTRAEGE.md`.
