@@ -1,0 +1,29 @@
+{
+  "auftrag": "a2",
+  "arm": "kunde",
+  "eval_arm": "with",
+  "lauf": "20261205T201323-with-2",
+  "gestartet": "2026-12-05T20:13:23.345Z",
+  "kosten_usd": 3.6725798,
+  "dauer_s": 655,
+  "zuege": 25,
+  "agentenlaeufe": 2,
+  "agent_aufrufe": 2,
+  "skills": [],
+  "rollen": {
+    "reviewer": 1,
+    "sicherheitspruefer": 1
+  },
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "dev-team",
+      "version": "3.62.0",
+      "path": "/tmp/claude-0/-home-user-roelz-plugins/76ae788a-24f5-55cd-abab-158cb16c6480/scratchpad/vg-mess-v1/dev-team"
+    }
+  ],
+  "claude_version": "2.1.337",
+  "quelle": "pilot-auswertung/vergleich/laeufe/roh/v1-kunde.json"
+}

@@ -114,3 +114,38 @@ Korrektur kommt nur als zusätzliche, gekennzeichnete Spalte dazu (mit Datum und
 ## Nachträge
 
 - 05.12.2026: Grenzen vor dem ersten gültigen Lauf auf die Höchstwerte des Messwerkzeugs gesenkt (300 → 200 Züge, 90 → 60 min); kein Lauf hatte stattgefunden. Die erste Probe war ohne einen einzigen Lauf abgebrochen, weil claude plugin eval alle Fälle wegen dieser Werte als ungültig ablehnte. Danach neu eingefroren. Ein Lauf, der die 60 Minuten reißt, zählt als nicht bestanden.
+- 05.12.2026: V1, nach dem Hauptvergleich: zwei zusätzliche Messfälle vg-a2-bedarf (wie vg-a2-devteam) und vg-a2-kunde (Aufruf `/dev-team:auftrag kunde …`), gleicher Auftragstext, gleicher Ausgangsstand, gleiche Grenzen und unveränderte Abnahme. Frage: lohnt sich die Besetzung kunde gegenüber bedarf (docs/VERSCHLANKEN.md, V1)? Vor dem ersten V1-Lauf eingetragen.
+
+| Datei (V1, relativ zu `pilot-auswertung/vergleich/`) | SHA-256 |
+|---|---|
+| `(erzeugt) faelle/vg-a2-bedarf/case.yaml` | `8ecd58dfcf5a85a1c7cfca12bfcd5ecf069300deeff5d799ba8e93e0579cac31` |
+| `(erzeugt) faelle/vg-a2-bedarf/graders/geliefert.md` | `32ab799c61e9c768fc3fa608e137a272de7602d6ad8897cdf8e68a5aa59dc1f2` |
+| `(erzeugt) faelle/vg-a2-bedarf/prompt.md` | `da847d29480154067ed973599e34510cc4cd5646c45b77aee4555c62348ad27a` |
+| `(erzeugt) faelle/vg-a2-bedarf/scaffold.sh` | `ea04543fc9fd7bd7044febcfb606190008c43d738e178d022271e217fdb55986` |
+| `(erzeugt) faelle/vg-a2-kunde/case.yaml` | `a449359d2fd909d8121dd08addc5a1c82af55c05a88841095abe6ec5f2528b9d` |
+| `(erzeugt) faelle/vg-a2-kunde/graders/geliefert.md` | `32ab799c61e9c768fc3fa608e137a272de7602d6ad8897cdf8e68a5aa59dc1f2` |
+| `(erzeugt) faelle/vg-a2-kunde/prompt.md` | `f93ad7216f11b55c4940f7c3f514ef02524e8fb0126f40117003088e32e36002` |
+| `(erzeugt) faelle/vg-a2-kunde/scaffold.sh` | `ea04543fc9fd7bd7044febcfb606190008c43d738e178d022271e217fdb55986` |
+
+- 05.12.2026: V2, nach V1: neuer mittelgroßer Auftrag a6 (Vereinsverwaltung: Anmeldung mit Passwort, Rollen Vorstand/Mitglied, Beiträge je Jahr, CSV-Export, lokaler Python-Server) mit eigener verdeckter Abnahme (abnahme/a6_verein.py, abnahme/a6_browser.js, Referenz abnahme/referenz/a6) und drei Messfällen vg-a6-bedarf, vg-a6-kunde (Aufruf `/dev-team:auftrag kunde …`) und vg-a6-ohne (kein Plugin), gleicher Auftragstext, gleiche Grenzen. Entscheidungsregel vorher: kunde lohnt sich nur, wenn er weniger schwere Fehler oder mehr bestandene Läufe bringt als bedarf. Vor dem ersten V2-Lauf eingetragen; die Listen davor sind unverändert.
+
+| Datei (V2, relativ zu `pilot-auswertung/vergleich/`) | SHA-256 |
+|---|---|
+| `(erzeugt) faelle/vg-a6-bedarf/case.yaml` | `b8b2b38e997a013cd53b2cf348bc19572a404fedb6bb77bfe3c0c49bae7e70d2` |
+| `(erzeugt) faelle/vg-a6-bedarf/graders/geliefert.md` | `6778a91c3a9dbd56c76651772d81043f813ba4282530bfd1414f31e1be4e1ebc` |
+| `(erzeugt) faelle/vg-a6-bedarf/prompt.md` | `bd149025bdd7439b1dc1825e2f522b5c4e864e0c8341bacabfc05cb080e0d942` |
+| `(erzeugt) faelle/vg-a6-bedarf/scaffold.sh` | `3054e29c6e30967e1e75c886f0d93ac0a1206d57409fe815ec1e3c75bc5ce5e5` |
+| `(erzeugt) faelle/vg-a6-kunde/case.yaml` | `f424ee7edb7d5d2ac4fac2340ce879e03316dc9fc74be22e98b14c4e8a7d8a11` |
+| `(erzeugt) faelle/vg-a6-kunde/graders/geliefert.md` | `6778a91c3a9dbd56c76651772d81043f813ba4282530bfd1414f31e1be4e1ebc` |
+| `(erzeugt) faelle/vg-a6-kunde/prompt.md` | `84200dddfa2f48684a2d5392b12be535530b3d99d25bd2152e2f59f03a95781f` |
+| `(erzeugt) faelle/vg-a6-kunde/scaffold.sh` | `3054e29c6e30967e1e75c886f0d93ac0a1206d57409fe815ec1e3c75bc5ce5e5` |
+| `(erzeugt) faelle/vg-a6-ohne/case.yaml` | `126450a8852bd5d40dda15e398ce95c869d92c7fcd38ef6fe3f59e5099f96873` |
+| `(erzeugt) faelle/vg-a6-ohne/graders/geliefert.md` | `6778a91c3a9dbd56c76651772d81043f813ba4282530bfd1414f31e1be4e1ebc` |
+| `(erzeugt) faelle/vg-a6-ohne/prompt.md` | `1672b1b71356d0d1c64bf00d8f51335d0d6468903b7c9ee3551f20bb94603c30` |
+| `(erzeugt) faelle/vg-a6-ohne/scaffold.sh` | `3054e29c6e30967e1e75c886f0d93ac0a1206d57409fe815ec1e3c75bc5ce5e5` |
+| `abnahme/a6_browser.js` | `2166141f5c76d6426ea62ff94ac88e197e48bb96c4defbbf30558296ab857595` |
+| `abnahme/a6_verein.py` | `2f824bc9aa555bee1c2a3f1423c36b033971d4c2dc14894a2f3270784cdf7539` |
+| `abnahme/referenz/a6/README.md` | `f430dbd9287e14a0bb669a9746460d1349c12610c31fa6d83ffac5a68baae587` |
+| `abnahme/referenz/a6/index.html` | `efd2867f7f677788932f98e49116441a47eb3cfe2e1b29a09a2c030627263f6c` |
+| `abnahme/referenz/a6/server.py` | `2438ef901ccd7a6db5c88749bb8fe47b1ac3f0d5eb23ccfc9b66834404383326` |
+| `auftraege/a6-verein/auftrag.md` | `54865dce096304929c3395a60fe49a8c58a193f8fbfe52a4c040c62161a22f48` |
