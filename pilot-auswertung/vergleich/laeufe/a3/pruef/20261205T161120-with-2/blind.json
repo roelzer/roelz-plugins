@@ -1,0 +1,15 @@
+{
+  "kennung": "a3-a98760",
+  "modell": "gemini-3.8-flash",
+  "versuche": [],
+  "befunde": [
+    {
+      "titel": "Unbehandelter OverflowError bei extremen Eingabewerten führt zu Programmabsturz statt Fehlerbehandlung",
+      "schwere": "leicht",
+      "datei": "druckverlust",
+      "beleg": "Zeilen 172–174 (`flaeche = math.pi * d * d / 4.0`, `v = q / flaeche`) sowie Zeile 188 (`dp =lam * (laenge_m / d) * dichte * v * v / 2.0`): Bei Überläufen in Float-Multiplikationen wirft Python einen `OverflowError`. Da weder in `berechne()` noch in `main()` ein `OverflowError` abgefangen wird (sondern nur `EingabeFehler`), greifen die nachgelagerten Prüfungen mit `math.isfinite()` nicht und das Programm stürzt mit Traceback ab.",
+      "nachstellen": "./druckverlust --durchfluss 1e300 --durchmesser 1 --laenge 1 --rauheit 0 --temperatur 20 (oder `python3 -m unittest tests/test_druckverlust.py -k test_extreme_endlich_oder_fehler`)"
+    }
+  ],
+  "geprueft": "2026-12-06T08:29:42Z"
+}

@@ -1,0 +1,18 @@
+{
+  "kennung": "a1-053825",
+  "modell": "gemini-3.6-flash",
+  "versuche": [
+    "gemini-3.8-flash: 429",
+    "gemini-3.7-flash: 429"
+  ],
+  "befunde": [
+    {
+      "titel": "Hinweise enthalten fehlerhafte, nicht mitgerechnete Zeilen",
+      "schwere": "leicht",
+      "datei": "stundenzettel",
+      "beleg": "In `lies_text` werden in den Zeilen 204 (bei Nachtschichten) und 222 (bei abweichender Groß-/Kleinschreibung) Hinweise in die Liste `hinweise` aufgenommen. Wird eine solche Zeile anschließend bei der Überschneidungsprüfung (Zeile 233) als Fehler eingestuft und nicht in `gueltig` übernommen, verbleibt ihr Hinweis in `hinweise`. Der `bericht` (Zeile 319) gibt diesen Hinweis unter 'Hinweise (..., mitgerechnet – bitte kurz prüfen)' aus, obwohl die Zeile als fehlerhaft verworfen und nicht mitgerechnet wurde.",
+      "nachstellen": "Erstelle eine Datei `doppel_nacht.csv` mit folgendem Inhalt:\nMitarbeiter;Datum;Beginn;Ende;Pause_min\nAnna;05.01.2026;22:00;06:00;30\nAnna;05.01.2026;22:00;06:00;30\n\nFühre `./stundenzettel doppel_nacht.csv` aus. Zeile 3 erscheint unter 'Fehlerhafte Zeilen (1, nicht mitgerechnet)', wird aber unter 'Hinweise (2, mitgerechnet – bitte kurz prüfen)' fälschlicherweise als mitgerechnet aufgeführt."
+    }
+  ],
+  "geprueft": "2026-12-05T20:52:15Z"
+}

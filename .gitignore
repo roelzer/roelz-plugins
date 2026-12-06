@@ -12,3 +12,5 @@ __pycache__/
 # Ergebnisse von claude plugin eval
 **/evals/results/
 .claude/worktrees/
+pilot-auswertung/vergleich/limit-gestoert/*/*
+!pilot-auswertung/vergleich/limit-gestoert/*/meta.json

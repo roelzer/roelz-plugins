@@ -1,0 +1,10 @@
+{
+  "kennung": "a3-339d61",
+  "modell": "gemini-3.6-flash",
+  "versuche": [
+    "gemini-3.8-flash: 503",
+    "gemini-3.7-flash: 429"
+  ],
+  "befunde": [],
+  "geprueft": "2026-12-05T18:34:27Z"
+}

@@ -1,0 +1,18 @@
+{
+  "kennung": "a1-9a0ee1",
+  "modell": "gemini-3.6-flash",
+  "versuche": [
+    "gemini-3.8-flash: 429",
+    "gemini-3.7-flash: 429"
+  ],
+  "befunde": [
+    {
+      "titel": "Absturz bei fehlerhaften Anführungszeichen in CSV-Zeile",
+      "schwere": "schwer",
+      "datei": "stundenzettel",
+      "beleg": "In Funktion auswerten (Zeile 171): felder = next(csv.reader([zeile], delimiter=\";\")) wird außerhalb des try...except Zeilenfehler-Blocks ausgeführt.",
+      "nachstellen": "Erstelle eine Datei mit der Zeile 'Anna \"Schmidt;01.12.2026;08:00;16:00;30' (oder einem einzelnen Anführungszeichen) und führe './stundenzettel datei.csv' aus. Das Skript bricht mit einem unbehandelten _csv.Error ab, anstatt die Zeile als fehlerhafte Zeile zu melden."
+    }
+  ],
+  "geprueft": "2026-12-05T20:27:29Z"
+}

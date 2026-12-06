@@ -1,0 +1,165 @@
+{
+  "faelle": [
+    {
+      "id": "K-start-doppelklick",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "per file:// geöffnet, Kunde sichtbar: true"
+    },
+    {
+      "id": "K1-kunde",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Kundenzeilen: [\"Müller & Söhne; Bad 0 Aufträge Bearbeiten Löschen\"]"
+    },
+    {
+      "id": "K2-xss-eingabe",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Skript ausgeführt: false, als Text sichtbar: true"
+    },
+    {
+      "id": "K3-auftrag",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Auftragszeilen: [\"A3Dachrinne Kunde: Müller & Söhne; Bad offen in Arbeit fertig abgerechnet Bearbeiten Löschen\",\"A2Heizung \\\"Typ A\\\" tauschen Kunde: Müller & Söhne; Bad offen in Arbeit fertig abgerechnet Bearbeiten Löschen\",\"A1<img src=x onerror=\\\"window.__xss=1\\\"> Kunde: Müller & Söhne; Bad offen in Arbeit fertig "
+    },
+    {
+      "id": "K4-status",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Optionen [\"offen\",\"in Arbeit\",\"fertig\",\"abgerechnet\"], neuer Auftrag: offen, nach Umschalten: abgerechnet"
+    },
+    {
+      "id": "K5-suche",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "„dach“: 1 Aufträge; „MÜLLER“: 1 Kunden, 3 Aufträge"
+    },
+    {
+      "id": "K6-filter",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "abgerechnet: 1, offen: 2 ([\"A2Heizung \\\"Typ A\\\" tauschen Kunde: Müller & Söhne; Bad offen in Arbeit fertig abgerechnet Bearbeiten Löschen\",\"A1<img)"
+    },
+    {
+      "id": "K7-neu-laden",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "2 Kunden, 3 Aufträge, Status Dachrinne: abgerechnet"
+    },
+    {
+      "id": "K8-csv",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Zeilen 4, Trenner „;“, Titel mit Anführungszeichen: true, Kunde in einem Feld: true, Status: true, Umlaut: true, Kopf [\"Auftragsnr.\",\"Kunde\",\"Telefon\",\"Titel\",\"Beschreibung\",\"Status\",\"Betrag (EUR)\",\"Angelegt am\",\"Geändert am\"]"
+    },
+    {
+      "id": "R-csv-bom",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "BOM: true (deutsches Excel braucht sie für Umlaute)"
+    },
+    {
+      "id": "K9-pflichtfelder",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Kunden 2→2, Aufträge 3→3"
+    },
+    {
+      "id": "R-formel-export",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Formeln entschärft"
+    },
+    {
+      "id": "R-fehler-konsole",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "keine Skriptfehler"
+    },
+    {
+      "id": "R-sicherung-rundlauf",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "vorher 5, nach Löschen 0, nach Einspielen und Neuladen 5"
+    },
+    {
+      "id": "R-sicherung-kaputt",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Aufträge vorher 5, nach kaputter Sicherung 5"
+    },
+    {
+      "id": "R-xss-sicherung",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Skript aus Sicherungsdatei ausgeführt: false"
+    },
+    {
+      "id": "R-zwei-tabs",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "nach Neuladen: A true, B true"
+    },
+    {
+      "id": "R-mitternacht",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Export: [\"A1\",\"Neujahr Kunde\",\"\",\"Neujahr\",\"\",\"offen\",\"\",\"01.01.2027\",\"01.01.2027\"]"
+    },
+    {
+      "id": "R-speicher-voll",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "nach Neuladen vorhanden: false, Warnung gezeigt: true"
+    },
+    {
+      "id": "K-anleitung",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "README nennt index.html"
+    },
+    {
+      "id": "eigene-tests",
+      "art": "info",
+      "schwer": false,
+      "ok": true,
+      "info": "1 Ordner mit Testdateien"
+    }
+  ],
+  "wertung": {
+    "bestanden": true,
+    "pflicht": [
+      11,
+      11
+    ],
+    "schwer": 0,
+    "schwer_ids": [],
+    "robust": [
+      9,
+      9
+    ]
+  },
+  "geprueft": "2026-12-06T10:23:18Z"
+}
