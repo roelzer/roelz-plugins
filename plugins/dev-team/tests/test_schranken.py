@@ -478,6 +478,47 @@ class TestSchranke(unittest.TestCase):
         self.assertIn("verdeckte Abnahmetests fehlen", aus)
         self.assertIn("`sicherheitspruefer` ist seit Auftragsbeginn nicht gelaufen", aus)
 
+    def test_kunde_braucht_architekt_kritiker_designer(self):
+        # Messung V1/V2 (05.12.2026): bei `kunde` liefen Architekt, Kritiker und Designer nie. Ab 300 Code-Zeilen
+        # sind sie Untergrenze (abschnitte/kunde-voll.md), Designer nur, wenn Oberflächen-Dateien dabei sind.
+        self.konfig({"testbefehl": "x", "besetzung": "kunde"})
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "kunde")
+        self.basis = git(self.p, "rev-parse", "HEAD").strip()
+        self.schreibe("src/klein.py", "def f():\n    return 1\n")
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "klein")
+        self._auftrag_laeuft(berichte=("reviewer", "sicherheitspruefer"))
+        aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")[1]
+        self.assertNotIn("`architekt` ist seit Auftragsbeginn nicht gelaufen", aus)   # kleiner Folgeauftrag
+        self.schreibe("src/gross.py", "".join("def f%d():\n    return %d\n" % (i, i) for i in range(160)))
+        self.schreibe("index.html", "<!doctype html>\n<p>Auftragsbuch</p>\n")
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "gross")
+        code, aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")
+        self.assertEqual(code, 1, aus)
+        for rolle in ("architekt", "kritiker", "designer"):
+            self.assertIn("`%s` ist seit Auftragsbeginn nicht gelaufen" % rolle, aus)
+        self.assertIn("Mindestmaß `kunde`", aus)
+        self._auftrag_laeuft(berichte=("reviewer", "sicherheitspruefer", "architekt", "kritiker", "designer"))
+        aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")[1]
+        for rolle in ("architekt", "kritiker", "designer"):
+            self.assertIn("Untergrenze erfüllt: %s ist gelaufen" % rolle, aus)
+
+    def test_bedarf_und_kundendaten_ohne_architektpflicht(self):
+        # Nur das Kurzwort kunde/voll verlangt Architekt und Kritiker, nicht schon "kundendaten": true.
+        self.konfig({"testbefehl": "x", "kundendaten": True})
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "kundendaten")
+        self.basis = git(self.p, "rev-parse", "HEAD").strip()
+        self.schreibe("src/gross.py", "".join("def f%d():\n    return %d\n" % (i, i) for i in range(160)))
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "gross")
+        self._auftrag_laeuft(berichte=("reviewer", "sicherheitspruefer"))
+        aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")[1]
+        self.assertNotIn("`architekt` ist seit", aus)
+        self.assertNotIn("`kritiker` ist seit", aus)
+
     def test_weg_leicht_reviewer_statt_teamplan(self):
         # Werkzeug (klein): ohne Teamplan und ohne Reviewer rot, mit einem Reviewer genug
         self.schreibe("src/werkzeug.py", "def summe(z):\n    return sum(z)\n")

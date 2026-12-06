@@ -154,6 +154,20 @@ class Kostenwaechter(unittest.TestCase):
             finally:
                 shutil.rmtree(d)
 
+    def test_einstellungen_besetzung_kunde(self):
+        # Kurzwort aus dem Auftrag: besetzung eintragen, Budget dann gross (wie budget.py für kunde/voll)
+        for extra, zahl in ((["--besetzung", "kunde"], 60), (["--besetzung", "kunde", "--groesse", "app"], 25)):
+            d = tempfile.mkdtemp()
+            try:
+                subprocess.run([sys.executable, os.path.join(SKRIPTE, "einstellungen.py"), "--anlegen", "--ordner", d]
+                               + extra, check=True, capture_output=True)
+                with open(os.path.join(d, ".claude", "dev-team.json")) as f:
+                    daten = json.load(f)
+                self.assertEqual(daten["besetzung"], "kunde")
+                self.assertEqual(daten["agentenlaeufe_max"], zahl)
+            finally:
+                shutil.rmtree(d)
+
     def test_schranke_senken_frei_erhoehen_nicht(self):
         from schranke.teamkonfig import nur_verschaerft
         self.assertTrue(nur_verschaerft('{"agentenlaeufe_max": 25}', '{"agentenlaeufe_max": 10}'))

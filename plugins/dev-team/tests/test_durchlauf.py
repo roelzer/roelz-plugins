@@ -232,6 +232,16 @@ class TestKontext(unittest.TestCase):
         self.assertNotIn("automatisch zusammengefasst", aus)
 
 
+    def test_sitzungsstart_besetzung_kunde(self):
+        # Messung V1/V2: ohne dev-team.json stand hier „Mindestmaß: bedarf“, obwohl der Auftrag `kunde` nannte.
+        aus = self.sitzungsstart("startup")
+        self.assertIn("nennt der Auftrag das Kurzwort kunde oder voll, gilt das", aus)
+        os.makedirs(os.path.join(self.p, ".claude"), exist_ok=True)
+        with open(os.path.join(self.p, ".claude", "dev-team.json"), "w") as f:
+            json.dump({"besetzung": "kunde"}, f, indent=2)
+        aus = self.sitzungsstart("startup")
+        self.assertIn("Mindestmaß: kunde – alle Rollen aus skills/auftrag/abschnitte/kunde-voll.md sind Untergrenze", aus)
+
 class TestSitzungsstartDurchlauf(unittest.TestCase):
     """Neue Cloud-Sitzung = neuer Container ohne .dev-team/: der Durchlauf kommt aus der Übergabe zurück."""
 

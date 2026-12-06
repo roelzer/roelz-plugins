@@ -119,8 +119,10 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--anlegen", action="store_true", required=True)
     a.add_argument("--profil", choices=["web", "fachsoftware"])
-    a.add_argument("--groesse", choices=["werkzeug", "app", "gross"], default="app",
-                   help="Budget der Agentenläufe je Auftrag: werkzeug 4, app 25, gross 60")
+    a.add_argument("--groesse", choices=["werkzeug", "app", "gross"],
+                   help="Budget der Agentenläufe je Auftrag: werkzeug 4, app 25 (Standard), gross 60")
+    a.add_argument("--besetzung", choices=["kunde", "voll"],
+                   help="Kurzwort aus dem Auftrag eintragen (Mindestmaß; Budget dann standardmäßig gross)")
     a.add_argument("--ordner", default=".")
     a.add_argument("--neu", action="store_true", help="unversionierte, noch unfertige Datei neu erkennen")
     arg = a.parse_args()
@@ -144,7 +146,9 @@ def main():
         daten["profil"] = arg.profil
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import budget
-    daten["agentenlaeufe_max"] = budget.STANDARD[arg.groesse]
+    if arg.besetzung:
+        daten["besetzung"] = arg.besetzung
+    daten["agentenlaeufe_max"] = budget.STANDARD[arg.groesse or ("gross" if arg.besetzung else "app")]
     if not erkannt:
         for k in ("setup", "testbefehl", "testzahl_muster", "sicherheitsbefehl"):
             daten[k] = ""
@@ -155,7 +159,7 @@ def main():
         f.write("\n")
     print("ANGELEGT: %s" % ziel)
     for k in ("profil", "setup", "testbefehl", "testzahl_muster", "zusatzbefehle", "sicherheitsbefehl",
-              "agentenlaeufe_max"):
+              "besetzung", "agentenlaeufe_max"):
         print("  %s: %s" % (k, daten.get(k)))
     for h in hinweise:
         print("HINWEIS: " + h)

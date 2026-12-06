@@ -109,7 +109,11 @@ if [ -n "$team" ]; then
   echo "Festes Dev-Team: $team"
   echo "Baut Simon etwas (auch ohne /dev-team-auftrag): Ablauf nach Skill auftrag, Durchlauf-Marke anlegen und bis zum Ende durcharbeiten – nie nach einem Teilstand fragen, womit du weitermachen sollst."
   besetzung="$(sed -n 's/^[[:space:]]*"besetzung":[[:space:]]*"\([a-z]*\)".*/\1/p' "$projekt/.claude/dev-team.json" 2>/dev/null | head -n 1)"
-  echo "Besetzung nach Bedarf (Mindestmaß: ${besetzung:-bedarf}): Du baust selbst (Aufbau mit Schnellprüfung, dann Fertigstellung) und holst je Aufgabe nur die Rollen, die das Risiko spürbar senken – Teamplan Aufgabe → wer → warum in der Startfreigabe, Untergrenzen aus dem Grundgesetz."
+  case "$besetzung" in
+    kunde|voll) mindest="$besetzung – alle Rollen aus skills/auftrag/abschnitte/kunde-voll.md sind Untergrenze" ;;
+    *) mindest="${besetzung:-bedarf}; nennt der Auftrag das Kurzwort kunde oder voll, gilt das und dessen Rollen sind Untergrenze" ;;
+  esac
+  echo "Besetzung nach Bedarf (Mindestmaß: $mindest): Du baust selbst (Aufbau mit Schnellprüfung, dann Fertigstellung) und holst je Aufgabe nur die Rollen, die das Risiko spürbar senken – Teamplan Aufgabe → wer → warum in der Startfreigabe, Untergrenzen aus dem Grundgesetz."
 fi
 
 # Hinweis, wenn das Projekt noch nicht im Dev-Team aufgenommen ist.
