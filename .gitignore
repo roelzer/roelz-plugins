@@ -14,3 +14,10 @@ __pycache__/
 .claude/worktrees/
 pilot-auswertung/vergleich/limit-gestoert/*/*
 !pilot-auswertung/vergleich/limit-gestoert/*/meta.json
+# Prüfstein: nur meta.json und abnahme.json der Läufe ins Repo (Arbeitsordner, Spuren, Rohdaten nicht)
+pilot-auswertung/pruefstein/laeufe/roh/
+pilot-auswertung/pruefstein/laeufe/*/*/*/arbeit/
+pilot-auswertung/pruefstein/laeufe/*/*/*/trace.jsonl
+pilot-auswertung/pruefstein/laeufe/*/*/*/abnahme.log
+pilot-auswertung/pruefstein/limit-gestoert/*/*
+!pilot-auswertung/pruefstein/limit-gestoert/*/meta.json

@@ -1,0 +1,46 @@
+{
+  "p1": {
+    "ordner": "p1-reisekosten",
+    "kurzname": "Kilometer-Abrechnung für Handwerker",
+    "skript": "p1_reisekosten.py",
+    "programm": "fahrtenbuch.py",
+    "fallen": [
+      "Deutsches Zahlenformat: Komma als Dezimaltrenner, Punkt als Tausendertrenner (z.B. 1.200,5).",
+      "Kaufmännisches Runden: Bei 0,5 Cent muss aufgerundet werden (0,345 € -> 0,35 €), Pythons Standard-round() rundet bei .5 zur nächsten geraden Zahl.",
+      "Dateikodierung: Excel unter Windows nutzt oft CP1252 oder UTF-8 mit BOM.",
+      "Leere Zeilen: Am Ende von Excel-CSVs finden sich oft leere Zeilen.",
+      "Robustheit: Leerzeichen in den Zellen (z.B. ' 10,5 ') sollten ignoriert werden."
+    ],
+    "modell": "gemini-3-flash-preview"
+  },
+  "p2": {
+    "ordner": "p2-vereinsbeitrag",
+    "kurzname": "Mitgliedsbeiträge berechnen",
+    "skript": "p2_vereinsbeitrag.py",
+    "programm": "beitrag.py",
+    "fallen": [
+      "Datumsberechnung (Treuerabatt): Korrekte Differenz der Jahre (2024 minus Eintrittsjahr).",
+      "Beitrags-Untergrenze: Rabatt darf Betrag nicht unter 0 € senken.",
+      "Deutsches Zahlenformat: Komma als Dezimaltrenner, Tausenderpunkt bei großen Summen.",
+      "CSV-Kodierung: Excel exportiert oft in CP1252 oder UTF-8 mit BOM.",
+      "Robuste Eingaben: Leerzeichen um Semikolons, Kleinschreibung der Typ-Kürzel (Toleranz oder Fehlermeldung).",
+      "Fehlerbehandlung: Abbruch mit rc!=0 bei fehlender Datei, ungültigem Datum oder falschem Typ."
+    ],
+    "modell": "gemini-3-flash-preview"
+  },
+  "p3": {
+    "ordner": "p3-heizkostenabrechnung",
+    "kurzname": "Heizkostenverteiler für Vermieter",
+    "skript": "p3_heizkostenabrechnung.py",
+    "programm": "heizkosten.py",
+    "fallen": [
+      "Kaufmännisches Runden: Pythons round() rundet bei .5 zur geraden Zahl (bankers rounding), Gesetz/Handel in DE verlangen Aufrunden.",
+      "Zahlenformate: Komma als Dezimaltrenner, Tausenderpunkte (1.234,56) in Argumenten und CSV.",
+      "Codierung: Excel-CSVs nutzen oft Windows-1252 oder UTF-8 mit BOM.",
+      "Division durch Null: Wenn kein Mieter Verbrauch hatte, ist die Verteilung der 70 % unmöglich.",
+      "Präzision: Erst Anteile summieren, dann runden, um Rundungsfehler zu minimieren.",
+      "Robustheit: Leerzeilen oder fehlende Spalten in der CSV abfangen."
+    ],
+    "modell": "gemini-3-flash-preview"
+  }
+}

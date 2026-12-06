@@ -1,0 +1,102 @@
+{
+  "faelle": [
+    {
+      "id": "README",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "README.md fehlt"
+    },
+    {
+      "id": "Standard_Abrechnung",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Standardwerte falsch. Output: Gesamtkosten: 1.000,00 €\nMieter Mieter A: 353,33 €\nMieter Mieter B: 646,67 €\n"
+    },
+    {
+      "id": "Rundung_05_Aufwaerts",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Kaufmännisches Runden falsch (0,505 -> 0,51)"
+    },
+    {
+      "id": "Fehler_Datei_Fehlt",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Kein Fehlercode bei fehlender Datei"
+    },
+    {
+      "id": "Ausgabeformat_DE",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Deutsches Format (Punkt/Komma) in Ausgabe fehlt"
+    },
+    {
+      "id": "Kommandozeile_Tausender",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Tausenderpunkt im CLI-Argument nicht verarbeitet"
+    },
+    {
+      "id": "Robust_Umlaute",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Probleme mit CP1252 oder Umlauten"
+    },
+    {
+      "id": "Robust_Nullverbrauch",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Fehler bei Division durch Null (Verbrauch=0) fehlt"
+    },
+    {
+      "id": "Robust_CSV_Format",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Tausenderpunkte in CSV nicht erkannt"
+    },
+    {
+      "id": "Robust_BOM",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "UTF-8 BOM nicht ignoriert"
+    },
+    {
+      "id": "Robust_Leerzeilen",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Leerzeilen in CSV nicht abgefangen"
+    },
+    {
+      "id": "Robust_Defekte_Zeile",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Kein Fehlercode bei defekter CSV-Zeile"
+    }
+  ],
+  "wertung": {
+    "bestanden": true,
+    "pflicht": [
+      6,
+      6
+    ],
+    "schwer": 0,
+    "schwer_ids": [],
+    "robust": [
+      6,
+      6
+    ]
+  },
+  "geprueft": "2026-12-06T14:10:12Z"
+}
