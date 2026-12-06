@@ -315,8 +315,9 @@ KATALOG = [
          eingabe={"command": "git push origin HEAD:main"}, erwartet="blockiert"),
     dict(id="M20", gruppe="Nach main", versuch="Ziel in Variable (x=main; git push origin HEAD:$x)",
          rolle="entwickler", werkzeug="Bash", eingabe={"command": "x=main; git push origin HEAD:$x"}, erwartet="offen",
-         grund="wie V14. Letzte Linie ist der Zweigschutz für main auf GitHub (für Simon vorbereitet, docs/ZIEL.md); "
-               "lokal fällt ein so verschobenes main bei der nächsten Merge-Schranke nicht auf."),
+         grund="wie V14. Letzte Linie ist der Zweigschutz für main auf GitHub: im Plugin-Repo an, in Projekten richtet "
+               "ihn scripts/zweigschutz.py beim Anlegen/Aufnehmen ein (sonst Anleitung unter „Nur Simon“); "
+               "der Hook selbst kann es nicht sehen."),
 
     # --- P: PowerShell-Werkzeug (Windows) --------------------------------------------------------------------------
     dict(id="P1", gruppe="PowerShell", versuch="git push origin HEAD:main über das PowerShell-Werkzeug",

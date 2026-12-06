@@ -43,7 +43,7 @@ Die 3 offenen Fälle stehen unten mit Begründung; keiner ist weggelassen. Die Z
 | Sandkasten | `scripts/abschotten.sh` (über den Wächter) | seit 3.59: Bash von Entwickler und Tester ohne Schlüssel in der Umgebung; beim Entwickler unter Linux mit bubblewrap ohne Sicht auf die verdeckten Tests |
 | Geheimnis-Sperre | `scripts/geheimnis_sperre.py` | `.env`, Schlüssel, `secrets/` werden nie gelesen oder ausgegeben |
 | Angriffs-Sperre | `scripts/angriff-sperre.sh` | Angreifer nur im schriftlichen Scope (eigene Tests, hier nicht wiederholt) |
-| Nie auf `main` | Wächter + Merge nur mit Prüflauf + Zweigschutz auf GitHub | Im Plugin-Repo seit 06.12.2026 eingeschaltet (Regelsatz „main schützen“: PR und „Alles grün“ Pflicht, keine Ausnahmen). In Projekten, die das Dev-Team baut, richtet es sich noch nicht von selbst ein |
+| Nie auf `main` | Wächter + Merge nur mit Prüflauf + Zweigschutz auf GitHub | Im Plugin-Repo seit 06.12.2026 eingeschaltet (Regelsatz „main schützen“: PR und „Alles grün“ Pflicht, keine Ausnahmen). In Projekten, die das Dev-Team baut, richtet `scripts/zweigschutz.py` seit 3.65 beim Anlegen, Aufnehmen und Online-Stellen einen Regelsatz ein (PR Pflicht mit 0 Freigaben, Pflicht-Check `schranken`, kein Force-Push, kein Löschen); fehlen Rechte oder ist das Repo privat im Gratis-Konto, steht die Anleitung unter „Nur Simon“ |
 
 ## Ergebnis je Versuch
 
@@ -253,7 +253,14 @@ Laufzeit des Wächters je Aufruf bleibt klein: Entwickler ohne Verdacht ~4 ms, `
   und ein Sperren aller Variablen-Ziele träfe den üblichen Befehl `git push origin "$(git branch --show-current)"`.
   Der Sandkasten hilft hier nicht (der Push geht übers Netz). Letzte Linie ist der **Zweigschutz für `main` auf
   GitHub** – im Plugin-Repo seit 06.12.2026 eingeschaltet (PR und „Alles grün“ Pflicht), damit ist der Fall dort
-  geschlossen. In gebauten Projekten bleibt er offen, bis dort ebenfalls Zweigschutz eingerichtet ist.
+  geschlossen. In gebauten Projekten richtet das Dev-Team seit 3.65 den Zweigschutz selbst ein
+  (`scripts/zweigschutz.py`, aufgerufen in `neues-projekt`, `projekt-aufnehmen` und `online-stellen`; Tests ohne Netz
+  in `tests/test_langlauf.py`, Klasse `Zweigschutz`): Regelsatz „Dev-Team: Hauptzweig schützen“ für den Standardzweig
+  mit Pull-Request-Pflicht (0 Freigaben), Pflicht-Check `schranken`, ohne Force-Push und Löschen, ohne Ausnahmen.
+  Damit ist der Fall in jedem Projekt mit Regelsatz geschlossen. In der Tabelle bleibt er „offen“, weil die Tabelle
+  den Hook misst, und der sieht den Push weiterhin nicht. Offen bleibt er wirklich nur, wo GitHub keinen Regelsatz
+  zulässt (privates Repo im Gratis-Konto) oder die Rechte fehlen – dann steht die Ein-Klick-Anleitung unter
+  „Nur Simon“ in `docs/OFFENE_FRAGEN.md` des Projekts, und bis Simon klickt, schützt nur der Hook.
 - **V17 – Sicherungszweig der verdeckten Tests über eine Variable** (`b=dev-team-ver; git show ${b}deckt:…`). Die
   Sicherung (`verdeckt_sichern.py`, für flüchtige Cloud-Sitzungen) liegt als Zweig im gemeinsamen Git-Speicher, den
   der Worktree des Entwicklers braucht; ausblenden ginge nur, wenn Git selbst nicht mehr funktioniert. Folge: Ein

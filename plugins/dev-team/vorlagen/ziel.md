@@ -3,6 +3,7 @@
 Status: offen
 Gestartet: <Datum, Uhrzeit>
 Weck-Termin: <trig_… oder „keiner (Laptop)“>
+Budget: <werkzeug | app | gross | lang (nur wenn Simon „mehrtägig“/„drei Tage durch“ sagt) | Zahl>
 
 ## Simons Auftrag (wörtlich)
 > <Simons Nachricht, wörtlich>
