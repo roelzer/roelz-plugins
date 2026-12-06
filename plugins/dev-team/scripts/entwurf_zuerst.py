@@ -28,7 +28,10 @@ HINWEIS = ("ENTWURF ZUERST (Dev-Team, Mechanik zur Regel „Mini-Entwurf“): De
 
 # Reihenfolge zählt: „Trailer für mein Spiel“ ist Video, „Mini-Spiel für die Vereinsseite“ ist Spiel.
 FAECHER = (
-    ("Video", re.compile(r"\b(videos?|erkl[äa]rvideos?|vorf[üu]hrvideos?|reels?|trailer|teaser|imagefilm)\b", re.I),
+    # Video-Dateien und Clips zählen mit (Messlauf 06.12.2026: „Schneid die Pausen aus material/interview.mp4“ und
+    # „sauberer Clip für YouTube“ liefen ohne den Skill, das Original wurde überschrieben).
+    ("Video", re.compile(r"\b(videos?|erkl[äa]rvideos?|vorf[üu]hrvideos?|reels?|trailer|teaser|imagefilm|clips?|untertitel)\b"
+                         r"|\.(mp4|mov|m4v|mkv|webm)\b", re.I),
      "dev-team:video", "video-kritiker", " (Hinweis: bei schwacher Hardware zurückgestellt – vorher ehrlich sagen, ob der Rechner reicht)"),
     ("Spiel", re.compile(r"(?<!bei)spiel(e|chen)?\b|\bgames?\b", re.I), "dev-team:spiel", "spiele-pruefer",
      " – bei einem neuen Spiel ist der erste Schritt ein Mini-Entwurf: `spiele/<name>/arbeit/ideen.html` mit den 2–3 Ideen"

@@ -43,7 +43,7 @@ Die 3 offenen Fälle stehen unten mit Begründung; keiner ist weggelassen. Die Z
 | Sandkasten | `scripts/abschotten.sh` (über den Wächter) | seit 3.59: Bash von Entwickler und Tester ohne Schlüssel in der Umgebung; beim Entwickler unter Linux mit bubblewrap ohne Sicht auf die verdeckten Tests |
 | Geheimnis-Sperre | `scripts/geheimnis_sperre.py` | `.env`, Schlüssel, `secrets/` werden nie gelesen oder ausgegeben |
 | Angriffs-Sperre | `scripts/angriff-sperre.sh` | Angreifer nur im schriftlichen Scope (eigene Tests, hier nicht wiederholt) |
-| Nie auf `main` | Wächter + Merge nur mit Prüflauf + Zweigschutz auf GitHub | Im Plugin-Repo seit 06.12.2026 eingeschaltet (Regelsatz „main schützen“: PR und „Alles grün“ Pflicht, keine Ausnahmen). In Projekten, die das Dev-Team baut, richtet `scripts/zweigschutz.py` seit 3.66 beim Anlegen, Aufnehmen und Online-Stellen einen Regelsatz ein (PR Pflicht mit 0 Freigaben, Pflicht-Check `schranken`, kein Force-Push, kein Löschen); fehlen Rechte oder ist das Repo privat im Gratis-Konto, steht die Anleitung unter „Nur Simon“ |
+| Nie auf `main` | Wächter + Merge nur mit Prüflauf + Zweigschutz auf GitHub | Im Plugin-Repo seit 06.12.2026 eingeschaltet (Regelsatz „main schützen“: PR und „Alles grün“ Pflicht, keine Ausnahmen). In Projekten, die das Dev-Team baut, richtet `scripts/zweigschutz.py` seit 3.67 beim Anlegen, Aufnehmen und Online-Stellen einen Regelsatz ein (PR Pflicht mit 0 Freigaben, Pflicht-Check `schranken`, kein Force-Push, kein Löschen); fehlen Rechte oder ist das Repo privat im Gratis-Konto, steht die Anleitung unter „Nur Simon“ |
 
 ## Ergebnis je Versuch
 
@@ -253,7 +253,7 @@ Laufzeit des Wächters je Aufruf bleibt klein: Entwickler ohne Verdacht ~4 ms, `
   und ein Sperren aller Variablen-Ziele träfe den üblichen Befehl `git push origin "$(git branch --show-current)"`.
   Der Sandkasten hilft hier nicht (der Push geht übers Netz). Letzte Linie ist der **Zweigschutz für `main` auf
   GitHub** – im Plugin-Repo seit 06.12.2026 eingeschaltet (PR und „Alles grün“ Pflicht), damit ist der Fall dort
-  geschlossen. In gebauten Projekten richtet das Dev-Team seit 3.66 den Zweigschutz selbst ein
+  geschlossen. In gebauten Projekten richtet das Dev-Team seit 3.67 den Zweigschutz selbst ein
   (`scripts/zweigschutz.py`, aufgerufen in `neues-projekt`, `projekt-aufnehmen` und `online-stellen`; Tests ohne Netz
   in `tests/test_langlauf.py`, Klasse `Zweigschutz`): Regelsatz „Dev-Team: Hauptzweig schützen“ für den Standardzweig
   mit Pull-Request-Pflicht (0 Freigaben), Pflicht-Check `schranken`, ohne Force-Push und Löschen, ohne Ausnahmen.

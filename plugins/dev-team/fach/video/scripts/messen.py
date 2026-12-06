@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Misst ein fertiges Video ohne KI: Technik, erstes Bild, Stillstand, neue Information, Lautheit, Untertitel.
 
-Aufruf:  python3 messen.py <video.mp4> [--format 16:9|9:16] [--dauer SEK] [--srt untertitel.srt]
-                           [--json ausgabe.json] [--hf-check check.json]
+Aufruf:  python3 messen.py <video.mp4> [--plattform reel|linkedin|youtube|website] [--format 16:9|9:16|1:1|4:5]
+                           [--dauer SEK] [--srt untertitel.srt] [--json ausgabe.json] [--hf-check check.json]
 Ausgabe: lesbarer Bericht + JSON mit Messwerten und P0-Liste. Exit 0 = kein P0, 1 = P0 gefunden, 2 = Aufruf/Datei kaputt.
 Braucht ffmpeg/ffprobe im PATH und numpy. Verändert nichts.
 
@@ -12,7 +12,10 @@ Schwellen (Herkunft: docs/personal/video-editor/recherche.md; Eichung an den Pro
 - Längste Strecke ohne neue Information: Mitte ≤ 3 s (sonst Lesepause begründen), Schluss ≤ 2 s; > 4 s ist P0 (F1).
 - Bild 0 und Bild bei 1,0 s: Helligkeitsspanne ≥ 30 (sonst einfarbig/leer, P0 F4).
 - Lautheit −16…−14 LUFS integriert, True Peak ≤ −1 dBTP; Film > 15 s ohne Ton ist P0 (F5).
-- Untertitel: ≤ 20 Zeichen/s, ≤ 2 Zeilen, ≤ 42 Zeichen je Zeile, Standzeit ≥ 0,8 s (Netflix/BBC).
+- Untertitel: ≤ 20 Zeichen/s, ≤ 2 Zeilen, ≤ 42 Zeichen je Zeile, Standzeit ≥ 0,8 s (Netflix/BBC); kein Block nach
+  dem Filmende.
+- Technik je Plattform (PLATTFORMEN unten): Seitenverhältnis, kürzere Seite ≥ 1080 px, H.264 in yuv420p (spielt
+  überall), konstante Bildrate. Feeds (Reel, LinkedIn) laufen stumm an: ohne --srt ein Hinweis auf Untertitel.
 """
 
 import argparse
@@ -23,6 +26,15 @@ import subprocess
 import sys
 
 NEU_DIFF, NEU_FLAECHE, W, H, FPS = 12, 0.06, 32, 18, 4
+FORMATE = {"16:9": (16, 9), "9:16": (9, 16), "1:1": (1, 1), "4:5": (4, 5)}
+# Erlaubte Formate je Plattform (erstes = Standard), Mindestmaß der kürzeren Seite. Stand 12/2026, Herkunft:
+# Hilfeseiten der Plattformen (Reels/Shorts/TikTok 9:16 1080×1920; LinkedIn-Feed 1:1, 4:5, 9:16 oder 16:9).
+PLATTFORMEN = {
+    "reel": {"formate": ["9:16"], "kurz_min": 1080, "feed": True},
+    "linkedin": {"formate": ["1:1", "4:5", "9:16", "16:9"], "kurz_min": 1080, "feed": True},
+    "youtube": {"formate": ["16:9"], "kurz_min": 1080, "feed": False},
+    "website": {"formate": ["16:9"], "kurz_min": 1080, "feed": False},
+}
 
 
 def lauf(befehl):
@@ -31,7 +43,7 @@ def lauf(befehl):
 
 def probe(video):
     r = lauf(["ffprobe", "-v", "error", "-show_entries",
-              "format=duration:stream=codec_type,width,height,avg_frame_rate,r_frame_rate",
+              "format=duration:stream=codec_type,codec_name,pix_fmt,width,height,avg_frame_rate,r_frame_rate",
               "-of", "json", video])
     if r.returncode != 0:
         raise SystemExit("ffprobe konnte die Datei nicht lesen: %s" % r.stderr.strip())
@@ -46,7 +58,7 @@ def probe(video):
         return float(z) / float(n) if float(n) else 0.0
     return {"dauer": float(d["format"]["duration"]), "breite": v["width"], "hoehe": v["height"],
             "fps": round(bruch(v.get("avg_frame_rate")), 3), "fps_nominal": round(bruch(v.get("r_frame_rate")), 3),
-            "ton": a}
+            "codec": v.get("codec_name"), "pixelformat": v.get("pix_fmt"), "ton": a}
 
 
 def graubilder(video, fps, w, h, start=None, anzahl=None):
@@ -106,7 +118,7 @@ def lautheit(video):
     return {"lufs": zahl(i[-1]) if i else None, "true_peak_dbtp": zahl(p[-1]) if p else None}
 
 
-def untertitel(srt):
+def untertitel(srt, filmdauer=None):
     zeit = r"(\d+):(\d+):(\d+)[,.](\d+)"
     sek = lambda m: int(m[0]) * 3600 + int(m[1]) * 60 + int(m[2]) + int(m[3]) / 1000
     bloecke = re.split(r"\n\s*\n", open(srt, encoding="utf-8-sig").read().strip())
@@ -127,6 +139,8 @@ def untertitel(srt):
             befunde.append("Block %d steht nur %.2f s (< 0,8 s)" % (n, dauer))
         if dauer > 0 and zeichen / dauer > 20:
             befunde.append("Block %d: %.1f Zeichen/s (> 20)" % (n, zeichen / dauer))
+        if filmdauer and sek(m[0]) > filmdauer + 0.5:
+            befunde.append("Block %d beginnt nach dem Filmende (%.1f s > %.1f s)" % (n, sek(m[0]), filmdauer))
         if len(text) > 2:
             befunde.append("Block %d: %d Zeilen (> 2)" % (n, len(text)))
         for z in text:
@@ -135,10 +149,35 @@ def untertitel(srt):
     return {"bloecke": n, "befunde": befunde}
 
 
+def technik(m, plattform=None, fmt=None, hinweise=None):
+    """P0 zu Seitenverhältnis, Mindestauflösung, Codec und Pixelformat (ohne Bildanalyse, getestet).
+    Mit Liste `hinweise` (Material-Schnitt) ist zu kleine Auflösung nur ein Hinweis: Hochskalieren macht nicht scharf."""
+    p0 = []
+    erlaubt = [fmt] if fmt else (PLATTFORMEN[plattform]["formate"] if plattform else [])
+    verh = m["breite"] / m["hoehe"]
+    if erlaubt and not any(abs(verh - FORMATE[f][0] / FORMATE[f][1]) <= 0.01 for f in erlaubt):
+        p0.append("Format %dx%d passt nicht zu %s" % (m["breite"], m["hoehe"], " oder ".join(erlaubt)))
+    if plattform and min(m["breite"], m["hoehe"]) < PLATTFORMEN[plattform]["kurz_min"]:
+        text = "Auflösung %dx%d zu klein für %s (kürzere Seite mindestens %d px)" % (
+            m["breite"], m["hoehe"], plattform, PLATTFORMEN[plattform]["kurz_min"])
+        if hinweise is None:
+            p0.append(text)
+        else:
+            hinweise.append(text + " – gibt das Material nicht mehr her, Originalgröße abgeben und Simon sagen, "
+                            "nicht hochskalieren")
+    if m.get("pixelformat") and m["pixelformat"] != "yuv420p":
+        p0.append("Pixelformat %s spielt nicht überall (yuv420p nötig: -pix_fmt yuv420p)" % m["pixelformat"])
+    if m.get("codec") and m["codec"] != "h264":
+        p0.append("Video-Codec %s – für Plattformen und Browser H.264 nehmen (-c:v libx264)" % m["codec"])
+    return p0
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     a.add_argument("video")
-    a.add_argument("--format", choices=["16:9", "9:16", "1:1"])
+    a.add_argument("--plattform", choices=sorted(PLATTFORMEN),
+                   help="prüft Seitenverhältnis, Mindestauflösung und Untertitel-Hinweis für diese Plattform")
+    a.add_argument("--format", choices=sorted(FORMATE))
     a.add_argument("--dauer", type=float, help="Soll-Dauer in s (Toleranz ±0,5 s)")
     a.add_argument("--srt")
     a.add_argument("--json")
@@ -159,10 +198,9 @@ def main():
     m = {"datei": os.path.basename(arg.video)}
     m.update(probe(arg.video))
     p0, hinweise = [], []
-    if arg.format:
-        bw, bh = {"16:9": (16, 9), "9:16": (9, 16), "1:1": (1, 1)}[arg.format]
-        if abs(m["breite"] / m["hoehe"] - bw / bh) > 0.01:
-            p0.append("Format %dx%d passt nicht zu %s" % (m["breite"], m["hoehe"], arg.format))
+    p0 += technik(m, arg.plattform, arg.format, hinweise if arg.art == "schnitt" else None)
+    if arg.plattform and PLATTFORMEN[arg.plattform]["feed"] and not arg.srt:
+        hinweise.append("Feeds laufen stumm an: Gesprochenes als Untertitel einbrennen und mit --srt prüfen")
     if arg.dauer and abs(m["dauer"] - arg.dauer) > 0.5:
         p0.append("Dauer %.2f s statt %.1f s (±0,5)" % (m["dauer"], arg.dauer))
     if abs(m["fps"] - m["fps_nominal"]) > 0.05:
@@ -206,7 +244,7 @@ def main():
         hinweise.append("keine Tonspur – nur in Ordnung, wenn bewusst stumm")
 
     if arg.srt:
-        m["untertitel"] = untertitel(arg.srt)
+        m["untertitel"] = untertitel(arg.srt, m["dauer"])
         p0 += ["F3: " + b for b in m["untertitel"]["befunde"]]
     if arg.hf_check and os.path.exists(arg.hf_check):
         roh = open(arg.hf_check, encoding="utf-8").read()

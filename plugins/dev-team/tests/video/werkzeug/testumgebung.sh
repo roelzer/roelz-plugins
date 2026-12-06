@@ -4,17 +4,17 @@
 # Braucht: node 22, ffmpeg, python3 mit pip (piper-tts, faster-whisper, numpy).
 set -euo pipefail
 HIER="$(cd "$(dirname "$0")" && pwd)"
-PLUGIN="$(cd "$HIER/../.." && pwd)"
+DEVTEAM="$(cd "$HIER/../../.." && pwd)"   # plugins/dev-team (Video-Skill seit 3.58 unter fach/video)
 M="$HOME/.roelz-video/testmaterial"
 mkdir -p "$M/musik" "$M/stimmen"
 
-node "$PLUGIN/scripts/hf.mjs" skills-pfad >/dev/null                     # HyperFrames in fester Version
+node "$DEVTEAM/fach/video/scripts/hf.mjs" skills-pfad >/dev/null                     # HyperFrames in fester Version
 pip install -q piper-tts faster-whisper numpy >/dev/null 2>&1 || true
 python3 -c "from faster_whisper import WhisperModel as W; W('small', device='cpu', compute_type='int8')"  # Modell vorladen
 
 # Material: Sintel-Trailer (Blender Foundation, CC BY 3.0), Demo-App aus dem Repo
 [ -f "$M/sintel.mp4" ] || curl -sSL -o "$M/sintel.mp4" https://download.blender.org/durian/trailer/sintel_trailer-1080p.mp4
-cp "$PLUGIN/../../docs/personal/video-editor/material/demo-app.html" "$M/demo-app.html"
+cp "$DEVTEAM/../../docs/personal/video-editor/material/demo-app.html" "$M/demo-app.html"
 
 # Musik: CC0 von OpenGameArt (Lizenz je Quellseite geprüft am 18.11.2026)
 lade() { [ -f "$M/musik/$1" ] || curl -sSL -o "$M/musik/$1" "$2"; }
