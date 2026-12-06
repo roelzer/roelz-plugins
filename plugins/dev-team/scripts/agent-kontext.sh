@@ -32,7 +32,17 @@ fi
 saeubern() { printf '%s' "$1" | tr -d '"\r\n'; }
 p="$(saeubern "$plugin_fwd")"; l="$(saeubern "$lessons")"; w="$(saeubern "$wissen")"
 zusatz=""
-[ -n "$gehirn_text" ] && zusatz=" Dev-Team-Lektionen aus dem Gehirn (gelten für dich, auch die vorläufigen): $(saeubern "$gehirn_text")"
+# Anderer Auftraggeber als Simon (scripts/auftraggeber.py): auch jeder Agent erfährt es. Ohne Einstellung nichts.
+if [ -n "${DEV_TEAM_AUFTRAGGEBER:-}" ]; then
+  for py in python3 python py; do
+    if command -v "$py" >/dev/null 2>&1; then
+      a_satz="$("$py" -X utf8 "$plugin/scripts/auftraggeber.py" 2>/dev/null)"
+      [ -n "$a_satz" ] && zusatz=" $(saeubern "$a_satz")"
+      break
+    fi
+  done
+fi
+[ -n "$gehirn_text" ] && zusatz="$zusatz Dev-Team-Lektionen aus dem Gehirn (gelten für dich, auch die vorläufigen): $(saeubern "$gehirn_text")"
 
 printf '{"hookSpecificOutput":{"hookEventName":"SubagentStart","additionalContext":"Dev-Team-Pfade: Plugin-Ordner = %s ; Lessons-Datei = %s ; Fachwissen-Bibliothek = %s ; Grundgesetz = Plugin-Ordner/wissen/grundgesetz.md (Kern) und wissen/grundgesetz/ (Abschnitte, z. B. stufen.md für Risiko-Auslöser) – lies nur, was dein Auftrag braucht. Wo deine Anweisungen auf den Block dev-team in ~/.claude/CLAUDE.md verweisen, gelten diese Pfade. Berichte an Simon mit Ampel und in einfacher Sprache.%s"}}\n' "$p" "$l" "$w" "$zusatz"
 exit 0

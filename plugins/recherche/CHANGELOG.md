@@ -1,5 +1,8 @@
 # Änderungsprotokoll Recherche
 
+## 0.10.0 – Name des Auftraggebers einstellbar (06.12.2026)
+- Neuer Sitzungsstart-Hook `scripts/auftraggeber.sh`: Ist `DEV_TEAM_AUFTRAGGEBER` gesetzt (wie im Dev-Team), sagt er in einem Satz, dass „Simon“ in den Skills diesen Namen meint. Ohne Einstellung keine Ausgabe, alles wie bisher. Test: `tests/test_auftraggeber.py`.
+
 ## 0.9.2 – MIT-Lizenz (05.12.2026)
 - `license` jetzt `MIT` (Datei `LICENSE` im Repo): jeder darf nutzen, ändern und weitergeben, solange der Urheberhinweis bleibt; keine Haftung. Entscheidung Simon, 05.12.2026.
 
