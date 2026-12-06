@@ -34,6 +34,9 @@ ROLLEN = {"reviewer", "kritiker", "architekt", "tester", "designer", "fachpruefe
           "general-purpose"}
 
 
+OBERFLAECHE_ENDUNGEN = (".html", ".htm", ".css", ".scss", ".jsx", ".tsx", ".vue", ".svelte", ".xaml")
+
+
 ANALYSE_JE_SPRACHE = (
     # (Erkennungsdateien, Werkzeuge, von denen mindestens eins in zusatzbefehle/meilensteinbefehle stehen soll)
     (("tsconfig.json", "package.json"), ("tsc", "eslint", "biome", "oxlint", "vue-tsc", "svelte-check")),
@@ -103,6 +106,15 @@ def teamplan_pruefen(e, wurzel, hauptordner, basis, konfig, fg):
     diff = sh(["git", "diff", "--unified=0", basis, "HEAD", "--", ".", ":(exclude)docs", ":(exclude)tests",
                ":(exclude)*.md", ":(exclude)*.lock", ":(exclude)package-lock.json"], wurzel).stdout or ""
     neu = "\n".join(z for z in diff.splitlines() if z.startswith(("+", "diff --git")) and not z.startswith("+++"))
+    if besetzung in ("kunde", "voll") and code_zeilen >= 300:
+        # Messung V1/V2 (05.12.2026): bei `kunde` liefen Architekt, Kritiker und Designer nie, obwohl
+        # abschnitte/kunde-voll.md sie vorsieht – sie sind dort Untergrenze, nicht Vorschlag.
+        grund = "Mindestmaß `%s` (abschnitte/kunde-voll.md, ab 300 Code-Zeilen): " % besetzung
+        pflicht["architekt"] = grund + "Architekt-Entwurf"
+        pflicht["kritiker"] = grund + "Planprüfung durch den Kritiker"
+        dateien = re.findall(r"^diff --git a/(\S+)", neu, re.MULTILINE)
+        if any(d.lower().endswith(OBERFLAECHE_ENDUNGEN) for d in dateien):
+            pflicht["designer"] = grund + "Designer bei Oberfläche"
     treffer = RISIKO_MUSTER.search(neu)
     if treffer:
         pflicht.setdefault("sicherheitspruefer", "Risiko-Auslöser im Code (z. B. '%s')" % treffer.group(0))

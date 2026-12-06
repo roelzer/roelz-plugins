@@ -54,7 +54,7 @@ from schranke.diff import (  # noqa: F401,E402
 from schranke.abnahme import (  # noqa: F401,E402
     TESTNAME_JS, _testnamen, abdeckung_pruefen, pruefsummen_pruefen)
 from schranke.teamplan import (  # noqa: F401,E402
-    ANALYSE_JE_SPRACHE, RISIKO_MUSTER, ROLLEN, _berichte_seit, analyse_pruefen, teamplan_pruefen)
+    ANALYSE_JE_SPRACHE, OBERFLAECHE_ENDUNGEN, RISIKO_MUSTER, ROLLEN, _berichte_seit, analyse_pruefen, teamplan_pruefen)
 from schranke.sicherheit import (  # noqa: F401,E402
     sicherheit_pruefen)
 from schranke.betriebsprobe import (  # noqa: F401,E402
