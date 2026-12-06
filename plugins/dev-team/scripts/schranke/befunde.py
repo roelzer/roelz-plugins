@@ -24,16 +24,16 @@ import re
 import subprocess
 from datetime import datetime
 
-AMPEL = ("🔴", "🟡", "🟢")
-WORT = {"rot": "🔴", "gelb": "🟡", "grün": "🟢", "gruen": "🟢"}
-BERICHT = re.compile(r"^(\d{8}-\d{6})-reviewer-[A-Za-z0-9_-]+\.md$")
-ERLEDIGT = os.path.join("docs", "BEFUNDE_ERLEDIGT.md")
-COMMIT = re.compile(r"\b[0-9a-f]{7,40}\b")
+URTEIL_AMPEL = ("🔴", "🟡", "🟢")
+URTEIL_WORT = {"rot": "🔴", "gelb": "🟡", "grün": "🟢", "gruen": "🟢"}
+REVIEWER_BERICHT = re.compile(r"^(\d{8}-\d{6})-reviewer-[A-Za-z0-9_-]+\.md$")
+ERLEDIGT_DATEI = os.path.join("docs", "BEFUNDE_ERLEDIGT.md")
+COMMIT_MUSTER = re.compile(r"\b[0-9a-f]{7,40}\b")
 TESTPFAD = re.compile(r"(^|/)(tests?|spec|specs|__tests__|e2e)/|(^|/)test_[^/]+$|_test\.[A-Za-z0-9]+$"
                       r"|\.(test|spec)\.[A-Za-z0-9]+$", re.IGNORECASE)
 
 
-def _git(ordner, *args):
+def _git_befund(ordner, *args):
     try:
         r = subprocess.run(["git", "-C", ordner, *args], capture_output=True, text=True, timeout=15,
                            encoding="utf-8", errors="replace")
@@ -42,7 +42,7 @@ def _git(ordner, *args):
     return r.stdout.strip() if r.returncode == 0 else None
 
 
-def _lies(pfad):
+def _lies_bericht(pfad):
     try:
         with open(pfad, encoding="utf-8", errors="replace") as f:
             return f.read()
@@ -51,7 +51,7 @@ def _lies(pfad):
 
 
 def _ein_zeichen(zeile):
-    gefunden = {a for a in AMPEL if a in zeile}
+    gefunden = {a for a in URTEIL_AMPEL if a in zeile}
     return gefunden.pop() if len(gefunden) == 1 else None
 
 
@@ -65,7 +65,7 @@ def urteil(text):
                 return a
             w = re.search(r"(urteil|ampel)\W{0,6}(rot|gelb|grün|gruen)\b", z, re.IGNORECASE)
             if w:
-                return WORT[w.group(2).lower()]
+                return URTEIL_WORT[w.group(2).lower()]
     anfang = [z for z in zeilen if z.strip() and not z.startswith("# Bericht ")][:3]
     for z in anfang:
         a = _ein_zeichen(z)
@@ -73,11 +73,11 @@ def urteil(text):
             return a
         w = re.search(r"(urteil|ampel)\W{0,6}(rot|gelb|grün|gruen)\b", z, re.IGNORECASE)
         if w:
-            return WORT[w.group(2).lower()]
+            return URTEIL_WORT[w.group(2).lower()]
     return None
 
 
-def _zeit(name):
+def _bericht_zeit(name):
     try:
         return datetime.strptime(name[:15], "%Y%m%d-%H%M%S").timestamp()
     except ValueError:
@@ -92,11 +92,11 @@ def reviewer_berichte(hauptordner, seit_ts=None):
     except OSError:
         return []
     grenze = datetime.fromtimestamp(seit_ts).strftime("%Y%m%d-%H%M%S") if seit_ts is not None else ""
-    return [(n, _lies(os.path.join(ordner, n))) for n in namen if BERICHT.match(n) and n[:15] >= grenze]
+    return [(n, _lies_bericht(os.path.join(ordner, n))) for n in namen if REVIEWER_BERICHT.match(n) and n[:15] >= grenze]
 
 
 def _simon_freigabe(hauptordner, name):
-    for z in _lies(os.path.join(hauptordner, ".claude", "freigaben.md")).splitlines():
+    for z in _lies_bericht(os.path.join(hauptordner, ".claude", "freigaben.md")).splitlines():
         teile = [t.strip() for t in z.strip().strip("|").split("|")]
         if (len(teile) >= 4 and teile[1].lower() == "befund" and name in teile[2]
                 and re.search(r"\bSimon\b", " ".join(teile[3:]))):
@@ -108,24 +108,24 @@ def _erledigt_zeile(ordner_liste, wurzel, name, kopf):
     """None = belegt erledigt. Sonst Grund, warum die Zeile nicht reicht (oder dass sie fehlt)."""
     zeilen = []
     for o in ordner_liste:
-        zeilen += [z for z in _lies(os.path.join(o, ERLEDIGT)).splitlines() if name in z]
+        zeilen += [z for z in _lies_bericht(os.path.join(o, ERLEDIGT_DATEI)).splitlines() if name in z]
     if not zeilen:
         return "keine Zeile in docs/BEFUNDE_ERLEDIGT.md"
     gruende = []
     for z in zeilen:
-        for kurz in COMMIT.findall(z.replace(name, "")):
-            sha = _git(wurzel, "rev-parse", "--verify", "-q", kurz + "^{commit}")
+        for kurz in COMMIT_MUSTER.findall(z.replace(name, "")):
+            sha = _git_befund(wurzel, "rev-parse", "--verify", "-q", kurz + "^{commit}")
             if not sha:
                 gruende.append("Commit %s unbekannt" % kurz)
                 continue
-            if kopf and _git(wurzel, "merge-base", "--is-ancestor", sha, kopf) is None:
+            if kopf and _git_befund(wurzel, "merge-base", "--is-ancestor", sha, kopf) is None:
                 gruende.append("Commit %s ist nicht im geprüften Stand" % kurz)
                 continue
-            zeit = _git(wurzel, "log", "-1", "--format=%ct", sha)
-            if not zeit or int(zeit) + 60 < _zeit(name):
+            zeit = _git_befund(wurzel, "log", "-1", "--format=%ct", sha)
+            if not zeit or int(zeit) + 60 < _bericht_zeit(name):
                 gruende.append("Commit %s ist älter als der Bericht" % kurz)
                 continue
-            dateien = (_git(wurzel, "show", "--name-only", "--format=", sha) or "").splitlines()
+            dateien = (_git_befund(wurzel, "show", "--name-only", "--format=", sha) or "").splitlines()
             if not any(TESTPFAD.search(d) for d in dateien):
                 gruende.append("Commit %s ändert keine Testdatei" % kurz)
                 continue
@@ -150,7 +150,7 @@ def offene_rote(hauptordner, wurzel, seit_ts=None, kopf="HEAD"):
     return offen
 
 
-HILFE = ("Beheben, Test dazu, committen; dann je Bericht eine Zeile in docs/BEFUNDE_ERLEDIGT.md "
+BEFUND_HILFE = ("Beheben, Test dazu, committen; dann je Bericht eine Zeile in docs/BEFUNDE_ERLEDIGT.md "
          "(`- <Berichtsdatei> – <Commit> – Test: <Datei> – <was behoben>`) oder eine Nachprüfung (`reviewer` Modus "
          "nachpruefung) mit dem Dateinamen, die 🟢/🟡 meldet. Darf ein Befund bleiben, entscheidet Simon "
          "(Freigabe `befund` in .claude/freigaben.md, Geltung = Berichtsdatei, Grund mit seiner Antwort wörtlich).")
@@ -158,12 +158,12 @@ HILFE = ("Beheben, Test dazu, committen; dann je Bericht eine Zeile in docs/BEFU
 
 def befunde_pruefen(e, wurzel, hauptordner, basis):
     """Test-Schranke (Rolle projektleiter, Abschluss): offener 🔴 des Reviewers seit der Basis ist ein Fehler."""
-    zeit = _git(wurzel, "log", "-1", "--format=%ct", basis)
+    zeit = _git_befund(wurzel, "log", "-1", "--format=%ct", basis)
     if not zeit:
         return
     offen = offene_rote(hauptordner, wurzel, int(zeit), "HEAD")
     for name, grund in offen:
-        e.f("Schwerer Befund offen: Reviewer-Bericht docs/pruefberichte/%s hat Urteil 🔴 (%s). %s" % (name, grund, HILFE))
+        e.f("Schwerer Befund offen: Reviewer-Bericht docs/pruefberichte/%s hat Urteil 🔴 (%s). %s" % (name, grund, BEFUND_HILFE))
     if not offen and any(urteil(t) == "🔴" for _, t in reviewer_berichte(hauptordner, int(zeit))):
         e.o("Reviewer-Urteile 🔴 seit der Basis sind erledigt (Nachprüfung, Behebung mit Test oder Simons Freigabe).")
 
@@ -173,14 +173,14 @@ def seit_abzweig(wurzel, kopf="HEAD"):
     origin). None, wenn kein Hauptzweig bekannt ist."""
     zeiten = []
     for ref in ("main", "master", "origin/main", "origin/master"):
-        mb = _git(wurzel, "merge-base", kopf, ref)
+        mb = _git_befund(wurzel, "merge-base", kopf, ref)
         if mb:
-            t = _git(wurzel, "log", "-1", "--format=%ct", mb)
+            t = _git_befund(wurzel, "log", "-1", "--format=%ct", mb)
             if t:
                 zeiten.append(int(t))
     return max(zeiten) if zeiten else None
 
 
 def hauptordner_von(wurzel):
-    gemeinsam = _git(wurzel, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    gemeinsam = _git_befund(wurzel, "rev-parse", "--path-format=absolute", "--git-common-dir")
     return os.path.dirname(gemeinsam.rstrip("/\\")) if gemeinsam else wurzel

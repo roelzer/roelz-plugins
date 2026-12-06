@@ -248,7 +248,7 @@ def rote_befunde_sperre(befehl, ordner):
     if not offen:
         return None
     return ("deny", "Schwerer Befund offen – kein Merge nach main: " + "; ".join(
-        "docs/pruefberichte/%s hat Urteil 🔴 (%s)" % (n, g) for n, g in offen[:3]) + ". " + rote_befunde.HILFE)
+        "docs/pruefberichte/%s hat Urteil 🔴 (%s)" % (n, g) for n, g in offen[:3]) + ". " + rote_befunde.BEFUND_HILFE)
 
 
 def merge_sperre(befehl, ordner):
