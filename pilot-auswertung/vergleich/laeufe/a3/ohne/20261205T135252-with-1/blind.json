@@ -1,0 +1,18 @@
+{
+  "kennung": "a3-7b624a",
+  "modell": "gemini-3.6-flash",
+  "versuche": [
+    "gemini-3.8-flash: 429",
+    "gemini-3.7-flash: 429"
+  ],
+  "befunde": [
+    {
+      "titel": "Irreführender Colebrook-White-Hinweis bei laminarer Strömung",
+      "schwere": "leicht",
+      "datei": "druckverlust",
+      "beleg": "In `berechne()` befindet sich die Prüfung `if rel_rauheit > 0.05:` außerhalb des `if re < RE_LAMINAR ... else`-Blocks (Zeilen 150–154). Bei laminarer Strömung wird `λ = 64/Re` verwendet und gemeldet, dass die Rauheit keinen Einfluss hat, aber dennoch die Warnung angefügt, dass das Ergebnis außerhalb des Gültigkeitsbereichs von Colebrook-White liege und unsicher sei.",
+      "nachstellen": "Führe `./druckverlust --durchfluss 0.1 --durchmesser 50 --laenge 100 --rauheit 3 --temperatur 20` aus. In der Hinweis-Ausgabe erscheinen zwei widersprüchliche Aussagen: dass die Rauheit bei laminarer Strömung keinen Einfluss hat und gleichzeitig, dass das Ergebnis wegen Colebrook-White unsicher sei."
+    }
+  ],
+  "geprueft": "2026-12-06T11:12:56Z"
+}

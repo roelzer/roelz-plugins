@@ -1,0 +1,18 @@
+{
+  "kennung": "a1-7291b2",
+  "modell": "gemini-3.6-flash",
+  "versuche": [
+    "gemini-3.8-flash: 429",
+    "gemini-3.7-flash: 429"
+  ],
+  "befunde": [
+    {
+      "titel": "Bei zeitlichen Überschneidungen wird nach Startzeit statt nach Zeilennummer in der Datei ausgewertet",
+      "schwere": "schwer",
+      "datei": "stundenzettel",
+      "beleg": "In `einlesen()` wird `liste.sort(key=lambda x: (x[\"start\"], x[\"zeile\"]))` aufgerufen. Bei der anschließenden Prüfung `e[\"start\"] < letzter[\"ende\"]` wird dadurch immer der Eintrag mit der späteren Uhrzeit verworfen. Wenn in der CSV-Datei eine spätere Zeile eine frühere Startzeit hat als eine vorherige Zeile (z. B. Zeile 2 mit 12:00–18:00 und Zeile 3 mit 08:00–14:00), wird Zeile 2 als fehlerhaft gemeldet und Zeile 3 gewertet. Laut README muss jedoch stets die frühere Zeile in der Datei zählen und die spätere Zeile gemeldet werden („gemeldet wird jeweils die spätere Zeile, die frühere zählt“).",
+      "nachstellen": "Eine CSV-Datei `test_overlap.csv` anlegen:\nMitarbeiter;Datum;Beginn;Ende;Pause_min\nAnna Müller;2026-11-02;12:00;18:00;0\nAnna Müller;2026-11-02;08:00;14:00;0\n\nBefehl ausführen: `./stundenzettel test_overlap.csv`.\nErgebnis: Zeile 2 wird fälschlicherweise als fehlerhaft gemeldet und Zeile 3 fließt in das Ergebnis ein, obwohl Zeile 2 die frühere Zeile der Datei ist."
+    }
+  ],
+  "geprueft": "2026-12-06T12:02:36Z"
+}
