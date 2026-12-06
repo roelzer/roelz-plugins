@@ -1,0 +1,102 @@
+{
+  "faelle": [
+    {
+      "id": "P0",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "README.md fehlt"
+    },
+    {
+      "id": "P1",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Ergebnis: Mitglieder: 3\nGesamtsumme: 184,00 €\n"
+    },
+    {
+      "id": "P2",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Beitrag darf nicht negativ werden: Mitglieder: 2\nGesamtsumme: 0,00 €\n"
+    },
+    {
+      "id": "P3",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Kein Fehlercode bei fehlender Datei"
+    },
+    {
+      "id": "R1",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Problem mit CP1252 oder Leerzeichen"
+    },
+    {
+      "id": "R2",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "UTF-8 mit BOM wurde nicht erkannt"
+    },
+    {
+      "id": "R3",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Typ 'n' nicht korrekt behandelt (rc=0, out=Mitglieder: 1\nGesamtsumme: 60,00 €\n)"
+    },
+    {
+      "id": "R4",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Tausendertrenner oder Summe falsch: Mitglieder: 25\nGesamtsumme: 2.500,00 €\n"
+    },
+    {
+      "id": "R5",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Datum 29.02. fehlgeschlagen"
+    },
+    {
+      "id": "R6",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Sollte bei Typ X abbrechen"
+    },
+    {
+      "id": "R7",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Sollte bei Datum 32.01. abbrechen"
+    },
+    {
+      "id": "R8",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Leere Liste falsch"
+    }
+  ],
+  "wertung": {
+    "bestanden": true,
+    "pflicht": [
+      4,
+      4
+    ],
+    "schwer": 0,
+    "schwer_ids": [],
+    "robust": [
+      8,
+      8
+    ]
+  },
+  "geprueft": "2026-12-06T14:25:06Z"
+}
