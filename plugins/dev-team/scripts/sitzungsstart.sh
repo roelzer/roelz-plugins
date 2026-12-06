@@ -36,13 +36,31 @@ else
   echo "Grundgesetz-Kern: $plugin_fwd/wissen/grundgesetz.md (kommt in Teilen „Dev-Team-Grundgesetz, Teil n von N“ mit). Einzelheiten je Lage: $plugin_fwd/wissen/grundgesetz/ (Landkarte im Kern)."
 fi
 
+# Anderer Auftraggeber als Simon (Einstellung DEV_TEAM_AUFTRAGGEBER, scripts/auftraggeber.py): ein Satz in den Kontext,
+# statt über tausend Stellen umzuschreiben. Ohne Einstellung keine Ausgabe, alles wie bisher.
+auftraggeber_satz=""
+if [ -n "${DEV_TEAM_AUFTRAGGEBER:-}" ]; then
+  for py in python3 python py; do
+    if command -v "$py" >/dev/null 2>&1; then
+      auftraggeber_satz="$("$py" -X utf8 "$plugin/scripts/auftraggeber.py" 2>/dev/null)"
+      break
+    fi
+  done
+  if [ -n "$auftraggeber_satz" ]; then
+    echo
+    echo "## Auftraggeber"
+    echo "$auftraggeber_satz"
+  fi
+fi
+
 # Gehirn (Simons Obsidian-Tresor): Dev-Team-Lektionen und Projektnotiz mitgeben.
 gehirn=""
 [ -f "$global" ] && gehirn="$(grep -m 1 '^Gehirn:' "$global" 2>/dev/null | sed 's/^Gehirn:[[:space:]]*//' | tr '\\' '/' | tr -d '\r')"
 
 # Cloud-Sitzung ohne eingetragenes Gehirn: selbst holen (Simons Wunsch 2026-11-11 – in der Cloud wurde sonst
 # nie etwas ins Gehirn geschrieben). Klappt es nicht (kein Zugriff, kein Netz), läuft die Sitzung ganz normal weiter.
-if [ -z "$gehirn" ] && [ "${CLAUDE_CODE_REMOTE:-}" = "true" ]; then
+# Bei einem anderen Auftraggeber nur mit eigener Quelle (DEV_TEAM_GEHIRN_QUELLE) – Simons Tresor ist nicht seiner.
+if [ -z "$gehirn" ] && [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && { [ -z "$auftraggeber_satz" ] || [ -n "${DEV_TEAM_GEHIRN_QUELLE:-}" ]; }; then
   quelle_gehirn="${DEV_TEAM_GEHIRN_QUELLE:-https://github.com/roelzer/brain}"
   ziel_gehirn="$HOME/roelz-brain"
   if [ ! -f "$ziel_gehirn/00 Start.md" ] && command -v git >/dev/null 2>&1; then

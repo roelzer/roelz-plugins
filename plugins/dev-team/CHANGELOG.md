@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.65.0 – Name des Auftraggebers einstellbar (für Kollegen und Freunde)
+Anlass: Andere sollen das Dev-Team installieren und nutzen können; Regeln und Skripte nennen den Auftraggeber aber über tausendmal „Simon“. Statt alle Stellen umzuschreiben (Verhaltensrisiko), gibt es eine Einstellung.
+- **Neu `scripts/auftraggeber.py`, Einstellung `DEV_TEAM_AUFTRAGGEBER`** (Umgebungsvariable, z. B. in `~/.claude/settings.json` unter `"env"`, in der Cloud-Umgebung oder in `.claude/settings.json` des Projekts). Ist ein anderer Name als Simon eingestellt, sagen Sitzungsstart (`sitzungsstart.sh`) und jeder Agent (`agent-kontext.sh`) in einem Satz: „Simon“ in den Regeln meint diesen Namen. **Ohne Einstellung (oder mit „Simon“) keine Ausgabe, alles wie bisher.** Der Name wird bereinigt (nur Buchstaben, Ziffern, Leerzeichen, Bindestrich, Punkt; höchstens 40 Zeichen).
+- **Freigaben nicht schwächer:** Veröffentlichen-Sperre (`deploy_sperre.py`, Zeile `Simon: …` in `veroeffentlichen.md`) und Befund-Freigabe (`schranke/befunde.py`) erkennen zusätzlich **genau** den eingestellten Namen – keinen anderen; grüne Prüfung bleibt Pflicht. Die Rückfrage der Sperre nennt den eingestellten Namen.
+- Bei anderem Auftraggeber: Der Sitzungsstart holt in der Cloud nicht mehr Simons Gehirn (nur mit eigener `DEV_TEAM_GEHIRN_QUELLE`), und `autonom_pruefen.py` schlägt die Autonom-Vorlage mit Simons Konten nicht vor.
+- **`ANLEITUNG.md`, neuer Abschnitt 0:** Schnellstart für Kollegen und Freunde (Voraussetzungen, Installation auch für Cloud-Sitzungen, Namen einstellen, Einrichten, erster Auftrag, Kosten laut `pilot-auswertung/VERGLEICH.md`, wofür es sich lohnt, „in Erprobung“). README verweist darauf.
+- Keine Regeländerung im Grundgesetz oder in Skills/Agenten (nur Versionsnummer). Tests ohne KI: `tests/test_auftraggeber.py` (12 Fälle: ohne Einstellung still, Simon wie bisher, Bereinigung, Muster wörtlich, Sitzungsstart und Agent-Kontext, Veröffentlichen nur mit genau diesem Namen und grüner Prüfung, Befund-Freigabe). Ausprobiert in frischer Installation über lokalen Marktplatz: Einstellung in `settings.json` kommt im Hook an, das Modell nennt den Namen.
+
 ## 3.64.1 – Gegenprobe: Zweigschutz-Stand nachgetragen
 - `docs/GEGENPROBE.md`: Zweigschutz im Plugin-Repo ist seit 06.12.2026 an (M20 dort geschlossen); in gebauten Projekten richtet er sich noch nicht von selbst ein. Nur Doku, keine Regeländerung.
 

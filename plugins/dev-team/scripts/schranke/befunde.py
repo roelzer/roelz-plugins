@@ -95,11 +95,22 @@ def reviewer_berichte(hauptordner, seit_ts=None):
     return [(n, _lies_bericht(os.path.join(ordner, n))) for n in namen if REVIEWER_BERICHT.match(n) and n[:15] >= grenze]
 
 
+def _auftraggeber_muster():
+    """Simon oder der eingestellte Auftraggeber (scripts/auftraggeber.py); ohne Einstellung nur Simon."""
+    try:
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        import auftraggeber
+        return auftraggeber.namen_muster()
+    except ImportError:
+        return "Simon"
+
+
 def _simon_freigabe(hauptordner, name):
     for z in _lies_bericht(os.path.join(hauptordner, ".claude", "freigaben.md")).splitlines():
         teile = [t.strip() for t in z.strip().strip("|").split("|")]
         if (len(teile) >= 4 and teile[1].lower() == "befund" and name in teile[2]
-                and re.search(r"\bSimon\b", " ".join(teile[3:]))):
+                and re.search(r"\b%s\b" % _auftraggeber_muster(), " ".join(teile[3:]))):
             return True
     return False
 
