@@ -1,0 +1,16 @@
+{
+  "description": "Recherche: nur wenn ein anderer Auftraggeber eingestellt ist (DEV_TEAM_AUFTRAGGEBER), ein Satz beim Sitzungsstart, dass „Simon“ in den Skills diesen Namen meint. Sonst keine Ausgabe.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/auftraggeber.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,10 +1,87 @@
 # Dev-Team – Anleitung
 
-Stand: Dezember 2026 · Version 3.65
+Stand: Dezember 2026 · Version 3.66
 
 Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`recherche`** (mit dem Tool-Scout `recherche:scout`); der Personaler ist jetzt Teil des Dev-Teams (`/dev-team:einstellen`). Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
 
 Du richtest alles **einmal pro Rechner** ein, danach gilt es in **jedem Projekt**, im Terminal genauso wie in VS Code.
+
+**Du bist nicht Simon?** Dann fang mit Abschnitt 0 an – in etwa 10 Minuten bist du startklar.
+
+---
+
+## 0. Schnellstart für Kollegen und Freunde (10 Minuten)
+
+> **Ehrlich vorweg: in Erprobung.** Das Dev-Team ist Simons privater Baukasten. Es wird laufend geändert (oft mehrmals am Tag), gemessen wird an wenigen kleinen Aufträgen, und Website-, CI- und Spiele-Bauer sind noch in der Probearbeit. Nutzen auf eigene Verantwortung (MIT-Lizenz, keine Gewähr). Die Regeln sprechen den Auftraggeber als „Simon“ an – mit Schritt 3 gilt das für dich.
+
+### Voraussetzungen
+- **Claude Code** ab Version 2.1.295 mit einem Claude-Abo (Pro reicht zum Ausprobieren; für das volle Team ist Max sinnvoll, siehe „Was es kostet“).
+- **Git** ab 2.31. Unter Windows: Git für Windows **mit Git Bash** – ohne Git Bash laufen die Hooks nicht.
+- **Python 3** im PATH (`python3 --version` bzw. `py --version`). Brauchen Test-Schranke und Prüfskripte. Für Python-Projekte zusätzlich `python3 -m pip install pytest` (Tests), empfohlen `ruff` und `pip-audit` (statische Analyse, Sicherheit).
+- Optional: **Node.js** (Websites, Spiele, Web-Apps), **GitHub-CLI `gh`** (Pull Requests).
+
+### Schritt 1 – Marktplatz hinzufügen und Plugins installieren (Terminal)
+```
+claude plugin marketplace add roelzer/roelz-plugins
+claude plugin install dev-team@roelz-plugins
+claude plugin install recherche@roelz-plugins        # optional: Recherche und Tool-Scout
+claude plugin install dev-team-tafel@roelz-plugins   # optional: Tafel neben dem Chat
+```
+Danach Claude Code (bzw. VS Code) **ganz schließen und neu öffnen**. Automatische Updates: in Claude Code `/plugin` → Marketplaces → `roelz-plugins` → Auto-update.
+
+### Schritt 2 – deinen Namen einstellen
+Trag in deine Benutzereinstellungen `~/.claude/settings.json` (Windows: `%USERPROFILE%\.claude\settings.json`) die Einstellung `DEV_TEAM_AUFTRAGGEBER` ein:
+```json
+{
+  "env": {
+    "DEV_TEAM_AUFTRAGGEBER": "Anna"
+  }
+}
+```
+Gibt es die Datei schon, füg nur die Zeile mit `DEV_TEAM_AUFTRAGGEBER` in den vorhandenen `"env"`-Block ein (oder lege ihn an). Ab der nächsten Sitzung sagt der Sitzungsstart dem Team: „Simon“ in den Regeln meint dich. Freigabe-Zeilen (z. B. der Satz zum Veröffentlichen) gelten dann mit deinem Namen genauso wie mit „Simon“ – aber mit keinem anderen. Ohne Einstellung bleibt alles wie bisher.
+
+### Schritt 3 – einmal einrichten
+In Claude Code eingeben: `/dev-team:einrichten privat` (auf einem Arbeitsrechner `arbeit`). Dabei:
+- Frage nach dem **Gehirn** (Simons Obsidian-Tresor): mit „habe ich nicht“ antworten. Wissen landet dann in `docs/GEHIRN_NACHTRAG.md` des Projekts.
+- Schritt **4a (Autonom-Vorlage)** ablehnen: Sie beschreibt Simons Konten (GitHub `roelzer`, sein Cloudflare). Mit eingestelltem Namen schlägt der Sitzungsstart sie auch nicht mehr vor.
+- Danach Claude Code neu starten. Prüfen: `/agents` zeigt Agenten mit `dev-team:` davor.
+
+### Cloud-Sitzungen (claude.ai/code)
+In der Cloud gibt es keine lokal installierten Plugins. So kommt das Dev-Team hinein:
+1. **Im Repo:** `/dev-team:projekt-aufnehmen` (bestehendes Projekt) bzw. `/dev-team:neues-projekt` legen `.claude/settings.json` an. Das Wichtigste darin:
+   ```json
+   {
+     "extraKnownMarketplaces": { "roelz-plugins": { "source": { "source": "github", "repo": "roelzer/roelz-plugins" } } },
+     "enabledPlugins": { "dev-team@roelz-plugins": true, "recherche@roelz-plugins": true }
+   }
+   ```
+2. Zusätzlich, falls dein claude.ai den Plugin-Abgleich anbietet: Plugins dort einschalten („Sync automatically“), dann haben Laptop und Cloud dieselben.
+3. **Namen in der Cloud:** in den Einstellungen der Cloud-Umgebung die Umgebungsvariable `DEV_TEAM_AUFTRAGGEBER=Anna` anlegen (kein Geheimnis, darf im Klartext stehen). Alternativ im Repo in `.claude/settings.json` unter `"env"` – dann gilt der Name für alle, die das Repo öffnen.
+4. Die Cloud-Sitzung muss `github.com` erreichen (das Repo ist öffentlich). Simons Gehirn holt sie bei eingestelltem Namen nicht.
+
+### Schritt 4 – erster Auftrag
+In einem **leeren Ordner** (mit `git init`) Claude Code starten und zum Beispiel schreiben:
+```
+/dev-team:auftrag Ein Kommandozeilen-Werkzeug, das eine CSV-Datei mit Ausgaben (Datum; Betrag; Kategorie) einliest und die Summe je Monat und Kategorie ausgibt. Beträge in deutscher Schreibweise.
+```
+Das ist ein kleines Werkzeug, also Weg **Leicht**: Der Projektleiter baut selbst mit Tests, ein frischer Reviewer prüft danach (kaputte Eingaben, Zeichenkodierung, deutsche Zahlen), Befunde werden mit Test behoben. Rechne mit etwa 10–30 Minuten. Größeres: `/dev-team:neues-projekt <name>`, dann `/dev-team:auftrag …`; mit dem Wort `kunde` oder `voll` im Auftrag arbeitet das ganze Team.
+
+### Was es kostet
+Gemessen im großen Vergleich (`pilot-auswertung/VERGLEICH.md`, 49 Läufe, 5 kleine Aufträge, Dev-Team 3.58; Listenpreise – mit Abo zählt es gegen dein Kontingent):
+
+| | Claude allein | Claude + Prüf-Prompt | Dev-Team |
+|---|---|---|---|
+| Verbrauch gesamt | 10,73 $ (1×) | 36,19 $ (≈ 3,4×) | 47,37 $ (**≈ 4,4×**) |
+| Dauer gesamt | 41 min | 141 min | 153 min (≈ 3,7×) |
+| schwere Fehler (verdeckte Abnahme) | 15 | 7 | **5** |
+| Randfälle bestanden | 75 % | 93 % | 94 % |
+
+Kleine Werkzeuge im Weg Leicht kosteten meist etwa das **2,5- bis 3-Fache** von Claude allein (einmal 5,5-fach), die größte Aufgabe (Website) das 7-Fache. Faustregel: Dev-Team ≈ 4× Kontingent, Weg Leicht deutlich weniger.
+
+### Wofür es sich lohnt – und wofür nicht
+- **Lohnt sich:** Werkzeuge und Apps, deren Ergebnis stimmen muss (Rechnungen, Berechnungen, Datenimport, Kundendaten), Dinge, die andere benutzen, längere Aufträge, die allein durchlaufen sollen. Der Nutzen kommt vor allem vom frischen Prüfer nach dem Bauen: deutlich weniger schwere Fehler.
+- **Lohnt sich nicht:** schnelle Fragen, Wegwerf-Skripte, reine Texte, Ausprobieren einer Idee in fünf Minuten – dafür Claude ohne Auftrag nutzen (kleine Fragen beantwortet das Team ohne Ablauf). Auch nicht, wenn dein Kontingent knapp ist.
+- **Bleibt bei Simon:** Gehirn (`roelzer/brain`), Autonom-Vorlage und Cloudflare-Hinweise beziehen sich auf seine Konten; ohne sie läuft alles, nur ohne diese Bequemlichkeiten.
 
 ---
 
@@ -50,7 +127,7 @@ Für alle anderen Aufrufe endet er sofort. Kann er nicht laufen (Last, fehlende 
 
 Was es außerdem gibt, ohne zu bremsen:
 - Die **Test-Schranke** nach jedem Paket und Merge erkennt geänderte Tests und Referenzwerte – auch wenn jemand sie über die Shell geändert hat.
-- **Sperrregeln in den Projekteinstellungen:** kein Force-Push, keine Geheimnisse (`.env`, Schlüssel) lesen. Noch stärker: der Zweigschutz für `main` auf GitHub – seit 3.65 richtet das Team ihn beim Anlegen, Aufnehmen und Online-Stellen eines Projekts selbst ein (Pull Request Pflicht, Prüflauf Pflicht, kein Force-Push, kein Löschen). Geht das nicht (z. B. privates Repo im kostenlosen GitHub-Konto), steht unter „Nur Simon“ eine Anleitung mit Link.
+- **Sperrregeln in den Projekteinstellungen:** kein Force-Push, keine Geheimnisse (`.env`, Schlüssel) lesen. Noch stärker: der Zweigschutz für `main` auf GitHub – seit 3.66 richtet das Team ihn beim Anlegen, Aufnehmen und Online-Stellen eines Projekts selbst ein (Pull Request Pflicht, Prüflauf Pflicht, kein Force-Push, kein Löschen). Geht das nicht (z. B. privates Repo im kostenlosen GitHub-Konto), steht unter „Nur Simon“ eine Anleitung mit Link.
 - **Prüfsummen und blinder Lauf** der verdeckten Tests, Reviewer, Teamnachweis im Abschlussbericht.
 
 ## 3. Wie viel Prüfung? Stufen und Profile
@@ -251,7 +328,7 @@ Damit der Lauf nicht bei der ersten Rückfrage stehen bleibt, braucht Claude Cod
 - **Nicht** `bypassPermissions`: Dann fallen alle Rückfragen weg, auch für Befehle außerhalb des Projekts.
 - Optional später die **Sandbox** von Claude Code: Sie sperrt auf Betriebssystemebene und schließt die Shell-Lücke, läuft aber nur unter Linux, macOS und WSL2 (nicht unter normalem Windows). Unter Windows hilft stattdessen die CI-Vorlage `vorlagen/ci-github.yml`: GitHub prüft bei jedem Push die Tests und Schranken auf einem Rechner, an den kein Agent herankommt.
 
-## 10a.1 Langer Auftrag über mehrere Tage (seit 3.65)
+## 10a.1 Langer Auftrag über mehrere Tage (seit 3.66)
 
 **Starten:** Schreib es in den Auftrag, z. B. `/dev-team:auftrag Ich brauche eine Stundenerfassung für 12 Leute mit Monatsauswertung. Mehrtägig: bau drei Tage durch, bis es fertig ist.` Die Wörter „mehrtägig“, „drei Tage durch“, „über mehrere Tage“ oder „Budget: lang“ schalten den Kostenwächter auf die Stufe **lang**: bis zu 200 Agentenläufe statt 25 bzw. 60, harte Obergrenze 300. Ohne diese Wörter bleibt alles wie gehabt: Ein normaler Auftrag wird nie zum langen. Das Team hält dein Ziel in `docs/ZIEL.md` fest (mit `Budget: lang`) und meldet bei 25, 50 und 75 % „Abschnitt sichern“.
 

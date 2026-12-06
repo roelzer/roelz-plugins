@@ -1,4 +1,4 @@
-"""Langer Auftrag über mehrere Tage (3.65): Budget-Stufe „lang“, Weitermachen nach Abbruch, Zweigschutz in Projekten.
+"""Langer Auftrag über mehrere Tage (3.66): Budget-Stufe „lang“, Weitermachen nach Abbruch, Zweigschutz in Projekten.
 
 Simon, 06.12.2026: „Ich schreibe rein, ich brauche die und die Software, und er baut drei Tage durch, dann ist es
 fertig.“ Ohne KI, ohne Netz (gh ist eine Attrappe im Suchpfad).
