@@ -12,7 +12,7 @@ Repo: `roelzer/$ARGUMENTS` (Worker-Name = Repo-Name in Kleinbuchstaben, nur a–
 
 ## Grenzen
 - Nur Simons eigenes Konto, nur **anlegen und verbinden** – nie löschen, nie bestehende Worker oder Trigger anderer Projekte ändern, keine kostenpflichtigen Pläne, keine Secrets in Code oder Chat.
-- Werkzeug: der Cloudflare-Connector (`mcp__cloudflare__execute`, Code als async-Funktion mit `cloudflare.request`). Ohne Connector: Simon in einem Satz sagen, dass dieser Sitzung der Cloudflare-Zugang fehlt (Routine: Connector „cloudflare“ hinzufügen), und den Rest vorbereiten.
+- Werkzeug: der Cloudflare-Connector (`mcp__cloudflare__execute`, Code als async-Funktion mit `cloudflare.request`). Der Connector gilt für Simons ganzes claude.ai-Konto, nicht je Projekt. Fehlen die Werkzeuge: erst selbst neu verbinden (ToolSearch „cloudflare“ – nutzt die vorhandene Anmeldung), dann `mcp__cloudflare__whoami`. Nur wenn das abgelehnt wird: Simon einmal sagen, dass die Anmeldung abgelaufen ist – neu anmelden unter claude.ai/customize/connectors, gilt danach für alle Sitzungen –, und den Rest vorbereiten. Nie verlangen, Cloudflare je Projekt zu verbinden.
 
 ## Schritte
 1. **Im Repo:** `wrangler.jsonc` mit `"name": "<name>"`, `"compatibility_date"` (heute) und je nach Art `"main"` (Worker-Skript) oder `"assets": {"directory": "./public"}` (statische Seite). Build- und Deploy-Befehl festlegen (statisch: kein Build, Deploy `npx wrangler deploy`; mit Build: z. B. `npm ci && npm run build`). Committen und per Pull Request nach `main` (nie direkt pushen).
