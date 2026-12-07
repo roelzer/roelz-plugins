@@ -1,5 +1,9 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.67.1 – Cloudflare: selbst neu verbinden statt fragen
+Anlass: Neue Cloud-Sitzungen baten Simon, Cloudflare zu verbinden, obwohl der Connector für sein ganzes Konto gilt; nur die Anmeldung war abgelaufen.
+- `online-stellen` und `website`: Fehlen die Cloudflare-Werkzeuge, verbindet die Sitzung zuerst selbst neu (ToolSearch „cloudflare“, dann `whoami`). Nur bei Ablehnung einmal melden: neu anmelden unter claude.ai/customize/connectors, gilt für alle Sitzungen. Nie Verbinden je Projekt verlangen.
+
 ## 3.67.0 – Langer Auftrag über mehrere Tage; Zweigschutz in gebauten Projekten
 Anlass: Simon, 06.12.2026: „Ich schreibe rein, ich brauche die und die Software, und er baut drei Tage durch, dann ist es fertig.“ Dafür reichten die Budgets 4/25/60 nicht, nach dem 5-Stunden-Limit fehlte in einem frischen Container der Stand, und der Zweigschutz galt nur im Plugin-Repo (Audit 06.12.2026, Gegenprobe M20).
 - **Kostenwächter, Stufe `lang`** (`scripts/budget.py`): 200 Agentenläufe, nur je Auftrag. Der Hook schreibt sie selbst, wenn der Auftrag es ausdrücklich sagt („mehrtägig“, „drei Tage durch“, „über mehrere Tage“, „Budget: lang“; nicht bei „in drei Tagen fertig“). In `.claude/dev-team.json` gilt `lang` nicht, damit kein normaler Auftrag zum langen wird. Bei 25, 50 und 75 % kommt die Meldung „Abschnitt sichern“. 80 %, 100 % und die Sperre über dem Budget bleiben gleich. **Harte Obergrenze 300** für jede Zahl, auch in `.dev-team/budget`. Wiederholt eine Nachricht denselben Wert, wird die Datei nicht neu geschrieben, damit die Zählung nicht zurückspringt.
