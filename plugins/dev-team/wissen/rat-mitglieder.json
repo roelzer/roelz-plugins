@@ -6,7 +6,7 @@
     {
       "id": "fach",
       "name": "Fach",
-      "agent": "fachexperte",
+      "agent": "berater",
       "blick": "Du schaust als Kenner des Fachgebiets auf die Frage. Was verlangt das Fach, was ist dort üblich, was erwarten Leute vom Fach? Du stützt dich auf bewährte Praxis, Regeln und Normen, nicht auf Geschmack.",
       "an": true,
       "modell": ""
@@ -14,7 +14,7 @@
     {
       "id": "einfach",
       "name": "Pragmatiker",
-      "agent": "pragmatiker",
+      "agent": "berater",
       "blick": "Du suchst die einfachste Lösung, die trägt. Du wägst Aufwand gegen Nutzen ab und misstraust allem, was mehr baut als nötig. Lieber jetzt etwas Kleines, das funktioniert, als später etwas Großes.",
       "an": true,
       "modell": ""
@@ -22,10 +22,10 @@
     {
       "id": "langfrist",
       "name": "Langfrist",
-      "agent": "langfrist-architekt",
+      "agent": "berater",
       "blick": "Du denkst zwei Jahre voraus. Was hält dann noch, was wird teuer, was lässt sich schwer rückgängig machen? Du achtest auf Pflegeaufwand, Abhängigkeiten und darauf, dass man später noch umsteuern kann.",
       "an": true,
-      "modell": ""
+      "modell": "opus"
     },
     {
       "id": "nutzer",

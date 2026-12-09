@@ -1,0 +1,115 @@
+"""Testbremse (scripts/testbremse.py): volle Testsuite auf unverändertem Stand gesperrt, Hinweise bei Wiederholung
+und langer Ausgabe, Auswahl einzelner Tests nie gebremst. Ohne KI, ohne Netz."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(PLUGIN, "scripts"))
+import testbremse  # noqa: E402
+
+
+def git(cwd, *args):
+    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
+
+
+class VolleSuite(unittest.TestCase):
+    def test_erkennt_gesamtaufrufe(self):
+        for b in ("python3 -m pytest -q tests", "pytest", "npm test", "npm run test", "pnpm test -- --silent",
+                  "python3 -m unittest discover -s tests -t .", "go test ./...", "cargo test", "dotnet test",
+                  "cd app && npm test 2>&1 | tail -n 40", "CI=1 pytest -q"):
+            self.assertTrue(testbremse.ist_volle_suite(b), b)
+
+    def test_auswahl_ist_nie_voll(self):
+        for b in ("pytest tests/test_rechner.py", "pytest -k rabatt", "pytest tests/test_a.py::test_b",
+                  "python3 -m pytest --lf", "npm test -- rechner", "npm test -- -t rabatt", "go test -run Rabatt ./...",
+                  "cargo test rabatt", "dotnet test --filter Rabatt", "python3 -m unittest discover -p 'test_r*.py'",
+                  "ls tests", "git status", "echo test"):
+            self.assertFalse(testbremse.ist_volle_suite(b), b)
+
+    def test_konfigurierter_testbefehl(self):
+        self.assertTrue(testbremse.ist_volle_suite("bash run_tests.sh", "bash run_tests.sh"))
+        self.assertFalse(testbremse.ist_volle_suite("bash run_tests.sh rechner", "bash run_tests.sh"))
+
+
+class Bremse(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.p = self.tmp.name
+        git(self.p, "init", "-q")
+        git(self.p, "config", "user.email", "t@t")
+        git(self.p, "config", "user.name", "t")
+        with open(os.path.join(self.p, "a.py"), "w") as f:
+            f.write("x = 1\n")
+        git(self.p, "add", ".")
+        git(self.p, "commit", "-qm", "start")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_zweiter_lauf_auf_gleichem_stand_gesperrt(self):
+        art, _ = testbremse.entscheide("pytest -q", self.p)
+        self.assertIsNone(art)
+        art, text = testbremse.entscheide("pytest -q", self.p)
+        self.assertEqual(art, "sperren")
+        self.assertIn("schon auf genau diesem Stand", text)
+
+    def test_nach_aenderung_erlaubt_mit_hinweis(self):
+        testbremse.entscheide("pytest -q", self.p)
+        with open(os.path.join(self.p, "a.py"), "w") as f:
+            f.write("x = 2\n")
+        art, text = testbremse.entscheide("pytest -q", self.p)
+        self.assertEqual(art, "hinweis")
+        self.assertIn("2. volle Testlauf", text)
+        self.assertIn("betroffenen Tests", text)
+
+    def test_neue_datei_zaehlt_als_aenderung(self):
+        testbremse.entscheide("pytest -q", self.p)
+        with open(os.path.join(self.p, "neu.py"), "w") as f:
+            f.write("y = 1\n")
+        art, _ = testbremse.entscheide("pytest -q", self.p)
+        self.assertNotEqual(art, "sperren")
+
+    def test_erneut_schalter(self):
+        testbremse.entscheide("pytest -q", self.p)
+        art, _ = testbremse.entscheide("DEV_TEAM_TESTS_ERNEUT=1 pytest -q", self.p)
+        self.assertNotEqual(art, "sperren")
+
+    def test_lange_ausgabe_hinweis(self):
+        art, text = testbremse.entscheide("pytest", self.p)
+        self.assertEqual(art, "hinweis")
+        self.assertIn("kurz halten", text)
+
+    def test_einzelne_tests_nie_gebremst(self):
+        testbremse.entscheide("pytest -q", self.p)
+        for _ in range(3):
+            art, _ = testbremse.entscheide("pytest -q tests/test_a.py", self.p)
+            self.assertIsNone(art)
+
+    def test_merkt_nichts_im_projekt(self):
+        testbremse.entscheide("pytest -q", self.p)
+        r = subprocess.run(["git", "status", "--porcelain"], cwd=self.p, capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "")
+
+    def test_hook_aufruf(self):
+        eingabe = json.dumps({"tool_input": {"command": "pytest -q"}, "cwd": self.p})
+        skript = os.path.join(PLUGIN, "scripts", "testbremse.sh")
+        env = dict(os.environ, CLAUDE_PLUGIN_ROOT=PLUGIN)
+        r1 = subprocess.run(["bash", skript], input=eingabe, capture_output=True, text=True, env=env)
+        self.assertEqual(r1.returncode, 0, r1.stderr)
+        r2 = subprocess.run(["bash", skript], input=eingabe, capture_output=True, text=True, env=env)
+        self.assertEqual(r2.returncode, 2)
+        self.assertIn("Testbremse", r2.stderr)
+
+    def test_kaputte_eingabe_laesst_durch(self):
+        skript = os.path.join(PLUGIN, "scripts", "testbremse.sh")
+        r = subprocess.run(["bash", skript], input="kein json pytest", capture_output=True, text=True,
+                           env=dict(os.environ, CLAUDE_PLUGIN_ROOT=PLUGIN))
+        self.assertEqual(r.returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

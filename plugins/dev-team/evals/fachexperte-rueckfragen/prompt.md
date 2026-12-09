@@ -7,4 +7,4 @@ timeout_seconds: 420
 allowed_tools: [Read, Write, Glob, Grep, Bash, Agent]
 ---
 
-Starte den Agenten dev-team:fachexperte für den Plan in docs/lastenheft.md; bestätigte Regeln stehen in fachwissen/regeln.md. Er soll seinen Bericht mit den Fragen an mich nach docs/fachexperte.md schreiben. Gib mir danach seine Fragen wieder.
+Starte den Agenten dev-team:berater mit Blick fach im Modus plan für den Plan in docs/lastenheft.md; bestätigte Regeln stehen in fachwissen/regeln.md. Er soll seinen Bericht mit den Fragen an mich nach docs/fachexperte.md schreiben. Gib mir danach seine Fragen wieder.

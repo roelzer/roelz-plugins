@@ -30,8 +30,10 @@ def _berichte_seit(hauptordner, seit_ts):
 
 
 ROLLEN = {"reviewer", "kritiker", "architekt", "tester", "designer", "fachpruefer", "sicherheitspruefer", "angreifer", "gastgeber",
-          "produktpruefer", "entwickler", "rechercheur", "langfrist-architekt", "auditor", "pragmatiker", "projektleiter",
-          "general-purpose"}
+          "produktpruefer", "entwickler", "rechercheur", "berater", "vorsitz", "auditor", "projektleiter",
+          "general-purpose",
+          # frühere Rollen (seit 3.69 im Agenten berater), damit alte Berichte richtig zugeordnet werden
+          "langfrist-architekt", "pragmatiker", "fachexperte"}
 
 
 OBERFLAECHE_ENDUNGEN = (".html", ".htm", ".css", ".scss", ".jsx", ".tsx", ".vue", ".svelte", ".xaml")
@@ -128,5 +130,5 @@ def teamplan_pruefen(e, wurzel, hauptordner, basis, konfig, fg):
             e.o("Untergrenze erfüllt: %s ist gelaufen." % rolle)
     for rolle in sorted(geplant - gelaufen - set(pflicht)):
         if rolle in {"kritiker", "architekt", "tester", "designer", "fachpruefer", "sicherheitspruefer", "gastgeber",
-                     "produktpruefer", "entwickler", "rechercheur", "langfrist-architekt", "auditor", "pragmatiker"}:
+                     "produktpruefer", "entwickler", "rechercheur", "berater", "auditor"}:
             e.w("Im Teamplan, aber nicht gelaufen: %s – geplant geändert? Dann in docs/TEAMPLAN.md nachtragen." % rolle)

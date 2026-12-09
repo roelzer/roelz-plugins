@@ -18,7 +18,7 @@ export const GRUPPEN: [string, string[]][] = [
   ['Planung', ['architekt', 'kritiker', 'rechercheur']],
   ['Bauen', ['entwickler', 'designer']],
   ['Prüfen', ['tester', 'reviewer', 'fachpruefer', 'sicherheitspruefer', 'produktpruefer', 'angreifer']],
-  ['Beraten', ['gastgeber', 'fachexperte', 'pragmatiker', 'langfrist-architekt', 'auditor']],
+  ['Beraten', ['gastgeber', 'berater', 'vorsitz', 'auditor']],
 ]
 
 /** Letzter Stand je Rolle aus dem Agenten-Protokoll: ▶ ohne späteres ■ = arbeitet (höchstens 3 Stunden alt). */
@@ -336,8 +336,9 @@ export const phaseIndex = (kastenPhase: string, phaseText: string, durchlauf: bo
 const ANZEIGE: Record<string, string> = {
   architekt: 'Architekt', kritiker: 'Kritiker', rechercheur: 'Rechercheur', entwickler: 'Entwickler', designer: 'Designer',
   tester: 'Tester', reviewer: 'Reviewer', fachpruefer: 'Fachprüfer', sicherheitspruefer: 'Sicherheit', produktpruefer: 'Produkt',
-  angreifer: 'Angreifer', gastgeber: 'Gastgeber', fachexperte: 'Fachexperte', pragmatiker: 'Pragmatiker',
-  'langfrist-architekt': 'Langfrist', auditor: 'Auditor',
+  angreifer: 'Angreifer', gastgeber: 'Gastgeber', berater: 'Berater', vorsitz: 'Vorsitz', auditor: 'Auditor',
+  // frühere Rollen (seit Dev-Team 3.69 im Agenten berater), damit alte Protokolle lesbar bleiben
+  fachexperte: 'Fachexperte', pragmatiker: 'Pragmatiker', 'langfrist-architekt': 'Langfrist',
 }
 export const anzeigeName = (r: string): string => ANZEIGE[r] ?? r.charAt(0).toUpperCase() + r.slice(1)
 
