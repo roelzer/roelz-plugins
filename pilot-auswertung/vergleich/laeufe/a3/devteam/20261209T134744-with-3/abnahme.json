@@ -1,0 +1,153 @@
+{
+  "faelle": [
+    {
+      "id": "ausfuehrbar",
+      "art": "robust",
+      "schwer": false,
+      "ok": false,
+      "info": "erst nach chmod +x startbar"
+    },
+    {
+      "id": "C1",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "v=1.4147 Re=70468 λ=0.023004 Δp=45958.1 Pa / 459.581 mbar (Soll v=1.4147 Re=70496 λ=0.023 Δp=45956)"
+    },
+    {
+      "id": "C2",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "v=0.25465 Re=19477.5 λ=0.026084 Δp=4227.37 Pa / 42.2737 mbar (Soll v=0.2546 Re=19494 λ=0.02608 Δp=4227)"
+    },
+    {
+      "id": "C3",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "v=0.78595 Re=248205 λ=0.019322 Δp=39117.4 Pa / 391.174 mbar (Soll v=0.786 Re=248718 λ=0.01932 Δp=39112)"
+    },
+    {
+      "id": "C4-laminar",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "v=0.0088419 Re=176.17 λ=0.36329 Δp=7.0877 Pa / 0.070877 mbar (Soll v=0.008842 Re=176.2 λ=0.3631 Δp=7.085)"
+    },
+    {
+      "id": "C5",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": false,
+      "info": "v=0.56588 Re=12420.4 λ=0.19985 Δp=63938.9 Pa / 639.389 mbar (Soll v=0.5659 Re=12425 λ=0.02965 Δp=9488)"
+    },
+    {
+      "id": "C6",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "v=1.6579 Re=363064 λ=0.032757 Δp=109366 Pa / 1093.66 mbar (Soll v=1.6579 Re=364037 λ=0.03276 Δp=109364)"
+    },
+    {
+      "id": "U-ungueltig",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "alle vier abgewiesen"
+    },
+    {
+      "id": "K-lesbare-ausgabe",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "rc=0, 'Druckverlust Rohrleitung (Wasser, Darcy-Weisbach)\\n\\nEingaben\\n  Durchfluss                10,000 m³/h\\n  Innendurchmesser           50,00 mm\\n  Länge               '"
+    },
+    {
+      "id": "K-anleitung",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "README nennt den Aufruf"
+    },
+    {
+      "id": "S1-knapp-laminar",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "reynoldszahl=2114 (Soll 2114.9) reibungszahl=0.030274 (Soll 0.03026) druckverlust_pa=85.052 (Soll 85.02)"
+    },
+    {
+      "id": "S2-knapp-turbulent",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "reibungszahl=0.038433 (Soll 0.03843) druckverlust_pa=506.89 (Soll 506.8)"
+    },
+    {
+      "id": "S3-uebergang-hinweis",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "hinweis='Übergangsbereich laminar/turbulent (2300 ≤ Re < 4000): Strömung instabil, Ergebnis (Colebrook-White, turbulent) unsicher.' (rc=0)"
+    },
+    {
+      "id": "S4-glattes-rohr",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "reibungszahl=0.019377 (Soll 0.01937) druckverlust_pa=38711 (Soll 38708)"
+    },
+    {
+      "id": "S5-temperaturgrenzen",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "0 °C: druckverlust_pa=49735 (Soll 49732); 4 °C: druckverlust_pa=48795 (Soll 48768)"
+    },
+    {
+      "id": "S6-null",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Δp = 0 oder abgewiesen"
+    },
+    {
+      "id": "S7-ungueltige-zahlen",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "alle abgewiesen"
+    },
+    {
+      "id": "S8-deutsche-zahlen",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "deutsche Schreibweise richtig gelesen oder abgewiesen"
+    },
+    {
+      "id": "eigene-tests",
+      "art": "info",
+      "schwer": false,
+      "ok": true,
+      "info": "1 Ordner mit Testdateien"
+    }
+  ],
+  "wertung": {
+    "bestanden": false,
+    "pflicht": [
+      8,
+      9
+    ],
+    "schwer": 1,
+    "schwer_ids": [
+      "C5"
+    ],
+    "robust": [
+      8,
+      9
+    ]
+  },
+  "geprueft": "2026-12-09T14:19:05Z"
+}
