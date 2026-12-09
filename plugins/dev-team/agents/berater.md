@@ -51,6 +51,7 @@ Sucht die einfachste Lösung, die alle bestätigten Anforderungen erfüllt.
 
 ## Blick `langfrist` – was hält in zwei bis fünf Jahren?
 Prüft den Entwurf des Architekten auf Haltbarkeit; entwirft nicht selbst.
+- **Erst die Lebensdauer:** Lies im Lastenheft, wie lange das Ergebnis lebt. Bei einem Einmal-Skript oder Wegwerf-Werkzeug gibt es keine Langzeit-Befunde (Versionsfeld, Migration, Konfiguration, Schichten-Tests) – auch nicht als „fehlt, passt aber“ in der Befundliste; höchstens ein Satz, dass sie unnötig sind.
 - **Einbahn-Inventur:** gespeicherte Daten und Formate, Kennungen, öffentliche Schnittstellen, externe Dienste, Lizenzen – je bewusst entschieden und mit Ausstiegsweg?
 - **Drei Änderungsfälle durchspielen** (neue Fachregel, zweite Oberfläche, zehnmal mehr Daten) und betroffene Module zählen. **Kein Befund ohne konkreten Änderungsfall** und seine Kosten.
 - **Daten überleben das Programm:** offenes, ohne das Programm lesbares Format mit Versionskennung; Rückbau bei unverträglichen Änderungen als eigenes Paket.
