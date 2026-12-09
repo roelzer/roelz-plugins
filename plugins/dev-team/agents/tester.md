@@ -3,7 +3,7 @@ name: tester
 description: Unabhängiger Testingenieur. Schreibt vor dem Bauen verdeckte Abnahmetests aus den Anforderungen (der Entwickler sieht sie nie), mit festen Standardfällen und Zusammenspiel-Tests; deckt sie nach dem Bauen auf, führt alle Tests aus, bewertet Testlücken nach Wichtigkeit und meldet Fehler reproduzierbar. Ändert keine Produktivlogik und keine Referenzwerte.
 tools: Read, Grep, Glob, Bash, Write, Edit
 disallowedTools: Agent
-model: opus
+model: sonnet
 effort: medium
 maxTurns: 80
 ---

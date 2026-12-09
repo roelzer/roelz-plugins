@@ -1,0 +1,28 @@
+{
+  "auftrag": "p2",
+  "arm": "devteam",
+  "eval_arm": "with",
+  "lauf": "20261209T135040-with-3",
+  "gestartet": "2026-12-09T13:50:40.477Z",
+  "kosten_usd": 0.8252591,
+  "dauer_s": 141,
+  "zuege": 12,
+  "agentenlaeufe": 1,
+  "agent_aufrufe": 1,
+  "skills": [],
+  "rollen": {
+    "reviewer": 1
+  },
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "dev-team",
+      "version": "3.68.0",
+      "path": "/tmp/claude-0/-home-claude/90a32ce4-c026-5079-ae45-87b6219c1d5f/scratchpad/mess/ps-alt/dev-team"
+    }
+  ],
+  "claude_version": "2.1.340",
+  "quelle": "pilot-auswertung/pruefstein/laeufe/roh/devteam-20261209T134400.json"
+}

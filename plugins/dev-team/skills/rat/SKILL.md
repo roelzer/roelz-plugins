@@ -36,8 +36,8 @@ Kurz, höchstens eine Seite, im Projekt als `docs/rat/<datum>-fragen.md`:
 
 ## 3. Runde 1: Jeder antwortet allein
 Alle aktiven Mitglieder **in einer einzigen Nachricht parallel** mit dem Werkzeug `Agent`. Keiner erfährt, was ein anderer denkt oder was du bevorzugst.
-- **Mitglied mit `agent`:** `subagent_type` = `dev-team:<agent>`, Auftrag beginnt mit „Modus `rat`, Runde 1.“, dazu das Fragenblatt.
-- **Mitglied ohne `agent`** (zugeschaltet, z. B. Advocatus Diaboli, oder eigenes): `subagent_type` = `general-purpose`, `description` = `Rat: <Name>`, Auftrag unten.
+- **Mitglied mit `agent`:** `subagent_type` = `dev-team:<agent>`, Auftrag beginnt mit „Modus `rat`, Runde 1.“ und bei `berater` mit dem Blick (`fach`, `einfach`, `langfrist`), dazu das Fragenblatt.
+- **Mitglied ohne `agent`** (zugeschaltet, z. B. Advocatus Diaboli, oder eigenes): `subagent_type` = `dev-team:berater`, `description` = `Rat: <Name>`, Auftrag unten (der `blick`-Text ist sein Blick).
 - `model`: das `modell` des Mitglieds, sonst die Regel aus `wissen/rat.md` (außerhalb eines Auftrags: Feld weglassen).
 - `"kontext": "wenig"` (z. B. Außenseiter): nur Frage und Optionen, kein Hintergrund, keine Pfade.
 

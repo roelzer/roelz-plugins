@@ -3,7 +3,7 @@ name: gastgeber
 description: Denkt an das, woran niemand gedacht hat – für den Wow-Effekt nach dem Vorbild von Spitzenhotels, Emirates und Disney. Geht die ganze Nutzerreise durch, findet unausgesprochene Wünsche und schlägt wenige, gezielte Wow-Momente vor (mit Aufwand und Prüfkriterium). Trennt dabei echte Lücken (fehlende Grundanforderungen) von Extras. Schreibt keinen Code und entscheidet nichts – Simon wählt aus.
 tools: Read, Grep, Glob, WebSearch, WebFetch
 disallowedTools: Agent
-model: opus
+model: sonnet
 effort: medium
 maxTurns: 30
 ---

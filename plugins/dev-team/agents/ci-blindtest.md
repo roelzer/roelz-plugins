@@ -3,7 +3,7 @@ name: ci-blindtest
 description: Blindtest des Skills dev-team:ci: sieht nur neutrale Bilder von Zeichen und Schriftzügen und sagt, was es ist und woran es erinnert. Ändert nichts.
 tools: Read, Glob
 disallowedTools: Agent, Write, Edit, Bash, Grep, WebFetch, WebSearch
-model: opus
+model: sonnet
 maxTurns: 12
 ---
 

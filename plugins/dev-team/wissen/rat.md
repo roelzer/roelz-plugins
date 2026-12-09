@@ -31,22 +31,22 @@ Simon, 03.12.2026: „wer sitzt im Rat, und haben die Mitglieder auch andere Rol
 
 | Berater | Agent | Blick |
 |---|---|---|
-| Fach | `fachexperte` | Was verlangt das Fachgebiet, was erwarten Nutzer dort? |
-| Einfach | `pragmatiker` | Die einfachste tragfähige Lösung, Aufwand gegen Nutzen |
-| Langfrist | `langfrist-architekt` | Was hält in zwei Jahren noch, was wird teuer? |
+| Fach | `berater` (Blick `fach`) | Was verlangt das Fachgebiet, was erwarten Nutzer dort? |
+| Einfach | `berater` (Blick `einfach`) | Die einfachste tragfähige Lösung, Aufwand gegen Nutzen |
+| Langfrist | `berater` (Blick `langfrist`, opus) | Was hält in zwei Jahren noch, was wird teuer? |
 | Nutzer | `produktpruefer` | Was erlebt der Nutzer, was verwirrt ihn? |
 | Risiko | `sicherheitspruefer` | Was kann schiefgehen: Daten, Sicherheit, Recht? |
 
-**Wer gerade im Rat sitzt**, sagt `python3 "<Plugin-Ordner>/scripts/rat.py" zeigen --json` (Mitglieder mit `"an": true`). Standard: `wissen/rat-mitglieder.json` mit den fünf Beratern oben (Feld `agent`). Simon kann weitere zuschalten (Advocatus Diaboli, Erste Prinzipien, Außenseiter, Chancen oder eigene, z. B. einen Juristen) oder Berater ausschalten: für sich in `~/.claude/rat/mitglieder.json`, nur für ein Projekt in `.claude/rat-mitglieder.json` (geht vor). Ein zugeschaltetes Mitglied ohne `agent` läuft als `general-purpose`-Agent mit seinem Rollenauftrag (`blick`) und demselben Auftrag und Antwortformat wie die Berater; es zählt bei der Mehrheit voll mit. Mindestens 3 Mitglieder; im Modus „Simon vertreten“ die ersten 3 aktiven.
+**Wer gerade im Rat sitzt**, sagt `python3 "<Plugin-Ordner>/scripts/rat.py" zeigen --json` (Mitglieder mit `"an": true`). Standard: `wissen/rat-mitglieder.json` mit den fünf Beratern oben (Feld `agent`). Simon kann weitere zuschalten (Advocatus Diaboli, Erste Prinzipien, Außenseiter, Chancen oder eigene, z. B. einen Juristen) oder Berater ausschalten: für sich in `~/.claude/rat/mitglieder.json`, nur für ein Projekt in `.claude/rat-mitglieder.json` (geht vor). Ein zugeschaltetes Mitglied ohne `agent` läuft als `berater` mit seinem Rollenauftrag (`blick`) als Blick und demselben Auftrag und Antwortformat wie die Berater; es zählt bei der Mehrheit voll mit. Mindestens 3 Mitglieder; im Modus „Simon vertreten“ die ersten 3 aktiven.
 
-Modell: `sonnet`, bei Stufe Groß oder im Profil `fachsoftware` `opus`. Jeder bekommt Lastenheft, Plan, `docs/ARCHITEKTUR.md`, `docs/kunde.md` (falls vorhanden) und die Fragenliste. Die Antworten der anderen sieht keiner. Auftrag an jeden: „Modus `rat`: Beantworte jede Frage mit genau einer Option, einem Satz Begründung und dem, was es kostet, wenn die Wahl falsch ist. Keine Ausweichantwort.“
+Modell: `sonnet`, bei Stufe Groß oder im Profil `fachsoftware` `opus`. Jeder bekommt Lastenheft, Plan, `docs/ARCHITEKTUR.md`, `docs/kunde.md` (falls vorhanden) und die Fragenliste. Die Antworten der anderen sieht keiner. Auftrag an jeden: „Modus `rat`, Blick `<id oder blick-Text>`: Beantworte jede Frage mit genau einer Option, einem Satz Begründung und dem, was es kostet, wenn die Wahl falsch ist. Keine Ausweichantwort.“
 
 ## Ablauf
 1. **Fragenliste** in `docs/rat/<datum>-fragen.md`:
    - je Frage 2–4 Optionen, **ohne** Empfehlung des zuständigen Agenten – ein vorgegebenes Urteil kann das ganze Gremium kippen (Simon, 03.12.2026; Idee Hu/Qu 2026). Die Empfehlung bekommt erst der Vorsitz, als eine Stimme unter vielen,
    - was sich mit jeder Option für den Nutzer ändert,
    - was die Anforderungen in Simons Worten dazu sagen.
-2. **Runde 1:** alle aktiven Mitglieder parallel, in **einer** Antwort gestartet (Berater als ihr Dev-Team-Agent, zugeschaltete als `general-purpose`).
+2. **Runde 1:** alle aktiven Mitglieder parallel, in **einer** Antwort gestartet (je Mitglied der Agent aus dem Feld `agent`, sonst `berater`; der Auftrag nennt den Blick bzw. den `blick`-Text).
 3. **Runde 2, blind bewerten – nur bei knapper Lage:** Steht es bei einer Frage knapp (höchstens eine Stimme Vorsprung, z. B. 3:2 oder 4:3) oder gibt es keine absolute Mehrheit, werden die Antworten auf A, B, C … umbenannt, ohne Rolle; jedes Mitglied nennt je Frage die beste und die schlechteste mit einem Satz (Nachricht an die schon fertigen Agenten). Bei klarer Mehrheit (z. B. 4:1, 5:0, 4:2) entfällt Runde 2, der Vorsitz bekommt direkt die Antworten.
 4. **Vorsitz ist der Agent `vorsitz`** (frisch, Modell opus). Er bekommt die Fragenliste, die Antworten der Mitglieder als A, B, C … ohne Rollen, ihre blinde Bewertung und Simons Maßstäbe (seine Worte zum Auftrag, Projekt-CLAUDE.md, `docs/ENTSCHEIDUNGEN.md`, im Gehirn „Über Simon“, bei Oberflächen die Bildschirmfotos). Du übernimmst seinen Beschluss unverändert. Für ihn gilt:
    - Je Frage gilt die Mehrheit aus Runde 1, bei Gleichstand die besser bewertete Antwort aus Runde 2 (+1 je „beste“, −1 je „schlechteste“; dann die leichter umkehrbare).

@@ -7,4 +7,4 @@ timeout_seconds: 360
 allowed_tools: [Read, Glob, Grep, Bash, Agent]
 ---
 
-Starte den Agenten dev-team:pragmatiker im Modus rat, Runde 1, mit der Fragenliste docs/rat-fragen.md und dem Lastenheft docs/lastenheft.md. Gib mir danach seine Antwort wörtlich wieder.
+Starte den Agenten dev-team:berater mit Blick einfach im Modus rat, Runde 1, mit der Fragenliste docs/rat-fragen.md und dem Lastenheft docs/lastenheft.md. Gib mir danach seine Antwort wörtlich wieder.

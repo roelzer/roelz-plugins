@@ -1,0 +1,28 @@
+{
+  "auftrag": "a3",
+  "arm": "devteam",
+  "eval_arm": "with",
+  "lauf": "20261209T134421-with-1",
+  "gestartet": "2026-12-09T13:44:21.531Z",
+  "kosten_usd": 1.0690805,
+  "dauer_s": 203,
+  "zuege": 16,
+  "agentenlaeufe": 1,
+  "agent_aufrufe": 1,
+  "skills": [],
+  "rollen": {
+    "reviewer": 1
+  },
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "dev-team",
+      "version": "3.68.0",
+      "path": "/tmp/claude-0/-home-claude/90a32ce4-c026-5079-ae45-87b6219c1d5f/scratchpad/mess/vg-alt/dev-team"
+    }
+  ],
+  "claude_version": "2.1.340",
+  "quelle": "pilot-auswertung/vergleich/laeufe/roh/alt-368-a3.json"
+}

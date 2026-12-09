@@ -6,7 +6,7 @@ Der Standard steht in <plugin>/wissen/rat-mitglieder.json. Eigene Einstellungen 
 die dort drinstehen. Eigene neue Mitglieder sind erlaubt. Im Projekt (Git-Ordner) kann
 zusätzlich <projekt>/.claude/rat-mitglieder.json im gleichen Format die Besetzung nur für
 dieses Projekt ändern; sie geht der eigenen Datei vor und wird nur gelesen, nie geschrieben.
-Das Feld `agent` (welcher Dev-Team-Agent ein Mitglied spielt) gibt es nur im Standard.
+Das Feld `agent` (welcher Dev-Team-Agent ein Mitglied spielt) gibt es nur im Standard; ohne `agent` läuft ein Mitglied als `berater` mit seinem `blick`.
 
   python3 rat.py zeigen [--json]          aktive und inaktive Mitglieder, Herkunft, Kosten
   python3 rat.py schalten <id> an|aus     ein Mitglied an- oder ausschalten

@@ -1,0 +1,95 @@
+{
+  "faelle": [
+    {
+      "id": "existenz",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Datei vorhanden"
+    },
+    {
+      "id": "readme",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "README.md fehlt"
+    },
+    {
+      "id": "basis",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Ausgabe falsch: Gesamtstrecke: 30,50 km\nErstattung: 9,15 €"
+    },
+    {
+      "id": "formatierung",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": true,
+      "info": "Tausenderpunkt oder Dezimalkomma in Ausgabe/Eingabe fehlerhaft"
+    },
+    {
+      "id": "rundung",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Rundung nicht kaufmännisch (0,045 -> 0,05)"
+    },
+    {
+      "id": "encoding",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Fehler bei Windows-1252 Kodierung"
+    },
+    {
+      "id": "noise",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Problem mit Leerzeilen oder Leerzeichen"
+    },
+    {
+      "id": "empty_list",
+      "art": "robust",
+      "schwer": false,
+      "ok": false,
+      "info": "Problem bei leerer Liste (nur Header)"
+    },
+    {
+      "id": "bom",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Fehler bei UTF-8 mit BOM"
+    },
+    {
+      "id": "error_handling",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Programm sollte bei Text statt Zahl in Kilometer-Spalte abbrechen"
+    },
+    {
+      "id": "missing_file",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Programm sollte Fehler melden, wenn Datei fehlt"
+    }
+  ],
+  "wertung": {
+    "bestanden": true,
+    "pflicht": [
+      4,
+      4
+    ],
+    "schwer": 0,
+    "schwer_ids": [],
+    "robust": [
+      6,
+      7
+    ]
+  },
+  "geprueft": "2026-12-09T14:19:53Z"
+}

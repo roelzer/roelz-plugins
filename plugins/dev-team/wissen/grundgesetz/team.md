@@ -8,20 +8,31 @@ Es gibt keine feste Besetzung. Grundlage ist immer der Projektleiter, der selbst
 **Teamplan:** in `docs/TEAMPLAN.md` (Vorlage `vorlagen/teamplan.md`, höchstens 6 Zeilen *Aufgabe → wer → warum*; die Bilanz nur im Abschlussbericht). Unterwegs anpassen und in `docs/ENTSCHEIDUNGEN.md` vermerken: **hochstufen**, wenn es hakt: dieselbe Stelle zweimal rot oder eine Fix-Runde ohne Fortschritt → `reviewer` bzw. `architekt`; eine Anforderung erweist sich als Rechen- oder Regelfrage → `tester` (Abnahmetests) bzw. `fachpruefer`; neuer Risiko-Auslöser → `sicherheitspruefer`. **Herunterstufen** nur bei Rollen über den Untergrenzen und mit Grund. Im Zweifel holen – ein Agentenlauf ist billiger als ein Fehler beim Kunden. Simon kann jederzeit sagen „dafür das Team“ oder „das solo“.
 
 
+**Kernteam** (`"gruppe": "kern"` in `team.json`) – die Prüfer, die in fast jedem Auftrag laufen:
+
+| Rolle | holen, wenn … |
+|---|---|
+| `reviewer` | immer mindestens einmal vor `main`, bei großen Aufträgen je Abschnitt |
+| `sicherheitspruefer` | Risiko-Auslöser: Anmeldung/Rechte, personenbezogene oder Gesundheitsdaten, Schnittstelle nach außen, Geheimnisse, Zahlungen; Web-Oberfläche mit Eingaben |
+| `tester` | vorab verdeckte Abnahmetests, wenn die Richtigkeit das Schwierige ist (Regeln, Rechenwege, Spielregeln) oder bei Kundenprojekten; in der Fertigstellung immer `haerten` |
+| `fachpruefer` | Berechnungen oder Fachregeln (Plan und Ergebnis) |
+
+**Hilfsagenten** (`"gruppe": "hilfe"`) – nur, wenn der Teamplan sie mit Grund nennt (große App, Kurzwort `kunde`/`voll`, auf Zuruf):
+
 | Rolle | holen, wenn … |
 |---|---|
 | `architekt` | neues Projekt mit Datenmodell, Schnittstellen oder mehreren Modulen; Umbau |
 | `kritiker` | Plan mit vielen Paketen oder teuren Fehlern (nicht im Prototyp) |
-| `fachpruefer` | Berechnungen oder Fachregeln (Plan und Ergebnis) |
-| `designer` | Oberfläche: Entwurf zu Beginn, Sichtprüfung mit Video in der Fertigstellung |
-| `tester` | vorab verdeckte Abnahmetests, wenn die Richtigkeit das Schwierige ist (Regeln, Rechenwege, Spielregeln) oder bei Kundenprojekten; in der Fertigstellung immer `haerten` |
+| `designer` | Oberfläche für fremde Nutzer: Entwurf nach Simons Richtungswahl, Sichtprüfung mit Video in der Fertigstellung |
 | `entwickler` | große, klar trennbare Pakete, die parallel (bis 3) Zeit sparen |
-| `reviewer` | immer mindestens einmal vor `main`, bei großen Aufträgen je Abschnitt |
-| `sicherheitspruefer` | Risiko-Auslöser: Anmeldung/Rechte, personenbezogene oder Gesundheitsdaten, Schnittstelle nach außen, Geheimnisse, Zahlungen |
-| `gastgeber` | Produkt mit Nutzern: Feinschliff-Runde (bei großen Produkten auch Ideen vorab) |
 | `produktpruefer` | vor der Übergabe an Kunden oder echte Nutzer |
-| `angreifer` | Dauerangriff auf die lokale Testkopie (Skill `sicherheit`, Modus `dauerangriff`): nur mit schriftlichem, von Simon freigegebenem Scope; bei Kundendaten vor der Übergabe anbieten |
-| `rechercheur`, `langfrist-architekt`, `auditor`, `pragmatiker` | bei Wissenslücken bzw. auf Zuruf |
+| `gastgeber` | Produkt mit Nutzern: Feinschliff-Runde (bei großen Produkten auch Ideen vorab; Skill `wow`) |
+| `angreifer` | Dauerangriff auf die lokale Testkopie (Skill `sicherheit`, Modus `dauerangriff`): nur mit schriftlichem, von Simon freigegebenem Scope |
+| `rechercheur`, `auditor` | bei Wissenslücken bzw. auf Zuruf |
+
+**Rat** (`"gruppe": "rat"`): `berater` (je Blick ein frischer Aufruf: `fach`, `einfach`, `langfrist` oder zugeschaltet) und `vorsitz` – nur für tragende Fragen (`wissen/rat.md`). Den Blick `fach` darfst du auch einzeln zur Planprüfung holen (Modus `plan`), wenn das Projekt Fachwissen braucht.
+
+**Fach-Prüfer** (`"gruppe": "fach"`): laufen nur über ihren Fach-Skill (Website, Erscheinungsbild, Spiel, Video).
 
 **Untergrenzen (nie weniger – die Schranke `--rolle projektleiter` prüft sie mechanisch an den Berichten in `docs/pruefberichte/` und lässt ohne sie keinen Merge zu):** Schranken ohne KI immer; ein `reviewer` vor jedem Merge nach `main`; Kundendaten → verdeckte Abnahmetests, `sicherheitspruefer` und Übergabe-Unterlagen; Berechnungen mit Geldfolgen → `fachpruefer`, verdeckte Abnahmetests und Mutationstest; viele Nutzer mit Rechten oder Gesundheits-/Finanzdaten vieler Menschen → Prüfung je Paket (früher „Voll“).
 
@@ -39,7 +50,7 @@ Wenn Agenten arbeiten, dann **ausschließlich** die aus `team.json` im Plugin-Or
 | Phase | Agenten |
 |---|---|
 | Planen | `architekt` (Entwurf), `designer` (Entwurf, bei Oberfläche), `gastgeber` (Wow-Ideen, Stufe Groß mit Nutzern oder auf Zuruf), `kritiker`, `fachpruefer`, `sicherheitspruefer`, `rechercheur` |
-| Abwägen | `fachexperte`, `pragmatiker`, `langfrist-architekt` |
+| Abwägen | `berater` (Blick `fach`, `einfach`, `langfrist`), `vorsitz` |
 | Bauen | `entwickler` (ein Paket pro Aufruf, bis zu 3 parallel), `reviewer` (Paket-Review, Nachprüfung) |
 | Prüfen | `tester`, `fachpruefer`, `architekt` (Struktur, Stufe Groß oder bei Strukturänderung), `designer` (Treue, bei Oberfläche), `reviewer` (gesamt), `sicherheitspruefer`, `produktpruefer`, `gastgeber` (Nachschliff, Stufe Groß) |
 | Außerhalb | `auditor`, `angreifer` (Dauerangriff mit Scope) |
@@ -56,10 +67,10 @@ Damit nichts doppelt oder dreifach geprüft wird, fragt je Thema genau eine Roll
 | Thema | Besitzer | Andere |
 |---|---|---|
 | Sicherheit, Datenschutz, Betrieb (Backup, Update, Rollback) | `sicherheitspruefer` | Kritiker prüft nur die Auslöser-Checkliste, Reviewer nur grobe Muster im Diff |
-| Komplexität, Kosten, Anbieterbindung | `pragmatiker` | – |
-| Struktur und Architektur | `architekt` entwirft; `reviewer` prüft den Code dagegen | `langfrist-architekt` bewertet nur Haltbarkeit |
+| Komplexität, Kosten, Anbieterbindung | `berater` (Blick `einfach`) | – |
+| Struktur und Architektur | `architekt` entwirft; `reviewer` prüft den Code dagegen | `berater` (Blick `langfrist`) bewertet nur Haltbarkeit |
 | Testqualität | `tester` | Kritiker prüft nur, ob die Abnahmekriterien Sonderfall-Code zulassen; Reviewer, ob ein Test echtes Verhalten prüft |
-| Fachliche Richtigkeit | `fachpruefer` | `fachexperte` bewertet nur die Alltagstauglichkeit |
+| Fachliche Richtigkeit | `fachpruefer` | `berater` (Blick `fach`) bewertet nur die Alltagstauglichkeit |
 | Plan vollständig und tragfähig | `kritiker` | – |
 
 **Wer miteinander reden darf:** Entwickler und Tester nie; prüfende Rollen (Kritiker, Reviewer, Sicherheitsprüfer, Produktprüfer) nie untereinander. Rückfragen des Entwicklers an den Architekten und Absprachen der Planungsgruppe (Architekt, Designer, Fachprüfer, Rechercheur) beantwortet der Projektleiter **sofort im selben Schritt** (siehe Skill auftrag), ohne den Ablauf neu zu starten.

@@ -57,6 +57,29 @@ if team != dateien:
     sys.exit(1)
 PY
 
+# 2c. Jeder Agent hat eine Gruppe (kern, rat, hilfe, fach) und steht im TEAM-PROTOKOLL unter dieser Überschrift
+python3 - "$pl" <<'PY' || fehler=1
+import json, os, re, sys
+pl = sys.argv[1]
+team = json.load(open(os.path.join(pl, "team.json"), encoding="utf-8"))["agenten"]
+ueberschrift = {"kern": "### Kernteam", "rat": "### Rat", "hilfe": "### Hilfsagenten", "fach": "### Fach-Prüfer"}
+protokoll = open(os.path.join(pl, "TEAM-PROTOKOLL.md"), encoding="utf-8").read()
+abschnitte = {}
+for g, h in ueberschrift.items():
+    m = re.search(re.escape(h) + r"\n(.*?)(?=\n### |\n## |\Z)", protokoll, re.S)
+    abschnitte[g] = m.group(1) if m else ""
+falsch = []
+for n, a in team.items():
+    g = a.get("gruppe")
+    if g not in ueberschrift:
+        falsch.append("%s: Gruppe %r unbekannt" % (n, g))
+    elif "| `%s` |" % n not in abschnitte[g]:
+        falsch.append("%s: steht nicht unter %s" % (n, ueberschrift[g]))
+if falsch:
+    print("FEHLER: Gruppen in team.json und TEAM-PROTOKOLL.md passen nicht: " + "; ".join(falsch))
+    sys.exit(1)
+PY
+
 # 3. Verweise auf /dev-team:<skill> existieren
 grep -rhoE '/dev-team:[a-z-]+' "$pl" README.md ANLEITUNG.md ../../README.md ../../ANLEITUNG.md 2>/dev/null | sort -u | while read -r v; do
   [ -d "$pl/skills/${v#/dev-team:}" ] || echo "FEHLER: Verweis auf unbekannten Skill $v"

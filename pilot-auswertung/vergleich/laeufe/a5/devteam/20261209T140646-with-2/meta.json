@@ -1,0 +1,30 @@
+{
+  "auftrag": "a5",
+  "arm": "devteam",
+  "eval_arm": "with",
+  "lauf": "20261209T140646-with-2",
+  "gestartet": "2026-12-09T14:06:46.589Z",
+  "kosten_usd": 1.9360705,
+  "dauer_s": 301,
+  "zuege": 5,
+  "agentenlaeufe": 3,
+  "agent_aufrufe": 3,
+  "skills": [],
+  "rollen": {
+    "tester": 1,
+    "reviewer": 1,
+    "fachpruefer": 1
+  },
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "dev-team",
+      "version": "3.69.0",
+      "path": "/tmp/claude-0/-home-claude/90a32ce4-c026-5079-ae45-87b6219c1d5f/scratchpad/mess/vg-neu/dev-team"
+    }
+  ],
+  "claude_version": "2.1.340",
+  "quelle": "pilot-auswertung/vergleich/laeufe/roh/neu-369-a5.json"
+}

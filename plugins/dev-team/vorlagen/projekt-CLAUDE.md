@@ -6,7 +6,7 @@ Gilt nur für dieses Projekt. Allgemeine Regeln stehen im Grundgesetz des Dev-Te
 [Ein bis zwei Sätze: Was macht die Software, für wen.]
 
 ## Fachgebiet
-[z. B. „Wärmenetzplanung“. Die Agenten fachpruefer, fachexperte und rechercheur richten sich danach.]
+[z. B. „Wärmenetzplanung“. Die Agenten fachpruefer, berater (Blick fach) und rechercheur richten sich danach.]
 
 ## Technik
 - Typ: [Web-App / Desktop-App (.exe) / Excel-Add-In / VBA / AutoCAD-LISP / Skript]

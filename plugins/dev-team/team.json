@@ -1,7 +1,7 @@
 {
   "_zweck": "Einzige Quelle für das feste Team und die Schreibrechte. Wird von der Test-Schranke und den Prüfskripten gelesen (Bereiche). Änderungen nur mit Simons Freigabe im Plugin-Repo.",
-  "version": "3.68.0",
-  "_modelle": "Standardmodell steht im Steckbrief (model:) und hier unter 'modell'. Der Projektleiter darf beim Aufruf nur ein Modell aus 'modelle' angeben (Regel im Skill auftrag: Schwierigkeit laut Bauplan). Prüfer, die Qualität absichern, laufen immer mit dem stärksten Modell. Haiku wird nicht verwendet.",
+  "version": "3.69.0",
+  "_modelle": "Standardmodell steht im Steckbrief (model:) und hier unter 'modell'. Der Projektleiter darf beim Aufruf nur ein Modell aus 'modelle' angeben (Regel im Skill auftrag, Abschnitt bauen.md). Seit 3.69 (Simon, 09.12.2026: Kostenfresser vermeiden): Routine-Rollen laufen standardmäßig mit sonnet (tester, produktpruefer, rechercheur, berater, gastgeber, spiele-pruefer, ci-blindtest); opus nur, wo die Messung es stützt (reviewer, sicherheitspruefer, fachpruefer, architekt, kritiker, vorsitz) oder der Auftrag es nach der Modellregel verlangt (z. B. tester für verdeckte Abnahmetests). Haiku wird nicht verwendet.",
   "max_parallele_entwickler": 3,
   "agenten": {
     "kritiker": {
@@ -11,7 +11,8 @@
       "modelle": [
         "opus",
         "sonnet"
-      ]
+      ],
+      "gruppe": "hilfe"
     },
     "fachpruefer": {
       "phase": "Plan- und Ergebnisprüfung",
@@ -19,7 +20,8 @@
       "modell": "opus",
       "modelle": [
         "opus"
-      ]
+      ],
+      "gruppe": "kern"
     },
     "rechercheur": {
       "phase": "bei Wissenslücken",
@@ -30,7 +32,8 @@
       "modelle": [
         "sonnet",
         "opus"
-      ]
+      ],
+      "gruppe": "hilfe"
     },
     "architekt": {
       "phase": "Struktur entwerfen und prüfen",
@@ -40,7 +43,8 @@
       "modell": "opus",
       "modelle": [
         "opus"
-      ]
+      ],
+      "gruppe": "hilfe"
     },
     "designer": {
       "phase": "Oberfläche entwerfen und Treue prüfen",
@@ -50,40 +54,28 @@
       "modell": "opus",
       "modelle": [
         "opus"
-      ]
+      ],
+      "gruppe": "hilfe"
     },
     "gastgeber": {
       "phase": "Wow-Ideen vor dem Bauen, Nachschliff nach dem Bauen",
-      "schreibt": [],
-      "modell": "opus",
-      "modelle": [
-        "opus"
-      ]
-    },
-    "fachexperte": {
-      "phase": "Entscheidungsrat",
       "schreibt": [],
       "modell": "sonnet",
       "modelle": [
         "sonnet",
         "opus"
-      ]
+      ],
+      "gruppe": "hilfe"
     },
-    "pragmatiker": {
-      "phase": "Entscheidungsrat",
+    "berater": {
+      "phase": "Entscheidungsrat (Blick fach, einfach, langfrist oder zugeschaltet) und Planprüfung auf Zuruf",
       "schreibt": [],
       "modell": "sonnet",
       "modelle": [
-        "sonnet"
-      ]
-    },
-    "langfrist-architekt": {
-      "phase": "Entscheidungsrat",
-      "schreibt": [],
-      "modell": "opus",
-      "modelle": [
+        "sonnet",
         "opus"
-      ]
+      ],
+      "gruppe": "rat"
     },
     "entwickler": {
       "phase": "Bauen (ein Paket)",
@@ -96,7 +88,8 @@
       "modelle": [
         "sonnet",
         "opus"
-      ]
+      ],
+      "gruppe": "hilfe"
     },
     "tester": {
       "phase": "Testen",
@@ -105,11 +98,12 @@
         "abnahme",
         "testkonfig"
       ],
-      "modell": "opus",
+      "modell": "sonnet",
       "modelle": [
         "opus",
         "sonnet"
-      ]
+      ],
+      "gruppe": "kern"
     },
     "reviewer": {
       "phase": "Paket- und Gesamtreview",
@@ -117,7 +111,8 @@
       "modell": "opus",
       "modelle": [
         "opus"
-      ]
+      ],
+      "gruppe": "kern"
     },
     "sicherheitspruefer": {
       "phase": "bei Risiko-Auslösern",
@@ -127,7 +122,8 @@
       "modell": "opus",
       "modelle": [
         "opus"
-      ]
+      ],
+      "gruppe": "kern"
     },
     "angreifer": {
       "phase": "Dauerangriff auf die lokale Testkopie (nur mit schriftlichem Scope)",
@@ -137,7 +133,8 @@
       "modell": "opus",
       "modelle": [
         "opus"
-      ]
+      ],
+      "gruppe": "hilfe"
     },
     "produktpruefer": {
       "phase": "Abnahme",
@@ -146,7 +143,8 @@
       "modelle": [
         "sonnet",
         "opus"
-      ]
+      ],
+      "gruppe": "hilfe"
     },
     "auditor": {
       "phase": "Audit (außerhalb des Ablaufs)",
@@ -154,7 +152,8 @@
       "modell": "opus",
       "modelle": [
         "opus"
-      ]
+      ],
+      "gruppe": "hilfe"
     },
     "vorsitz": {
       "phase": "Entscheidungsrat: Vorsitz und Simons Stellvertreter",
@@ -162,7 +161,8 @@
       "modell": "opus",
       "modelle": [
         "opus"
-      ]
+      ],
+      "gruppe": "rat"
     },
     "website-kritiker": {
       "phase": "Prüfer des Fach-Skills website",
@@ -170,7 +170,8 @@
       "modell": "opus",
       "modelle": [
         "opus"
-      ]
+      ],
+      "gruppe": "fach"
     },
     "ci-kritiker": {
       "phase": "Prüfer des Fach-Skills ci",
@@ -178,15 +179,18 @@
       "modell": "opus",
       "modelle": [
         "opus"
-      ]
+      ],
+      "gruppe": "fach"
     },
     "ci-blindtest": {
       "phase": "Prüfer des Fach-Skills ci",
       "schreibt": [],
-      "modell": "opus",
+      "modell": "sonnet",
       "modelle": [
+        "sonnet",
         "opus"
-      ]
+      ],
+      "gruppe": "fach"
     },
     "spiele-pruefer": {
       "phase": "Prüfer des Fach-Skills spiel",
@@ -195,7 +199,8 @@
       "modelle": [
         "sonnet",
         "opus"
-      ]
+      ],
+      "gruppe": "fach"
     },
     "video-kritiker": {
       "phase": "Prüfer des Fach-Skills video",
@@ -203,7 +208,8 @@
       "modell": "opus",
       "modelle": [
         "opus"
-      ]
+      ],
+      "gruppe": "fach"
     }
   },
   "projektleiter_schreibt": [
@@ -366,5 +372,6 @@
     "entwickler"
   ],
   "verdeckt_pfad": ".dev-team/verdeckt/",
-  "harmlose_werkzeuge": []
+  "harmlose_werkzeuge": [],
+  "_gruppen": "kern = feste Prüfer, laufen in jedem Auftrag nach Bedarf (reviewer immer vor dem Merge); fach = Prüfer eines Fach-Skills, nur über diesen Skill; rat = Entscheidungsrat; hilfe = Hilfsagenten, nur wenn der Teamplan sie mit Grund nennt (große App, Kurzwort kunde/voll, auf Zuruf)."
 }

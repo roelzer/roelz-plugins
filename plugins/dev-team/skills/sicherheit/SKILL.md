@@ -26,7 +26,7 @@ Jede Zeile hat einen **Besitzer** und, wo es technisch geht, eine **Prüfung ohn
 | 6. Fehler werden verschluckt oder verraten Interna | Muster „Fehler verschluckt“ (`catch {}`, `except: pass`, `.catch(() => {})`) und „interne Fehlerdetails an den Nutzer“ | Architekt: Fehler-Konvention. Tester: Fall „Fehlschlag → sichtbare Meldung, kein ‚gespeichert‘“ |
 | 7. Unsichere oder erfundene Bibliotheken | Abhängigkeits-Schranke (existiert, alt genug, verbreitet, Lockfile); Scanner für bekannte Lücken am Meilenstein automatisch | Architekt: Scanner als `sicherheitsbefehl`, Sicherheits-Linter in `zusatzbefehle` |
 | 8. Fehlende oder ungetestete Backups | – (Betrieb) | Architekt: Sicherung und Rückweg. Übergabe: Betriebs-Checkliste mit **einmal ausprobierter** Wiederherstellung, Pflicht bei jeder Anwendung mit Daten |
-| 9. Schlechte Architektur, Sonderlösungen | Architekturtests (verbotene Abhängigkeiten, Kreise) | Architekt (Rückgrat, Struktur-Prüfung), Reviewer (Duplikate), Langfrist-Architekt |
+| 9. Schlechte Architektur, Sonderlösungen | Architekturtests (verbotene Abhängigkeiten, Kreise) | Architekt (Rückgrat, Struktur-Prüfung), Reviewer (Duplikate), Berater (Blick `langfrist`) |
 | 10. Falsche Geschäftslogik | Fachregeln als Prüfung über jedes Ergebnis, Referenzfälle, Mutationstest | Fachprüfer, Fachregeln nur von Simon bestätigt |
 | 11. Unsichere Updates und Installation | – | Architekt: signierte Updates aus kontrollierter Quelle. Sicherheitsprüfer Pflichtfrage 7, Checkliste Abschnitt 6 |
 | 12. KI prüft sich selbst | Wächter, Test- und Sicherheits-Schranke, Prüfsummen, blinder Lauf – alles ohne KI | Entwickler sieht die Abnahmetests nie; jede Prüfung macht eine andere Rolle mit frischem Kontext |

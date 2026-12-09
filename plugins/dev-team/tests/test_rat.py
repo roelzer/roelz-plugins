@@ -65,7 +65,7 @@ def test_standard_mitglieder_sind_dev_team_agenten():
     """Ein einziger Rat: die fünf Standard-Berater sind die Dev-Team-Agenten aus wissen/rat.md."""
     standard = rat.lies_json(rat.standard_pfad())
     karte = {m["id"]: m.get("agent") for m in standard["mitglieder"]}
-    assert karte == {"fach": "fachexperte", "einfach": "pragmatiker", "langfrist": "langfrist-architekt",
+    assert karte == {"fach": "berater", "einfach": "berater", "langfrist": "berater",
                      "nutzer": "produktpruefer", "risiko": "sicherheitspruefer", "advocatus": None,
                      "erste-prinzipien": None, "aussenseiter": None, "chancen": None}
     for agent in filter(None, karte.values()):
@@ -82,7 +82,7 @@ def test_eigene_datei_kann_keinen_agenten_setzen():
     daten = rat.laden()[2]
     nach_id = {m["id"]: m for m in daten["mitglieder"]}
     assert "agent" not in nach_id["advocatus"]
-    assert nach_id["fach"]["agent"] == "fachexperte"
+    assert nach_id["fach"]["agent"] == "berater"
 
 
 def projekt_anlegen(tmp_path, daten):
@@ -118,7 +118,7 @@ def test_zeigen_nennt_projekt_datei_und_agenten(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(projekt)
     assert rat.main(["zeigen"]) == 0
     aus = capsys.readouterr().out
-    assert "Projekt-Datei (geht vor)" in aus and "Agent fachexperte" in aus
+    assert "Projekt-Datei (geht vor)" in aus and "Agent berater" in aus
     assert "6 + 1 Vorsitz = 7 Agentenläufe" in aus
 
 

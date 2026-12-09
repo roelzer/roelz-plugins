@@ -1,0 +1,29 @@
+{
+  "auftrag": "a3",
+  "arm": "devteam",
+  "eval_arm": "with",
+  "lauf": "20261209T135839-with-2",
+  "gestartet": "2026-12-09T13:58:39.072Z",
+  "kosten_usd": 1.5300877,
+  "dauer_s": 268,
+  "zuege": 6,
+  "agentenlaeufe": 2,
+  "agent_aufrufe": 2,
+  "skills": [],
+  "rollen": {
+    "reviewer": 1,
+    "fachpruefer": 1
+  },
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "dev-team",
+      "version": "3.69.0",
+      "path": "/tmp/claude-0/-home-claude/90a32ce4-c026-5079-ae45-87b6219c1d5f/scratchpad/mess/vg-neu/dev-team"
+    }
+  ],
+  "claude_version": "2.1.340",
+  "quelle": "pilot-auswertung/vergleich/laeufe/roh/neu-369-a3.json"
+}
