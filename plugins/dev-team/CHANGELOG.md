@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.68.0 – Auftrag startet von selbst
+Anlass: Simon, 09.12.2026: „ich schreib rein, und er baut“ – mit dem Team. Bisher war der Skill `auftrag` für das Modell gesperrt (`disable-model-invocation`). Schrieb Simon einfach „bau mir ein Programm …“, baute Claude allein: ohne Einstufung, Tests, Reviewer und Zweig nach dem Ablauf.
+- `skills/auftrag/SKILL.md`: Sperre entfernt. Neue Beschreibung: gilt für jeden Bau- oder Änderungswunsch an Software, auch ohne `/dev-team:auftrag`; nicht bei reinen Fragen, Erklärungen, Recherchen, Code-Schnipseln nur im Chat oder einer Kleinigkeit in 1–2 Dateien; Website, Logo, Spiel, Video → Fach-Skill. Leerer Auftragstext = Simons letzte Nachricht.
+- `scripts/entwurf_zuerst.py`: Bauwunsch für Software ohne Befehl („bau mir …“, „mach mir eine App …“, „füg … hinzu“) → kurzer Hinweis, den Skill `dev-team:auftrag` zu laden. Nicht bei Fragen („Wie …?“, „Erklär …“), Code nur im Chat oder laufendem Durchlauf.
+- Grundgesetz, `grundgesetz/ablauf.md`, Sitzungsstart, `wissen/cloud-laden.md`, ANLEITUNG: „Skill `dev-team:auftrag` laden“ statt „nur per Slash-Befehl“.
+- `neues-projekt`, `projekt-aufnehmen`, `lektion`, `audit`, `einrichten` bleiben nur per Befehl (legen an oder brauchen Simons Ja).
+- Messfälle neu: `auftrag-ohne-befehl` (alt 0/5, neu 5/5), `frage-kein-auftrag` (5/5 kein Auftrag). Einzelheiten in `evals/README.md`.
+
 ## 3.67.1 – Cloudflare: selbst neu verbinden statt fragen
 Anlass: Neue Cloud-Sitzungen baten Simon, Cloudflare zu verbinden, obwohl der Connector für sein ganzes Konto gilt; nur die Anmeldung war abgelaufen.
 - `online-stellen` und `website`: Fehlen die Cloudflare-Werkzeuge, verbindet die Sitzung zuerst selbst neu (ToolSearch „cloudflare“, dann `whoami`). Nur bei Ablehnung einmal melden: neu anmelden unter claude.ai/customize/connectors, gilt für alle Sitzungen. Nie Verbinden je Projekt verlangen.

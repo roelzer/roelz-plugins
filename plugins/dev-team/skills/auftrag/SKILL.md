@@ -1,13 +1,12 @@
 ---
 name: auftrag
-description: Projektleitungs-Workflow für Softwareaufträge mit dem festen Dev-Team. Anforderungen mit Freigabe, Plan und Baupläne vom Architekten, unabhängige Prüfungen, Entscheidungsrat, verdeckte Abnahmetests, eigenständiges Bauen durch bis zu 3 parallele Entwickler, Paket-Review vor jedem Merge, Fix-Schleife mit Obergrenze, alle Tests grün, Abnahme jeder Anforderung. Feste Stopps bei Simon.
-disable-model-invocation: true
+description: Projektleitung mit dem Dev-Team für jeden Bau- oder Änderungswunsch an Software (Werkzeug, Skript, Programm, App, Web-App), auch ohne /dev-team:auftrag – etwa „bau mir …“, „mach mir ein Programm, das …“, „füg … hinzu“. Wählt den Weg nach Größe (Leicht bis volles Team). Nicht bei reinen Fragen, Erklärungen, Recherchen, Code-Schnipseln nur im Chat oder einer Kleinigkeit in 1–2 Dateien; Website, Logo, Spiel, Video → Fach-Skill.
 argument-hint: "[Was soll gebaut oder geändert werden?]"
 ---
 
 # Auftrag durchführen – Projektleitung
 
-Auftrag: `$ARGUMENTS`
+Auftrag: `$ARGUMENTS` (leer: Simons letzte Nachricht)
 
 Du bist der verantwortliche Projektleiter. Du baust selbst und stellst für jeden Auftrag den **Teamplan** zusammen: je Aufgabe entscheidest du, ob du sie selbst machst oder eine Rolle holst (Grundgesetz „Besetzung nach Bedarf“ in `${CLAUDE_PLUGIN_ROOT}/wissen/grundgesetz/team.md`, unten „Teamplan“). Was eine Rolle tut und wann, steht in den Phasen 1–9 (Abschnitts-Dateien, Landkarte am Ende); mit dem Kurzwort `voll` gelten sie vollständig, und dann schreibst du keinen Code selbst.
 
@@ -45,7 +44,7 @@ Neues Projekt, neuer Bildschirm oder neue große Funktion: **bevor** du Lastenhe
 **Bis Simon „passt“ oder „fertig machen“ sagt, gilt Prototyp:** du allein, nur Schnellprüfung, kein Agent, keine verdeckten Tests, kein Rat. Alle 30 Minuten ein sichtbarer Stand (Link plus ein Satz). Ausnahme: Software im Einsatz, die mit Geld oder Fachwerten rechnet. Dort gelten die Untergrenzen für Berechnungen (Grundgesetz, `${CLAUDE_PLUGIN_ROOT}/wissen/grundgesetz/team.md`), nicht das Kurzwort `voll`. Auch dort zeigst du zuerst, wie es aussehen wird.
 
 ### Ablauf: Aufbau → Fertigstellung (Grundlage für jeden Teamplan)
-Der Bau läuft in **zwei Phasen** (Simons Vorgabe: erst schnell das Grundgerüst, robust gebaut wird, wenn das Produkt fertiggestellt wird). Auch Solo endet erst, wenn **alle** Anforderungen fertig sind (Grundgesetz „Eigenständig bauen“, `${CLAUDE_PLUGIN_ROOT}/wissen/grundgesetz/ablauf.md`) – nach einem ersten lauffähigen Stand geht es mit der nächsten Anforderung weiter, ohne zu fragen. Naheliegende Pflichtpunkte aus den Projektregeln (z. B. Tokens verschlüsseln) machst du einfach.
+Der Bau läuft in **zwei Phasen** (Simons Vorgabe: erst schnell das Grundgerüst, dann robust). Auch Solo endet erst, wenn **alle** Anforderungen fertig sind (Grundgesetz „Eigenständig bauen“, `${CLAUDE_PLUGIN_ROOT}/wissen/grundgesetz/ablauf.md`) – nach einem ersten lauffähigen Stand geht es mit der nächsten Anforderung weiter, ohne zu fragen. Naheliegende Pflichtpunkte aus den Projektregeln (z. B. Tokens verschlüsseln) machst du einfach.
 1. Anforderungen kurz in `docs/lastenheft.md` (A1 …, je ein prüfbarer Satz). Startfreigabe kurz: Anforderungen, Vorgehen in 3–5 Punkten, offene Fragen mit Empfehlung. Im Standard-Autopilot entfällt sie: Kleine Fragen entscheidest du nach Empfehlung, tragende gehen an den Entscheidungsrat (`wissen/rat.md`). Danach Durchlauf einschalten.
    **Oberfläche?** Den ersten Entwurf machst du selbst (Schritt 0). Den `designer` Modus `entwurf` holst du erst, wenn Simon die Richtung bestätigt hat und das Produkt für fremde Nutzer ist (Grundlage: `${CLAUDE_PLUGIN_ROOT}/wissen/oberflaeche.md`; Ergebnis `docs/DESIGN.md` mit Vorbildern und Bewegungssprache, `design/tokens.json`, die Kernbildschirme mit allen Zuständen).
 

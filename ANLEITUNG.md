@@ -1,6 +1,6 @@
 # Dev-Team – Anleitung
 
-Stand: Dezember 2026 · Version 3.67
+Stand: Dezember 2026 · Version 3.68
 
 Dieses Repo enthält Plugins für Claude Code, vor allem **`dev-team`**, **`recherche`** (mit dem Tool-Scout `recherche:scout`); der Personaler ist jetzt Teil des Dev-Teams (`/dev-team:einstellen`). Keines enthält Firmen- oder Kundenwissen; sie dürfen deshalb auch auf einen Arbeitsrechner (wenn dein Arbeitgeber eigene Plugins erlaubt). Das Backoffice-Plugin `firma` liegt bewusst **nicht** hier.
 
@@ -146,7 +146,7 @@ Jedes Projekt hat ein **Profil** in `.claude/dev-team.json`:
 
 ## 3a. Der Ablauf eines Auftrags
 
-Start mit: `/dev-team:auftrag <was gebaut werden soll>`
+Start mit: `/dev-team:auftrag <was gebaut werden soll>` – oder einfach hinschreiben, was gebaut oder geändert werden soll („Bau mir ein Programm, das …“). Seit 3.68 startet der Ablauf dann von selbst; reine Fragen und Erklärungen starten ihn nicht.
 
 1. **Anforderungen**: jede deiner Anforderungen einzeln mit Nummer. ⏸ *Du bestätigst.*
 2. **Ausführlicher Plan**, der **Architekt** legt Struktur und Paketschnitt fest und schreibt Architekturtests.

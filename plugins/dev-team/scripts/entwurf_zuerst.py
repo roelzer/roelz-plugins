@@ -11,6 +11,8 @@ Seit 3.58 auch die Fach-Weiche: Ist ein /dev-team:auftrag eine Website, ein Ersc
 Browserspiel oder ein Video, kommt statt „Entwurf zuerst“ der Hinweis auf den Fach-Skill mit seinem Prüfer – nie das
 volle Team. Und wie früher im Spiele-Bauer (hinweis.mjs): Liegt ein Ordner spiele/ im Projekt und klingt die
 Nachricht nach einem Spiel, erinnert er an den Skill dev-team:spiel.
+Seit 3.68: Bauwunsch für Software ohne /dev-team:auftrag („bau mir ein Programm …“) → Hinweis, den Skill auftrag zu
+laden (Simon: „ich schreib rein, und er baut“ – mit dem Team). Nicht bei Fragen, Code nur im Chat, laufendem Auftrag.
 """
 import json
 import os
@@ -80,6 +82,26 @@ def fach_hinweis(prompt):
     return None
 
 
+BAUWUNSCH = re.compile(r"\b(bau|baue|bauen|erstell\w*|programmier\w*|entwickl\w*|schreib\w*|erweiter\w*|erg[äa]nz\w*"
+                       r"|einbauen)\b|\bmach\w* (mir |uns )?(ein|eine|einen)\b|\bf[üu]g\w* .*\bhinzu\b", re.I)
+FRAGE = re.compile(r"^\s*(wie|was|warum|wieso|weshalb|welche\w*|wo|wann|erkl[äa]r\w*|ist|sind|gibt es|kann man|lohnt)\b"
+                   r"|nur (den |als )?code|im chat\b|keine dateien", re.I)
+AUFTRAG_LADEN = ("BAUWUNSCH (Dev-Team): Das ist ein Bau- oder Änderungswunsch an Software. Lade zuerst den Skill "
+                 "`dev-team:auftrag` (Skill-Werkzeug) und folge ihm: erster Satz Größe und Uhrzeit, Weg nach seinen "
+                 "Regeln (Leicht bis volles Team), Arbeitszweig, Tests, Reviewer. Nur bei einer Kleinigkeit in 1–2 "
+                 "Dateien (Werkstatt) direkt ändern.")
+
+
+def bau_hinweis(prompt, projekt):
+    """Ohne /dev-team:auftrag: Software bauen oder ändern → Skill auftrag laden (Messfall auftrag-ohne-befehl)."""
+    text = prompt or ""
+    if not (BAUWUNSCH.search(text) and SOFTWARE.search(text)) or FRAGE.search(text):
+        return None
+    if os.path.exists(os.path.join(projekt, ".dev-team", "durchlauf")):
+        return None
+    return AUFTRAG_LADEN
+
+
 def spiel_hinweis(prompt, projekt):
     """Probearbeit 24.11.2026: Bei Aufträgen zu einem vorhandenen Spiel („ruckelt“, „stell's online“) lud Claude den
     Skill nie. Liegt ein Ordner spiele/ im Projekt und klingt die Nachricht nach einem Spiel: Erinnerung."""
@@ -100,7 +122,7 @@ def spiel_hinweis(prompt, projekt):
 
 def hinweis(prompt, projekt):
     if not re.match(r"\s*/dev-team:auftrag\b", prompt or ""):
-        return spiel_hinweis(prompt, projekt) or fach_hinweis(prompt)
+        return spiel_hinweis(prompt, projekt) or fach_hinweis(prompt) or bau_hinweis(prompt, projekt)
     w = weiche(prompt)
     if w:
         return w
