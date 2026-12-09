@@ -78,7 +78,14 @@ class Bremse(unittest.TestCase):
         art, _ = testbremse.entscheide("DEV_TEAM_TESTS_ERNEUT=1 pytest -q", self.p)
         self.assertNotEqual(art, "sperren")
 
-    def test_lange_ausgabe_hinweis(self):
+    def test_erster_lauf_ohne_hinweis(self):
+        art, _ = testbremse.entscheide("pytest", self.p)
+        self.assertIsNone(art)
+
+    def test_lange_ausgabe_hinweis_ab_zweitem_lauf(self):
+        testbremse.entscheide("pytest", self.p)
+        with open(os.path.join(self.p, "a.py"), "w") as f:
+            f.write("x = 3\n")
         art, text = testbremse.entscheide("pytest", self.p)
         self.assertEqual(art, "hinweis")
         self.assertIn("kurz halten", text)

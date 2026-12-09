@@ -9,14 +9,15 @@ mit langen Ausgaben, fressen Zeit und Kontingent. Regeln als Text halten das nac
    Absichtlich wiederholen (z. B. wackliger Test): `DEV_TEAM_TESTS_ERNEUT=1 <befehl>`.
 2. **Ab dem zweiten vollen Lauf im Auftrag → Hinweis:** während der Arbeit nur die betroffenen Tests, die volle Suite
    einmal am Ende (über die Schranke `pruefe-tests.sh`, die diese Bremse nicht trifft).
-3. **Lange Ausgabe → Hinweis:** ohne `-q`, `--silent`, `| tail` o. Ä. kommt ein Hinweis, die Ausgabe kurz zu halten.
+3. **Lange Ausgabe → Hinweis:** ab dem zweiten vollen Lauf ohne `-q`, `--silent`, `| tail` o. Ä. kommt zusätzlich der
+   Hinweis, die Ausgabe kurz zu halten. Der erste volle Lauf bleibt immer ohne Hinweis.
 
 „Volle Suite“ heißt: genau der `testbefehl` aus `.claude/dev-team.json`, oder ein üblicher Gesamt-Aufruf ohne Auswahl
 (`pytest` ohne Datei, `-k` oder `::`; `npm test`; `unittest discover`; `go test ./...`; `cargo test` ohne Filter;
 `dotnet test`; `vendor/bin/phpunit` ohne Datei). Ein Aufruf mit Datei, Muster oder Testname ist nie gebremst.
 
 Der Stand wird je Arbeitsordner im Git-Verzeichnis gemerkt (`<git-dir>/dev-team-testlauf.json`), nie im Projekt.
-Ohne Git: nichts merken, nur Hinweis 3. Fehler im Hook lassen den Befehl immer durch.
+Ohne Git: nichts merken, kein Hinweis. Fehler im Hook lassen den Befehl immer durch.
 Ausgabe: gesperrt → Grund auf stderr, Exit 2; Hinweis → JSON mit additionalContext; sonst nichts.
 """
 import datetime
@@ -161,7 +162,7 @@ def entscheide(befehl, cwd, jetzt=None):
         hinweise.append("Testausgabe kurz halten (z. B. `-q`, `--tb=short` oder `2>&1 | tail -n 40`): lange Ausgaben "
                         "kosten Kontext und Kontingent.")
     if not wurzel:
-        return ("hinweis", " ".join(hinweise)) if hinweise else (None, "")
+        return None, ""
     gitdir = (_git(["rev-parse", "--absolute-git-dir"], cwd) or "").strip()
     datei = os.path.join(gitdir, "dev-team-testlauf.json") if gitdir else ""
     try:
@@ -180,6 +181,8 @@ def entscheide(befehl, cwd, jetzt=None):
             json.dump({"stand": fp, "zeit": jetzt.strftime("%H:%M"), "anzahl": anzahl}, f)
     except OSError:
         pass
+    if anzahl < 2:
+        return None, ""  # der erste volle Lauf bleibt ohne Hinweis
     if anzahl >= 2:
         hinweise.insert(0, "Das ist der %d. volle Testlauf in diesem Arbeitsordner. Während der Arbeit nur die "
                            "betroffenen Tests (Datei, Testname oder Muster), die volle Suite einmal am Ende über die "
