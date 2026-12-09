@@ -127,6 +127,26 @@ class Bremse(unittest.TestCase):
         self.assertEqual(r2.returncode, 2)
         self.assertIn("Testbremse", r2.stderr)
 
+    def test_cloud_rueckfallweg(self):
+        # Ohne installiertes Plugin ruft .claude/settings.json die Testbremse über das Startskript auf (seit 3.69.1).
+        vorlage = json.load(open(os.path.join(PLUGIN, "vorlagen", "projekt-settings.json"), encoding="utf-8"))
+        befehle = [h["command"] for e in vorlage["hooks"]["PreToolUse"] if "Bash" in e["matcher"] for h in e["hooks"]]
+        self.assertEqual(sum(b.endswith("dev-team-start.sh\" testbremse") for b in befehle), 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            home, cache = os.path.join(tmp, "home"), os.path.join(tmp, "cache", "roelz-plugins", "plugins")
+            os.makedirs(os.path.join(home, ".claude", "plugins"))
+            os.makedirs(cache)
+            os.symlink(PLUGIN, os.path.join(cache, "dev-team"))
+            env = dict(os.environ, HOME=home, XDG_CACHE_HOME=os.path.join(tmp, "cache"), CLAUDE_PROJECT_DIR=self.p)
+            env.pop("CLAUDE_PLUGIN_ROOT", None)
+            eingabe = json.dumps({"tool_input": {"command": "pytest -q"}, "cwd": self.p, "session_id": "s"})
+            skript = os.path.join(PLUGIN, "vorlagen", "projekt-dev-team-start.sh")
+            r1 = subprocess.run(["bash", skript, "testbremse"], input=eingabe, capture_output=True, text=True, env=env)
+            self.assertEqual(r1.returncode, 0, r1.stderr)
+            r2 = subprocess.run(["bash", skript, "testbremse"], input=eingabe, capture_output=True, text=True, env=env)
+            self.assertEqual(r2.returncode, 2, r2.stderr)
+            self.assertIn("Testbremse", r2.stderr)
+
     def test_kaputte_eingabe_laesst_durch(self):
         skript = os.path.join(PLUGIN, "scripts", "testbremse.sh")
         r = subprocess.run(["bash", skript], input="kein json pytest", capture_output=True, text=True,

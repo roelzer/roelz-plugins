@@ -111,6 +111,12 @@ case "$modus" in
     fi
     exit 0
     ;;
+  testbremse)
+    # Testbremse (seit 3.69): auch im Cloud-Rückfallweg wiederholte volle Testläufe ohne Änderung bremsen.
+    [ -f "$plugin/scripts/testbremse.sh" ] || exit 0
+    printf '%s' "$eingabe" | CLAUDE_PLUGIN_ROOT="$plugin" CLAUDE_PROJECT_DIR="$projekt" bash "$plugin/scripts/testbremse.sh"
+    exit $?
+    ;;
   fertig)
     [ -d "$plugin" ] || exit 0
     printf '%s' "$eingabe" | CLAUDE_PROJECT_DIR="$projekt" bash "$plugin/scripts/fertig-pruefung.sh"

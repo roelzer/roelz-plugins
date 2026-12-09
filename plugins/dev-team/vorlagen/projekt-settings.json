@@ -197,6 +197,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/dev-team-start.sh\" testbremse",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "PostToolUse": [
