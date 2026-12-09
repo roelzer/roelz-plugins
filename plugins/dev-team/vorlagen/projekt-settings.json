@@ -207,6 +207,16 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit|Artifact|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/dev-team-start.sh\" fach-sperren",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -244,6 +254,11 @@
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/dev-team-start.sh\" durchlauf",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/dev-team-start.sh\" fach-stopp",
+            "timeout": 15
           }
         ]
       }

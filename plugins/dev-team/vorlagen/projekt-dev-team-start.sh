@@ -117,6 +117,12 @@ case "$modus" in
     printf '%s' "$eingabe" | CLAUDE_PLUGIN_ROOT="$plugin" CLAUDE_PROJECT_DIR="$projekt" bash "$plugin/scripts/testbremse.sh"
     exit $?
     ;;
+  fach-sperren|fach-stopp)
+    # Fach-Sperren der Skills website, spiel, ci, video (seit 3.69.1 auch im Cloud-Rückfallweg, die Skills werden ja kopiert).
+    [ -f "$plugin/scripts/fach-sperren.sh" ] || exit 0
+    printf '%s' "$eingabe" | CLAUDE_PLUGIN_ROOT="$plugin" CLAUDE_PROJECT_DIR="$projekt" bash "$plugin/scripts/fach-sperren.sh" "${modus#fach-}"
+    exit $?
+    ;;
   fertig)
     [ -d "$plugin" ] || exit 0
     printf '%s' "$eingabe" | CLAUDE_PROJECT_DIR="$projekt" bash "$plugin/scripts/fertig-pruefung.sh"

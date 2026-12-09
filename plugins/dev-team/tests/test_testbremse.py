@@ -1,6 +1,7 @@
 """Testbremse (scripts/testbremse.py): volle Testsuite auf unverändertem Stand gesperrt, Hinweise bei Wiederholung
 und langer Ausgabe, Auswahl einzelner Tests nie gebremst. Ohne KI, ohne Netz."""
 import json
+import shutil
 import os
 import subprocess
 import sys
@@ -146,6 +147,29 @@ class Bremse(unittest.TestCase):
             r2 = subprocess.run(["bash", skript, "testbremse"], input=eingabe, capture_output=True, text=True, env=env)
             self.assertEqual(r2.returncode, 2, r2.stderr)
             self.assertIn("Testbremse", r2.stderr)
+
+    def test_fach_sperren_im_cloud_rueckfallweg(self):
+        vorlage = json.load(open(os.path.join(PLUGIN, "vorlagen", "projekt-settings.json"), encoding="utf-8"))
+        pre = [h["command"] for e in vorlage["hooks"]["PreToolUse"] for h in e["hooks"]]
+        stopp = [h["command"] for e in vorlage["hooks"]["Stop"] for h in e["hooks"]]
+        self.assertEqual(sum(b.endswith("dev-team-start.sh\" fach-sperren") for b in pre), 1)
+        self.assertEqual(sum(b.endswith("dev-team-start.sh\" fach-stopp") for b in stopp), 1)
+        if not shutil.which("node"):
+            self.skipTest("node fehlt")
+        with tempfile.TemporaryDirectory() as tmp:
+            home, cache = os.path.join(tmp, "home"), os.path.join(tmp, "cache", "roelz-plugins", "plugins")
+            os.makedirs(os.path.join(home, ".claude", "plugins"))
+            os.makedirs(cache)
+            # Kopie statt Link: Node löst Links auf, dann erkennt sperren.mjs seinen Direktaufruf nicht (echter Rückfallweg = Klon).
+            shutil.copytree(PLUGIN, os.path.join(cache, "dev-team"), ignore=shutil.ignore_patterns("__pycache__", "tests", "evals", "node_modules"))
+            env = dict(os.environ, HOME=home, XDG_CACHE_HOME=os.path.join(tmp, "cache"), CLAUDE_PROJECT_DIR=self.p)
+            env.pop("CLAUDE_PLUGIN_ROOT", None)
+            gesperrt = "npx " + "hyper" + "frames " + "pub" + "lish"  # Video-Sperre: kostet/lädt hoch
+            eingabe = json.dumps({"tool_name": "Bash", "tool_input": {"command": gesperrt}, "cwd": self.p})
+            skript = os.path.join(PLUGIN, "vorlagen", "projekt-dev-team-start.sh")
+            r = subprocess.run(["bash", skript, "fach-sperren"], input=eingabe, capture_output=True, text=True, env=env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('"permissionDecision":"deny"', r.stdout.replace(" ", ""))
 
     def test_kaputte_eingabe_laesst_durch(self):
         skript = os.path.join(PLUGIN, "scripts", "testbremse.sh")

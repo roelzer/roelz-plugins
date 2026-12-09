@@ -2,6 +2,7 @@
 
 ## 3.69.1 – Testbremse auch in Cloud-Sitzungen ohne Plugin
 - Die Testbremse lief nur über `hooks/hooks.json` des Plugins. Projekte, die das Dev-Team in der Cloud über `.claude/dev-team-start.sh` laden (Rückfallweg), hatten sie nicht. Neu: Modus `testbremse` im Startskript und ein Eintrag in `vorlagen/projekt-settings.json`. Ist das Plugin installiert, tut das Startskript nichts, die Bremse läuft also nie doppelt. Test: `test_testbremse.py::test_cloud_rueckfallweg`.
+- Genauso die Fach-Sperren der Skills website, spiel, ci und video (Modi `fach-sperren` und `fach-stopp`): Im Rückfallweg werden diese Skills kopiert, ihre Sperren liefen aber nicht mit.
 
 ## 3.69.0 – Kleiner und sparsamer: Kernteam, ein Berater, Testbremse
 Anlass: Simon, 09.12.2026: „verkleinern ja … kernteam und dann noch hilfsagenten“ und „sowas muss das team auch vorbeugen“ (volle Testläufe bei jeder Kleinigkeit, viele Agenten, größtes Modell für alles). Plan und Begründung: Dokument „Dev-Team verkleinern: Streichliste und Messplan“.
