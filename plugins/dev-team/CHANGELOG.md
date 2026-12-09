@@ -1,5 +1,10 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.69.1 – Testbremse auch in Cloud-Sitzungen ohne Plugin
+- Die Testbremse lief nur über `hooks/hooks.json` des Plugins. Projekte, die das Dev-Team in der Cloud über `.claude/dev-team-start.sh` laden (Rückfallweg), hatten sie nicht. Neu: Modus `testbremse` im Startskript und ein Eintrag in `vorlagen/projekt-settings.json`. Ist das Plugin installiert, tut das Startskript nichts, die Bremse läuft also nie doppelt. Test: `test_testbremse.py::test_cloud_rueckfallweg`.
+- Genauso die Fach-Sperren der Skills website, spiel, ci und video (Modi `fach-sperren` und `fach-stopp`): Im Rückfallweg werden diese Skills kopiert, ihre Sperren liefen aber nicht mit.
+- Gemessen und nicht übernommen: Kurzstil für Agentenberichte nach ASD-STE100. Kosten gleich (1,57 $ je Messsatz), Qualität 18/24 statt 21/24 (`evals/README.md`).
+
 ## 3.69.0 – Kleiner und sparsamer: Kernteam, ein Berater, Testbremse
 Anlass: Simon, 09.12.2026: „verkleinern ja … kernteam und dann noch hilfsagenten“ und „sowas muss das team auch vorbeugen“ (volle Testläufe bei jeder Kleinigkeit, viele Agenten, größtes Modell für alles). Plan und Begründung: Dokument „Dev-Team verkleinern: Streichliste und Messplan“.
 - **Vier Gruppen statt einer langen Liste** (`team.json` Feld `gruppe`): Kernteam `reviewer`, `sicherheitspruefer`, `tester`, `fachpruefer`; Rat `berater`, `vorsitz`; Fach-Prüfer der Skills website, ci, spiel, video; Hilfsagenten (`architekt`, `kritiker`, `designer`, `entwickler`, `produktpruefer`, `gastgeber`, `rechercheur`, `angreifer`, `auditor`) nur mit Grund im Teamplan. `TEAM-PROTOKOLL.md` und `grundgesetz/team.md` nach Gruppen geordnet; `pruefe-plugin.sh` prüft, dass jeder Agent eine Gruppe hat und im Protokoll unter ihr steht. Widerspruch beseitigt: Der Projektleiter baut selbst (Weg Leicht, Phase A), nur mit `voll` nicht.
