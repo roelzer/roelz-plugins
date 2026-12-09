@@ -73,6 +73,22 @@ class Bremse(unittest.TestCase):
         art, _ = testbremse.entscheide("pytest -q", self.p)
         self.assertNotEqual(art, "sperren")
 
+    def test_anderer_agent_darf_selbst_testen(self):
+        testbremse.entscheide("pytest -q", self.p, wer="s1/haupt")
+        art, _ = testbremse.entscheide("pytest -q", self.p, wer="s1/reviewer-abc")
+        self.assertIsNone(art)
+        art, _ = testbremse.entscheide("pytest -q", self.p, wer="s1/reviewer-abc")
+        self.assertEqual(art, "sperren")
+
+    def test_hook_trennt_agenten(self):
+        skript = os.path.join(PLUGIN, "scripts", "testbremse.sh")
+        env = dict(os.environ, CLAUDE_PLUGIN_ROOT=PLUGIN)
+        haupt = json.dumps({"tool_input": {"command": "pytest -q"}, "cwd": self.p, "session_id": "s1"})
+        agent = json.dumps({"tool_input": {"command": "pytest -q"}, "cwd": self.p, "session_id": "s1", "agent_id": "a7"})
+        subprocess.run(["bash", skript], input=haupt, capture_output=True, text=True, env=env)
+        r = subprocess.run(["bash", skript], input=agent, capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_erneut_schalter(self):
         testbremse.entscheide("pytest -q", self.p)
         art, _ = testbremse.entscheide("DEV_TEAM_TESTS_ERNEUT=1 pytest -q", self.p)

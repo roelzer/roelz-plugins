@@ -16,7 +16,7 @@ mit langen Ausgaben, fressen Zeit und Kontingent. Regeln als Text halten das nac
 (`pytest` ohne Datei, `-k` oder `::`; `npm test`; `unittest discover`; `go test ./...`; `cargo test` ohne Filter;
 `dotnet test`; `vendor/bin/phpunit` ohne Datei). Ein Aufruf mit Datei, Muster oder Testname ist nie gebremst.
 
-Der Stand wird je Arbeitsordner im Git-Verzeichnis gemerkt (`<git-dir>/dev-team-testlauf.json`), nie im Projekt.
+Der Stand wird je Sitzung und Agent (Hook-Felder `session_id`, `agent_id`) und je Arbeitsordner im Git-Verzeichnis gemerkt – ein frischer Prüfer darf also immer selbst testen – (`<git-dir>/dev-team-testlauf.json`), nie im Projekt.
 Ohne Git: nichts merken, kein Hinweis. Fehler im Hook lassen den Befehl immer durch.
 Ausgabe: gesperrt → Grund auf stderr, Exit 2; Hinweis → JSON mit additionalContext; sonst nichts.
 """
@@ -150,7 +150,7 @@ def stand(wurzel):
     return h.hexdigest()
 
 
-def entscheide(befehl, cwd, jetzt=None):
+def entscheide(befehl, cwd, jetzt=None, wer="haupt"):
     """Liefert (art, text): art ist 'sperren', 'hinweis' oder None."""
     jetzt = jetzt or datetime.datetime.now()
     wurzel = (_git(["rev-parse", "--show-toplevel"], cwd) or "").strip()
@@ -166,9 +166,14 @@ def entscheide(befehl, cwd, jetzt=None):
     gitdir = (_git(["rev-parse", "--absolute-git-dir"], cwd) or "").strip()
     datei = os.path.join(gitdir, "dev-team-testlauf.json") if gitdir else ""
     try:
-        alt = json.load(open(datei, encoding="utf-8")) if datei and os.path.exists(datei) else {}
+        alle = json.load(open(datei, encoding="utf-8")) if datei and os.path.exists(datei) else {}
     except (OSError, ValueError):
-        alt = {}
+        alle = {}
+    if not isinstance(alle, dict) or "stand" in alle:
+        alle = {}
+    # Je Sitzung bzw. Agent getrennt: Ein frischer Prüfer hat das Ergebnis des Projektleiters nie gesehen und
+    # muss selbst testen dürfen (Messlauf 3.69: Reviewer gesperrt, „Ihr Ergebnis habe ich nicht gesehen“).
+    alt = alle.get(wer) or {}
     fp = stand(wurzel)
     if fp == alt.get("stand") and ERNEUT not in befehl:
         return "sperren", (
@@ -178,7 +183,8 @@ def entscheide(befehl, cwd, jetzt=None):
     anzahl = int(alt.get("anzahl", 0)) + 1
     try:
         with open(datei, "w", encoding="utf-8") as f:
-            json.dump({"stand": fp, "zeit": jetzt.strftime("%H:%M"), "anzahl": anzahl}, f)
+            alle[wer] = {"stand": fp, "zeit": jetzt.strftime("%H:%M"), "anzahl": anzahl}
+            json.dump(dict(list(alle.items())[-50:]), f)
     except OSError:
         pass
     if anzahl < 2:
@@ -195,7 +201,8 @@ def main():
         daten = json.loads(sys.stdin.read() or "{}")
         befehl = (daten.get("tool_input") or {}).get("command") or ""
         cwd = daten.get("cwd") or os.getcwd()
-        art, text = entscheide(befehl, cwd)
+        wer = "%s/%s" % (daten.get("session_id") or "-", daten.get("agent_id") or "haupt")
+        art, text = entscheide(befehl, cwd, wer=wer)
     except Exception:  # noqa: BLE001 – ein Fehler im Hook darf nie einen Befehl blockieren
         return 0
     if art == "sperren":
