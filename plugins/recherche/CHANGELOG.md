@@ -1,5 +1,8 @@
 # Änderungsprotokoll Recherche
 
+## 0.10.1 – YouTube auswerten geht wieder (09.12.2026)
+- `yt.py auswerten` nutzt jetzt die native Gemini-Schnittstelle (`generateContent`, YouTube-Link als `fileData`, Schlüssel im Kopf `x-goog-api-key`). Vorher lief es über die OpenAI-kompatible Schnittstelle, die `Authorization: Bearer` verlangt – mit dem üblichen Network secret (x-goog-api-key) scheiterte jeder Aufruf mit HTTP 400. 502 zählt jetzt wie 503 als „nächstes Modell“. Live geprüft mit einem öffentlichen Video; Tests ohne Netz angepasst.
+
 ## 0.10.0 – Name des Auftraggebers einstellbar (06.12.2026)
 - Neuer Sitzungsstart-Hook `scripts/auftraggeber.sh`: Ist `DEV_TEAM_AUFTRAGGEBER` gesetzt (wie im Dev-Team), sagt er in einem Satz, dass „Simon“ in den Skills diesen Namen meint. Ohne Einstellung keine Ausgabe, alles wie bisher. Test: `tests/test_auftraggeber.py`.
 
