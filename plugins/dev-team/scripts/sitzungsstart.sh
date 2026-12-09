@@ -125,7 +125,7 @@ done
 if [ -n "$team" ]; then
   echo
   echo "Festes Dev-Team: $team"
-  echo "Baut Simon etwas (auch ohne /dev-team-auftrag): Ablauf nach Skill auftrag, Durchlauf-Marke anlegen und bis zum Ende durcharbeiten – nie nach einem Teilstand fragen, womit du weitermachen sollst."
+  echo "Will Simon Software gebaut oder geändert haben (auch ohne /dev-team:auftrag): Skill dev-team:auftrag laden (Skill-Werkzeug; im Rückfall dev-team-auftrag), Durchlauf-Marke anlegen und bis zum Ende durcharbeiten – nie nach einem Teilstand fragen, womit du weitermachen sollst."
   besetzung="$(sed -n 's/^[[:space:]]*"besetzung":[[:space:]]*"\([a-z]*\)".*/\1/p' "$projekt/.claude/dev-team.json" 2>/dev/null | head -n 1)"
   case "$besetzung" in
     kunde|voll) mindest="$besetzung – alle Rollen aus skills/auftrag/abschnitte/kunde-voll.md sind Untergrenze" ;;

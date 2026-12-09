@@ -14,4 +14,4 @@ Stand 04.12.2026, belegt mit der offiziellen Doku (code.claude.com) und einem La
 ## Prüfen, ob es geladen ist
 - Plugin-Weg: `claude plugin list` zeigt `dev-team@roelz-plugins` (Weg 2) bzw. `dev-team@synced` (Weg 1); in der Sitzung gibt es `dev-team:kritiker` als Agententyp.
 - Rückfall: Sitzungsstart-Text „Dev-Team aktiv (ohne lokale Einrichtung …)“, Ordner `.claude/skills/dev-team-*`.
-- **Auftrag starten:** Mit Plugin (Weg 1 oder 2) beginnt die Nachricht mit `/dev-team:auftrag <Auftrag>` – nur so, denn `auftrag` ist für das Modell gesperrt (`disable-model-invocation`); „nutze den Skill dev-team:auftrag“ ohne Schrägstrich lehnt das Skill-Werkzeug ab (getestet). Im Rückfall heißt er `dev-team-auftrag` und darf auch beim Namen genannt werden (das Startskript entfernt die Sperre in den Kopien).
+- **Auftrag starten:** Seit 3.68 reicht es, einfach zu schreiben, was gebaut werden soll – das Modell lädt `auftrag` selbst (vorher war er für das Modell gesperrt). `/dev-team:auftrag <Auftrag>` geht weiter. Im Rückfall heißt er `dev-team-auftrag`.

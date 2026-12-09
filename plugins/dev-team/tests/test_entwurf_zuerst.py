@@ -17,7 +17,7 @@ class EntwurfZuerst(unittest.TestCase):
         self.assertIn("entwurf.html", ez.hinweis("/dev-team:auftrag Bau mir eine kleine App für die Urlaubsplanung im Team", self.tmp))
 
     def test_andere_eingaben_nicht(self):
-        self.assertIsNone(ez.hinweis("Bau mir ein Skript für die Rechnungen", self.tmp))
+        self.assertNotIn("entwurf.html", ez.hinweis("Bau mir ein Skript für die Rechnungen", self.tmp) or "")
         self.assertIsNone(ez.hinweis("/dev-team:auftrag Skript, das CSV zusammenführt", self.tmp))
         self.assertIsNone(ez.hinweis("/dev-team:auftrag ohne Entwurf: Login reparieren", self.tmp))
 
@@ -25,6 +25,40 @@ class EntwurfZuerst(unittest.TestCase):
         os.makedirs(os.path.join(self.tmp, "docs"))
         open(os.path.join(self.tmp, "docs", "STATUS.md"), "w").close()
         self.assertIsNone(ez.hinweis("/dev-team:auftrag Bau mir eine App", self.tmp))
+
+
+class BauwunschOhneBefehl(unittest.TestCase):
+    """Seit 3.68: „bau mir ein Programm …“ ohne /dev-team:auftrag → Skill auftrag laden; Fragen nicht."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def test_bauwunsch_laedt_auftrag(self):
+        for text in ["Bau mir ein kleines Programm, das die Kaffeekosten im Büro aufteilt",
+                     "Kannst du mir ein Tool bauen, das PDFs zusammenfügt?",
+                     "Füg in meinem Kaffee-Tool einen CSV-Export hinzu",
+                     "Mach mir eine App für die Urlaubsplanung"]:
+            self.assertIn("dev-team:auftrag", ez.hinweis(text, self.tmp) or "", text)
+
+    def test_fragen_und_schnipsel_nicht(self):
+        for text in ["Wie baue ich ein Python-Programm?",
+                     "Was ist der Unterschied zwischen einer Liste und einem Tupel in Python?",
+                     "Schreib mir eine Python-Funktion, die Duplikate findet. Nur den Code im Chat, keine Dateien.",
+                     "Mach den Login-Clip-Button in der App blau",
+                     "Erklär mir, wie ein Programm Rechnungen prüft"]:
+            self.assertIsNone(ez.hinweis(text, self.tmp), text)
+
+    def test_laufender_durchlauf_nicht(self):
+        os.makedirs(os.path.join(self.tmp, ".dev-team"))
+        open(os.path.join(self.tmp, ".dev-team", "durchlauf"), "w").close()
+        self.assertIsNone(ez.hinweis("Bau mir noch ein Skript für die Rechnungen", self.tmp))
+
+    def test_skill_auftrag_fuer_das_modell_aufrufbar(self):
+        kopf = open(os.path.join(os.path.dirname(__file__), "..", "skills", "auftrag", "SKILL.md"),
+                    encoding="utf-8").read().split("---")[1]
+        self.assertNotIn("disable-model-invocation", kopf)
+        self.assertIn("auch ohne /dev-team:auftrag", kopf)
+        self.assertIn("Nicht bei reinen Fragen", kopf)
 
 
 class FachWeiche(unittest.TestCase):
@@ -82,9 +116,10 @@ class FachWeiche(unittest.TestCase):
         self.assertIn("dev-team:website", ez.hinweis("Bau mir schnell eine einfache Landingpage für meinen Kumpel", self.tmp))
         self.assertIn("dev-team:spiel", ez.hinweis("Bau mir ein Spiel", self.tmp))
         self.assertIn("dev-team:ci", ez.hinweis("Mach mir ein Logo für die Bäckerei", self.tmp))
-        for text in ["Recherchiere, was auf der Website von X steht", "Was kostet ein Logo?",
-                     "Bau mir eine Landingpage für meine App", "Mach eine Web-App mit Login", "Wie geht es dir?"]:
+        for text in ["Recherchiere, was auf der Website von X steht", "Was kostet ein Logo?", "Wie geht es dir?"]:
             self.assertIsNone(ez.hinweis(text, self.tmp), text)
+        for text in ["Bau mir eine Landingpage für meine App", "Mach eine Web-App mit Login"]:
+            self.assertNotIn("dev-team:website", ez.hinweis(text, self.tmp) or "", text)  # Software: seit 3.68 auftrag
 
     def test_neues_spiel_mini_entwurf(self):
         self.assertIn("ideen.html", ez.hinweis("/dev-team:auftrag Neues Projekt: Bau mir ein kleines Browserspiel", self.tmp))
