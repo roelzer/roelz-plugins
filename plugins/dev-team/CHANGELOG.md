@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.77.0 – Website-Skill: Simons eigener Entwurf ist der Maßstab für Erklärseiten
+Anlass: Simon, 10.12.2026, zu einem selbst gebauten Entwurf einer Erklärseite für ein technisches Produkt: „diesen Input sollte der Website-Skill eigentlich haben“.
+- `fach/website/wissen/handwerk.md` 1d: Wie die Erklär-Reise gebaut ist. Die Kamera fährt ohne Schnitt den echten Weg vom Großen ins Kleine. Das Produkt entsteht vor den Augen (Linien, dann durchsichtig mit Funktion, dann fertig). Licht trägt Bedeutung. Der Querschnitt geht Schicht für Schicht auf. Je Kapitel gibt es ein Etikett und genau einen Satz mit echter Angabe, und der Schluss zieht sich auf den Ort zusammen. Bilder und Namen bleiben privat, im öffentlichen Repo stehen nur die Prinzipien.
+- Skill Abschnitt 2: Bei Erklärseiten ist die Erklär-Reise einer der drei Hauptidee-Kandidaten.
+- `website-kritiker`: Simons Entwurf liegt mit Lando bei 9–10. Neue Prüfung 5g2 nimmt die sechs Punkte einzeln durch.
+- **Messung** (Messfall `website-e2-erklaerseite`, fiktiver Regenwasser-Hersteller, je 1 Lauf alt/neu, in der Sandbox ohne Browser und Netz): Zwei blinde Opus-Richter mit getauschter Reihenfolge haben gegen Standbilder aus Simons Entwurf bewertet. Beide setzen neu vor alt. Die Erzählung bekam alt 3, neu 5–6, die Nähe zum Maßstab alt 2, neu 3–4 von 10. Das Handwerk wurde neu schlechter bewertet (überlappende Beschriftungen). Kosten neu 2,03 $ in 12 min, alt 3,34 $ in 15 min. Ehrlich: Simons Niveau erreicht keine der beiden Fassungen. Ohne Browser fehlten Vorbild-Fotos und Kritiker-Runden.
+
 ## 3.76.2 – Uhrzeit bei Simon auch im Cloud-Rückfallweg der Projekte
 Anlass: Beim Nachziehen aller Projekte auf 3.76.1 fiel auf, dass Projekte ohne installiertes Plugin (Laden über `.claude/dev-team-start.sh`) den neuen Uhrzeit-Hinweis nicht bekamen.
 - `vorlagen/projekt-settings.json` und `vorlagen/projekt-dev-team-start.sh`: neuer Modus `uhrzeit` bei jeder Nachricht, ruft `scripts/uhrzeit.py`. Ist das Plugin installiert, tut das Startskript wie bisher nichts (kein doppelter Hinweis). Tests in `tests/test_uhrzeit.py`.
