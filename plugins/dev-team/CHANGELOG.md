@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.73.0 – KI-lesbar für einen eigenen KI-Server mit eigenem Modell
+Anlass: Simon, 10.12.2026: Die Firma bekommt einen eigenen Server mit eigenem Modell. Der Standard ist jetzt auf diesen Fall ausgerichtet.
+- `wissen/ki-lesbar.md`: neuer Abschnitt „Eigener KI-Server mit eigenem Modell“ (Dokumentensuche zuerst, Markdown in kurzen Abschnitten, Werkzeuge über OpenAPI oder MCP, wie Oberflächen wie Open WebUI sie einbinden, wenige klare Werkzeuge für kleinere Modelle, nur im Firmennetz).
+- `ki_lesbar.py --volltext`: schreibt `llms-full.txt` mit allen Text-Dokumenten der Projektkarte, die eine Datei zum Einlesen in die Wissensbasis des Servers. Liegt sie im Repo, meldet `--pruefen` sie als veraltet, sobald sich ein Dokument ändert.
+- `--pruefen`: Dokumente, die kein Textformat sind (PDF, Word), gehen nur mit Markdown-Fassung daneben.
+- Fertigstellung: `llms-full.txt` mit neu erzeugen. Tests: `test_ki_lesbar.py` (19 Fälle).
+
 ## 3.72.0 – Gehirn ohne Einrichtung pro Projekt, Kurzprofil über Simon in jeder Sitzung
 Anlass: Simon, 10.12.2026: „alles muss immer noch ins Gehirn … passiert das noch?“ und „Projekte wissen teilweise nichts über mich“. Befund: Seit dem 19.11. kam aus Projekten keine Lektion, Entscheidung und kein Wissen mehr ins Gehirn, nur noch die nächtliche Projektübersicht. Ursache: In Cloud-Sitzungen ist `roelzer/brain` nicht an der Sitzung, der Klon beim Start scheitert still, und der Sitzungsstart sagte dazu nichts.
 - **Sitzungsstart:** Cloud ohne Gehirn-Zugriff meldet jetzt „Gehirn noch nicht verbunden“ mit dem einen Weg: `add_repo` für `roelzer/brain`, dann `gehirn.py holen`. Ist das Gehirn da, kommt das **Kurzprofil über Simon** (`03 Arbeitsweise/Kurzprofil.md` im Gehirn, ohne Privates) mit. Nie `brain-privat`.

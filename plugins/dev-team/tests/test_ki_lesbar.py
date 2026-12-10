@@ -152,6 +152,40 @@ class Randfaelle(unittest.TestCase):
         self.assertNotIn("Dokument A gibt es nicht", aus)
 
 
+class Volltext(unittest.TestCase):
+    def test_volltext_sammelt_dokumente_und_veraltet_wird_rot(self):
+        d = gutes_projekt()
+        code, aus = lauf("--volltext", "--ordner", d)
+        self.assertEqual(code, 0, aus)
+        text = open(os.path.join(d, "llms-full.txt"), encoding="utf-8").read()
+        self.assertIn("## Datei: docs/lastenheft.md", text)
+        self.assertIn("# Lastenheft", text)
+        self.assertEqual(lauf("--pruefen", "--ordner", d)[0], 0)
+        schreibe(d, "docs/lastenheft.md", "# Lastenheft\n\nA1 neu\n")
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("llms-full.txt ist veraltet", aus)
+        lauf("--volltext", "--ordner", d)
+        self.assertEqual(lauf("--pruefen", "--ordner", d)[0], 0)
+
+    def test_pdf_nur_mit_markdown_daneben(self):
+        d = gutes_projekt()
+        schreibe(d, "docs/handbuch.pdf", "%PDF")
+        k = json.load(open(os.path.join(d, "docs/ki/projekt.json"), encoding="utf-8"))
+        k["dokumente"].append("docs/handbuch.pdf")
+        schreibe(d, "docs/ki/projekt.json", k)
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("kein Textformat", aus)
+        schreibe(d, "docs/handbuch.md", "# Handbuch\n")
+        self.assertEqual(lauf("--pruefen", "--ordner", d)[0], 0)
+
+    def test_volltext_ohne_karte_klare_meldung(self):
+        code, aus = lauf("--volltext", "--ordner", tempfile.mkdtemp())
+        self.assertEqual(code, 1)
+        self.assertNotIn("Traceback", aus)
+
+
 class Katalog(unittest.TestCase):
     def test_sammelt_projekte_aus_oberordner(self):
         wurzel = tempfile.mkdtemp()
