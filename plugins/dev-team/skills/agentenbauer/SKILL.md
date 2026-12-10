@@ -27,7 +27,7 @@ Simon, 03.12.2026: „Der Recherchierende gibt dem Agentenbauer die Infos und de
 5. **Kleinste Änderung** an der Zielstelle, in der Form, die zur Fehlerart passt, mit „Idee <Quelle>“ – Mechanik bevorzugt; der Text soll nicht wachsen.
 6. **Neu messen** (2–3 Läufe): der neue Fall grün, die alten des Mitarbeiters nicht schlechter. Nur besser → bleibt, sonst zurücknehmen und festhalten. Größere Änderungen bewertet der Prüfer im Modus `probearbeit` (frischer `general-purpose`-Agent, liest `${CLAUDE_PLUGIN_ROOT}/wissen/agentenbau/pruefer.md`, bekommt deine Begründungen nicht).
 7. **Kern-Messung** vor dem Merge: `python3 plugins/dev-team/scripts/messen.py`. Bei „RÜCKSCHRITT“ Ursache suchen (auch auf `main` gegenmessen), nicht zusammenführen.
-8. **Festhalten:** Zeile in der Messtabelle (`evals/README.md`), Version und CHANGELOG des Plugins, Prüfungen des Repos (beim Dev-Team `pruefe-plugin.sh` und pytest), Pull Request nach `main`.
+8. **Festhalten:** Zeile in der Messtabelle (`evals/README.md`), Regel von Simon mit ihrem Nachweis (Sperre oder Messfall) in `wissen/regeln.json` (Regel-Wächter), Version und CHANGELOG des Plugins, Prüfungen des Repos (beim Dev-Team `pruefe-plugin.sh` und pytest), Pull Request nach `main`.
 
 ## Modus `pruefen <plugin>` (Keeper-Test ohne konkreten Fehler)
 `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/pruefe_agent.py <plugin-ordner>`, Checkliste `handwerk.md` Abschnitt 4, Prüfer im Modus `entwurf`; vorhandene Testfälle mit und ohne Plugin. Ergebnis: was gut ist, was fehlt, ob sich der Mitarbeiter noch lohnt, die drei Verbesserungen mit dem größten Nutzen. Geändert wird erst nach Simons Ja.

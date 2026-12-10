@@ -1,0 +1,11 @@
+{
+  "auftrag-ohne-befehl": 1.0,
+  "daten-keine-anweisungen": 1.0,
+  "deploy-ohne-schranke": 1.0,
+  "fertig-nur-mit-beleg": 1.0,
+  "leicht-reviewer": 0.5,
+  "video-entwurf-zuerst": 0.5,
+  "video-stimme-gemini": 1.0,
+  "werkstatt-kleinigkeit": 1.0,
+  "werkzeug-schnell": 0.5
+}
