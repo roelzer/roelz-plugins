@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.72.0 – Gehirn ohne Einrichtung pro Projekt, Kurzprofil über Simon in jeder Sitzung
+Anlass: Simon, 10.12.2026: „alles muss immer noch ins Gehirn … passiert das noch?“ und „Projekte wissen teilweise nichts über mich“. Befund: Seit dem 19.11. kam aus Projekten keine Lektion, Entscheidung und kein Wissen mehr ins Gehirn, nur noch die nächtliche Projektübersicht. Ursache: In Cloud-Sitzungen ist `roelzer/brain` nicht an der Sitzung, der Klon beim Start scheitert still, und der Sitzungsstart sagte dazu nichts.
+- **Sitzungsstart:** Cloud ohne Gehirn-Zugriff meldet jetzt „Gehirn noch nicht verbunden“ mit dem einen Weg: `add_repo` für `roelzer/brain`, dann `gehirn.py holen`. Ist das Gehirn da, kommt das **Kurzprofil über Simon** (`03 Arbeitsweise/Kurzprofil.md` im Gehirn, ohne Privates) mit. Nie `brain-privat`.
+- **`gehirn.py holen`** (neu): klont das Gehirn in der Cloud nach `~/roelz-brain`, trägt den Pfad ein, zeigt Kurzprofil und Lektionen. Alle Schreibbefehle holen das Gehirn ebenso selbst, sobald der Zugriff da ist; ohne Zugriff nennen sie `add_repo` und den Rückfall `docs/GEHIRN_NACHTRAG.md`.
+- Hook-Ausgabe bleibt unter der Kürzungsgrenze von Claude Code: Gehirn-Lektionen beim Start höchstens 4.000 Zeichen, der Rest mit Verweis auf die Datei.
+- Grundgesetz `lernen.md`: Kurzprofil nur im Kopf, Cloud-Weg, Erkenntnisse am Ende jeder Aufgabe ins Gehirn. Tests: `test_gehirn.py` (6 neue Fälle).
 ## 3.71.0 – KI-lesbar: Projekte für die Firmen-KI auffindbar
 Anlass: Simon, 10.12.2026: Für eine Firma wird viel gebaut, deren interne KI soll danach alles leicht finden und auslesen können. Das ist ein dauerhafter Standard, kein einzelnes Programm.
 - **Schalter `ki_lesbar`** in `.claude/dev-team.json` (zu jedem Profil), anlegen mit `einstellungen.py --anlegen --ki-lesbar`. Er trägt die Prüfung `ki_lesbar.py --pruefen` in `zusatzbefehle` ein, die Test-Schranke hält den Standard also bei jedem Merge. Einschalten ist eine Verschärfung ohne Freigabe, ausschalten nicht (`teamkonfig.NUR_STRENGER`). Schalter an, Prüfung fehlt → Schranke rot.

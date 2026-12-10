@@ -99,8 +99,24 @@ if [ -n "$gehirn" ] && [ -f "$gehirn/00 Start.md" ]; then
   if [ -f "$gl" ]; then
     echo
     echo "### Dev-Team-Lektionen aus dem Gehirn (gelten alle, auch die vorläufigen)"
-    sed -n '/^## Lektionen/,/^## /p' "$gl" 2>/dev/null | grep '^- '
-    sed -n '/^## Vorgeschlagen/,/^## /p' "$gl" 2>/dev/null | grep '^- ' | sed 's/^- /- (vorläufig) /'
+    # Claude Code kürzt eine Hook-Ausgabe über etwa 10.000 Zeichen auf eine Vorschau: Lektionen deshalb höchstens
+    # 4.000 Zeichen, der Rest steht in der Datei.
+    lektionen="$( { sed -n '/^## Lektionen/,/^## /p' "$gl" 2>/dev/null | grep '^- '
+      sed -n '/^## Vorgeschlagen/,/^## /p' "$gl" 2>/dev/null | grep '^- ' | sed 's/^- /- (vorläufig) /'; } )"
+    if [ "${#lektionen}" -gt 4000 ]; then
+      printf '%s\n' "${lektionen:0:4000}" | sed '$d'
+      echo "- … weitere Lektionen in $gl (bei Bedarf lesen)"
+    else
+      printf '%s\n' "$lektionen"
+    fi
+  fi
+  kp="$gehirn/03 Arbeitsweise/Kurzprofil.md"
+  if [ -f "$kp" ]; then
+    # Simons Wunsch 10.12.2026: jede Sitzung soll ohne Einrichtung pro Projekt wissen, für wen sie arbeitet.
+    # Nur das Kurzprofil (ohne Privates, das steht in brain-privat und kommt nie hierher).
+    echo
+    echo "### Über Simon (Kurzprofil aus dem Gehirn – nur im Kopf behalten, nie in Projektdateien kopieren)"
+    grep '^- ' "$kp" 2>/dev/null | head -n 15
   fi
   if [ -f "$gehirn/01 Projekte/Projektübersicht.md" ]; then
     echo "Projektübersicht im Gehirn: $gehirn/01 Projekte/Projektübersicht.md – bei einem neuen Projekt oder Auftrag zuerst lesen: Ist es eine Erweiterung eines bestehenden Projekts? Dann Simon fragen, ob darauf aufgebaut werden soll."
@@ -110,6 +126,15 @@ if [ -n "$gehirn" ] && [ -f "$gehirn/00 Start.md" ]; then
     echo
     echo "Projektnotiz im Gehirn: $gehirn/01 Projekte/$pname.md (bei Bedarf lesen)"
   fi
+elif [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && { [ -z "$auftraggeber_satz" ] || [ -n "${DEV_TEAM_GEHIRN_QUELLE:-}" ]; }; then
+  # Cloud ohne Zugriff aufs Gehirn (Repo nicht an der Sitzung): bis 3.70 stand hier nichts, und das Team hat
+  # wochenlang nichts mehr ins Gehirn geschrieben. Jetzt holt sich die Sitzung den Zugriff selbst.
+  echo
+  echo "## Gehirn noch nicht verbunden (Cloud)"
+  echo "Bei der ersten Aufgabe, die mehr ist als eine Kurzfrage: Werkzeug add_repo mit owner „roelzer“, repo „brain“,"
+  echo "access „push“ aufrufen (verzögert geladen: erst über die Werkzeugsuche), dann python3 \"$plugin_fwd/scripts/gehirn.py\" holen –"
+  echo "das klont das Gehirn, zeigt das Kurzprofil über Simon und die Lektionen. Ohne add_repo: Erkenntnisse in"
+  echo "docs/GEHIRN_NACHTRAG.md, der Gehirn-Pfleger trägt sie nach. Nie roelzer/brain-privat anhängen."
 elif [ -n "$eingerichtet" ]; then
   echo "Hinweis: Kein Gehirn eingerichtet (Zeile „Gehirn:“ fehlt). Wissen landet dann in docs/GEHIRN_NACHTRAG.md. Einrichten mit /dev-team:einrichten."
 fi
