@@ -76,9 +76,13 @@ def pruefe_nachweis(plugin, n, hooks, quoten):
             return "kaputt", "%s prüft %s nicht" % (test, skript)
         return "gesichert", "Sperre %s" % os.path.basename(skript)
     if n.get("art") == "messfall":
-        fall = n.get("fall", "")
+        fall, pruefer = n.get("fall", ""), n.get("pruefer")
         if not os.path.isfile(os.path.join(plugin, "evals", fall, "prompt.md")):
             return "kaputt", "Messfall %s fehlt" % fall
+        if pruefer:
+            if not os.path.isfile(os.path.join(plugin, "evals", fall, "graders", pruefer + ".md")):
+                return "kaputt", "Prüfer %s im Messfall %s fehlt" % (pruefer, fall)
+            fall = "%s:%s" % (fall, pruefer)  # nur dieser Prüfer belegt die Regel
         q = quoten.get(fall)
         if q is None:
             return "nie-gemessen", "Messfall %s nie gemessen" % fall

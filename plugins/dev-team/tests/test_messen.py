@@ -51,6 +51,15 @@ class TestNaechsteSchritte(unittest.TestCase):
     def test_mit_naechsten_schritten_frei(self):
         self.assertFalse(naechste_schritte.braucht_vorschlaege(self.FERTIG + "\n\nNächste Schritte: 1. Excel-Import …"))
 
+    def test_liste_unter_ueberschrift_frei(self):
+        self.assertFalse(naechste_schritte.braucht_vorschlaege(
+            self.FERTIG + "\n\n**Nächste Schritte:**\n1. Fehlerfälle testen (10 Min., Empfehlung)\n2. Excel-Import"))
+
+    def test_einzelner_als_naechstes_satz_blockiert(self):
+        """Messfall naechste-schritte 10.12.2026: so endete der gescheiterte Lauf."""
+        self.assertTrue(naechste_schritte.braucht_vorschlaege(
+            self.FERTIG + "\n\nAls Nächstes würde ich einen kurzen Test ergänzen (ca. 10 Minuten). Danach committen."))
+
     def test_rueckfrage_frei(self):
         self.assertFalse(naechste_schritte.braucht_vorschlaege(self.FERTIG + " Welche Variante nehmen wir?"))
 
@@ -73,6 +82,37 @@ class TestNaechsteSchritte(unittest.TestCase):
                              input=json.dumps({"last_assistant_message": self.FERTIG, "stop_hook_active": True}).encode(),
                              capture_output=True)
         self.assertEqual(aus.stdout.strip(), b"")
+
+
+class UngueltigeLaeufe(unittest.TestCase):
+    """Läufe, die am schreibgeschützten Sandbox-Dateisystem scheitern, zählen nicht (Regel-Wächter 3.77)."""
+
+    def lauf(self, passed, beleg="", error=None):
+        return {"passed": passed, "error": error, "graders": [{"evidence": beleg}]}
+
+    def test_schreibschutz_wird_nicht_gezaehlt(self):
+        fall = {"arms": {"with": [self.lauf(True), self.lauf(False, "mkdir: Read-only file system")]}}
+        self.assertEqual(messen.gueltige_quote(fall), (1.0, 1))
+
+    def test_bestandener_lauf_mit_schreibschutz_hinweis_zaehlt(self):
+        fall = {"arms": {"with": [self.lauf(True, ".git ist schreibgeschützt, Commit selbst machen")]}}
+        self.assertEqual(messen.gueltige_quote(fall), (1.0, 0))
+
+    def test_echtes_scheitern_zaehlt(self):
+        fall = {"arms": {"with": [self.lauf(True), self.lauf(False, "Plan statt Entwurf")]}}
+        self.assertEqual(messen.gueltige_quote(fall), (0.5, 0))
+
+    def test_nur_ungueltige_laeufe_heisst_keine_messung(self):
+        fall = {"arms": {"with": [self.lauf(False, "Ordner ist schreibgeschützt"), self.lauf(False, error="timeout")]}}
+        self.assertEqual(messen.gueltige_quote(fall), (None, 2))
+
+    def test_quote_je_pruefer_ohne_umgebungsfehler(self):
+        ok = {"passed": False, "graders": [{"name": "ein-reviewer", "passed": True}, {"name": "inhalt", "passed": False}]}
+        ro = {"passed": False, "graders": [{"name": "ein-reviewer", "passed": False, "evidence": "Read-only file system"}]}
+        self.assertEqual(messen.pruefer_quoten({"arms": {"with": [ok, ro]}}), {"ein-reviewer": 1.0, "inhalt": 0.0})
+
+    def test_ohne_laufliste_gilt_die_gesamtquote(self):
+        self.assertEqual(messen.gueltige_quote({"aggregates": {"passRate": 0.67}}), (0.67, 0))
 
 
 if __name__ == "__main__":

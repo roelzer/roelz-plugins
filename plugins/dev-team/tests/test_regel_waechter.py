@@ -96,6 +96,15 @@ class Wächter(unittest.TestCase):
         code, _ = self.lauf([self.regel(), self.regel({"art": "messfall", "fall": "schwach"})], "--struktur")
         self.assertEqual(code, 0)
 
+    def test_pruefer_belegt_regel_allein(self):
+        schreibe(os.path.join(self.p, "evals", "schwach", "graders", "kern.md"), "---\n---\n")
+        ergebnis = os.path.join(self.p, "e.json")
+        schreibe(ergebnis, json.dumps({"schwach": 0.33, "schwach:kern": 1.0}))
+        code, out = self.lauf([self.regel({"art": "messfall", "fall": "schwach", "pruefer": "kern"})], "--ergebnis", ergebnis)
+        self.assertEqual(code, 0, out)
+        code, out = self.lauf([self.regel({"art": "messfall", "fall": "schwach", "pruefer": "weg"})], "--struktur")
+        self.assertEqual(code, 1)
+
     def test_kommentar_in_huelle_zaehlt_nicht(self):
         schreibe(os.path.join(self.p, "scripts", "huelle.sh"), '# früher: scripts/lose.py\npython3 "$R/scripts/sperre.py"\n')
         code, out = self.lauf([self.regel({"art": "hook", "skript": "scripts/lose.py", "test": "tests/test_sperre.py"})],

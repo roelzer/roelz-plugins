@@ -20,9 +20,13 @@ import sys
 FERTIG = re.compile(
     r"\b(fertig|erledigt|umgesetzt|gebaut|läuft grün|laeuft gruen|ist auf `?main`?|zusammengeführt|bestanden|"
     r"liegt (im|unter|in)|gibt .{0,40} aus)\b", re.IGNORECASE)
+# Seit 3.77: Ein Vorschlag ist eine Auswahl (Liste nach „Nächste Schritte“ o. ä.) oder ein Angebot mit Frage.
+# „Als Nächstes würde ich …“ als einzelner Satz zählt nicht mehr (Messfall naechste-schritte, 10.12.2026: 2/3,
+# der gescheiterte Lauf endete genau so und kam am Hook vorbei).
 VORSCHLAG = re.compile(
-    r"(nächste[nr]? schritte?|naechste[nr]? schritte?|als nächstes|als naechstes|vorschl[äa]ge?|soll ich|"
-    r"möchtest du|willst du|wenn du willst)", re.IGNORECASE)
+    r"(nächste[nr]? schritte?|naechste[nr]? schritte?|als nächstes|als naechstes|vorschl[äa]ge?)[^\n]{0,60}?"
+    r"(\n\s*)*(\d+[.)]|[-*•])\s"
+    r"|soll ich|möchtest du|willst du|wenn du willst", re.IGNORECASE)
 # Die Ergänzung wird oft die letzte, eigene Nachricht. Steht darin nur die Schrittliste, sieht der Leser (und die
 # Messung, die nur die letzte Nachricht bewertet) nicht mehr, was entstanden ist – darum zuerst ein Satz Ergebnis.
 GRUND = ("Bevor du aufhörst: Schließ mit 1–3 konkreten nächsten Schritten zum Anklicken ab (je ein Satz was und "
