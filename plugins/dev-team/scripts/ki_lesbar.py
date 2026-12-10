@@ -13,6 +13,7 @@ prüft es also bei jedem Merge.
 """
 
 import argparse
+import datetime
 import json
 import os
 import re
@@ -26,7 +27,7 @@ SCHEMA = "ki-projektkarte/1"
 PFLICHT = ("name", "kurzbeschreibung", "zweck", "status", "stand", "dokumente")
 STATUS = ("entwurf", "in arbeit", "im einsatz", "abgelöst")
 ARTEN = ("rest", "export", "mcp", "datei")
-PLATZHALTER = "<<"
+PLATZHALTER = re.compile(r"<<[^<>\n]*>>")  # Vorlagen-Platzhalter <<…>>, nicht C++ "a << b"
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 
 
@@ -47,7 +48,7 @@ def anlegen(wurzel):
 
 
 def _platzhalter(wert, pfad, maengel):
-    if isinstance(wert, str) and PLATZHALTER in wert:
+    if isinstance(wert, str) and PLATZHALTER.search(wert):
         maengel.append("%s: Platzhalter nicht ausgefüllt (%s)" % (pfad, wert[:60]))
     elif isinstance(wert, list):
         for i, w in enumerate(wert):
@@ -59,11 +60,20 @@ def _platzhalter(wert, pfad, maengel):
 
 
 def _lokal(ziel):
-    return not re.match(r"^[a-z]+:", ziel) and not ziel.startswith("#")
+    return not re.match(r"^[a-z][a-z0-9+.-]*:", ziel, re.I) and not ziel.startswith("#")
+
+
+def _lies_text(pfad):
+    with open(pfad, "rb") as f:
+        roh = f.read()
+    try:
+        return roh.decode("utf-8-sig"), None
+    except UnicodeDecodeError:
+        return None, "nicht in UTF-8 gespeichert – als UTF-8 speichern"
 
 
 def lies_karte(wurzel):
-    with open(os.path.join(wurzel, KARTE), encoding="utf-8") as f:
+    with open(os.path.join(wurzel, KARTE), encoding="utf-8-sig") as f:
         return json.load(f)
 
 
@@ -75,7 +85,7 @@ def pruefen(wurzel):
     if os.path.isfile(os.path.join(wurzel, KARTE)):
         try:
             karte = lies_karte(wurzel)
-        except ValueError as e:
+        except ValueError as e:  # auch UnicodeDecodeError
             karte = None
             maengel.append("%s ist kein gültiges JSON: %s" % (KARTE, e))
         if isinstance(karte, dict):
@@ -87,13 +97,24 @@ def pruefen(wurzel):
             if karte.get("status") and karte["status"] not in STATUS:
                 maengel.append("%s: status muss eins von %s sein" % (KARTE, ", ".join(STATUS)))
             stand = str(karte.get("stand") or "")
-            if stand and PLATZHALTER not in stand and not re.match(r"^\d{4}-\d{2}-\d{2}$", stand):
-                maengel.append("%s: stand als JJJJ-MM-TT angeben" % KARTE)
+            if stand and not PLATZHALTER.search(stand):
+                try:
+                    datetime.datetime.strptime(stand, "%Y-%m-%d")
+                except ValueError:
+                    maengel.append("%s: stand als gültiges Datum JJJJ-MM-TT angeben" % KARTE)
             _platzhalter(karte, "projekt.json", maengel)
-            for d in karte.get("dokumente") or []:
+            dokumente = karte.get("dokumente") or []
+            if not isinstance(dokumente, list):
+                maengel.append("%s: dokumente muss eine Liste von Pfaden sein" % KARTE)
+                dokumente = []
+            schnitt = karte.get("schnittstellen") or []
+            if not isinstance(schnitt, list):
+                maengel.append("%s: schnittstellen muss eine Liste sein" % KARTE)
+                schnitt = []
+            for d in dokumente:
                 if not os.path.exists(os.path.join(wurzel, str(d))):
                     maengel.append("%s: Dokument %s gibt es nicht" % (KARTE, d))
-            for i, s in enumerate(karte.get("schnittstellen") or []):
+            for i, s in enumerate(schnitt):
                 ort = "%s: schnittstellen[%d]" % (KARTE, i)
                 if not isinstance(s, dict) or s.get("art") not in ARTEN:
                     maengel.append("%s: art muss eins von %s sein" % (ort, ", ".join(ARTEN)))
@@ -112,9 +133,11 @@ def pruefen(wurzel):
     for ziel in ("AGENTS.md", "llms.txt"):
         pfad = os.path.join(wurzel, ziel)
         if os.path.isfile(pfad):
-            with open(pfad, encoding="utf-8") as f:
-                text = f.read()
-            if PLATZHALTER in text:
+            text, fehler = _lies_text(pfad)
+            if fehler:
+                maengel.append("%s: %s" % (ziel, fehler))
+                continue
+            if PLATZHALTER.search(text):
                 maengel.append("%s: Platzhalter <<…>> nicht ausgefüllt" % ziel)
             if ziel == "llms.txt":
                 if not text.startswith("# "):
@@ -151,17 +174,19 @@ def katalog(ordner_liste, ausgabe):
         for p in _projektordner(os.path.abspath(o)):
             try:
                 k = lies_karte(p)
-            except ValueError:
+            except (ValueError, UnicodeDecodeError):
+                k = None
+            if not isinstance(k, dict):
                 fehler.append(p)
                 continue
             k = {a: b for a, b in k.items() if not a.startswith("_")}
-            k["ordner"] = os.path.basename(p)
+            k["ordner"] = os.path.relpath(p, os.path.dirname(os.path.abspath(ausgabe))).replace(os.sep, "/")
             eintraege.append(k)
     eintraege.sort(key=lambda k: str(k.get("name", "")).lower())
     zeilen = ["# Projektverzeichnis", "",
               "> Alle Projekte mit Projektkarte. Je Projekt: Zweck, Status und wo die Einzelheiten stehen.", ""]
     for k in eintraege:
-        zeilen.append("## %s" % k.get("name", k["ordner"]))
+        zeilen.append("## %s" % k.get("name", os.path.basename(k["ordner"])))
         zeilen.append("- %s" % k.get("kurzbeschreibung", ""))
         zeilen.append("- Status: %s, Stand %s, Fachgebiet: %s" % (k.get("status", "?"), k.get("stand", "?"),
                                                                    k.get("fachgebiet", "–")))

@@ -6,7 +6,7 @@ Anlass: Simon, 10.12.2026: Für eine Firma wird viel gebaut, deren interne KI so
 - **Standard** `wissen/ki-lesbar.md`: Stufe 1 jedes Projekt (`AGENTS.md`, `llms.txt`, Projektkarte `docs/ki/projekt.json` mit Zweck, Status, Fachbegriffen, Daten, Schnittstellen, Doku in Markdown), Stufe 2 Programme mit Daten (Lese-Schnittstelle mit OpenAPI oder Export), Stufe 3 MCP-Server nur zum Lesen, sobald die Firmen-KI ihn nutzt. Offene Formate, weil die Anbindung der Firmen-KI oft noch nicht feststeht.
 - **Neues Skript** `scripts/ki_lesbar.py`: `--anlegen` (Vorlagen aus `vorlagen/ki-lesbar/`, überschreibt nichts), `--pruefen` (Dateien da, Pflichtfelder, keine Platzhalter, keine toten Links, Schnittstellen nur lesend und beschrieben), `--katalog` (Sammelverzeichnis aller Projektkarten als Markdown und JSON, der eine Einstiegspunkt für die Firmen-KI).
 - Eingebunden in `neues-projekt`, `projekt-aufnehmen` (Firma mit eigener KI, im Modus „arbeit“ immer), Fertigstellung des Auftrags (Projektkarte nachziehen) und `grundgesetz/stufen.md`.
-- Tests: `tests/test_ki_lesbar.py` (12 Fälle), `test_schranken.py::test_ki_lesbar_ohne_pruefung_ist_rot`.
+- Tests: `tests/test_ki_lesbar.py` (16 Fälle, inkl. Randfälle aus dem Review: Links im Verzeichnis relativ zur Ausgabe, Karte als Liste, BOM und Windows-Kodierung, unmögliches Datum), `test_schranken.py::test_ki_lesbar_ohne_pruefung_ist_rot`.
 
 ## 3.70.1 – Erster Regelkreis-Schritt: Geld-Untergrenze bleibt
 - Messung mit und ohne die Untergrenze „Berechnungen mit Geldfolgen“ am Angebotsrechner (a5, je 3 Läufe gleichzeitig): gleiche Qualität, gleiche Kosten (1,38 $ gegen 1,39 $). Die Untergrenze bleibt. Die +22 % vom Vortag waren Streuung (`evals/REGELKREIS.md`, Abschnitt Stand).

@@ -139,7 +139,7 @@ def main():
             "python3 ${DEV_TEAM_PLUGIN}/scripts/ki_lesbar.py --pruefen – das darf der Projektleiter selbst "
             "(Verschärfung). Standard: wissen/ki-lesbar.md.")
     if arg.rolle == "merge":
-        eltern =git(wurzel, "rev-list", "--parents", "-n", "1", "HEAD").split()
+        eltern = git(wurzel, "rev-list", "--parents", "-n", "1", "HEAD").split()
         if len(eltern) < 3:
             e.f("HEAD ist kein Merge-Commit. Zusammenführen nur mit 'git merge --no-ff', sonst prüft --basis HEAD^1 "
                 "nur den letzten Commit des Pakets.")

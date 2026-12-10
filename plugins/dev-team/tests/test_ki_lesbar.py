@@ -119,6 +119,39 @@ class Pruefen(unittest.TestCase):
         self.assertIn("kein gültiges JSON", aus)
 
 
+class Randfaelle(unittest.TestCase):
+    def test_bom_cpp_und_grosse_https_sind_gruen(self):
+        d = gutes_projekt()
+        schreibe(d, "AGENTS.md", "\ufeff# Rohrrechner\n\n`std::cout << x;`\n")
+        with open(os.path.join(d, "llms.txt"), "a", encoding="utf-8") as f:
+            f.write("- [Norm](HTTPS://example.org/x)\n")
+        with open(os.path.join(d, "llms.txt"), encoding="utf-8") as f:
+            text = f.read()
+        schreibe(d, "llms.txt", "\ufeff" + text)
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 0, aus)
+
+    def test_windows_kodierung_klare_meldung(self):
+        d = gutes_projekt()
+        with open(os.path.join(d, "AGENTS.md"), "wb") as f:
+            f.write("# Übersicht\n".encode("cp1252"))
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("AGENTS.md: nicht in UTF-8", aus)
+        self.assertNotIn("Traceback", aus)
+
+    def test_dokumente_als_text_und_unmoegliches_datum(self):
+        d = gutes_projekt()
+        k = json.load(open(os.path.join(d, "docs/ki/projekt.json"), encoding="utf-8"))
+        k.update({"dokumente": "AGENTS.md", "stand": "2026-13-45", "schnittstellen": {}})
+        schreibe(d, "docs/ki/projekt.json", k)
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("dokumente muss eine Liste", aus)
+        self.assertIn("gültiges Datum", aus)
+        self.assertNotIn("Dokument A gibt es nicht", aus)
+
+
 class Katalog(unittest.TestCase):
     def test_sammelt_projekte_aus_oberordner(self):
         wurzel = tempfile.mkdtemp()
@@ -134,6 +167,22 @@ class Katalog(unittest.TestCase):
         self.assertIn("a-projekt/docs/ki/projekt.json", text)
         daten = json.load(open(ausgabe[:-3] + ".json", encoding="utf-8"))
         self.assertEqual(len(daten["projekte"]), 2)
+
+    def test_links_relativ_zur_ausgabe_und_listenkarte_wird_uebersprungen(self):
+        ausgabe = os.path.join(tempfile.mkdtemp(), "PROJEKTE.md")
+        p1, p2 = gutes_projekt("Eins"), gutes_projekt("Zwei")
+        kaputt = gutes_projekt("Liste")
+        schreibe(kaputt, "docs/ki/projekt.json", "[1, 2]")
+        code, aus = lauf("--katalog", p1, p2, kaputt, "--ausgabe", ausgabe)
+        self.assertEqual(code, 0, aus)
+        self.assertIn("WARNUNG", aus)
+        self.assertNotIn("Traceback", aus)
+        text = open(ausgabe, encoding="utf-8").read()
+        basis = os.path.dirname(ausgabe)
+        import re
+        for ziel in re.findall(r"\]\(([^)]+projekt\.json)\)", text):
+            self.assertTrue(os.path.isfile(os.path.join(basis, ziel)), ziel)
+        self.assertEqual(len(re.findall(r"projekt\.json\)", text)), 2)
 
     def test_leer_ist_rot(self):
         code, _ = lauf("--katalog", tempfile.mkdtemp(), "--ausgabe", os.path.join(tempfile.mkdtemp(), "P.md"))
