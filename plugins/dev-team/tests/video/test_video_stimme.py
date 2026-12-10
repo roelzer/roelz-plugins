@@ -175,13 +175,18 @@ class Stimme(unittest.TestCase):
 
     def test_endrauschen_wird_nur_im_bekannten_muster_geschnitten(self):
         sprache = [2000, -2000] * 12000                     # 1 s „Sprache“ (RMS 2000)
-        block = ([9000, -9000] * 1440) + [0] * 720 + ([9000, -9000] * 360)  # 120 ms laut, 30 ms still, 30 ms laut
+        block = ([9000, -9000] * 1320) + [0] * 720 + ([9000, -9000] * 360)  # 110 ms laut, 30 ms still, 30 ms laut
         mit, geschnitten = stimme.putzen(self.wav(sprache + block))
         self.assertTrue(geschnitten)
         with wave.open(io.BytesIO(mit)) as w:
             self.assertEqual(w.getnframes(), 24000)
         ohne, geschnitten = stimme.putzen(self.wav(sprache + [9000, -9000] * 2160))  # lautes Ende ohne Stille
         self.assertFalse(geschnitten)
+        laut = [5000, -5000] * 12000                          # Review: lautes Sprachende direkt vor dem Block bleibt
+        mit, geschnitten = stimme.putzen(self.wav(laut + block))
+        self.assertTrue(geschnitten)
+        with wave.open(io.BytesIO(mit)) as w:
+            self.assertEqual(w.getnframes(), 24000)
 
     def test_kaputter_aufruf_exit_2(self):
         code, _ = self.lauf(["--datei", "/gibt/es/nicht.txt", "--ausgabe", "x"], Attrappe())

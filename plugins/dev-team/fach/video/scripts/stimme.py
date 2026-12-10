@@ -96,9 +96,12 @@ def putzen(wav):
     stille = any(schwanz[i] == 0 and schwanz[i + 1] == 0 for i in range(len(schwanz) - 1))
     if len(rms) < 40 or not stille or sum(1 for x in schwanz if x > 3000) < 10:
         return wav, False
+    # Der Block ist ~170 ms lang: von seinem Ende 17 Fenster zurück schneiden, damit lautes Sprachende davor bleibt.
+    ende = max(i for i, x in enumerate(rms) if x > 3000) + 1
     j = len(rms) - 20
     while rms[j] < 3000:
         j += 1
+    j = max(j, ende - 17)
     puffer = io.BytesIO()
     with wave.open(puffer, "wb") as w:
         w.setnchannels(1)
