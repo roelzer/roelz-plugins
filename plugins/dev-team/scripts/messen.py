@@ -9,6 +9,8 @@ Aufruf aus dem Repo-Hauptordner:
   python3 plugins/dev-team/scripts/messen.py              # Kern-Fälle, je 1 Lauf
   python3 plugins/dev-team/scripts/messen.py --trocken    # nur zeigen, was liefe
   python3 plugins/dev-team/scripts/messen.py --speichern  # Ergebnis als neuen Stand ablegen
+  python3 plugins/dev-team/scripts/messen.py --regeln --json e.json  # dazu die Messfälle aus wissen/regeln.json
+      (je --regel-runs Lauf, bei Scheitern ein zweiter), Quoten nach e.json für regel_waechter.py --ergebnis
 
 Exit 0 = kein Rückschritt, 1 = Rückschritt, 2 = Messung nicht möglich (z. B. bubblewrap/socat fehlen).
 Rückschritt heißt: Ein Fall, der im Stand mindestens 75 % bestand, scheitert jetzt zweimal hintereinander.
@@ -39,6 +41,15 @@ def faelle(evals, alle):
         if alle or "kern" in schlagworte:
             ergebnis.append(name)
     return ergebnis
+
+
+def regel_faelle(plugin):
+    """Messfälle, mit denen wissen/regeln.json Simons Regeln belegt (Regel-Wächter)."""
+    pfad = os.path.join(plugin, "wissen", "regeln.json")
+    if not os.path.exists(pfad):
+        return []
+    regeln = json.load(open(pfad, encoding="utf-8"))["regeln"]
+    return sorted({n["fall"] for r in regeln for n in r.get("nachweise") or [] if n.get("art") == "messfall"})
 
 
 def bewerten(stand, neu):
@@ -90,11 +101,16 @@ def main():
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--trocken", action="store_true")
     ap.add_argument("--speichern", action="store_true")
+    ap.add_argument("--regeln", action="store_true", help="auch die Messfälle aus wissen/regeln.json")
+    ap.add_argument("--regel-runs", type=int, default=1)
+    ap.add_argument("--json", help="Quoten {fall: quote} in diese Datei schreiben")
     a = ap.parse_args()
     evals = os.path.join(a.plugin, "evals")
     standdatei = os.path.join(evals, "stand.json")
     stand = json.load(open(standdatei, encoding="utf-8")) if os.path.exists(standdatei) else {}
     liste = faelle(evals, a.alle)
+    nur_regel = [f for f in regel_faelle(a.plugin) if f not in liste] if a.regeln else []
+    liste += nur_regel
     if a.trocken:
         print("Würde messen (%d Fälle, je %d Lauf): %s" % (len(liste), a.runs, ", ".join(liste)))
         return 0
@@ -103,15 +119,16 @@ def main():
         return 2
     neu, tempo = {}, {}
     for fall in liste:
-        r = laufen(a.plugin, fall, a.runs)
+        runs = a.regel_runs if fall in nur_regel else a.runs
+        r = laufen(a.plugin, fall, runs)
         if r is None:
             print("Messung von %s fehlgeschlagen (Limit, Fehler im Fall?)" % fall)
             continue
         q, dauer, kosten = r
         neu[fall] = [q]
         tempo[fall] = (dauer, kosten)
-        if (stand.get(fall) or 0) >= SCHWELLE and q < SCHWELLE:
-            r2 = laufen(a.plugin, fall, a.runs)  # zweiter Versuch gegen Zufall
+        if q < SCHWELLE and ((stand.get(fall) or 0) >= SCHWELLE or fall in nur_regel):
+            r2 = laufen(a.plugin, fall, runs)  # zweiter Versuch gegen Zufall
             if r2 is not None:
                 neu[fall].append(r2[0])
     zeilen, rueckschritt = bewerten(stand, neu)
@@ -122,6 +139,8 @@ def main():
         print("| %s | %s | %s |" % (fall, "–" if dauer is None else "%d s" % round(float(dauer)),
                                     "–" if kosten is None else "%.2f $" % float(kosten)))
     print("ERGEBNIS: %s" % ("RÜCKSCHRITT – nicht zusammenführen" if rueckschritt else "kein Rückschritt"))
+    if a.json:
+        json.dump({f: q[-1] for f, q in neu.items()}, open(a.json, "w", encoding="utf-8"), indent=2, sort_keys=True)
     if a.speichern and not rueckschritt:
         stand.update({f: q[-1] for f, q in neu.items()})
         json.dump(stand, open(standdatei, "w", encoding="utf-8"), indent=2, ensure_ascii=False, sort_keys=True)

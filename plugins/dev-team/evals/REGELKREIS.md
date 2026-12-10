@@ -34,6 +34,12 @@ Messung mit und ohne sie auf den Aufgaben, die sie betreffen (Zweig mit Versions
 - Nach jedem Modellwechsel und einmal im Monat: alle Aufgaben, Ergebnis als Zeile in `README.md`.
 - Ein voller Lauf (5 Aufgaben × 2 Seiten × 3) kostet etwa 30 Läufe Abo-Kontingent; darum nur im Takt, nicht bei jeder Kleinigkeit.
 
+## 6. Regel-Wächter (seit 3.75)
+Simon, 10.12.2026: „ich kann doch nicht immer alles noch 10 mal kontrollieren“. `wissen/regeln.json` listet Simons gewichtige Regeln, je Regel ihr Nachweis (Sperre in `hooks.json` mit Test, Messfall in `evals/`). `scripts/regel_waechter.py` meldet je Regel 🟢 gesichert, 🟡 nie gemessen, 🔴 greift nicht (Messfall unter 75 %), 🔴 ungeprüft (nur Text), 🔴 Nachweis kaputt.
+- `pruefe-plugin.sh` bricht ab, wenn ein Nachweis fehlt oder eine Sperre nicht mehr in `hooks.json` hängt.
+- Der wöchentliche Messlauf misst mit `messen.py --regeln --json` auch die Regel-Messfälle (je 1 Lauf, bei Scheitern ein zweiter) und legt das Wächter-Ergebnis Simon vor: was greift nicht, was ist ungeprüft.
+- Greift eine Regel nicht: `agentenbauer` (roter Fall liegt schon vor) – Text allein wirkte bisher selten, zuerst an eine Sperre denken.
+
 ## Stand
 - 10.12.2026, 3.69 gegen Prüf-Prompt: a3, p1–p3 **passt**, a5 **zu viel Aufwand** (+22 %). Ursache: Läufe mit `tester` + `fachpruefer` (Untergrenze „Berechnungen mit Geldfolgen“) kosten 1,94–2,19 $, Läufe nur mit `reviewer` 1,12–1,23 $; schwere Fehler in keinem der beiden. n=3 reicht nicht zum Streichen → nächster Schritt 4: a5 und a3 mit und ohne diese Untergrenze, danach der Rat.
 - 10.12.2026, Schritt 4 für a5: 3.70.0 mit Untergrenze „Berechnungen mit Geldfolgen“ gegen eine Variante ohne sie, gleichzeitig je 3 Läufe. Beide 0 schwere Fehler, Kosten 1,38 $ gegen 1,39 $ je Lauf. Ohne die Untergrenze holte der Projektleiter einmal trotzdem den `fachpruefer`. Ergebnis: **bleibt** (nicht 10 % billiger), kein Rat nötig, weil sich nichts ändert. Neu gemessen ist a5 auf 3.70 gegen den Prüf-Prompt **passt** (−3 %); die +22 % vom 09.12. waren Streuung bei n=3. Lehre: Die Kosten schwanken vor allem mit der Länge eines Laufs (1,03–2,04 $ bei gleicher Besetzung), nicht mit der Regel.
