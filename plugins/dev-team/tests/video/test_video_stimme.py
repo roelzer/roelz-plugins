@@ -136,6 +136,33 @@ class Stimme(unittest.TestCase):
             code, _ = self.lauf(["--text", "Hallo.", "--ausgabe", os.path.join(d, "s.wav")], a)
         self.assertEqual((code, len(a.anfragen)), (0, 2))
 
+    def test_ausfall_mitten_drin_nennt_schon_erzeugte_saetze(self):
+        with tempfile.TemporaryDirectory() as d:
+            text = os.path.join(d, "text.txt")
+            with open(text, "w", encoding="utf-8") as f:
+                f.write("Eins.\nZwei.\n")
+            a = Attrappe(gemini(), *[http(429)] * len(stimme.MODELLE))
+            code, err = self.lauf(["--datei", text, "--ausgabe", os.path.join(d, "s")], a)
+        self.assertEqual(code, 3)
+        self.assertIn("001.wav", err)
+        self.assertIn("ALLE Sätze neu", err)
+
+    def test_falsche_stimme_ist_aufruffehler_kein_rueckfall(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, err = self.lauf(["--text", "Hallo.", "--ausgabe", os.path.join(d, "s.wav"), "--stimme", "Gibtsnicht"],
+                                  Attrappe(http(400)))
+        self.assertEqual(code, 2)
+        self.assertNotIn("KEINE GEMINI-STIMME", err)
+
+    def test_bom_wird_nicht_mitgesprochen(self):
+        a = Attrappe(gemini())
+        with tempfile.TemporaryDirectory() as d:
+            text = os.path.join(d, "text.txt")
+            with open(text, "w", encoding="utf-8-sig") as f:
+                f.write("Hallo.\n")
+            self.lauf(["--datei", text, "--ausgabe", os.path.join(d, "s")], a)
+        self.assertNotIn("﻿", json.loads(a.anfragen[0].data)["contents"][0]["parts"][0]["text"])
+
     def test_kaputter_aufruf_exit_2(self):
         code, _ = self.lauf(["--datei", "/gibt/es/nicht.txt", "--ausgabe", "x"], Attrappe())
         self.assertEqual(code, 2)

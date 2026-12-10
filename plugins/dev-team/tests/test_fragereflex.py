@@ -32,6 +32,13 @@ class Fragereflex(unittest.TestCase):
                         "Welche Farbe gefällt dir besser, blau oder grün?"):
             self.assertFalse(n.fragt_ob_einsetzen(LANG + schluss), schluss)
 
+    def test_review_befunde_zu_breit_und_zu_frueh(self):
+        # Reviewer 10.12.2026: „Server starten“ ist keine Einsatz-Frage; Freigabe-Wort aus älterem Text hebt nicht auf.
+        self.assertFalse(n.fragt_ob_einsetzen("Der Build ist durch. " * 10 + "Soll ich den Server starten?"))
+        text = "Die Kosten liegen bei null. Der Bericht ist da. Soll ich den Kritiker darauf ansetzen?"
+        self.assertTrue(n.fragt_ob_einsetzen(LANG + text))
+        self.assertTrue(n.fragt_ob_einsetzen(LANG + "Verkauf und Vertrieb sind beschrieben. Soll ich den Rat fragen?"))
+
     def test_angebot_mit_ja_dann_wird_erkannt(self):
         schluss = "Nächste Schritte:\n1. **Kritiker auf die Zusammenfassung** (ca. 5 Min.)\n\nSagen Sie einfach „ja“, dann starte ich Nr. 1."
         self.assertTrue(n.fragt_ob_einsetzen(LANG + schluss))

@@ -38,10 +38,10 @@ ERLAUBNIS = re.compile(
     r"gib (mir )?bescheid,? ob|darf ich|einverstanden\?|passt (dir )?das so\?|so starten\?|"
     r"(sag|sagen sie|antworte|antworten sie|schreib|schreiben sie)\b.{0,25}\bja\b.{0,15}\bdann\b)", re.IGNORECASE)
 EINSATZ = re.compile(
-    r"(kritiker|rechercheur|\brat\b|team|agent|prüfer|pruefer|reviewer|prüfung|pruefung|durchlauf|gegenprüf|"
-    r"ansetze|einsetze|starte|loslege|anfange|durchgehen|prüfen lasse)", re.IGNORECASE)
+    r"(kritiker|rechercheur|\brat\b|\bteam\b|dev-team|\bagent|prüfer|pruefer|reviewer|prüfung|pruefung|durchlauf|"
+    r"gegenprüf|ansetze|einsetze|loslege|prüfen lasse)", re.IGNORECASE)
 FREIGABE = re.compile(
-    r"(lösch|loesch|veröffentlich|deploy|ausliefer|kosten|bezahl|kauf|merge|push|hochlad|überschreib|schlüssel|"
+    r"(lösch|loesch|veröffentlich|deploy|ausliefer|kosten|bezahl|\bkauf|merge|push|hochlad|überschreib|schlüssel|"
     r"passwort|zugangsdaten|konto|produktiv)", re.IGNORECASE)
 ENTSCHEIDEN = ("Nicht fragen, ob du Team, Agent, Rat oder eine Prüfung einsetzen sollst – das entscheidest du "
                "(Grundgesetz „Entscheiden statt fragen“, Simon: „immer die Empfehlung nehmen“). Nimm deine Empfehlung: "
@@ -56,8 +56,10 @@ def fragt_ob_einsetzen(text):
     treffer = list(ERLAUBNIS.finditer(schluss))
     if not treffer:
         return False
-    satz = schluss[max(0, treffer[-1].start() - 300):]
-    return bool(EINSATZ.search(satz)) and not FREIGABE.search(satz)
+    umfeld = schluss[max(0, treffer[-1].start() - 300):]       # Einsatz darf im Absatz davor stehen
+    anfang = max(schluss.rfind(z, 0, treffer[-1].start()) for z in ".!?\n")
+    frage = schluss[anfang + 1:]                                # Freigabe zählt nur im Fragesatz selbst
+    return bool(EINSATZ.search(umfeld)) and not FREIGABE.search(frage)
 
 
 def agent_in_diesem_zug(eingabe):
@@ -67,7 +69,12 @@ def agent_in_diesem_zug(eingabe):
         return False
     lief = False
     try:
-        for zeile in open(pfad, encoding="utf-8"):
+        with open(pfad, encoding="utf-8") as f:
+            zeilen = f.readlines()
+    except OSError:
+        return False
+    try:
+        for zeile in zeilen:
             try:
                 e = json.loads(zeile)
             except ValueError:

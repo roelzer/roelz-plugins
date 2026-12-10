@@ -40,6 +40,10 @@ class KeinGemini(Exception):
     pass
 
 
+class FalscherAufruf(Exception):
+    pass
+
+
 def anfrage(text, stimme, stil, modell):
     rumpf = {"contents": [{"parts": [{"text": f"{stil}: {text}" if stil else text}]}],
              "generationConfig": {"responseModalities": ["AUDIO"],
@@ -83,6 +87,8 @@ def sprechen(text, stimme, stil, modelle, oeffnen=urllib.request.urlopen):
             letzter = f"{modell}: HTTP {e.code}"
             if e.code in WEITER:
                 continue
+            if e.code == 400:
+                raise FalscherAufruf(f"{letzter} – Stimme, Stil oder Text prüfen")
             raise KeinGemini(letzter)
         except (urllib.error.URLError, TimeoutError, ValueError) as e:
             letzter = f"{modell}: {e}"
@@ -93,7 +99,7 @@ def sprechen(text, stimme, stil, modelle, oeffnen=urllib.request.urlopen):
 def zeilen(args):
     if args.text:
         return [args.text.strip()]
-    with open(args.datei, encoding="utf-8") as f:
+    with open(args.datei, encoding="utf-8-sig") as f:  # -sig: Windows-Editor setzt eine BOM
         return [z.strip() for z in f if z.strip()]
 
 
@@ -121,16 +127,22 @@ def main(argv=None, oeffnen=urllib.request.urlopen):
     else:
         os.makedirs(args.ausgabe, exist_ok=True)
         ziele = [os.path.join(args.ausgabe, f"{i:03d}.wav") for i in range(1, len(saetze) + 1)]
+    fertig = []
     for satz, ziel in zip(saetze, ziele):
         try:
             wav, modell = sprechen(satz, args.stimme, args.stil, modelle, oeffnen)
+        except FalscherAufruf as e:
+            print(f"Aufruf kaputt: {e}", file=sys.stderr)
+            return 2
         except KeinGemini as e:
-            print(f"KEINE GEMINI-STIMME ({e}) – Rückfall: lokale Stimme nach stimmen.md, Simon kurz Bescheid sagen.",
+            schon = f" Schon erzeugt: {', '.join(fertig)} – im Rückfall ALLE Sätze neu erzeugen, sonst mischen sich die Stimmen." if fertig else ""
+            print(f"KEINE GEMINI-STIMME ({e}) – Rückfall: lokale Stimme nach stimmen.md, Simon kurz Bescheid sagen.{schon}",
                   file=sys.stderr)
             return 3
         os.makedirs(os.path.dirname(os.path.abspath(ziel)), exist_ok=True)
         with open(ziel, "wb") as f:
             f.write(wav)
+        fertig.append(os.path.basename(ziel))
         print(f"{ziel}  ({modell}, Stimme {args.stimme})")
     return 0
 
