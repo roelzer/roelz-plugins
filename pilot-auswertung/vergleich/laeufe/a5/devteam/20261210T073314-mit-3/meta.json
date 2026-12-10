@@ -1,0 +1,30 @@
+{
+  "auftrag": "a5",
+  "arm": "devteam",
+  "eval_arm": "with",
+  "lauf": "20261210T073314-mit-3",
+  "gestartet": "2026-12-10T07:33:14.473Z",
+  "kosten_usd": 2.0392376999999997,
+  "dauer_s": 428,
+  "zuege": 43,
+  "agentenlaeufe": 3,
+  "agent_aufrufe": 3,
+  "skills": [],
+  "rollen": {
+    "tester": 1,
+    "reviewer": 1,
+    "fachpruefer": 1
+  },
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "dev-team",
+      "version": "3.70.0",
+      "path": "/tmp/claude-0/-home-user/a304b138-b8a3-55ce-800f-c8dd0a45db75/scratchpad/mit/dev-team"
+    }
+  ],
+  "claude_version": "2.1.341",
+  "quelle": "pilot-auswertung/vergleich/laeufe/roh/abl-a5-mit.json"
+}

@@ -1,5 +1,9 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.70.1 – Erster Regelkreis-Schritt: Geld-Untergrenze bleibt
+- Messung mit und ohne die Untergrenze „Berechnungen mit Geldfolgen“ am Angebotsrechner (a5, je 3 Läufe gleichzeitig): gleiche Qualität, gleiche Kosten (1,38 $ gegen 1,39 $). Die Untergrenze bleibt. Die +22 % vom Vortag waren Streuung (`evals/REGELKREIS.md`, Abschnitt Stand).
+- `pilot-auswertung/regelkreis.py`: überspringt Rohdaten-Dateien neben den Läufen; Messvarianten wie `3.70.0+ohne-geld` mischen sich nicht mehr in den Stand `3.70.0`.
+
 ## 3.70.0 – Regelkreis „richtiges Maß“, weniger Startlast
 Anlass: Simon, 10.12.2026: „im Projekt arbeiten zieht viel mehr Token“ und „nicht zu wenig, nicht zu viel“.
 - **Regelkreis** (`evals/REGELKREIS.md`): eingefrorene Prüfaufgaben (Prüfstein p1–p3, a3, a5), Messung mit und ohne Plugin, Kostenziel (+10 % bei gleicher Qualität, +50 %, wenn das Team schwere Fehler verhindert), Ziel null schwere Fehler, Regel „Bleibt oder fliegt“ für Rollen, Regeln und Untergrenzen, fester Takt. Auswertung ohne KI und ohne Kosten: `pilot-auswertung/regelkreis.py` (Tests: `pilot-auswertung/vergleich/tests/test_regelkreis.py`). Skill `agentenbauer` verweist darauf; gestrichen wird nach der Regel, Simon wird informiert.
