@@ -1,5 +1,8 @@
 # Änderungsprotokoll Website-Bauer
 
+## Dev-Team 3.78.0 – Erklär-Reise als Körper mit Licht und Material (10.12.2026)
+- `wissen/handwerk.md` 1d Punkt 7, `wissen/3d-leistung.md` Zeile „Erklär-Reise“, Kritiker-Prüfung 5g2 Punkt 7. Messung im Dev-Team-CHANGELOG 3.78.0.
+
 ## Dev-Team 3.77.0 – Erklär-Reise nach Simons eigenem Entwurf (10.12.2026)
 - `wissen/handwerk.md` 1d, Hauptidee-Kandidat bei Erklärseiten, Kritiker-Prüfung 5g2. Einzelheiten im CHANGELOG des Dev-Teams.
 
