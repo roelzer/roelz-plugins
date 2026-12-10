@@ -133,6 +133,11 @@ def main():
             "Profil fachsoftware ohne Mutationstest in 'meilensteinbefehle': Die Testqualität des Berechnungskerns "
             "wird nicht gemessen. Eintragen (z. B. python3 ${DEV_TEAM_PLUGIN}/scripts/mutationstest.py --dateien "
             "<Kern> --schwelle 70) – das darf der Projektleiter selbst (Verschärfung, keine Freigabe nötig).%s" % fg.text("mutation"))
+    if (konfig or {}).get("ki_lesbar") is True and arg.rolle in ("projektleiter", "merge") and not any(
+            "ki_lesbar.py" in str(z) and "--pruefen" in str(z) for z in (konfig or {}).get("zusatzbefehle") or []):
+        e.f("ki_lesbar ist an, aber die Prüfung fehlt in 'zusatzbefehle'. Eintragen: "
+            "python3 ${DEV_TEAM_PLUGIN}/scripts/ki_lesbar.py --pruefen – das darf der Projektleiter selbst "
+            "(Verschärfung). Standard: wissen/ki-lesbar.md.")
     if arg.rolle == "merge":
         eltern = git(wurzel, "rev-list", "--parents", "-n", "1", "HEAD").split()
         if len(eltern) < 3:

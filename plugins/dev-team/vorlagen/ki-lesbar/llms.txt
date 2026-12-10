@@ -1,0 +1,15 @@
+# <<Projektname>>
+
+> <<Ein Satz: Was macht die Software, für wen.>>
+
+Eckdaten maschinenlesbar in der Projektkarte, Anleitung für KI-Assistenten in AGENTS.md.
+
+## Überblick
+- [Projektkarte](docs/ki/projekt.json): Zweck, Status, Fachbegriffe, Daten, Schnittstellen
+- [Anleitung für KI-Assistenten](AGENTS.md): wo was steht, wie Fragen beantwortet werden
+
+## Dokumente
+- [Lastenheft](docs/lastenheft.md): Anforderungen mit Abnahmekriterien
+- [Entscheidungen](docs/ENTSCHEIDUNGEN.md): warum etwas so gebaut ist
+
+## Optional
