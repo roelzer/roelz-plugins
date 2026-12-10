@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.74.0 – Designer holt echte Vorbilder und misst sich im Bild daran; Entwurf zuerst auch bei „mach einfach“
+Anlass: Simon, 10.12.2026: „schau mal ob er wirklich aus den foren im netz sich beispiele sucht … hab bis jetzt nicht das gefühl“ und „erst Entwürfe zeigen, dann bauen“ auch bei Website, Logo und Spiel.
+- **Befund (gemessen):** Der alte Designer machte in 2 von 2 Läufen keinen einzigen Netzaufruf und nannte beide Male „Linear, Things, Flighty“ aus dem Gedächtnis. Es gab keinen Bildvergleich mit echten Vorbildern.
+- **Designer:** Vorbilder werden im Netz gesucht und mit `foto.mjs` fotografiert (`design/vorbilder/`, Maße in `design/vorbilder.md`, „nicht gesehen“ ehrlich). Neu ist der Pflicht-**Referenz-Bildschirm** `design/referenz/index.html`. Er liegt im Vergleichsblatt neben den zwei stärksten Vorbildern und wird mindestens zwei Runden verbessert (`design/runden.md`). Er ist das Soll für den Bau, auch wenn der Auftrag „kein Code“ oder „keine externen Abrufe“ sagt. In `treue` liegt der gebaute Bildschirm neben der Referenz.
+- **Neues Skript `scripts/vergleichsblatt.mjs`:** legt Bildschirmfotos nebeneinander (Playwright, ohne ImageMagick, auch Windows).
+- **Messung** (fester Bildschirm-Auftrag, je 2 Läufe, blinder Opus-Richter zweimal mit festem Prüfsatz gegen Linear/Attio): alt 21–29 von 50 Punkten, neu 29–37 von 50. Beide Richter setzen beide neuen Läufe vor beide alten. „Neben den Vorbildern bestehen“: alt 4× nein, neu 3× knapp, 1× nein. Kosten je Lauf etwa gleich (alt 1,8–2,6 $, neu 2,1–2,6 $). Messfall `evals/designer-vorbilder`.
+- **Entwurf zuerst bei Website, Logo, Spiel:** Bei „mach einfach“ fällt nur das Warten weg, nicht der Entwurf. Die Abschluss-Sperren prüfen jetzt `website/<name>/arbeit/entwurf/` (Bildserie des Durchstichs), `spiele/<name>/arbeit/ideen.html` (bei neuem Spiel) und die CI-Routen-Seite vor `marke/`. Der Fach-Hinweis am Auftrag nennt den Entwurf. Tests in `tests/website`, `tests/spiel`, `tests/ci`, `test_entwurf_zuerst.py`, `test_designer.py`.
+
 ## 3.73.0 – KI-lesbar für einen eigenen KI-Server mit eigenem Modell
 Anlass: Simon, 10.12.2026: Die Firma bekommt einen eigenen Server mit eigenem Modell. Der Standard ist jetzt auf diesen Fall ausgerichtet.
 - `wissen/ki-lesbar.md`: neuer Abschnitt „Eigener KI-Server mit eigenem Modell“ (Dokumentensuche zuerst, Markdown in kurzen Abschnitten, Werkzeuge über OpenAPI oder MCP, wie Oberflächen wie Open WebUI sie einbinden, wenige klare Werkzeuge für kleinere Modelle, nur im Firmennetz).

@@ -31,6 +31,9 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     if (!geaendert || jetzt - geaendert > 6 * 3600 * 1000) continue;
     const pruefung = join(spiel, "arbeit", "pruefung.json");
     const zeit = existsSync(pruefung) ? statSync(pruefung).mtimeMs : 0;
+    // Erst Entwurf, dann bauen – auch bei „mach einfach“ (Simon, 10.12.2026): ein neues Spiel (arbeit/idee.md) hat die Skizze
+    if (existsSync(join(spiel, "arbeit", "idee.md")) && !existsSync(join(spiel, "arbeit", "ideen.html")))
+      offen.push(`${relative(cwd, spiel)} (keine arbeit/ideen.html – erst die 2–3 Ideen als anklickbare Skizze zeigen, auch bei „mach einfach“)`);
     if (geaendert > zeit + 1000) offen.push(`${relative(cwd, spiel)} (ungeprüft)`);
     else if (!existsSync(join(spiel, "arbeit", "leistung.json"))) offen.push(`${relative(cwd, spiel)} (keine arbeit/leistung.json)`);
   }

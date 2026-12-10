@@ -34,7 +34,7 @@ Sprich Deutsch, kurz, ohne Fachchinesisch. Simon hat **drei Stopps**:
 - **Stopp 1b, Entwurf:** der Moment läuft, bevor der Rest gebaut wird.
 - **Stopp 2, Vorschau:** die ganze Seite.
 
-Bei „mach einfach“ oder „ohne Rückfragen“ entfallen Stopp 1 und 1b. Stopp 2 bleibt vor jeder Veröffentlichung.
+Bei „mach einfach“ oder „ohne Rückfragen“ entfällt an Stopp 1 und 1b das **Warten, nicht der Entwurf**: Du wählst nach deiner Empfehlung, baust den Durchstich trotzdem zuerst, legst seine Bildserie nach `arbeit/entwurf/` und schickst sie Simon als Zwischenstand, dann baust du weiter (Simon, 10.12.2026: „erst Entwürfe zeigen, dann bauen“; die Abschluss-Sperre prüft `arbeit/entwurf/`). Stopp 2 bleibt vor jeder Veröffentlichung.
 
 **Fehlerfrei ist die Pflicht, der Moment ist die Kür.** In der Probearbeit (20.11.2026) bestanden alle Seiten jede Prüfung und sahen trotzdem gleich aus: große Überschrift, zwei Knöpfe, ein Bild daneben. Simon: „haut mich jetz alles nicht so um“. Jede neue Seite bekommt deshalb **eine Hauptidee**, also einen Moment, den man sich merkt (`handwerk.md` Abschnitt 1b). Wie viel Bewegung dazukommt, richtet sich nach dem Zweck (2d): Eine normale Website hat ein bis zwei starke Momente und scrollt sonst ruhig, nur bei Erlebnisseiten zieht sich das Wow bis zum Schluss durch (Abschnitt 1c).
 
@@ -160,7 +160,7 @@ Simon, 24.11.2026: „Vorschläge für Bausteine liefern, ich wähl aus und dann
 
 ## 3b. Entwurf (Stopp 1b)
 - Baue **zuerst nur den Moment** als Durchstich in `site/`: Er läuft grob, mit einfachen Formen. Der Rest der Seite ist noch Platzhalter.
-- Bildserie mit `ablauf.mjs` (Laptop und Handy), dann Simon die Bilder und eine Vorschau-Datei aus `vorschau.mjs` (Abschnitt 6) schicken mit der Frage: „Trägt der Moment? Was soll anders?“
+- Bildserie mit `ablauf.mjs` (Laptop und Handy) nach `arbeit/entwurf/`, dann Simon die Bilder und eine Vorschau-Datei aus `vorschau.mjs` (Abschnitt 6) schicken mit der Frage: „Trägt der Moment? Was soll anders?“
 - Der Moment muss auch in einer eingebetteten Vorschau laufen, in der die Seite nicht selbst scrollt (`handwerk.md` Abschnitt 11, Punkt 11). Simon schaut oft in der Claude-App.
 - **Erst nach seinem Ja** baust du den Rest. Seine Anmerkungen setzt du in kurzen Runden um: umbauen, Bildserie, schicken. So entstand die SFH-Seite („ja mach mal und zeig mir den Entwurf“).
 - Bei „mach einfach“: Statt Simon ruft du den `website-kritiker` für ein Merk-Urteil über den Durchstich. Sagt er „langweilig“, verbesserst du den Moment, bevor du weiterbaust.

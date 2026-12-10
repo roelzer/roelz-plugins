@@ -71,6 +71,8 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     if (rot.length) offen.push(`${rot.length} Logo(s) mit P0, z. B. ${rel(rot[0].p)} – beheben oder Route verwerfen`);
     // 2. Routen-Seite (Stopp 1)
     const routenSeite = [join(arbeit, "routen", "routen.html"), join(arbeit, "routen.html")].find((p) => existsSync(p));
+    // Erst Entwurf, dann bauen – auch bei „mach einfach“ (Simon, 10.12.2026): kein Paket ohne gezeigte Routen
+    if (existsSync(marke) && !routenSeite) offen.push(`marke/ ohne Routen-Seite (${rel(join(arbeit, "routen", "routen.html"))}) – erst die drei Routen zeigen, auch bei „mach einfach“`);
     if (routenSeite) {
       const mb = statSync(routenSeite).size / 1e6;
       if (mb > 3) offen.push(`${rel(routenSeite)} hat ${mb.toFixed(1)} MB (höchstens 3) – python3 <Plugin>/fach/ci/scripts/einbetten.py mit kleinerer --breite`);

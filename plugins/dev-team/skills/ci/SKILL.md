@@ -42,7 +42,7 @@ Die Sperre blockt Bildgeneratoren, fremde Server in Lieferdateien, Schriften ohn
 | „Das Zeichen erklärt die Route, die Szenen zeigen die Wortmarke.“ | Mind. eine eigene Szene zeigt das Bildzeichen selbst (Runde 4, Route A). |
 | „Die gezeichnete Szene reicht als Beweis.“ | Flache Vektor-Szenen mit Streifen-Holz sind Clipart. Freies Foto + Material (`szene_foto.mjs`) oder gar nicht. |
 
-Sprich Deutsch, kurz, ohne Fachchinesisch. **Stopps:** Stopp 1 Routen · Stopp 2 Ausarbeitung · Abgabe. Bei „mach einfach“ entfällt Stopp 1 (du wählst die stärkste Route und nennst die beiden anderen im Bericht), Stopp 2 bleibt vor der Abgabe an den Kunden. Uhrzeiten nur in Simons Zeit (`TZ=Europe/Berlin date +%H:%M`), lieber Dauer als Uhrzeit.
+Sprich Deutsch, kurz, ohne Fachchinesisch. **Stopps:** Stopp 1 Routen · Stopp 2 Ausarbeitung · Abgabe. Bei „mach einfach“ entfällt an Stopp 1 nur das Warten: Die Routen-Seite mit allen drei Routen entsteht trotzdem und geht als Zwischenstand an Simon, du wählst die stärkste Route und nennst die beiden anderen im Bericht (Simon, 10.12.2026: „erst Entwürfe zeigen“; die Abschluss-Sperre prüft die Routen-Seite), Stopp 2 bleibt vor der Abgabe an den Kunden. Uhrzeiten nur in Simons Zeit (`TZ=Europe/Berlin date +%H:%M`), lieber Dauer als Uhrzeit.
 
 ## 0. Einrichten
 - Ordner `ci/<kurzer-name>/arbeit/` und `ci/<kurzer-name>/marke/` im Projekt (Aufbau: `formate.md`). Eigene Hilfsskripte nur in `arbeit/werkzeug/`.
