@@ -1,6 +1,6 @@
 # Änderungsprotokoll Video-Editor
 
-## 0.4.1 – Firmen-Look zuerst, Stimme ohne Regieanweisung (Dev-Team 3.74.1)
+## 0.4.1 – Firmen-Look zuerst, Stimme ohne Regieanweisung (Dev-Team 3.76.1)
 - Stilproben setzen den abgenommenen Look der Firma fort, wenn es ihn gibt.
 - `stimme.py`: ohne Regieanweisung, Endrauschen von gemini-3.8-flash-tts wird abgeschnitten.
 
