@@ -87,3 +87,14 @@ class CloudRueckfall(unittest.TestCase):
                                  input="{}", capture_output=True, text=True, env=umg, timeout=10)
         self.assertEqual(aus.returncode, 0)
         self.assertIn("Uhrzeit bei Simon", aus.stdout)
+
+    def test_startskript_still_wenn_plugin_installiert(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, ".claude", "plugins"))
+            with open(os.path.join(tmp, ".claude", "plugins", "installed_plugins.json"), "w") as f:
+                f.write('{"plugins": {"dev-team@roelz-plugins": []}}')
+            umg = dict(os.environ, HOME=tmp, XDG_CACHE_HOME=os.path.join(tmp, "cache"), CLAUDE_PROJECT_DIR=tmp)
+            aus = subprocess.run(["bash", os.path.join(PLUGIN, "vorlagen", "projekt-dev-team-start.sh"), "uhrzeit"],
+                                 input="{}", capture_output=True, text=True, env=umg, timeout=10)
+        self.assertEqual((aus.returncode, aus.stdout), (0, ""))

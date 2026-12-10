@@ -136,7 +136,7 @@ case "$modus" in
     printf '%s' "$eingabe" | CLAUDE_PLUGIN_ROOT="$plugin" CLAUDE_PROJECT_DIR="$projekt" bash "$plugin/scripts/kontext.sh" hinweis
     ;;
   uhrzeit)
-    [ -f "$plugin/scripts/uhrzeit.py" ] || exit 0
+    [ -f "$plugin/scripts/uhrzeit.py" ] && command -v python3 >/dev/null 2>&1 || exit 0
     printf '%s' "$eingabe" | python3 "$plugin/scripts/uhrzeit.py"
     ;;
   log-start|log-ende)
