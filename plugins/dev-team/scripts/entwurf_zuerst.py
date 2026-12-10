@@ -44,6 +44,14 @@ FAECHER = (
     ("Website", re.compile(r"\b(website|webseite|homepage|landing ?page|one-?pager|internetauftritt|internetseite"
                            r"|vereinsseite|firmenseite|projektseite)\b", re.I), "dev-team:website", "website-kritiker", ""),
 )
+# Simon, 10.12.2026: „erst Entwürfe zeigen, dann bauen“ – auch bei Website und Logo, auch bei „mach einfach“
+# (dann ohne zu warten). Die Abschluss-Sperren der Fach-Skills prüfen, dass der Entwurf da ist.
+ENTWURF = {
+    "Website": " Erst der Entwurf, auch bei „mach einfach“: der eine Moment als Durchstich, Bildserie nach"
+               " `website/<name>/arbeit/entwurf/`, Simon zeigen, dann weiterbauen.",
+    "Erscheinungsbild": " Erst der Entwurf, auch bei „mach einfach“: die Routen-Seite mit drei Routen zeigen, dann das Paket.",
+    "Spiel": " Erst der Entwurf, auch bei „mach einfach“: `spiele/<name>/arbeit/ideen.html` zeigen, dann bauen.",
+}
 SOFTWARE = re.compile(r"web-?app|\bapps?\b|anwendung|werkzeug|\btool\b|skript|programm|dashboard|login|datenbank"
                       r"|\bapi\b|backend|verwaltung", re.I)
 
@@ -59,7 +67,7 @@ def weiche(prompt):
                     "Entwurf-zuerst, kein Lastenheft, kein Teamplan, kein Architekt, Entwickler, Tester oder Reviewer. "
                     "Lade sofort den Skill `%s` (Skill-Werkzeug) und folge ihm%s; sein Prüfer, der Agent `%s`, ist der "
                     "einzige Prüfer. Ist es doch eine Anwendung mit Logik (Login, Datenbank, Geschäftsregeln), sag das "
-                    "in einem Satz und arbeite normal weiter." % (name, skill, zusatz, pruefer))
+                    "in einem Satz und arbeite normal weiter.%s" % (name, skill, zusatz, pruefer, "" if zusatz else ENTWURF.get(name, "")))
     return None
 
 
@@ -78,7 +86,7 @@ def fach_hinweis(prompt):
         if muster.search(prompt):
             return ("Das klingt nach einem %s-Auftrag: Dafür gilt der Skill `%s` des Dev-Teams mit seinem Prüfer `%s` "
                     "(nicht das Team-Verfahren). Lade ihn zuerst – auch bei „mach einfach“. Seine Grenzen gelten auch "
-                    "unter Druck: %s" % (name, skill, pruefer, GRENZEN))
+                    "unter Druck: %s%s" % (name, skill, pruefer, GRENZEN, ENTWURF.get(name, "")))
     return None
 
 

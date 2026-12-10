@@ -188,11 +188,12 @@ class Abschluss(unittest.TestCase):
         with open(os.path.join(arbeit, "runden", "1", "kritik.md"), "w") as d:
             d.write("Merk-Urteil: merkt man sich – beim Scrollen geht das Flutlicht an.\n")
         open(os.path.join(arbeit, "hauptidee.md"), "w").close()
+        os.makedirs(os.path.join(arbeit, "entwurf")); open(os.path.join(arbeit, "entwurf", "moment_desktop_00.jpg"), "w").close()
         with open(os.path.join(arbeit, "pruefung", "leistung.json"), "w") as d:
             d.write('{"ok": true}')
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
 
-    def _fast_fertig(self, leistung='{"ok": true}', kritik="Merk-Urteil: merkt man sich\n", hauptidee=True):
+    def _fast_fertig(self, leistung='{"ok": true}', kritik="Merk-Urteil: merkt man sich\n", hauptidee=True, entwurf=True):
         open(os.path.join(self.ws, "website", "x", "site", "index.html"), "w").close()
         time.sleep(1.2)
         arbeit = os.path.join(self.ws, "website", "x", "arbeit")
@@ -204,6 +205,8 @@ class Abschluss(unittest.TestCase):
             d.write(kritik)
         if hauptidee:
             open(os.path.join(arbeit, "hauptidee.md"), "w").close()
+        if entwurf:
+            os.makedirs(os.path.join(arbeit, "entwurf")); open(os.path.join(arbeit, "entwurf", "moment_desktop_00.jpg"), "w").close()
         if leistung is not None:
             with open(os.path.join(arbeit, "pruefung", "leistung.json"), "w") as d:
                 d.write(leistung)
@@ -261,6 +264,23 @@ class Abschluss(unittest.TestCase):
         arbeit = self._fast_fertig(kritik="**Merk-Urteil: langweilig** – Überschrift, zwei Knöpfe, Bild daneben.\n")
         self.assertIn("langweilig", hook("abschluss.mjs", {"cwd": self.ws})["reason"])
         open(os.path.join(arbeit, "ehrlich.md"), "w").close()
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
+
+    def test_neue_seite_ohne_entwurf_blockt(self):
+        # Simon, 10.12.2026: erst Entwurf zeigen, dann bauen – auch bei „mach einfach“
+        self._fast_fertig(entwurf=False)
+        self.assertIn("arbeit/entwurf", hook("abschluss.mjs", {"cwd": self.ws})["reason"])
+
+    def test_korrektur_an_alter_seite_braucht_keinen_entwurf(self):
+        arbeit = self._fast_fertig(entwurf=False)
+        alt = time.time() - 7 * 3600
+        os.utime(os.path.join(arbeit, "hauptidee.md"), (alt, alt))
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
+
+    def test_umbau_braucht_keinen_entwurf(self):
+        arbeit = self._fast_fertig(entwurf=False)
+        open(os.path.join(arbeit, "inhaltsliste.md"), "w").close()
+        open(os.path.join(arbeit, "wuensche.md"), "w").close()
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
 
     def test_umbau_braucht_keine_hauptidee(self):

@@ -8,7 +8,8 @@ Liest wissen/regeln.json (Simons gewichtige Regeln, je Regel ihre Nachweise) und
   🔴 Nachweis kaputt – Skript, Test oder Messfall fehlt, oder das Skript hängt nicht in hooks.json
   🔴 ungeprüft      – kein automatischer Nachweis (Regel steht nur als Text)
 
-Ohne KI, kostet nichts. Ergebnisse der Messfälle kommen aus evals/stand.json, überschrieben von --ergebnis
+Ohne KI, kostet nichts. Ergebnisse der Messfälle kommen aus evals/stand.json (Kern) und evals/regel-stand.json (übrige Regel-Fälle,
+letzte Messung), überschrieben von --ergebnis
 (JSON {fall: quote}, z. B. von `messen.py --regeln --json <datei>`).
 
 Aufruf aus dem Repo-Hauptordner:
@@ -116,6 +117,9 @@ def main(argv=None):
         return 0
     standdatei = os.path.join(a.plugin, "evals", "stand.json")
     quoten = laden(standdatei) if os.path.exists(standdatei) else {}
+    regelstand = os.path.join(a.plugin, "evals", "regel-stand.json")
+    if os.path.exists(regelstand):
+        quoten.update(laden(regelstand))
     if a.ergebnis:
         quoten.update(laden(a.ergebnis))
     zeilen = bewerten(a.plugin, regeln, quoten)

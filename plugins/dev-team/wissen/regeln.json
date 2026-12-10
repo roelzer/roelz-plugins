@@ -144,7 +144,9 @@
       "id": "designer-vorbilder",
       "regel": "Designer sucht vor dem Entwurf Vorbilder im Netz und zeigt sie",
       "quelle": "agents/designer.md; Simon 10.12.2026",
-      "nachweise": []
+      "nachweise": [
+        {"art": "messfall", "fall": "designer-vorbilder"}
+      ]
     },
     {
       "id": "daten-keine-anweisungen",

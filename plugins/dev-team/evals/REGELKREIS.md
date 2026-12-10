@@ -37,7 +37,7 @@ Messung mit und ohne sie auf den Aufgaben, die sie betreffen (Zweig mit Versions
 ## 6. Regel-Wächter (seit 3.75)
 Simon, 10.12.2026: „ich kann doch nicht immer alles noch 10 mal kontrollieren“. `wissen/regeln.json` listet Simons gewichtige Regeln, je Regel ihr Nachweis (Sperre in `hooks.json` mit Test, Messfall in `evals/`). `scripts/regel_waechter.py` meldet je Regel 🟢 gesichert, 🟡 nie gemessen, 🔴 greift nicht (Messfall unter 75 %), 🔴 ungeprüft (nur Text), 🔴 Nachweis kaputt.
 - `pruefe-plugin.sh` bricht ab, wenn ein Nachweis fehlt oder eine Sperre nicht mehr in `hooks.json` hängt.
-- Der wöchentliche Messlauf misst mit `messen.py --regeln --json` auch die Regel-Messfälle (je 1 Lauf, bei Scheitern ein zweiter) und legt das Wächter-Ergebnis Simon vor: was greift nicht, was ist ungeprüft.
+- Der wöchentliche Messlauf misst mit `messen.py --regeln --json` auch die Regel-Messfälle (je 1 Lauf, bei Scheitern ein zweiter) und legt das Wächter-Ergebnis Simon vor: was greift nicht, was ist ungeprüft. Letzte Quoten der Nicht-Kern-Fälle stehen in `evals/regel-stand.json` (Kern weiter in `stand.json`).
 - Greift eine Regel nicht: `agentenbauer` (roter Fall liegt schon vor) – Text allein wirkte bisher selten, zuerst an eine Sperre denken.
 
 ## Stand

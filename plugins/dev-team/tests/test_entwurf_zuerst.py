@@ -121,5 +121,12 @@ class FachWeiche(unittest.TestCase):
         for text in ["Bau mir eine Landingpage für meine App", "Mach eine Web-App mit Login"]:
             self.assertNotIn("dev-team:website", ez.hinweis(text, self.tmp) or "", text)  # Software: seit 3.68 auftrag
 
+    def test_fach_hinweis_verlangt_entwurf(self):
+        # Simon, 10.12.2026: erst Entwürfe zeigen, dann bauen – auch Website und Logo, auch bei „mach einfach“
+        self.assertIn("arbeit/entwurf/", ez.hinweis("Bau mir eine Website für den Tennisverein, mach einfach", self.tmp))
+        self.assertIn("Routen-Seite", ez.hinweis("Mach mir ein Logo für die Bäckerei", self.tmp))
+        self.assertIn("ideen.html", ez.hinweis("Bau mir ein Spiel", self.tmp))
+        self.assertIn("arbeit/entwurf/", ez.hinweis("/dev-team:auftrag Bau eine Website für den Tennisverein", self.tmp))
+
     def test_neues_spiel_mini_entwurf(self):
         self.assertIn("ideen.html", ez.hinweis("/dev-team:auftrag Neues Projekt: Bau mir ein kleines Browserspiel", self.tmp))

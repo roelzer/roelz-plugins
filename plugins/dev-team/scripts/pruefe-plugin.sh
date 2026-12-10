@@ -141,7 +141,10 @@ for s in "$pl"/scripts/*.py; do python3 -m py_compile "$s" 2>/dev/null || f "$s:
 for j in "$pl"/team.json "$pl"/vorlagen/*.json; do python3 -c "import json,sys;json.load(open(sys.argv[1],encoding='utf-8'))" "$j" 2>/dev/null || f "$j ungültig"; done
 
 # 7b. Regel-Wächter: jeder Nachweis für Simons Regeln (wissen/regeln.json) ist da und hängt in hooks.json
-python3 "$pl/scripts/regel_waechter.py" --plugin "$pl" --struktur || f "Regel-Wächter: Nachweis kaputt (siehe oben)"
+# (nur wo die Tests mitkommen; Kopien ohne tests/ prüfen das nicht)
+if ls "$pl"/tests/test_*.py >/dev/null 2>&1; then
+  python3 "$pl/scripts/regel_waechter.py" --plugin "$pl" --struktur || f "Regel-Wächter: Nachweis kaputt (siehe oben)"
+fi
 
 # 8. Plugin-Tests (Wächter, Schranken, Vorlagen)
 [ -n "${PRUEFE_PLUGIN_OHNE_TESTS:-}" ] || python3 -m unittest discover -s "$pl/tests" >/dev/null 2>&1 || f "Plugin-Tests rot: python3 -m unittest discover -s $pl/tests -v"
