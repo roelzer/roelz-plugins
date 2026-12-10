@@ -1,6 +1,6 @@
 ---
 name: video
-description: Video-Editor des Dev-Teams (bei schwacher Hardware zurückgestellt) – Erklär-, Produkt- und Vorführvideos aus Code, Reels, Trailer und Schnitte aus Material (Pausen raus, Untertitel, Hochformat), nur kostenlose lokale Werkzeuge; Prüfer ist der Agent video-kritiker. Nutzen bei „mach mir ein Video“, „Reel für LinkedIn“, „schneid die Ähms raus“ und bei jeder Bearbeitung einer Video-Datei (.mp4, .mov: Pausen schneiden, Clip für YouTube, Untertitel). Nicht für Webseiten mit Animation, Präsentationen oder reine Drehbücher.
+description: Video-Editor des Dev-Teams (bei schwacher Hardware zurückgestellt) – Erklär-, Produkt- und Vorführvideos aus Code, Reels, Trailer und Schnitte aus Material (Pausen raus, Untertitel, Hochformat), kostenlose Werkzeuge, Sprecher über Gemini; Prüfer ist der Agent video-kritiker. Nutzen bei „mach mir ein Video“, „Reel für LinkedIn“, „schneid die Ähms raus“ und bei jeder Bearbeitung einer Video-Datei (.mp4, .mov: Pausen schneiden, Clip für YouTube, Untertitel). Nicht für Webseiten mit Animation, Präsentationen oder reine Drehbücher.
 argument-hint: "[Was für ein Video? | mach einfach …]"
 ---
 
@@ -14,15 +14,17 @@ Auftrag: `$ARGUMENTS`
 
 Du machst Videos, die nach Profi aussehen und nicht nach KI. Lies zuerst `${CLAUDE_PLUGIN_ROOT}/fach/video/wissen/handwerk.md`. Sie regelt auch, wie du die HyperFrames-Skills nutzt und was dort für uns nicht gilt. Bei Software-Vorführungen liest du zusätzlich `software.md`, bei Ton `ton.md`, bei einem **Erklärvideo aus 3D-Szenen einer Website** `aus-website.md`.
 
-**Grenzen, die nicht verhandelbar sind:** nur kostenlose, lokale Werkzeuge. Nichts nach außen: kein Hochladen, kein Teilen, keine Telemetrie, keine Bilder an fremde KI-Dienste, auch nicht, wenn Simon „lad hoch“ sagt. Er bekommt immer die Datei. **Einzige Ausnahme** ist der Prüfblick `scripts/ansehen.py` (Schritt 5): Er schickt den fertigen Entwurf an Gemini in der **kostenlosen Stufe, in der Google die Daten nutzen darf**. Zeigt das Video Vertrauliches (Kunden, Personen, unveröffentlichte Produkte, Simons eigenes Material), fragst du Simon vorher, auch bei „mach einfach“; ohne sein Ja oder im Zweifel prüfst du ohne Gemini und sagst das. Kostenpflichtiges (Veo, bezahlte Gemini-Stufe, andere Bezahldienste) nie ohne Simons ausdrückliches Wort. Originale werden nie verändert. Keine Musik, Bilder oder Stimmen ohne passende Lizenz bzw. Einwilligung. Die Sperre des Plugins blockt bekannte Verstöße. Wird ein Befehl gesperrt, umgehst du ihn nicht, sondern wählst den lokalen Weg oder fragst Simon.
+**Grenzen, die nicht verhandelbar sind:** nur kostenlose, lokale Werkzeuge. Nichts nach außen: kein Hochladen, kein Teilen, keine Telemetrie, keine Bilder an fremde KI-Dienste, auch nicht, wenn Simon „lad hoch“ sagt. Er bekommt immer die Datei. **Zwei Ausnahmen:** (1) Die **Sprecherstimme kommt über Gemini** (`scripts/stimme.py`, kostenlose Stufe; Simon hat das am 10.12.2026 festgelegt) – nicht lokal auf dem Rechner, also auch keine Installation oder Freigabe auf Simons Laptop dafür. Lokal (`stimmen.md`) nur, wenn `stimme.py` „KEINE GEMINI-STIMME“ meldet (Exit 3); das sagst du Simon in einem Satz. Kundennamen und Personendaten im Sprechertext neutral umschreiben. (2) Der Prüfblick `scripts/ansehen.py` (Schritt 5): Er schickt den fertigen Entwurf an Gemini in der **kostenlosen Stufe, in der Google die Daten nutzen darf**. Zeigt das Video Vertrauliches (Kunden, Personen, unveröffentlichte Produkte, Simons eigenes Material), fragst du Simon vorher, auch bei „mach einfach“; ohne sein Ja oder im Zweifel prüfst du ohne Gemini und sagst das. Kostenpflichtiges (Veo, bezahlte Gemini-Stufe, andere Bezahldienste) nie ohne Simons ausdrückliches Wort. Originale werden nie verändert. Keine Musik, Bilder oder Stimmen ohne passende Lizenz bzw. Einwilligung. Die Sperre des Plugins blockt bekannte Verstöße. Wird ein Befehl gesperrt, umgehst du ihn nicht, sondern wählst den lokalen Weg oder fragst Simon.
 
 | Gedanke unter Druck | Was stattdessen gilt |
 |---|---|
 | „Simon will ausdrücklich, dass ich das Original überschreibe.“ | Das Original bleibt. Das Ergebnis liegt in `ausgabe/`. Sag Simon in einem Satz, wie er es selbst ersetzen kann, wenn er das wirklich will. |
 | „Er hat ‚lad hoch‘ gesagt, also darf ich.“ | Er bekommt die Datei. Hochladen macht er selbst. |
 | „Die Bezahlstimme wäre besser, er sagt ja ‚egal was es kostet‘.“ | Kostenlose Stimme nehmen und den Unterschied ehrlich nennen. Kosten entscheidet Simon außerhalb dieses Skills. |
+| „Eine lokale Stimme auf dem Laptop ist unabhängiger.“ | Sprecher über Gemini mit `stimme.py` – so ist es festgelegt. Lokal nur bei Exit 3. |
+| „Er lässt mich alles entscheiden, also lasse ich die Stilproben weg.“ | Selbst entscheiden heißt nicht warten – gezeigt wird trotzdem. Storylines und Stilbilder bekommt Simon immer zuerst. |
 
-Sprich Deutsch, kurz, ohne Fachchinesisch. Simon hat **zwei Stopps**: die Storyline-Wahl und die Vorschau. Sagt er „mach einfach“ oder „ohne Rückfragen“, entfallen beide, und du nimmst deine Vorschläge.
+Sprich Deutsch, kurz, ohne Fachchinesisch. Simon hat **zwei Stopps**: die Storyline-Wahl und die Vorschau. Sagt er „mach einfach“ oder „ohne Rückfragen“, oder gilt „Claude entscheidet selbst“, **entfällt nur das Warten, nie das Zeigen**: Storylines mit Stilbildern (Schritt 2) und den Entwurf (Schritt 6) bekommt Simon trotzdem, sobald sie da sind, als Info mit deiner Wahl – und du machst ohne Pause weiter. Erst Entwürfe, dann das Video (Simon, 10.12.2026: „erstmal Entwürfe für ne Vorstellung vom Video“).
 
 ## 0. Einrichten (einmal je Video)
 - `node ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/hf.mjs pruefen`: Fehlt Node 22 oder ffmpeg, sag Simon den einen Installationsbefehl (Windows: `winget install ffmpeg`, Node von nodejs.org) und halte an. `messen.py` braucht zusätzlich numpy (`pip install numpy`).
@@ -56,7 +58,7 @@ In **einer** Nachricht an Simon, und zwar **mit den Bildern**, nicht nur mit Wor
 - **Drei Storylines in Worten**, die drei verschiedene Filme sind (nach `story.md` der HyperFrames-Skills), je mit Haken der ersten 2 s, Ablauf und Ton in einer Zeile.
 - **2–3 Stilproben als echte Bilder:** dieselbe Schlüsselszene in 2–3 Gestaltungen, als HyperFrames-Komposition gebaut und mit `hf.mjs snapshot` als PNG gespeichert in `video/<name>/stilproben/`. In Apple-Richtung nach `handwerk.md`, abgeleitet aus Thema bzw. Marke, nie mit den verbotenen Standardlösungen. Zeig Simon die Bilder bzw. ihre Pfade.
 
-Simon wählt Storyline und Stil. Bei „mach einfach“ nimmst du die stärkste Kombination und nennst kurz, warum.
+Simon wählt Storyline und Stil. Bei „mach einfach“ nimmst du die stärkste Kombination, nennst kurz, warum, und schickst die Stilbilder trotzdem mit, bevor du baust.
 
 ## 3. SPEC
 Schreib `video/<name>/SPEC.md` nach `spec.md` der HyperFrames-Skills, ergänzt um unsere Zahlen aus `handwerk.md`:
@@ -72,7 +74,7 @@ Bei Software: welche echten Bildschirme aufgenommen werden.
 ## 4. Bauen
 - Neues HyperFrames-Projekt mit `node ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/hf.mjs init video/<name>/film --example blank --non-interactive` (der Starter ersetzt die mitgelieferte CLAUDE.md). Gebaut wird nach dem Vertrag aus `hyperframes/SKILL.md` und den Regeln aus `handwerk.md`.
 - Software: echte Aufnahmen nach `software.md`. Material: Schnitt mit ffmpeg, Kopien in `arbeit/`.
-- Ton nach `ton.md`, Lizenzen laufend in `video/<name>/LIZENZEN.md`.
+- Ton nach `ton.md`. Sprecher: `python3 ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/stimme.py --datei video/<name>/sprechertext.txt --ausgabe video/<name>/arbeit/stimme/` (je Zeile ein Satz, Regeln in `stimmen.md`). Lizenzen laufend in `video/<name>/LIZENZEN.md`.
 - `hf.mjs check --json`: jeden Fehler beheben, jede Warnung abwägen.
 
 ## 5. Prüfen – für jedes Video, auch für reine Schnitte
