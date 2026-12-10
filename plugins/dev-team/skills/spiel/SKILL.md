@@ -36,7 +36,7 @@ Sprich Deutsch, kurz, ohne Fachchinesisch. Simon hat **drei Stopps**:
 - **Stopp 1b, Durchstich:** der spielbare Kern, Simon spielt ihn am Handy.
 - **Stopp 2, Fertig:** Vorschau-Datei und ehrliche Übergabe.
 
-Bei „mach einfach“ oder „ich bin nicht erreichbar“ entfallen Stopp 1 und 1b: Du nimmst die stärkste Idee und sagst kurz, warum. Stopp 2 bleibt vor jeder Veröffentlichung.
+Bei „mach einfach“ oder „ich bin nicht erreichbar“ entfällt an Stopp 1 und 1b das **Warten, nicht der Entwurf**: `arbeit/idee.md` und die Skizze `arbeit/ideen.html` entstehen trotzdem und gehen als Zwischenstand an Simon, dann nimmst du die stärkste Idee, sagst kurz, warum, und baust weiter (Simon, 10.12.2026; die Abschluss-Sperre prüft `arbeit/ideen.html`). Stopp 2 bleibt vor jeder Veröffentlichung.
 
 ## 0. Einrichten
 - Arbeitsordner `spiele/<kurzer-name>/` im Projekt. Das Spiel selbst liegt direkt darin (`index.html`, `CREDITS.md`, ggf. `assets/`), alles zum Bauen und Prüfen in `spiele/<name>/arbeit/`.

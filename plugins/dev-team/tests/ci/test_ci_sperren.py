@@ -120,6 +120,11 @@ class Abschluss(unittest.TestCase):
     def stopp(self):
         return hook("abschluss.mjs", {"cwd": self.d})
 
+    def test_paket_ohne_routen_seite_blockt(self):
+        # Simon, 10.12.2026: erst Entwürfe zeigen – auch bei „mach einfach“ entsteht die Routen-Seite vor dem Paket
+        os.makedirs(os.path.join(self.d, "ci", "x", "marke"))
+        self.assertIn("Routen-Seite", (self.stopp() or {}).get("reason", ""))
+
     def bericht(self, ok=True):
         time.sleep(0.02)
         json.dump({"ok": ok, "dateien": [{"datei": self.svg, "ok": ok, "befunde": []}]},
@@ -303,7 +308,7 @@ class Abschluss(unittest.TestCase):
         json.dump({"ok": False, "fehlt": ["brandbook.pdf"]}, open(os.path.join(self.a, "pruefung", "paket.json"), "w"))
         self.assertIn("brandbook.pdf", self.stopp()["reason"])
         json.dump({"ok": True, "fehlt": []}, open(os.path.join(self.a, "pruefung", "paket.json"), "w"))
-        self.assertIsNone(self.stopp())
+        self.assertIsNone(self.stopp())                       # geprüftes Paket: Nacharbeit ohne alte Routen-Seite frei
 
     def test_stop_hook_active_laesst_durch(self):
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.d, "stop_hook_active": True}))
