@@ -79,6 +79,17 @@ class TestGrundgesetzTeil(unittest.TestCase):
                                  env=env, capture_output=True, text=True)
             self.assertTrue(re.match(r"# Dev-Team-Grundgesetz, Teil 1 von \d+", aus.stdout))
 
+    def test_projektleiter_bekommt_nur_seine_lektionen(self):
+        # 3.70: Werkzeug- und Test-Lektionen lesen die Agenten selbst in der Lessons-Datei.
+        alles = "".join(self.teile())
+        self.assertIn("[Allgemein] Bei Software für Betriebe", alles)
+        self.assertIn("[Prozess] Jeder gepushte Zweig", alles)
+        self.assertNotIn("[Werkzeuge]", alles)
+        self.assertNotIn("[Tests]", alles)
+        lessons = open(os.path.join(PLUGIN, "wissen", "lessons.md"), encoding="utf-8").read()
+        self.assertIn("[Werkzeuge]", lessons)  # bleibt in der Datei für die Agenten
+        self.assertTrue(grundgesetz_teil.fuer_projektleiter("- eigene Lektion ohne Thema"))
+
 
 if __name__ == "__main__":
     unittest.main()

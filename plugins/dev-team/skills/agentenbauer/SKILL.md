@@ -33,10 +33,10 @@ Simon, 03.12.2026: „Der Recherchierende gibt dem Agentenbauer die Infos und de
 `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/pruefe_agent.py <plugin-ordner>`, Checkliste `handwerk.md` Abschnitt 4, Prüfer im Modus `entwurf`; vorhandene Testfälle mit und ohne Plugin. Ergebnis: was gut ist, was fehlt, ob sich der Mitarbeiter noch lohnt, die drei Verbesserungen mit dem größten Nutzen. Geändert wird erst nach Simons Ja.
 
 ## Modus `modellwechsel <plugin>`
-Alle Testfälle mit dem neuen Modell, mit und ohne Plugin. Besteht ein Fall jetzt auch ohne Plugin: Kandidat zum Streichen; schlechter geworden: Kandidat zum Nachschulen. Gestrichen wird nur auf Simons Wort.
+Alle Testfälle mit dem neuen Modell, mit und ohne Plugin. Besteht ein Fall jetzt auch ohne Plugin: Kandidat zum Streichen; schlechter geworden: Kandidat zum Nachschulen. Ob gestrichen wird, entscheidet die Regel „Bleibt oder fliegt“ in `evals/REGELKREIS.md`; Simon wird informiert.
 
 ## Modus `effizienz`
-`plugins/dev-team/recherche/effizienz.md` lesen (falls vorhanden), Dauer und Kosten der Messfälle `werkzeug-schnell`, `entwurf-zuerst`, `naechste-schritte` vor und nach einer Kürzung vergleichen. Gestrichen wird, was kein Risiko nachweislich senkt; bleiben müssen Tests und Schranken ohne KI, ein unabhängiger Reviewer vor `main`, Sicherheitsprüfung bei Risiko-Auslösern, der Rat bei Simons Abwesenheit.
+`plugins/dev-team/recherche/effizienz.md` lesen (falls vorhanden), Dauer und Kosten der Messfälle `werkzeug-schnell`, `entwurf-zuerst`, `naechste-schritte` vor und nach einer Kürzung vergleichen. Für Rollen und Untergrenzen gilt der Regelkreis `evals/REGELKREIS.md` (eingefrorene Aufgaben, `pilot-auswertung/regelkreis.py`, Kostenziel, „Bleibt oder fliegt“). Gestrichen wird, was kein Risiko nachweislich senkt; bleiben müssen Tests und Schranken ohne KI, ein unabhängiger Reviewer vor `main`, Sicherheitsprüfung bei Risiko-Auslösern, der Rat bei Simons Abwesenheit.
 
 ## Ehrlich abbrechen
 Halte an und sag es Simon, wenn sich der Fehler in 3 Läufen nicht nachstellen lässt oder die Änderung andere Fälle verschlechtert und es keine Lösung ohne diesen Zielkonflikt gibt.
