@@ -29,7 +29,7 @@ In der Probearbeit waren alle Seiten des Website-Bauers fehlerfrei und bestanden
 - **Der Moment steht ganz oben** oder spätestens nach dem ersten Scrollen. Wer ihn suchen muss, erlebt ihn nicht.
 
 ## 1d. Erklärseite: die Reise durch die Sache (Simons eigener Entwurf, 10.12.2026)
-Simon zeigte einen selbst gebauten Entwurf einer Erklärseite für ein technisches Produkt (Handy, 100 s): „diesen Input sollte der Website-Skill eigentlich haben“. Er ist der **oberste Maßstab**, wenn eine Seite ein Produkt oder System erklärt, also vor Lando. So ist er gebaut:
+Simon zeigte einen selbst gebauten Entwurf einer Erklärseite für ein technisches Produkt (Handy, 100 s): „diesen Input sollte der Website-Skill eigentlich haben“. Er ist der **oberste Maßstab**, wenn eine Seite ein Produkt oder System erklärt, also vor Lando. Bei `Zweck: website` ist die Reise der eine starke Moment (2d), und der Rest der Seite bleibt ruhig. So ist er gebaut:
 1. **Eine Kamerafahrt entlang des echten Wegs, vom Großen ins Kleine, ohne Schnitt:** Ort im Nebel, dann Nacht, das System leuchtet auf, die Kamera fährt in das Bauteil hinein, durch die Wand ins Haus, bis zum Produkt. Der Maßstabssprung ist der Übergang, kein Abschnittswechsel.
 2. **Das Produkt entsteht vor den Augen:** erst Linien (Drahtgitter auf dunklem Grund), dann durchsichtig mit Innenleben und sichtbarer Funktion (Farbe zeigt den Zustand, z. B. warm oben, kalt unten), dann das fertige Produkt mit Marke. Ein zweites Produkt baut sich gleich auf, damit man es wiedererkennt.
 3. **Licht erzählt, was das Produkt liefert:** warme Fenster, das Netz glüht auf, ein Lichtpunkt läuft durch die Leitung. Licht ist Bedeutung, kein Schmuck (5h bleibt: nichts ausbrennen).
