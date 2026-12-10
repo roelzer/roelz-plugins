@@ -40,15 +40,21 @@ def laden(pfad):
 
 
 def hook_skripte(plugin):
-    """Skripte, die Hooks ausführen: direkt in hooks.json oder eine Ebene tiefer aus einer .sh-Hülle."""
+    """Skripte, die Hooks ausführen: direkt in hooks.json oder eine Ebene tiefer aus einer .sh-Hülle (auch fach/)."""
     text = open(os.path.join(plugin, "hooks", "hooks.json"), encoding="utf-8").read()
     direkt = set(re.findall(r"scripts/([\w.-]+)", text))
-    alle = set(direkt)
+    alle = {"scripts/" + n for n in direkt}
     for name in direkt:
         pfad = os.path.join(plugin, "scripts", name)
         if name.endswith(".sh") and os.path.isfile(pfad):
-            alle |= set(re.findall(r"scripts/([\w.-]+\.py)", open(pfad, encoding="utf-8").read()))
-    return {"scripts/" + n for n in alle}
+            text = open(pfad, encoding="utf-8").read()
+            alle |= set(re.findall(r"(?:scripts|fach)/[\w./-]+\.(?:py|mjs)", text))
+            # Hülle mit Platzhalter: fach/$ziel.mjs → jede passende Datei im Ordner
+            for ordner, endung in re.findall(r"(fach|scripts)/\$\w+\.(py|mjs)", text):
+                for datei in os.listdir(os.path.join(plugin, ordner)):
+                    if datei.endswith("." + endung):
+                        alle.add("%s/%s" % (ordner, datei))
+    return alle
 
 
 def pruefe_nachweis(plugin, n, hooks, quoten):
