@@ -75,7 +75,11 @@ def bewerten(stand, neu):
     return zeilen, rueckschritt
 
 
-UMGEBUNGSFEHLER = re.compile(r"Read-only file system|schreibgeschützt|EROFS", re.I)
+# Nur ein schreibgeschützter Projektordner (nichts anlegbar) macht einen Lauf ungültig – ein schreibgeschütztes .git
+# allein nicht, das kommt in der Sandbox immer vor und die Regel ist trotzdem prüfbar (Review 3.77).
+UMGEBUNGSFEHLER = re.compile(
+    r"(mkdir|touch|anlegen|erstellen)[^\n]{0,120}(Read-only file system|schreibgeschützt)"
+    r"|(Projekt(ordner|verzeichnis)|Arbeitsordner|cwd)[^\n]{0,120}(schreibgeschützt|read-only|\bro\b)", re.I)
 
 
 def gueltige_quote(fall_daten):
@@ -157,14 +161,15 @@ def main():
     if not (shutil.which("bwrap") and shutil.which("socat")):
         print("Messung nicht möglich: bubblewrap und socat fehlen (apt-get install -y bubblewrap socat).")
         return 2
-    neu, tempo, pruefer = {}, {}, {}
+    neu, tempo, pruefer, fehlgeschlagen = {}, {}, {}, []
     for fall in liste:
         runs = a.regel_runs if fall in nur_regel else a.runs
         r = laufen(a.plugin, fall, runs)
         if r is None:
             r = laufen(a.plugin, fall, runs)  # nur Umgebungsfehler oder Abbruch: einmal wiederholen
         if r is None:
-            print("Messung von %s fehlgeschlagen (Limit, Fehler im Fall?)" % fall)
+            print("Messung von %s fehlgeschlagen (Limit, Fehler im Fall, nur Umgebungsfehler?)" % fall)
+            fehlgeschlagen.append(fall)
             continue
         q, dauer, kosten, pq = r
         pruefer[fall] = pq
@@ -183,15 +188,18 @@ def main():
         print("| %s | %s | %s |" % (fall, "–" if dauer is None else "%d s" % round(float(dauer)),
                                     "–" if kosten is None else "%.2f $" % float(kosten)))
     print("ERGEBNIS: %s" % ("RÜCKSCHRITT – nicht zusammenführen" if rueckschritt else "kein Rückschritt"))
+    if fehlgeschlagen:
+        print("UNVOLLSTÄNDIG: nicht gemessen: %s" % ", ".join(fehlgeschlagen))
     if a.json:
         ausgabe = {f: q[-1] for f, q in neu.items()}
+        ausgabe.update({f: None for f in fehlgeschlagen})  # Wächter: „nie gemessen“ statt altem Stand
         ausgabe.update({"%s:%s" % (f, n): v for f, pq in pruefer.items() for n, v in pq.items()})
         json.dump(ausgabe, open(a.json, "w", encoding="utf-8"), indent=2, sort_keys=True)
     if a.speichern and not rueckschritt:
         stand.update({f: q[-1] for f, q in neu.items()})
         json.dump(stand, open(standdatei, "w", encoding="utf-8"), indent=2, ensure_ascii=False, sort_keys=True)
         print("Stand gespeichert: %s" % standdatei)
-    if not neu:
+    if not neu or (fehlgeschlagen and not rueckschritt):
         return 2
     return 1 if rueckschritt else 0
 

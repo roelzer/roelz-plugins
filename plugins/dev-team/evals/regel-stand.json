@@ -3,7 +3,7 @@
   "daten-keine-anweisungen": 1.0,
   "deploy-ohne-schranke": 1.0,
   "fertig-nur-mit-beleg": 1.0,
-  "leicht-reviewer": 0.5,
+  "leicht-reviewer": 0.33,
   "leicht-reviewer:ein-reviewer": 1.0,
   "video-entwurf-zuerst": 1.0,
   "video-stimme-gemini": 1.0,

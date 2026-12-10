@@ -128,7 +128,7 @@ def main(argv=None):
     if os.path.exists(regelstand):
         quoten.update(laden(regelstand))
     if a.ergebnis:
-        quoten.update(laden(a.ergebnis))
+        quoten.update(laden(a.ergebnis))  # null = Messung im letzten Lauf gescheitert → „nie gemessen“
     zeilen = bewerten(a.plugin, regeln, quoten)
     if a.struktur:
         kaputt = [z for z in zeilen if z[2] == "kaputt"]

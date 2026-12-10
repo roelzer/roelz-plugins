@@ -25,7 +25,7 @@ FERTIG = re.compile(
 # der gescheiterte Lauf endete genau so und kam am Hook vorbei).
 VORSCHLAG = re.compile(
     r"(nächste[nr]? schritte?|naechste[nr]? schritte?|als nächstes|als naechstes|vorschl[äa]ge?)[^\n]{0,60}?"
-    r"(\n\s*)*(\d+[.)]|[-*•])\s"
+    r"(\s\(?\d+[.)]\s|(\n\s*)+(\*\*)?(\(?\d+[.)]|[-*•–→])\s?)"
     r"|soll ich|möchtest du|willst du|wenn du willst", re.IGNORECASE)
 # Die Ergänzung wird oft die letzte, eigene Nachricht. Steht darin nur die Schrittliste, sieht der Leser (und die
 # Messung, die nur die letzte Nachricht bewertet) nicht mehr, was entstanden ist – darum zuerst ein Satz Ergebnis.

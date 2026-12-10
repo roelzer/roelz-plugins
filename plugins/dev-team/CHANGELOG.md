@@ -7,6 +7,7 @@ Anlass: Die erste Wächter-Messung (3.76) meldete 4 Regeln als „greift nicht�
 - Sauber nachgemessen (je 3 Läufe): `entwurf-zuerst`, `werkzeug-schnell`, `video-entwurf-zuerst`, `leicht-reviewer:ein-reviewer` greifen.
 - **Echte Lücke:** `naechste-schritte` (2/3). Der gescheiterte Lauf endete mit einem einzelnen „Als Nächstes würde ich …“ und kam am Stop-Hook vorbei. Jetzt zählt nur eine Auswahl (Liste nach „Nächste Schritte“) oder ein Angebot mit Frage. Messung 3/3 (vorher 2/3), Tests in `test_messen.py`.
 - Wächter-Stand: 17 Regeln gesichert, Designer-Vorbilder noch nicht im Wochenlauf gemessen.
+- Nach Review (🟡): Nur ein schreibgeschützter Projektordner macht einen Lauf ungültig, ein schreibgeschütztes `.git` allein nicht (sonst falsches Grün). Nicht messbare Fälle meldet `messen.py` als UNVOLLSTÄNDIG (Exit 2) und schreibt sie für den Wächter als „nie gemessen“. Der Stop-Hook erkennt Fettdruck nicht mehr als Liste, dafür Listen mit –, → und (1).
 
 ## 3.76.0 – Regel-Wächter: prüft, ob Simons Regeln wirklich greifen
 Anlass: Simon, 10.12.2026: „genau dafür geb ich doch Anweisungen, ich kann doch nicht immer alles noch 10 mal kontrollieren“. Ursachen: Viele Regeln standen nur als Text; der Wochen-Messlauf maß nur die Kern-Fälle und konnte sein Ergebnis am 06.12. nicht speichern (Rückschritt „entwurf-zuerst“ 2/3 ging unter).
