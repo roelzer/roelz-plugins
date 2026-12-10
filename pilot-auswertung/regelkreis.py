@@ -29,7 +29,10 @@ def dev_version(meta):
 
 
 def passt_version(version, praefix):
-    return version == praefix or version.startswith(praefix + ".") or version.startswith(praefix + "+")
+    # Messvarianten mit „+“ (z. B. 3.70.0+ohne-geld) zählen nur, wenn sie genau so genannt werden.
+    if "+" in version and "+" not in praefix:
+        return False
+    return version == praefix or version.startswith(praefix + ".")
 
 
 def laeufe(quellen=QUELLEN):
@@ -43,6 +46,8 @@ def laeufe(quellen=QUELLEN):
             if not os.path.isdir(pa):
                 continue
             for arm in sorted(os.listdir(pa)):
+                if not os.path.isdir(os.path.join(pa, arm)):
+                    continue  # z. B. Rohdaten unter laeufe/roh/
                 for lauf in sorted(os.listdir(os.path.join(pa, arm))):
                     o = os.path.join(pa, arm, lauf)
                     m, ab = os.path.join(o, "meta.json"), os.path.join(o, "abnahme.json")

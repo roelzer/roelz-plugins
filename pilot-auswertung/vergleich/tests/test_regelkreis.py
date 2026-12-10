@@ -49,7 +49,8 @@ def test_gesamt_nimmt_das_schlechteste():
 
 def test_version_passt_nur_auf_ganze_teile():
     assert r.passt_version("3.69.0", "3.69")
-    assert r.passt_version("3.69.1+ohne-tester", "3.69.1")
+    assert r.passt_version("3.69.1+ohne-tester", "3.69.1+ohne-tester")
+    assert not r.passt_version("3.69.1+ohne-tester", "3.69.1")  # Variante mischt sich nicht in den Stand
     assert not r.passt_version("3.690.0", "3.69")
 
 
@@ -66,7 +67,9 @@ def test_auswerten_aus_laufordnern(tmp_path):
         _lauf(tmp_path, "p1", "devteam", i, "3.70.0", 1.0, 0)
         _lauf(tmp_path, "p1", "devteam", 10 + i, "3.69.0", 1.0, 0)
         _lauf(tmp_path, "p1", "pruef", i, None, 0.8, 0)
-    (tmp_path / "p1" / "devteam" / "kaputt").mkdir()  # ohne meta.json: wird übersprungen
+    (tmp_path / "p1" / "devteam" / "kaputt").mkdir()
+    (tmp_path / "roh").mkdir()
+    (tmp_path / "roh" / "lauf.json").write_text("{}")  # Rohdaten neben den Läufen: werden übersprungen  # ohne meta.json: wird übersprungen
     alle = r.laeufe([str(tmp_path)])
     z = r.auswerten(alle, "3.70")
     assert [x["urteil"] for x in z] == ["zu viel Aufwand"]  # +25 % gegen den Prüf-Prompt
