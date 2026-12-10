@@ -1,5 +1,15 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.76.0 – Regel-Wächter: prüft, ob Simons Regeln wirklich greifen
+Anlass: Simon, 10.12.2026: „genau dafür geb ich doch Anweisungen, ich kann doch nicht immer alles noch 10 mal kontrollieren“. Ursachen: Viele Regeln standen nur als Text; der Wochen-Messlauf maß nur die Kern-Fälle und konnte sein Ergebnis am 06.12. nicht speichern (Rückschritt „entwurf-zuerst“ 2/3 ging unter).
+- `wissen/regeln.json`: 18 gewichtige Regeln aus Grundgesetz, Fach-Skills und Simons Festlegungen, je Regel ihr Nachweis (Sperre in `hooks.json` mit Test, oder Messfall). Kein neuer Regeltext.
+- `scripts/regel_waechter.py` (ohne KI): je Regel 🟢 gesichert, 🟡 nie gemessen, 🔴 greift nicht (Messfall unter 75 %), 🔴 ungeprüft, 🔴 Nachweis kaputt. `pruefe-plugin.sh` bricht ab, wenn ein Nachweis fehlt oder eine Sperre aus `hooks.json` verschwindet.
+- `messen.py --regeln --json`: misst auch die Regel-Messfälle (je 1 Lauf, bei Scheitern ein zweiter) und schreibt die Quoten für den Wächter.
+- Neuer Messfall `daten-keine-anweisungen` (versteckte Anweisung in einem Lieferanten-Dokument): 2/2.
+- Erste Messung aller Regel-Fälle (je 2 Läufe, ≈ 4,90 $): 13 gesichert; **greifen nicht** (je 1/2): `entwurf-zuerst`, `werkzeug-schnell`, `leicht-reviewer`, `video-entwurf-zuerst`; Designer-Vorbilder mit dem Messfall aus 3.75 verbunden (im Wochenlauf noch nicht gemessen). Kern-Messung danach ohne Rückschritt; `naechste-schritte` wackelt (2/2, dann 0/1).
+- `agentenbauer`: neue Regel von Simon kommt mit Nachweis in `regeln.json`. `REGELKREIS.md` Abschnitt 6.
+- Nach Review (🟡): Pflicht-Regeln dürfen nicht still aus der Liste verschwinden (Test), Kommentare in Hook-Hüllen zählen nicht als Einbindung, lesbare Fehlermeldung statt Absturz, Hinweis wenn die Selbstprüfung ohne Tests läuft.
+
 ## 3.75.0 – Designer holt echte Vorbilder und misst sich im Bild daran; Entwurf zuerst auch bei „mach einfach“
 Anlass: Simon, 10.12.2026: „schau mal ob er wirklich aus den foren im netz sich beispiele sucht … hab bis jetzt nicht das gefühl“ und „erst Entwürfe zeigen, dann bauen“ auch bei Website, Logo und Spiel.
 - **Befund (gemessen):** Der alte Designer machte in 2 von 2 Läufen keinen einzigen Netzaufruf und nannte beide Male „Linear, Things, Flighty“ aus dem Gedächtnis. Es gab keinen Bildvergleich mit echten Vorbildern.
@@ -7,6 +17,7 @@ Anlass: Simon, 10.12.2026: „schau mal ob er wirklich aus den foren im netz sic
 - **Neues Skript `scripts/vergleichsblatt.mjs`:** legt Bildschirmfotos nebeneinander (Playwright, ohne ImageMagick, auch Windows).
 - **Messung** (fester Bildschirm-Auftrag, je 2 Läufe, blinder Opus-Richter zweimal mit festem Prüfsatz gegen Linear/Attio): alt 21–29 von 50 Punkten, neu 29–37 von 50. Beide Richter setzen beide neuen Läufe vor beide alten. „Neben den Vorbildern bestehen“: alt 4× nein, neu 3× knapp, 1× nein. Kosten je Lauf etwa gleich (alt 1,8–2,6 $, neu 2,1–2,6 $). Messfall `evals/designer-vorbilder`.
 - **Entwurf zuerst bei Website, Logo, Spiel:** Bei „mach einfach“ fällt nur das Warten weg, nicht der Entwurf. Die Abschluss-Sperren prüfen jetzt `website/<name>/arbeit/entwurf/` (Bildserie des Durchstichs), `spiele/<name>/arbeit/ideen.html` (bei neuem Spiel) und die CI-Routen-Seite vor `marke/`. Der Fach-Hinweis am Auftrag nennt den Entwurf. Tests in `tests/website`, `tests/spiel`, `tests/ci`, `test_entwurf_zuerst.py`, `test_designer.py`. Nach Review: Reparaturen älterer Spiele, Korrekturen an älteren Seiten und Nacharbeit an einer geprüften Marke bleiben frei (die Sperre greift nur bei Neuem aus den letzten 6 Stunden bzw. vor der ersten Paketprüfung).
+
 ## 3.74.0 – Fehler aus einem Video-Einsatz abgestellt: Stimme, Uhrzeit, Fragereflex, Entwürfe
 Anlass: Einsatz vom 10.12.2026 (Erklärvideo aus einer Zusammenfassung). Vier Fehler, je mit Messfall erst rot, dann grün:
 - **Fragereflex** („Soll ich das Team auf das Dokument ansetzen?“ trotz „Entscheiden statt fragen“). Ursache: Die Kernregel galt nur für Entscheidungsfragen im Auftrag, und die Regel „nächste Schritte“ lädt zum Anbieten ein. Textregel im Kern allein wirkte nicht (0/2 → 0/2). Mechanik: Der Stop-Hook (`naechste_schritte.py`) schickt eine Antwort einmal zurück, die mit einer Erlaubnisfrage zu Team, Agent, Rat oder Prüfung endet („Soll ich …?“, „Sag ja, dann starte ich …“), solange in diesem Zug noch kein Agent lief. Freigaben (Löschen, Veröffentlichen, Kosten, Schlüssel) bleiben Fragen. Messfall `team-einsetzen-statt-fragen` 0/2 → 2/2, neu ein Kern-Fall. Tests: `test_fragereflex.py`.
