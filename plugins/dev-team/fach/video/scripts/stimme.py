@@ -3,7 +3,7 @@
 
 Aufruf:  python3 stimme.py --text "Ein Satz." --ausgabe arbeit/stimme/satz01.wav
          python3 stimme.py --datei sprechertext.txt --ausgabe arbeit/stimme/  (je nicht-leere Zeile eine Datei)
-         [--stimme Charon] [--stil "Sprich ruhig, freundlich, wie ein Erklärvideo"] [--modell gemini-3.8-flash-tts]
+         [--stimme Charon] [--stil "Sprich ruhig"]  (Stil nur sparsam: wird teils mitgesprochen) [--modell gemini-3.8-flash-tts]
 Ergebnis: WAV-Dateien (24 kHz, mono, 16 bit). Eine Zeile ist ein Satz bzw. Absatz; je Zeile eine nummerierte Datei
 (001.wav, 002.wav …), damit ein misslungener Satz einzeln neu erzeugt werden kann.
 Exit 0 = alle Dateien erzeugt, 2 = Aufruf/Datei kaputt, 3 = Gemini nicht erreichbar oder Kontingent leer (dann
@@ -17,6 +17,7 @@ generativelanguage.googleapis.com); lokal kommt er aus der Umgebungsvariable GEM
 """
 
 import argparse
+import array
 import base64
 import io
 import json
@@ -32,7 +33,8 @@ BASIS = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateCont
 MODELLE = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview",
            "gemini-2.5-flash-preview-tts"]
 WEITER = (404, 429, 500, 502, 503)
-STIL = "Sprich auf Deutsch, ruhig, klar und freundlich, wie ein Sprecher in einem hochwertigen Erklärvideo"
+# Ohne Regieanweisung: Anweisungen wie „Sprich warm: …“ werden teils mitgesprochen (Erfahrung Erklärfilm 12/2026).
+STIL = ""
 RATE = 24000
 
 
@@ -76,13 +78,46 @@ def als_wav(roh, mime):
     return puffer.getvalue()
 
 
+def putzen(wav):
+    """Schneidet nur das bekannte Endrauschen ab, das gemini-3.8-flash-tts anhängt: ~170 ms lauter Block (RMS > 3000)
+    mit mindestens zwei aufeinanderfolgenden stillen 10-ms-Fenstern darin. Ohne dieses Muster bleibt alles, damit echte
+    End-Konsonanten (t, n) nicht verloren gehen. Liefert (wav, geschnitten?)."""
+    with wave.open(io.BytesIO(wav)) as w:
+        kanaele, breite, rate = w.getnchannels(), w.getsampwidth(), w.getframerate()
+        daten = w.readframes(w.getnframes())
+    if kanaele != 1 or breite != 2:
+        return wav, False
+    werte = array.array("h", daten)
+    if sys.byteorder == "big":
+        werte.byteswap()
+    fenster = rate // 100
+    rms = [(sum(x * x for x in werte[i:i + fenster]) / fenster) ** 0.5 for i in range(0, len(werte) - fenster + 1, fenster)]
+    schwanz = rms[-20:]
+    stille = any(schwanz[i] == 0 and schwanz[i + 1] == 0 for i in range(len(schwanz) - 1))
+    if len(rms) < 40 or not stille or sum(1 for x in schwanz if x > 3000) < 10:
+        return wav, False
+    # Der Block ist ~170 ms lang: von seinem Ende 17 Fenster zurück schneiden, damit lautes Sprachende davor bleibt.
+    ende = max(i for i, x in enumerate(rms) if x > 3000) + 1
+    j = len(rms) - 20
+    while rms[j] < 3000:
+        j += 1
+    j = max(j, ende - 17)
+    puffer = io.BytesIO()
+    with wave.open(puffer, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(daten[:j * fenster * 2])
+    return puffer.getvalue(), True
+
+
 def sprechen(text, stimme, stil, modelle, oeffnen=urllib.request.urlopen):
     letzter = None
     for modell in modelle:
         try:
             with oeffnen(anfrage(text, stimme, stil, modell), timeout=180) as r:
                 roh, mime = ton_aus_antwort(json.loads(r.read().decode("utf-8")))
-                return als_wav(roh, mime), modell
+                return putzen(als_wav(roh, mime))[0], modell
         except urllib.error.HTTPError as e:
             letzter = f"{modell}: HTTP {e.code}"
             if e.code in WEITER:
@@ -110,7 +145,7 @@ def main(argv=None, oeffnen=urllib.request.urlopen):
     q.add_argument("--datei")
     p.add_argument("--ausgabe", required=True, help="WAV-Datei (bei --text) oder Ordner (bei --datei)")
     p.add_argument("--stimme", default="Charon", help="Gemini-Stimme, z. B. Charon (ruhig, männlich), Kore (klar, weiblich)")
-    p.add_argument("--stil", default=STIL, help="Regieanweisung vor dem Text")
+    p.add_argument("--stil", default=STIL, help="Regieanweisung vor dem Text (Vorsicht: wird teils mitgesprochen)")
     p.add_argument("--modell", help="nur dieses Modell versuchen")
     try:
         args = p.parse_args(argv)
