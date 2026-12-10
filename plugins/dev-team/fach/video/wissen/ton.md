@@ -25,7 +25,7 @@ Herkunft: Recherchen vom 18.11.2026 (`docs/personal/video-editor/recherche.md`, 
 - Der Klang setzt ein Frame nach dem Bild ein. Keine selbst erzeugten Pieptöne.
 
 ## Stimmen
-Simon will verschiedene Stimmen, auch Charakterstimmen mit Gefühl. Die Stimme „thorsten“ will er ausdrücklich nicht. Welches Werkzeug das kostenlos, lokal und auf Deutsch leistet, steht in `stimmen.md`. Unabhängig vom Werkzeug gilt:
+Simon will verschiedene Stimmen, auch Charakterstimmen mit Gefühl. Die Stimme „thorsten“ will er ausdrücklich nicht. Standard ist der Sprecher über Gemini (`scripts/stimme.py`), lokale Werkzeuge sind der Rückfall – beides in `stimmen.md`. Unabhängig vom Werkzeug gilt:
 - **Einwilligung:** Stimmen echter Personen werden nur mit deren Einwilligung nachgebildet (Simons eigene Stimme ja, Promis nie).
 - **Prüfen:** Jede erzeugte Sprachdatei wird transkribiert (`scripts/transkribieren.py`) und mit dem Skript verglichen. So fallen fehlende Wörter, falsche Aussprache von Fachwörtern und abgeschnittene Enden auf. Für schwierige Wörter gibt es ein Aussprache-Lexikon im Projekt (`video/<name>/aussprache.txt`, Schreibweise → Lautschrift oder Umschreibung).
 - **Tempo:** Erzähler etwa 2,0–2,4 Wörter pro Sekunde auf Deutsch; die Bilder richten sich nach der Sprecherspur, nicht umgekehrt.
