@@ -96,7 +96,7 @@ class Stimme(unittest.TestCase):
         self.assertEqual(rumpf["generationConfig"]["responseModalities"], ["AUDIO"])
         stimmwahl = rumpf["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"]
         self.assertEqual(stimmwahl, "Kore")
-        self.assertTrue(rumpf["contents"][0]["parts"][0]["text"].endswith(": Hallo."))
+        self.assertEqual(rumpf["contents"][0]["parts"][0]["text"], "Hallo.")  # ohne Regieanweisung (wird mitgesprochen)
 
     def test_datei_je_zeile_eine_nummerierte_wav(self):
         with tempfile.TemporaryDirectory() as d:
@@ -162,6 +162,31 @@ class Stimme(unittest.TestCase):
                 f.write("Hallo.\n")
             self.lauf(["--datei", text, "--ausgabe", os.path.join(d, "s")], a)
         self.assertNotIn("﻿", json.loads(a.anfragen[0].data)["contents"][0]["parts"][0]["text"])
+
+    def wav(self, werte):
+        import array
+        puffer = io.BytesIO()
+        with wave.open(puffer, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(24000)
+            w.writeframes(array.array("h", werte).tobytes())
+        return puffer.getvalue()
+
+    def test_endrauschen_wird_nur_im_bekannten_muster_geschnitten(self):
+        sprache = [2000, -2000] * 12000                     # 1 s „Sprache“ (RMS 2000)
+        block = ([9000, -9000] * 1320) + [0] * 720 + ([9000, -9000] * 360)  # 110 ms laut, 30 ms still, 30 ms laut
+        mit, geschnitten = stimme.putzen(self.wav(sprache + block))
+        self.assertTrue(geschnitten)
+        with wave.open(io.BytesIO(mit)) as w:
+            self.assertEqual(w.getnframes(), 24000)
+        ohne, geschnitten = stimme.putzen(self.wav(sprache + [9000, -9000] * 2160))  # lautes Ende ohne Stille
+        self.assertFalse(geschnitten)
+        laut = [5000, -5000] * 12000                          # Review: lautes Sprachende direkt vor dem Block bleibt
+        mit, geschnitten = stimme.putzen(self.wav(laut + block))
+        self.assertTrue(geschnitten)
+        with wave.open(io.BytesIO(mit)) as w:
+            self.assertEqual(w.getnframes(), 24000)
 
     def test_kaputter_aufruf_exit_2(self):
         code, _ = self.lauf(["--datei", "/gibt/es/nicht.txt", "--ausgabe", "x"], Attrappe())

@@ -1,5 +1,10 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.76.1 – Video: abgenommener Firmen-Look zuerst, Stimme mit Lehren aus dem ersten Erklärfilm
+Anlass: Simon, 10.12.2026: Die Designvorschläge für ein Firmen-Erklärvideo „haben nichts mehr mit der Produktvorstellung zu tun, die war klasse“. Ursache: Der Skill leitete die Gestaltung nur „aus dem Thema“ ab (Apple-Richtung) und suchte nie, was Simon für dieselbe Firma schon abgenommen hatte. Die gelungene Produktvorstellung war aus den 3D-Szenen der Firmenseite entstanden (`aus-website.md`), das neue Video bekam allgemeine Stilproben. Mit der Verkleinerung 3.69 hat das nichts zu tun – die Lücke stand so schon seit dem Umzug ins Dev-Team.
+- `skills/video/SKILL.md`, Schritt 1: Vor den Stilproben frühere Videos, Website mit Hausstil oder 3D-Szenen, Erscheinungsbild und Gehirn-Einträge der Firma suchen; die erste Stilprobe setzt diesen Look fort. Erst ohne solches Material die Apple-Richtung. Messfall `video-look-der-marke` (Firma mit abgenommener Produktvorstellung und Hausstil): Hausstil genannt alt 1/2 → neu 3/3.
+- `stimme.py` und `stimmen.md` mit den Lehren aus dem ersten Erklärfilm mit Gemini-Stimme: ohne Regieanweisung (wird sonst teils mitgesprochen), Endrauschen von `gemini-3.8-flash-tts` wird nur im bekannten Muster abgeschnitten, Kontingent etwa 10 Aufnahmen pro Tag und Modell (Absätze statt Einzelsätze), Abschrift notfalls über Gemini, Beschriftungen an Stichwort-Zeiten.
+
 ## 3.76.0 – Regel-Wächter: prüft, ob Simons Regeln wirklich greifen
 Anlass: Simon, 10.12.2026: „genau dafür geb ich doch Anweisungen, ich kann doch nicht immer alles noch 10 mal kontrollieren“. Ursachen: Viele Regeln standen nur als Text; der Wochen-Messlauf maß nur die Kern-Fälle und konnte sein Ergebnis am 06.12. nicht speichern (Rückschritt „entwurf-zuerst“ 2/3 ging unter).
 - `wissen/regeln.json`: 18 gewichtige Regeln aus Grundgesetz, Fach-Skills und Simons Festlegungen, je Regel ihr Nachweis (Sperre in `hooks.json` mit Test, oder Messfall). Kein neuer Regeltext.

@@ -3,8 +3,12 @@
 **Standard seit 10.12.2026 (Simon festgelegt): Sprecher über Gemini** mit `scripts/stimme.py` – schnell, gut auf Deutsch, braucht keinen starken Rechner und nichts auf Simons Laptop. Schlüssel: in der Cloud setzt ihn der Proxy ein (Umgebung „Default“), lokal `GEMINI_API_KEY`. Nur die kostenlose Stufe. Die lokalen Werkzeuge unten sind der **Rückfall**, wenn `stimme.py` Exit 3 meldet (kein Netz, kein Schlüssel, Kontingent leer) – das sagst du Simon in einem Satz.
 
 - Aufruf: `python3 scripts/stimme.py --datei video/<name>/sprechertext.txt --ausgabe video/<name>/arbeit/stimme/` (je Zeile ein Satz → `001.wav`, `002.wav` …; einzelner Satz mit `--text … --ausgabe satz.wav`).
-- Stimme: `--stimme Charon` (ruhig, männlich, Standard) oder `Kore` (klar, weiblich); Ton mit `--stil "Sprich begeistert, zügig"`. Je Video eine Stimme und einen Stil beibehalten.
-- Jede Fassung wie unten (Regel 2) zurück in Text verwandeln und mit dem Skript vergleichen.
+- Stimme: `--stimme Charon` (ruhig, männlich, Standard) oder `Kore` (klar, weiblich). Je Video eine Stimme beibehalten.
+- **Ohne Regieanweisung** erzeugen (Standard): „Sprich warm: …“ wird teils mitgesprochen. `--stil` nur, wenn nötig, und dann prüfen.
+- **Kontingent:** Die kostenlose Stufe gibt etwa 10 Aufnahmen pro Tag und Modell; das Skript nimmt dann das nächste Modell. Darum Absätze statt Einzelsätze je Zeile, und nicht für jeden Satz drei Fassungen.
+- Das bekannte Endrauschen von `gemini-3.8-flash-tts` (~170 ms) schneidet das Skript selbst ab, nur in genau diesem Muster.
+- Jede Fassung wie unten (Regel 2) zurück in Text verwandeln und mit dem Skript vergleichen. Ist faster-whisper nicht installiert, die Abschrift über Gemini (kurzer Auftrag „Schreib wörtlich auf, was gesprochen wird“). Namen im Genitiv umformulieren (ein Vorname mit „s“ wurde als Firmenname verstanden).
+- Beschriftungen an die Sprechzeit des Stichworts binden (Zeichenposition × Satzdauer), nicht an Bruchteile der Szene – sonst wirkt es „nicht im Takt“.
 - In `LIZENZEN.md`: „Stimme: KI-erzeugt mit Google Gemini (Modell, Stimme)“.
 
 Ab hier: lokaler Rückfall.
