@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.70.0 – Regelkreis „richtiges Maß“, weniger Startlast
+Anlass: Simon, 10.12.2026: „im Projekt arbeiten zieht viel mehr Token“ und „nicht zu wenig, nicht zu viel“.
+- **Regelkreis** (`evals/REGELKREIS.md`): eingefrorene Prüfaufgaben (Prüfstein p1–p3, a3, a5), Messung mit und ohne Plugin, Kostenziel (+10 % bei gleicher Qualität, +50 %, wenn das Team schwere Fehler verhindert), Ziel null schwere Fehler, Regel „Bleibt oder fliegt“ für Rollen, Regeln und Untergrenzen, fester Takt. Auswertung ohne KI und ohne Kosten: `pilot-auswertung/regelkreis.py` (Tests: `pilot-auswertung/vergleich/tests/test_regelkreis.py`). Skill `agentenbauer` verweist darauf; gestrichen wird nach der Regel, Simon wird informiert.
+- Erstes Urteil 3.69: a3, p1–p3 passt; a5 zu viel Aufwand (+22 %, Läufe mit `tester` + `fachpruefer` kosten fast doppelt so viel wie Läufe nur mit `reviewer`, schwere Fehler in keinem). Nächster Schritt: Messung mit und ohne die Untergrenze „Berechnungen mit Geldfolgen“.
+- **Weniger Startlast:** Der Projektleiter bekommt beim Start nur noch die Lektionen `[Allgemein]` und `[Prozess]`; Werkzeug- und Test-Lektionen lesen die Agenten selbst in der Lessons-Datei. Grundgesetz Teil 2: 5.840 → 4.539 Zeichen. Test: `test_grundgesetz_teil.py::test_projektleiter_bekommt_nur_seine_lektionen`.
+
 ## 3.69.1 – Testbremse auch in Cloud-Sitzungen ohne Plugin
 - Die Testbremse lief nur über `hooks/hooks.json` des Plugins. Projekte, die das Dev-Team in der Cloud über `.claude/dev-team-start.sh` laden (Rückfallweg), hatten sie nicht. Neu: Modus `testbremse` im Startskript und ein Eintrag in `vorlagen/projekt-settings.json`. Ist das Plugin installiert, tut das Startskript nichts, die Bremse läuft also nie doppelt. Test: `test_testbremse.py::test_cloud_rueckfallweg`.
 - Genauso die Fach-Sperren der Skills website, spiel, ci und video (Modi `fach-sperren` und `fach-stopp`): Im Rückfallweg werden diese Skills kopiert, ihre Sperren liefen aber nicht mit.

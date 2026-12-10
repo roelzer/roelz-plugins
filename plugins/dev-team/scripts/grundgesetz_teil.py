@@ -21,6 +21,18 @@ import sys
 GRENZE = 9000
 
 
+PROJEKTLEITER_THEMEN = ("[Allgemein]", "[Prozess]")
+
+
+def fuer_projektleiter(zeile):
+    """Lektion für den Projektleiter? Zeilen ohne Thema (z. B. eigene Einträge) bleiben drin."""
+    z = zeile.strip()
+    if not z.startswith("- "):
+        return bool(z)
+    m = re.match(r"- (\[[^\]]*\])", z)
+    return not m or m.group(1) in PROJEKTLEITER_THEMEN
+
+
 def abschnitte(plugin):
     text = open(os.path.join(plugin, "wissen", "grundgesetz.md"), encoding="utf-8").read()
     teile = [t for t in re.split(r"(?m)^(?=## )", text) if t.strip()]
@@ -28,7 +40,15 @@ def abschnitte(plugin):
         lessons = open(os.path.join(plugin, "wissen", "lessons.md"), encoding="utf-8").read()
         m = re.search(r"(?m)^## Lektionen.*$", lessons)
         if m:
-            teile.append("## Lessons (allgemein)\n" + lessons[m.end():].lstrip("\n"))
+            # Der Projektleiter bekommt nur die Lektionen für sich; Werkzeug- und Test-Lektionen lesen die
+            # Agenten selbst in der Lessons-Datei (spart Startlast in jeder Sitzung, 3.70).
+            zeilen, behalten = [], True
+            for z in lessons[m.end():].splitlines():
+                if z.strip().startswith("- "):
+                    behalten = fuer_projektleiter(z)
+                if behalten and z.strip():
+                    zeilen.append(z)  # Fortsetzungszeilen folgen ihrer Lektion
+            teile.append("## Lessons (allgemein)\n" + "\n".join(zeilen) + "\n")
     except OSError:
         pass
     # Zu lange Abschnitte an Zeilengrenzen teilen.
