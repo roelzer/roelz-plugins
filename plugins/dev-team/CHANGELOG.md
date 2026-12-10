@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.71.0 – Gehirn ohne Einrichtung pro Projekt, Kurzprofil über Simon in jeder Sitzung
+Anlass: Simon, 10.12.2026: „alles muss immer noch ins Gehirn … passiert das noch?“ und „Projekte wissen teilweise nichts über mich“. Befund: Seit dem 19.11. kam aus Projekten keine Lektion, Entscheidung und kein Wissen mehr ins Gehirn, nur noch die nächtliche Projektübersicht. Ursache: In Cloud-Sitzungen ist `roelzer/brain` nicht an der Sitzung, der Klon beim Start scheitert still, und der Sitzungsstart sagte dazu nichts.
+- **Sitzungsstart:** Cloud ohne Gehirn-Zugriff meldet jetzt „Gehirn noch nicht verbunden“ mit dem einen Weg: `add_repo` für `roelzer/brain`, dann `gehirn.py holen`. Ist das Gehirn da, kommt das **Kurzprofil über Simon** (`03 Arbeitsweise/Kurzprofil.md` im Gehirn, ohne Privates) mit. Nie `brain-privat`.
+- **`gehirn.py holen`** (neu): klont das Gehirn in der Cloud nach `~/roelz-brain`, trägt den Pfad ein, zeigt Kurzprofil und Lektionen. Alle Schreibbefehle holen das Gehirn ebenso selbst, sobald der Zugriff da ist; ohne Zugriff nennen sie `add_repo` und den Rückfall `docs/GEHIRN_NACHTRAG.md`.
+- Hook-Ausgabe bleibt unter der Kürzungsgrenze von Claude Code: Gehirn-Lektionen beim Start höchstens 4.000 Zeichen, der Rest mit Verweis auf die Datei.
+- Grundgesetz `lernen.md`: Kurzprofil nur im Kopf, Cloud-Weg, Erkenntnisse am Ende jeder Aufgabe ins Gehirn. Tests: `test_gehirn.py` (6 neue Fälle).
+
 ## 3.70.1 – Erster Regelkreis-Schritt: Geld-Untergrenze bleibt
 - Messung mit und ohne die Untergrenze „Berechnungen mit Geldfolgen“ am Angebotsrechner (a5, je 3 Läufe gleichzeitig): gleiche Qualität, gleiche Kosten (1,38 $ gegen 1,39 $). Die Untergrenze bleibt. Die +22 % vom Vortag waren Streuung (`evals/REGELKREIS.md`, Abschnitt Stand).
 - `pilot-auswertung/regelkreis.py`: überspringt Rohdaten-Dateien neben den Läufen; Messvarianten wie `3.70.0+ohne-geld` mischen sich nicht mehr in den Stand `3.70.0`.

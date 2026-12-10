@@ -251,6 +251,76 @@ class GehirnInDerCloud(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(heim, "roelz-brain", "00 Start.md")))
             self.assertIn("Dev-Team aktiv", aus)
 
+    # Neu in 3.71: Kurzprofil über Simon in jeder Sitzung, Gehirn in der Cloud ohne Pro-Projekt-Einrichtung.
+    def mit_profil(self, remote, t):
+        arbeit = os.path.join(t, "arbeit")
+        subprocess.run(["git", "clone", "-q", remote, arbeit], check=True)
+        os.makedirs(os.path.join(arbeit, "03 Arbeitsweise"))
+        with open(os.path.join(arbeit, "03 Arbeitsweise", "Kurzprofil.md"), "w", encoding="utf-8") as f:
+            f.write("---\ntyp: wissen\nstand: 2026-12-10\n---\n# Kurzprofil\n\n- Simon liest keinen Code.\n")
+        git(arbeit, "-c", "user.name=t", "-c", "user.email=t@t", "add", "-A")
+        git(arbeit, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "profil")
+        git(arbeit, "push", "-q", "origin", "HEAD")
+
+    def test_sitzungsstart_zeigt_kurzprofil(self):
+        with tempfile.TemporaryDirectory() as t:
+            remote = self.bau_quelle(t)
+            self.mit_profil(remote, t)
+            _, aus = self.start(t, CLAUDE_CODE_REMOTE="true", DEV_TEAM_GEHIRN_QUELLE=remote)
+            self.assertIn("Über Simon", aus)
+            self.assertIn("Simon liest keinen Code", aus)
+            self.assertNotIn("typ: wissen", aus)
+
+    def test_cloud_ohne_zugriff_sagt_wie_es_geht(self):
+        with tempfile.TemporaryDirectory() as t:
+            _, aus = self.start(t, CLAUDE_CODE_REMOTE="true",
+                                DEV_TEAM_GEHIRN_QUELLE=os.path.join(t, "gibt-es-nicht.git"))
+            self.assertIn("add_repo", aus)
+            self.assertIn("gehirn.py\" holen", aus)
+
+    def test_fremder_auftraggeber_bekommt_kein_simon_gehirn(self):
+        with tempfile.TemporaryDirectory() as t:
+            _, aus = self.start(t, CLAUDE_CODE_REMOTE="true", DEV_TEAM_AUFTRAGGEBER="Erika")
+            self.assertNotIn("roelzer/brain", aus)
+
+    def gehirn_py(self, t, *a, **extra):
+        heim = os.path.join(t, "heim")
+        os.makedirs(heim, exist_ok=True)
+        env = dict(os.environ, HOME=heim, USERPROFILE=heim, CLAUDE_CODE_REMOTE="true", **extra)
+        env.pop("DEV_TEAM_GEHIRN_TEST", None)
+        return heim, subprocess.run([sys.executable, SKRIPT, *a], capture_output=True, text=True, env=env)
+
+    def test_holen_klont_und_zeigt_profil(self):
+        with tempfile.TemporaryDirectory() as t:
+            remote = self.bau_quelle(t)
+            self.mit_profil(remote, t)
+            heim, r = self.gehirn_py(t, "holen", DEV_TEAM_GEHIRN_QUELLE=remote)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("Simon liest keinen Code", r.stdout)
+            self.assertIn("Cloud-Regel gilt", r.stdout)
+            with open(os.path.join(heim, ".claude", "CLAUDE.md"), encoding="utf-8") as f:
+                self.assertEqual(f.read().count("Gehirn:"), 1)
+            _, r = self.gehirn_py(t, "holen", DEV_TEAM_GEHIRN_QUELLE=remote)
+            with open(os.path.join(heim, ".claude", "CLAUDE.md"), encoding="utf-8") as f:
+                self.assertEqual(f.read().count("Gehirn:"), 1)
+
+    def test_schreiben_holt_gehirn_selbst(self):
+        with tempfile.TemporaryDirectory() as t:
+            remote = self.bau_quelle(t)
+            _, r = self.gehirn_py(t, "lektion", "--text", "[C] Aus der Cloud. (T, 2026)", DEV_TEAM_GEHIRN_QUELLE=remote)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            pruef = os.path.join(t, "pruef")
+            subprocess.run(["git", "clone", "-q", remote, pruef], check=True)
+            with open(os.path.join(pruef, "05 Lektionen", "Dev-Team-Lektionen.md"), encoding="utf-8") as f:
+                self.assertIn("Aus der Cloud", f.read())
+
+    def test_holen_ohne_zugriff_nennt_add_repo(self):
+        with tempfile.TemporaryDirectory() as t:
+            _, r = self.gehirn_py(t, "holen", DEV_TEAM_GEHIRN_QUELLE=os.path.join(t, "fehlt.git"))
+            self.assertEqual(r.returncode, 3)
+            self.assertIn("add_repo", r.stdout)
+            self.assertIn("GEHIRN_NACHTRAG", r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

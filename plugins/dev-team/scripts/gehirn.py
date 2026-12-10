@@ -8,18 +8,22 @@ Commit und Push direkt auf main (privates Einzel-Repo). Ohne Netz bleibt der Com
 Obsidian gleicht ihn später ab.
 
   python3 gehirn.py pfad                                    → zeigt, ob und wo das Gehirn eingerichtet ist
+  python3 gehirn.py holen                                   → Cloud: Gehirn klonen, eintragen, Kurzprofil und Lektionen zeigen
   python3 gehirn.py projekt --name N --status S --stand-datei F [--fachgebiet G] [--repo R] [--ordner O]
   python3 gehirn.py lektion --text "…" [--bestaetigt] [--projekt N]
   python3 gehirn.py entscheidung --text "…" --grund "…" [--betrifft N]
   python3 gehirn.py wissen --titel T --datei F [--quelle Q] [--ersetzen]
 
 Der Pfad steht in ~/.claude/CLAUDE.md (Block dev-team, Zeile „Gehirn: …“), eingetragen von
-claude_md_block.py --gehirn. Für Tests: Umgebungsvariable DEV_TEAM_GEHIRN_TEST.
+claude_md_block.py --gehirn. In Cloud-Sitzungen holt das Skript das Gehirn selbst nach ~/roelz-brain, sobald
+die Sitzung Zugriff hat (Werkzeug add_repo für roelzer/brain) – ohne Einrichtung pro Projekt.
+Für Tests: Umgebungsvariable DEV_TEAM_GEHIRN_TEST.
 """
 
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 from datetime import date
@@ -53,6 +57,75 @@ def gehirn_pfad():
     except OSError:
         pass
     return None
+
+
+HINWEIS_ZUGRIFF = (
+    "Diese Cloud-Sitzung kommt noch nicht an das Gehirn. Projektleiter: Werkzeug add_repo mit owner „roelzer“, "
+    "repo „brain“, access „push“ aufrufen (falls es verzögert geladen wird: erst über die Werkzeugsuche laden), "
+    "dann `python3 gehirn.py holen` erneut. Gibt es add_repo nicht: Inhalt in docs/GEHIRN_NACHTRAG.md festhalten, "
+    "der wöchentliche Gehirn-Pfleger trägt ihn nach.")
+
+
+def cloud_holen():
+    """Cloud ohne eingetragenes Gehirn: nach ~/roelz-brain klonen und in ~/.claude/CLAUDE.md eintragen.
+
+    Nur für Simon (bei anderem Auftraggeber nur mit eigener Quelle DEV_TEAM_GEHIRN_QUELLE). Gibt den Pfad zurück
+    oder None. Nie brain-privat: Privates gehört nicht in fremde Projekte."""
+    if os.environ.get("CLAUDE_CODE_REMOTE") != "true" or os.environ.get("DEV_TEAM_GEHIRN_TEST"):
+        return None
+    if os.environ.get("DEV_TEAM_AUFTRAGGEBER") and not os.environ.get("DEV_TEAM_GEHIRN_QUELLE"):
+        return None
+    heim = os.path.expanduser("~")
+    ziel = os.path.join(heim, "roelz-brain")
+    if not os.path.isfile(os.path.join(ziel, "00 Start.md")):
+        if os.path.isdir(ziel):
+            if set(os.listdir(ziel)) - {".git"}:
+                return None  # fremder Inhalt: nicht anfassen
+            shutil.rmtree(ziel, ignore_errors=True)  # abgebrochener eigener Klon (nur .git)
+        quelle = os.environ.get("DEV_TEAM_GEHIRN_QUELLE", "https://github.com/roelzer/brain")
+        env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+        try:
+            r = subprocess.run(["git", "clone", "-q", "--depth", "50", quelle, ziel], capture_output=True, text=True,
+                               env=env, timeout=300)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        if r.returncode != 0 or not os.path.isfile(os.path.join(ziel, "00 Start.md")):
+            return None
+    cm = os.path.join(heim, ".claude", "CLAUDE.md")
+    os.makedirs(os.path.dirname(cm), exist_ok=True)
+    alt = lies(cm) or ""
+    if not re.search(r"(?m)^Gehirn:", alt):
+        with open(cm, "a", encoding="utf-8") as f:
+            f.write(("" if not alt or alt.endswith("\n") else "\n") + "Gehirn: %s\n" % ziel.replace("\\", "/"))
+    return ziel
+
+
+def kopf_weg(text):
+    """Text ohne Kopfdaten (Frontmatter) und ohne Rück-Link."""
+    if text.startswith("---"):
+        teile = text.split("---", 2)
+        text = teile[2] if len(teile) == 3 else text
+    return "\n".join(z for z in text.strip().splitlines() if not z.startswith("Zurück:")).strip()
+
+
+def cmd_holen(w):
+    print("Gehirn: %s" % w)
+    profil = os.path.join(w, "03 Arbeitsweise", "Kurzprofil.md")
+    if os.path.isfile(profil):
+        print("\n## Über Simon (Kurzprofil aus dem Gehirn – nur im Kopf behalten, nie in Projektdateien kopieren)")
+        print(kopf_weg(lies(profil))[:3000])
+    gl = os.path.join(w, "05 Lektionen", "Dev-Team-Lektionen.md")
+    if os.path.isfile(gl):
+        print("\n## Dev-Team-Lektionen aus dem Gehirn (gelten alle, auch die vorläufigen)")
+        abschnitt = ""
+        for z in lies(gl).splitlines():
+            if z.startswith("## "):
+                abschnitt = z
+            elif z.startswith("- ") and abschnitt.startswith("## Lektionen"):
+                print(z)
+            elif z.startswith("- ") and abschnitt.startswith("## Vorgeschlagen"):
+                print("- (vorläufig) " + z[2:])
+    print("\nSchreiben: python3 gehirn.py (projekt | lektion | entscheidung | wissen).")
 
 
 def git(wurzel, *args):
@@ -292,6 +365,7 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("pfad")
+    sub.add_parser("holen")
     p = sub.add_parser("projekt")
     p.add_argument("--name", required=True)
     p.add_argument("--status", required=True, choices=["aktiv", "ruhend", "fertig", "geparkt", "neu aufzunehmen"])
@@ -316,12 +390,21 @@ def main():
 
     w = gehirn_pfad()
     if not w or not os.path.isfile(os.path.join(w, "00 Start.md")):
+        w = cloud_holen() or w
+    if not w or not os.path.isfile(os.path.join(w, "00 Start.md")):
+        if os.environ.get("CLAUDE_CODE_REMOTE") == "true" and not os.environ.get("DEV_TEAM_GEHIRN_TEST"):
+            print("HINWEIS: " + HINWEIS_ZUGRIFF)
+            sys.exit(3)
         print("HINWEIS: Das Gehirn ist auf diesem Rechner nicht eingerichtet (Zeile „Gehirn:“ in ~/.claude/CLAUDE.md "
               "fehlt oder der Ordner hat keine „00 Start.md“). Projektleiter: Inhalt in docs/GEHIRN_NACHTRAG.md "
               "festhalten und Simon sagen, dass es später ins Gehirn muss.")
         sys.exit(3)
     if a.cmd == "pfad":
         print("Gehirn: %s" % w)
+        return
+    if a.cmd == "holen":
+        sync_vorher(w)
+        cmd_holen(w)
         return
     sync_vorher(w)
     sperrwoerter_laden(w)
