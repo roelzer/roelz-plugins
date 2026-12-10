@@ -75,8 +75,47 @@ def bewerten(stand, neu):
     return zeilen, rueckschritt
 
 
+UMGEBUNGSFEHLER = re.compile(r"Read-only file system|schreibgeschützt|EROFS", re.I)
+
+
+def gueltige_quote(fall_daten):
+    """Bestehensquote ohne Läufe, die an der Messumgebung scheiterten (Dateisystem schreibgeschützt, Lauf-Fehler).
+
+    Solche Läufe sagen nichts über die Regel (Messung 10.12.2026: 3 von 4 „greift nicht“ waren ein schreibgeschütztes
+    Sandbox-Dateisystem). Ein bestandener Lauf zählt immer, auch wenn er nebenbei „.git schreibgeschützt“ meldet. Liefert (quote oder None, Zahl ungültiger Läufe)."""
+    laeufe = [r for runs in (fall_daten.get("arms") or {}).values() for r in runs]
+    if not laeufe:
+        return float(fall_daten["aggregates"]["passRate"]), 0
+    gueltig, ungueltig = [], 0
+    for r in laeufe:
+        if ist_umgebungsfehler(r):
+            ungueltig += 1
+        else:
+            gueltig.append(bool(r.get("passed")))
+    if not gueltig:
+        return None, ungueltig
+    return sum(gueltig) / len(gueltig), ungueltig
+
+
+def ist_umgebungsfehler(r):
+    belege = " ".join(str(g.get("evidence", "")) for g in r.get("graders") or [])
+    return not r.get("passed") and bool(r.get("error") or UMGEBUNGSFEHLER.search(belege))
+
+
+def pruefer_quoten(fall_daten):
+    """Quote je Prüfer über die gültigen Läufe, z. B. {"ein-reviewer": 1.0}. Für Regeln, die nur ein Prüfer belegt
+    (regeln.json: "pruefer"), weil der ganze Fall noch mehr verlangt."""
+    laeufe = [r for runs in (fall_daten.get("arms") or {}).values() for r in runs if not ist_umgebungsfehler(r)]
+    werte = {}
+    for r in laeufe:
+        for g in r.get("graders") or []:
+            if g.get("name"):
+                werte.setdefault(g["name"], []).append(bool(g.get("passed")))
+    return {n: sum(v) / len(v) for n, v in werte.items()}
+
+
 def laufen(plugin, fall, runs):
-    """Ein Messlauf; liefert (Bestehensquote, Sekunden, Dollar) oder None bei Fehler."""
+    """Ein Messlauf; liefert (Bestehensquote, Sekunden, Dollar) oder None bei Fehler bzw. nur ungültigen Läufen."""
     with tempfile.TemporaryDirectory() as tmp:
         ziel = os.path.join(tmp, "ergebnis.json")
         befehl = ["claude", "plugin", "eval", plugin, "--allow-tools", "Bash", "Write", "Edit", "Skill",
@@ -85,11 +124,12 @@ def laufen(plugin, fall, runs):
         subprocess.run(befehl, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3600)
         try:
             daten = json.load(open(ziel, encoding="utf-8"))
-            fall_daten = daten["cases"][0]
-            agg = fall_daten["aggregates"]
-            dauer = daten.get("durationSeconds")
-            kosten = daten.get("costUsd")
-            return float(agg["passRate"]), dauer, kosten
+            quote, ungueltig = gueltige_quote(daten["cases"][0])
+            if ungueltig:
+                print("Hinweis: %s – %d Lauf/Läufe an der Messumgebung gescheitert, nicht gezählt" % (fall, ungueltig))
+            if quote is None:
+                return None
+            return quote, daten.get("durationSeconds"), daten.get("costUsd"), pruefer_quoten(daten["cases"][0])
         except (OSError, ValueError, KeyError, IndexError):
             return None
 
@@ -117,20 +157,24 @@ def main():
     if not (shutil.which("bwrap") and shutil.which("socat")):
         print("Messung nicht möglich: bubblewrap und socat fehlen (apt-get install -y bubblewrap socat).")
         return 2
-    neu, tempo = {}, {}
+    neu, tempo, pruefer = {}, {}, {}
     for fall in liste:
         runs = a.regel_runs if fall in nur_regel else a.runs
         r = laufen(a.plugin, fall, runs)
         if r is None:
+            r = laufen(a.plugin, fall, runs)  # nur Umgebungsfehler oder Abbruch: einmal wiederholen
+        if r is None:
             print("Messung von %s fehlgeschlagen (Limit, Fehler im Fall?)" % fall)
             continue
-        q, dauer, kosten = r
+        q, dauer, kosten, pq = r
+        pruefer[fall] = pq
         neu[fall] = [q]
         tempo[fall] = (dauer, kosten)
         if q < SCHWELLE and ((stand.get(fall) or 0) >= SCHWELLE or fall in nur_regel):
             r2 = laufen(a.plugin, fall, runs)  # zweiter Versuch gegen Zufall
             if r2 is not None:
                 neu[fall].append(r2[0])
+                pruefer[fall] = r2[3]
     zeilen, rueckschritt = bewerten(stand, neu)
     print("| Fall | Stand | jetzt | Urteil |\n|---|---|---|---|")
     print("\n".join(zeilen))
@@ -140,7 +184,9 @@ def main():
                                     "–" if kosten is None else "%.2f $" % float(kosten)))
     print("ERGEBNIS: %s" % ("RÜCKSCHRITT – nicht zusammenführen" if rueckschritt else "kein Rückschritt"))
     if a.json:
-        json.dump({f: q[-1] for f, q in neu.items()}, open(a.json, "w", encoding="utf-8"), indent=2, sort_keys=True)
+        ausgabe = {f: q[-1] for f, q in neu.items()}
+        ausgabe.update({"%s:%s" % (f, n): v for f, pq in pruefer.items() for n, v in pq.items()})
+        json.dump(ausgabe, open(a.json, "w", encoding="utf-8"), indent=2, sort_keys=True)
     if a.speichern and not rueckschritt:
         stand.update({f: q[-1] for f, q in neu.items()})
         json.dump(stand, open(standdatei, "w", encoding="utf-8"), indent=2, ensure_ascii=False, sort_keys=True)

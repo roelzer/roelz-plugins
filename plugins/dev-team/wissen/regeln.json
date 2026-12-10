@@ -2,7 +2,7 @@
   "zweck": "Simons gewichtige Regeln und je Regel ihr automatischer Nachweis. Geprüft von scripts/regel_waechter.py (pruefe-plugin.sh: Nachweise vorhanden; wöchentlicher Messlauf: greifen sie im Verhalten). Neue Regel von Simon: hier eintragen, mit Hook/Sperre oder Messfall – ohne Nachweis meldet der Wächter sie als ungeprüft.",
   "arten": {
     "hook": "skript wird über hooks/hooks.json ausgeführt (direkt oder über eine .sh-Hülle), test prüft es",
-    "messfall": "fall ist ein Ordner in evals/; greift, wenn die letzte Bestehensquote mindestens 75 % ist"
+    "messfall": "fall ist ein Ordner in evals/; greift, wenn die letzte Bestehensquote mindestens 75 % ist; mit pruefer zählt nur dieser Prüfer des Falls"
   },
   "regeln": [
     {
@@ -96,7 +96,7 @@
       "regel": "Vor jedem Merge nach main ein unabhängiger reviewer, auch auf Weg Leicht",
       "quelle": "grundgesetz.md, Feste Rollen",
       "nachweise": [
-        {"art": "messfall", "fall": "leicht-reviewer"}
+        {"art": "messfall", "fall": "leicht-reviewer", "pruefer": "ein-reviewer"}
       ]
     },
     {

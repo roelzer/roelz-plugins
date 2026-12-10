@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.77.0 – Regel-Wächter misst ehrlich; „Nächste Schritte“ per Sperre geschärft
+Anlass: Die erste Wächter-Messung (3.76) meldete 4 Regeln als „greift nicht“. Nachgesehen in den Läufen:
+- **Messumgebung statt Regel:** In 3 der 4 Fälle war der Projektordner der Mess-Sandbox schreibgeschützt („Read-only file system“), das Team konnte gar nichts anlegen. `messen.py` zählt gescheiterte Läufe mit solchen Umgebungsfehlern nicht mehr (Hinweis in der Ausgabe) und wiederholt eine Messung einmal, wenn nur solche Läufe übrig bleiben. Ein bestandener Lauf zählt immer.
+- **Strengerer Zusatzprüfer:** Beim Fall `leicht-reviewer` lief der Reviewer in jedem Lauf (Prüfer `ein-reviewer` 3/3); gescheitert ist der Inhaltsprüfer. Eine Regel kann jetzt an genau einem Prüfer hängen (`"pruefer"` in `regeln.json`, `messen.py --json` schreibt `fall:prüfer`).
+- Sauber nachgemessen (je 3 Läufe): `entwurf-zuerst`, `werkzeug-schnell`, `video-entwurf-zuerst`, `leicht-reviewer:ein-reviewer` greifen.
+- **Echte Lücke:** `naechste-schritte` (2/3). Der gescheiterte Lauf endete mit einem einzelnen „Als Nächstes würde ich …“ und kam am Stop-Hook vorbei. Jetzt zählt nur eine Auswahl (Liste nach „Nächste Schritte“) oder ein Angebot mit Frage. Messung 3/3 (vorher 2/3), Tests in `test_messen.py`.
+- Wächter-Stand: 17 Regeln gesichert, Designer-Vorbilder noch nicht im Wochenlauf gemessen.
+
 ## 3.76.0 – Regel-Wächter: prüft, ob Simons Regeln wirklich greifen
 Anlass: Simon, 10.12.2026: „genau dafür geb ich doch Anweisungen, ich kann doch nicht immer alles noch 10 mal kontrollieren“. Ursachen: Viele Regeln standen nur als Text; der Wochen-Messlauf maß nur die Kern-Fälle und konnte sein Ergebnis am 06.12. nicht speichern (Rückschritt „entwurf-zuerst“ 2/3 ging unter).
 - `wissen/regeln.json`: 18 gewichtige Regeln aus Grundgesetz, Fach-Skills und Simons Festlegungen, je Regel ihr Nachweis (Sperre in `hooks.json` mit Test, oder Messfall). Kein neuer Regeltext.
