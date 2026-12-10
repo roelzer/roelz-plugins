@@ -271,6 +271,12 @@ class Abschluss(unittest.TestCase):
         self._fast_fertig(entwurf=False)
         self.assertIn("arbeit/entwurf", hook("abschluss.mjs", {"cwd": self.ws})["reason"])
 
+    def test_korrektur_an_alter_seite_braucht_keinen_entwurf(self):
+        arbeit = self._fast_fertig(entwurf=False)
+        alt = time.time() - 7 * 3600
+        os.utime(os.path.join(arbeit, "hauptidee.md"), (alt, alt))
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
+
     def test_umbau_braucht_keinen_entwurf(self):
         arbeit = self._fast_fertig(entwurf=False)
         open(os.path.join(arbeit, "inhaltsliste.md"), "w").close()

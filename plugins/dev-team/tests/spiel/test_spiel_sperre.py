@@ -129,6 +129,18 @@ class Abschluss(unittest.TestCase):
         open(os.path.join(self.spiel, "arbeit", "ideen.html"), "w").close()
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
 
+    def test_reparatur_eines_alten_spiels_frei(self):
+        # Review 3.74: ältere Spiele haben idee.md, aber keine ideen.html – eine Reparatur bleibt frei
+        idee = os.path.join(self.spiel, "arbeit", "idee.md")
+        open(idee, "w").close()
+        alt = time.time() - 7 * 3600
+        os.utime(idee, (alt, alt))
+        open(os.path.join(self.spiel, "index.html"), "w").close()
+        time.sleep(1.2)
+        for n in ["pruefung.json", "leistung.json"]:
+            open(os.path.join(self.spiel, "arbeit", n), "w").close()
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
+
     def test_nur_einmal_je_stopp(self):
         open(os.path.join(self.spiel, "index.html"), "w").close()
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws, "stop_hook_active": True}))

@@ -308,8 +308,7 @@ class Abschluss(unittest.TestCase):
         json.dump({"ok": False, "fehlt": ["brandbook.pdf"]}, open(os.path.join(self.a, "pruefung", "paket.json"), "w"))
         self.assertIn("brandbook.pdf", self.stopp()["reason"])
         json.dump({"ok": True, "fehlt": []}, open(os.path.join(self.a, "pruefung", "paket.json"), "w"))
-        rest = (self.stopp() or {}).get("reason", "")       # Paket fertig – offen bleibt nur die fehlende Routen-Seite
-        self.assertNotIn("Paket nicht", rest); self.assertNotIn("brandbook.pdf", rest); self.assertIn("Routen-Seite", rest)
+        self.assertIsNone(self.stopp())                       # geprüftes Paket: Nacharbeit ohne alte Routen-Seite frei
 
     def test_stop_hook_active_laesst_durch(self):
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.d, "stop_hook_active": True}))

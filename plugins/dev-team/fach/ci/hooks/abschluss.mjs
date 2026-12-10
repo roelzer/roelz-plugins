@@ -72,7 +72,8 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     // 2. Routen-Seite (Stopp 1)
     const routenSeite = [join(arbeit, "routen", "routen.html"), join(arbeit, "routen.html")].find((p) => existsSync(p));
     // Erst Entwurf, dann bauen – auch bei „mach einfach“ (Simon, 10.12.2026): kein Paket ohne gezeigte Routen
-    if (existsSync(marke) && !routenSeite) offen.push(`marke/ ohne Routen-Seite (${rel(join(arbeit, "routen", "routen.html"))}) – erst die drei Routen zeigen, auch bei „mach einfach“`);
+    // Nacharbeit an einer schon geprüften Marke (paket.json da) bleibt frei, auch ohne alte Routen-Seite (Review 3.74).
+    if (existsSync(marke) && !routenSeite && !existsSync(join(arbeit, "pruefung", "paket.json"))) offen.push(`marke/ ohne Routen-Seite (${rel(join(arbeit, "routen", "routen.html"))}) – erst die drei Routen zeigen, auch bei „mach einfach“`);
     if (routenSeite) {
       const mb = statSync(routenSeite).size / 1e6;
       if (mb > 3) offen.push(`${rel(routenSeite)} hat ${mb.toFixed(1)} MB (höchstens 3) – python3 <Plugin>/fach/ci/scripts/einbetten.py mit kleinerer --breite`);
