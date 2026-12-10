@@ -42,7 +42,12 @@ def abschnitte(plugin):
         if m:
             # Der Projektleiter bekommt nur die Lektionen für sich; Werkzeug- und Test-Lektionen lesen die
             # Agenten selbst in der Lessons-Datei (spart Startlast in jeder Sitzung, 3.70).
-            zeilen = [z for z in lessons[m.end():].splitlines() if fuer_projektleiter(z)]
+            zeilen, behalten = [], True
+            for z in lessons[m.end():].splitlines():
+                if z.strip().startswith("- "):
+                    behalten = fuer_projektleiter(z)
+                if behalten and z.strip():
+                    zeilen.append(z)  # Fortsetzungszeilen folgen ihrer Lektion
             teile.append("## Lessons (allgemein)\n" + "\n".join(zeilen) + "\n")
     except OSError:
         pass

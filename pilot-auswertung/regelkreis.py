@@ -58,7 +58,7 @@ def kennzahlen(gruppe):
     kosten = [k for k in (g[3] for g in gruppe) if k is not None]
     return {"n": len(gruppe),
             "fehlerquote": (sum(1 for g in gruppe if g[4] > 0) / len(gruppe)) if gruppe else 0.0,
-            "kosten": (sum(kosten) / len(kosten)) if kosten else None}
+            "kosten": (sum(kosten) / len(kosten)) if kosten and len(kosten) == len(gruppe) else None}
 
 
 def urteil(team, basis):
@@ -70,7 +70,7 @@ def urteil(team, basis):
             return "zu wenig Prüfung", "mehr Läufe mit schwerem Fehler als der Vergleich"
         return "zu wenig Prüfung", "schwerer Fehler kommt durch (Ziel: keiner)"
     if team["kosten"] is None or not basis["kosten"]:
-        return "passt", "keine Kosten zum Vergleich"
+        return "zu wenig Läufe", "Kosten fehlen in mindestens einem Lauf"
     toleranz = TOLERANZ_SCHUTZ if team["fehlerquote"] < basis["fehlerquote"] else TOLERANZ_GLEICH
     mehr = round(team["kosten"] / basis["kosten"] - 1, 4)
     if mehr > toleranz:

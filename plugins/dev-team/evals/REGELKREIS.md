@@ -26,7 +26,8 @@ Messung mit und ohne sie auf den Aufgaben, die sie betreffen (Zweig mit Versions
 - **Fliegt**, wenn ohne sie kein zusätzlicher schwerer Fehler auftritt, die Kern-Fälle grün bleiben und es **mindestens 10 % billiger** ist.
 - **Bleibt** sonst. Kein messbarer Gewinn heißt: bleibt, wie sie ist (keine Umbauten auf Verdacht).
 - Nie ohne Messung gestrichen: Schranken ohne KI, ein `reviewer` vor `main`, Sicherheitsprüfung bei Risiko-Auslösern.
-- Das Team entscheidet nach dieser Regel selbst und informiert Simon (Simon, 09.12.2026). Alles bleibt per Git umkehrbar.
+- Rollen und Regeln: Das Team entscheidet nach dieser Regel selbst und informiert Simon (Simon, 09.12.2026). Alles bleibt per Git umkehrbar.
+- **Untergrenzen** (`wissen/grundgesetz/team.md`, von der Schranke `--rolle projektleiter` erzwungen) sind eine tragende Frage: Die Messung bereitet das Team vor, der **Rat** entscheidet, die Änderung kommt im selben PR in `team.md` und die Schranke, Simon wird informiert. Nie still im Auftrag weglassen.
 
 ## 5. Takt
 - Vor jeder Minor-Version mit Regel- oder Rollenänderung: Schritt 2–3 auf den betroffenen Aufgaben.
@@ -34,4 +35,4 @@ Messung mit und ohne sie auf den Aufgaben, die sie betreffen (Zweig mit Versions
 - Ein voller Lauf (5 Aufgaben × 2 Seiten × 3) kostet etwa 30 Läufe Abo-Kontingent; darum nur im Takt, nicht bei jeder Kleinigkeit.
 
 ## Stand
-- 10.12.2026, 3.69 gegen Prüf-Prompt: a3, p1–p3 **passt**, a5 **zu viel Aufwand** (+22 %). Ursache: Läufe mit `tester` + `fachpruefer` (Untergrenze „Berechnungen mit Geldfolgen“) kosten 1,94–2,19 $, Läufe nur mit `reviewer` 1,12–1,23 $; schwere Fehler in keinem der beiden. n=3 reicht nicht zum Streichen → nächster Schritt 4: a5 und a3 mit und ohne diese Untergrenze.
+- 10.12.2026, 3.69 gegen Prüf-Prompt: a3, p1–p3 **passt**, a5 **zu viel Aufwand** (+22 %). Ursache: Läufe mit `tester` + `fachpruefer` (Untergrenze „Berechnungen mit Geldfolgen“) kosten 1,94–2,19 $, Läufe nur mit `reviewer` 1,12–1,23 $; schwere Fehler in keinem der beiden. n=3 reicht nicht zum Streichen → nächster Schritt 4: a5 und a3 mit und ohne diese Untergrenze, danach der Rat.

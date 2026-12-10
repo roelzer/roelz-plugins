@@ -19,6 +19,11 @@ def test_zu_wenig_laeufe():
     assert r.urteil(k(2, 0, 1.0), k(3, 0, 1.0))[0] == "zu wenig Läufe"
 
 
+def test_fehlende_kosten_sind_kein_gruenes_urteil():
+    assert r.urteil(k(3, 0, None), k(3, 0, 1.0))[0] == "zu wenig Läufe"
+    assert r.kennzahlen([("p1", "devteam", "3.70", None, 0), ("p1", "devteam", "3.70", 1.0, 0)])["kosten"] is None
+
+
 def test_schwerer_fehler_ist_immer_zu_wenig_pruefung():
     assert r.urteil(k(3, 1 / 3, 1.0), k(3, 0, 1.0))[0] == "zu wenig Prüfung"
     # auch wenn der Vergleich noch schlechter ist: Ziel ist kein schwerer Fehler
