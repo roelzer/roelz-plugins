@@ -1,4 +1,4 @@
-# Dev-Team – Zusammenarbeit auf Senior-Niveau (Version 3.77)
+# Dev-Team – Zusammenarbeit auf Senior-Niveau (Version 3.78)
 
 Ideen aus anderen Projekten (Superpowers, BMAD, Anthropic, wshobson) und was übernommen wurde: `docs/VORBILDER.md` im Repo.
 

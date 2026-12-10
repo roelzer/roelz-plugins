@@ -11,6 +11,7 @@ Simon (8 GB RAM, keine eigene Grafikkarte) über landonorris.com: „geht bei mi
 | Ziel | Bauweise |
 |---|---|
 | Produkt oder Objekt zeigen (Möbel, Werkzeug, Helm) | Echtes Motiv + **ein** Echtzeit-3D-Objekt (three.js, glTF aus Fotos/Scan, HDRI-Licht), Pixeldichte gedeckelt |
+| Erklär-Reise durch Produkt oder System (`handwerk.md` 1d) | **Ein** three.js-Raum aus Grundformen (Zylinder, Torus, Rohre entlang Kurven). Das Produkt durchläuft drei Materialstufen: Drahtgitter (`EdgesGeometry`), dann Glas (durchsichtig mit Fresnel-Glanzkante, ohne Transmission-Pass, Innenleben sichtbar), dann fertig. Licht: Himmel plus Führungs- und Kantenlicht, Bodenschatten als weiche Textur, Nebel für die Tiefe. Die Kamera fährt innerhalb jeder Station ohne Schnitt auf einer Kurve weiter (ein Wisch = eine Station, die Fahrt reißt zwischen den Stationen nicht ab). Der Raum bleibt auf seine Bühne begrenzt, die übrige Seite ist kein WebGL. Ruckelt es unter 30 fps, wird dieselbe Fahrt vorab gerendert (Zeile „Rundgang“). Ohne WebGL zeigt ein Standbild dieselbe Szene. Kein flaches SVG als Hauptbild |
 | Rundgang durch ein Haus, Kamerafahrt | **Vorab rendern** (Blender) als Bildfolge auf `<canvas>` oder als Video, mit Datenbudget. Echtzeit-3D nur auf Knopfdruck („Im 3D ansehen“, Vorbild belgradearbor.rs) |
 | Stimmung ohne Objekt | Foto oder Video, Typografie, Parallaxe auf Ebenen. Kein WebGL nötig |
 

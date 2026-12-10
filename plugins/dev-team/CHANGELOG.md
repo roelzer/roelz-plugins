@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.78.0 – Erklär-Reise als Körper mit Licht und Material statt flacher Zeichnung
+Anlass: Echter Bau einer Erklärseite mit 3.77 (mit Browser): Die Reise stimmte, aber das Bild war eine flache SVG-Schnittzeichnung. Der Kritiker gab 6,5/10 („flach, ohne Licht und Schatten“). Simons Entwurf zeigt dagegen Körper mit Glas, Licht und Tiefe.
+- `fach/website/wissen/handwerk.md` 1d Punkt 7 „Körperlich, nicht Schaltplan“: Das Produkt ist ein Körper (Drahtgitter, dann Glas mit Innenleben, dann fertig) mit Führungs- und Kantenlicht, Bodenschatten und Nebel. Eine flache Schnittzeichnung erfüllt 1d nicht.
+- `3d-leistung.md`: neue Zeile „Erklär-Reise“ bei der Wahl der Bauweise (ein three.js-Raum aus Grundformen, günstiges Glas ohne Transmission-Pass, Standbild ohne WebGL).
+- `website-kritiker` 5g2 prüft jetzt sieben Punkte, Punkt 7 ist die Körperlichkeit.
+- **Messung** (gleicher Auftrag, je 1 echter Lauf mit Browser, Opus, 12,7 $ je Lauf): 3.77 baute flaches SVG, 3.78 baute 3D mit Nachtregen, Glas-Filter und Speicher. Zwei blinde Richter mit getauschter Reihenfolge gegen Simons Standbilder: Körperlichkeit 2 → 5, Nähe zum Maßstab 3 → 4 (bei beiden), Handwerk 6–7 → 4–5 („trüb, grob“). Gesamturteil: Gleichstand (jeder Richter nahm die erste Seite). Die Regel bleibt, weil sie das Mittel von Simons Maßstab trifft. Offene Lücke: Rendergüte. Dauer 30 → 53 min.
+
 ## 3.77.0 – Website-Skill: Simons eigener Entwurf ist der Maßstab für Erklärseiten
 Anlass: Simon, 10.12.2026, zu einem selbst gebauten Entwurf einer Erklärseite für ein technisches Produkt: „diesen Input sollte der Website-Skill eigentlich haben“.
 - `fach/website/wissen/handwerk.md` 1d: Wie die Erklär-Reise gebaut ist. Die Kamera fährt ohne Schnitt den echten Weg vom Großen ins Kleine. Das Produkt entsteht vor den Augen (Linien, dann durchsichtig mit Funktion, dann fertig). Licht trägt Bedeutung. Der Querschnitt geht Schicht für Schicht auf. Je Kapitel gibt es ein Etikett und genau einen Satz mit echter Angabe, und der Schluss zieht sich auf den Ort zusammen. Bilder und Namen bleiben privat, im öffentlichen Repo stehen nur die Prinzipien.
