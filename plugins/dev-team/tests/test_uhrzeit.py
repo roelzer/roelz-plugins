@@ -64,3 +64,26 @@ class Uhrzeit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CloudRueckfall(unittest.TestCase):
+    """Projekte ohne installiertes Plugin laden das Dev-Team über .claude/dev-team-start.sh – auch dort die Uhrzeit."""
+
+    def test_vorlage_ruft_uhrzeit_bei_jeder_nachricht(self):
+        with open(os.path.join(PLUGIN, "vorlagen", "projekt-settings.json"), encoding="utf-8") as f:
+            befehle = [h["command"] for e in json.load(f)["hooks"]["UserPromptSubmit"] for h in e["hooks"]]
+        self.assertTrue(any(b.endswith(" uhrzeit") for b in befehle), befehle)
+
+    def test_startskript_gibt_uhrzeit_aus(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            scripts = os.path.join(tmp, "cache", "roelz-plugins", "plugins", "dev-team", "scripts")
+            os.makedirs(scripts)
+            os.symlink(os.path.join(PLUGIN, "scripts", "uhrzeit.py"), os.path.join(scripts, "uhrzeit.py"))
+            os.makedirs(os.path.join(tmp, "home"))
+            umg = dict(os.environ, HOME=os.path.join(tmp, "home"), XDG_CACHE_HOME=os.path.join(tmp, "cache"),
+                       CLAUDE_PROJECT_DIR=tmp)
+            aus = subprocess.run(["bash", os.path.join(PLUGIN, "vorlagen", "projekt-dev-team-start.sh"), "uhrzeit"],
+                                 input="{}", capture_output=True, text=True, env=umg, timeout=10)
+        self.assertEqual(aus.returncode, 0)
+        self.assertIn("Uhrzeit bei Simon", aus.stdout)

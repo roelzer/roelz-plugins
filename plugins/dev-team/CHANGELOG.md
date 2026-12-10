@@ -1,5 +1,9 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.76.2 – Uhrzeit bei Simon auch im Cloud-Rückfallweg der Projekte
+Anlass: Beim Nachziehen aller Projekte auf 3.76.1 fiel auf, dass Projekte ohne installiertes Plugin (Laden über `.claude/dev-team-start.sh`) den neuen Uhrzeit-Hinweis nicht bekamen.
+- `vorlagen/projekt-settings.json` und `vorlagen/projekt-dev-team-start.sh`: neuer Modus `uhrzeit` bei jeder Nachricht, ruft `scripts/uhrzeit.py`. Ist das Plugin installiert, tut das Startskript wie bisher nichts (kein doppelter Hinweis). Tests in `tests/test_uhrzeit.py`.
+
 ## 3.76.1 – Video: abgenommener Firmen-Look zuerst, Stimme mit Lehren aus dem ersten Erklärfilm
 Anlass: Simon, 10.12.2026: Die Designvorschläge für ein Firmen-Erklärvideo „haben nichts mehr mit der Produktvorstellung zu tun, die war klasse“. Ursache: Der Skill leitete die Gestaltung nur „aus dem Thema“ ab (Apple-Richtung) und suchte nie, was Simon für dieselbe Firma schon abgenommen hatte. Die gelungene Produktvorstellung war aus den 3D-Szenen der Firmenseite entstanden (`aus-website.md`), das neue Video bekam allgemeine Stilproben. Mit der Verkleinerung 3.69 hat das nichts zu tun – die Lücke stand so schon seit dem Umzug ins Dev-Team.
 - `skills/video/SKILL.md`, Schritt 1: Vor den Stilproben frühere Videos, Website mit Hausstil oder 3D-Szenen, Erscheinungsbild und Gehirn-Einträge der Firma suchen; die erste Stilprobe setzt diesen Look fort. Erst ohne solches Material die Apple-Richtung. Messfall `video-look-der-marke` (Firma mit abgenommener Produktvorstellung und Hausstil): Hausstil genannt alt 1/2 → neu 3/3.
