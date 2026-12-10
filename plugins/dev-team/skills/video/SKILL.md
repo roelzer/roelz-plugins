@@ -46,7 +46,7 @@ Simon hat nur zwei Stopps. Deshalb fragst du hier **nicht** nach, sondern legst 
 
   Immer: H.264 in yuv420p, konstant 30 fps (25 bei Material mit 25), Ton AAC 48 kHz, −16…−14 LUFS, Feeds mit eingebrannten Untertiteln (laufen stumm an). Text in den sicheren Rändern aus `handwerk.md`.
 - Ton (bei Feeds stumm lesbar mit Musik)
-- Gestaltung (Apple-Richtung, aus dem Thema abgeleitet)
+- Gestaltung: **zuerst der abgenommene Look der Firma bzw. Marke.** Suche vor den Stilproben, was Simon für sie schon gut fand: frühere Videos (`video/*/SPEC.md`, `STORYLINES.md`), ihre Website mit Hausstil oder 3D-Szenen (dann `aus-website.md`), Erscheinungsbild (`ci/`, `tokens.json`, Logo), Gehirn-Einträge zum Projekt. Gibt es das, setzt die erste Stilprobe genau diesen Look fort (Farben, Schrift, Bildsprache) und du sagst, woher er kommt. Erst ohne solches Material: Apple-Richtung aus dem Thema (Simon, 10.12.2026: Vorschläge „haben nichts mehr mit der Produktvorstellung zu tun, die war klasse“).
 
 Die Annahmen zeigst du an Stopp 1 zusammen mit den Storylines. **Vorher fragen nur, wenn ohne Antwort nichts Sinnvolles entstehen kann.** Beispiele: Es gibt weder Material noch ein erkennbares Thema, oder eine Grenze wäre verletzt (Kosten, Lizenz, Original).
 

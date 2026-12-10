@@ -1,5 +1,9 @@
 # Änderungsprotokoll Video-Editor
 
+## 0.4.1 – Firmen-Look zuerst, Stimme ohne Regieanweisung (Dev-Team 3.74.1)
+- Stilproben setzen den abgenommenen Look der Firma fort, wenn es ihn gibt.
+- `stimme.py`: ohne Regieanweisung, Endrauschen von gemini-3.8-flash-tts wird abgeschnitten.
+
 ## 0.4.0 – Sprecher über Gemini, Entwürfe immer zuerst (Dev-Team 3.74.0, 10.12.2026)
 - `scripts/stimme.py`: Sprecherstimme über Gemini (Simon hat das festgelegt), lokale Stimmen nur noch Rückfall.
 - „mach einfach“ / „Claude entscheidet selbst“: Storylines und Stilbilder werden trotzdem gezeigt, nur nicht abgewartet.
