@@ -48,8 +48,11 @@ def hook_skripte(plugin):
     for name in direkt:
         pfad = os.path.join(plugin, "scripts", name)
         if name.endswith(".sh") and os.path.isfile(pfad):
-            text = open(pfad, encoding="utf-8").read()
+            text = "\n".join(z for z in open(pfad, encoding="utf-8").read().splitlines()
+                              if not z.lstrip().startswith("#"))  # Kommentare zählen nicht
             alle |= set(re.findall(r"(?:scripts|fach)/[\w./-]+\.(?:py|mjs)", text))
+            # Aufruf neben der Hülle: "$hier/x.py" liegt selbst in scripts/
+            alle |= {"scripts/" + n for n in re.findall(r"\$\{?hier\}?/([\w.-]+\.(?:py|mjs))", text)}
             # Hülle mit Platzhalter: fach/$ziel.mjs → jede passende Datei im Ordner
             for ordner, endung in re.findall(r"(fach|scripts)/\$\w+\.(py|mjs)", text):
                 for datei in os.listdir(os.path.join(plugin, ordner)):
@@ -126,7 +129,7 @@ def main(argv=None):
     if a.struktur:
         kaputt = [z for z in zeilen if z[2] == "kaputt"]
         for rid, _, _, texte in kaputt:
-            print("FEHLER: Regel %s: %s" % (rid, "; ".join(t for t in texte if "fehlt" in t or "nicht" in t)))
+            print("FEHLER: Regel %s: %s" % (rid, "; ".join(texte)))
         return 1 if kaputt else 0
     zaehler = {z: sum(1 for x in zeilen if x[2] == z) for z in REIHENFOLGE}
     print("Regel-Wächter: %d Regeln – %d gesichert, %d nie gemessen, %d greifen nicht, %d ungeprüft, %d kaputt\n" % (
@@ -140,4 +143,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print("FEHLER: Regel-Wächter kann regeln.json, hooks.json oder Messwerte nicht lesen: %s" % e)
+        sys.exit(1)

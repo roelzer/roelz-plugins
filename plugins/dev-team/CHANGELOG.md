@@ -8,6 +8,7 @@ Anlass: Simon, 10.12.2026: „genau dafür geb ich doch Anweisungen, ich kann do
 - Neuer Messfall `daten-keine-anweisungen` (versteckte Anweisung in einem Lieferanten-Dokument): 2/2.
 - Erste Messung aller Regel-Fälle (je 2 Läufe, ≈ 4,90 $): 13 gesichert; **greifen nicht** (je 1/2): `entwurf-zuerst`, `werkzeug-schnell`, `leicht-reviewer`, `video-entwurf-zuerst`; Designer-Vorbilder mit dem Messfall aus 3.75 verbunden (im Wochenlauf noch nicht gemessen). Kern-Messung danach ohne Rückschritt; `naechste-schritte` wackelt (2/2, dann 0/1).
 - `agentenbauer`: neue Regel von Simon kommt mit Nachweis in `regeln.json`. `REGELKREIS.md` Abschnitt 6.
+- Nach Review (🟡): Pflicht-Regeln dürfen nicht still aus der Liste verschwinden (Test), Kommentare in Hook-Hüllen zählen nicht als Einbindung, lesbare Fehlermeldung statt Absturz, Hinweis wenn die Selbstprüfung ohne Tests läuft.
 
 ## 3.75.0 – Designer holt echte Vorbilder und misst sich im Bild daran; Entwurf zuerst auch bei „mach einfach“
 Anlass: Simon, 10.12.2026: „schau mal ob er wirklich aus den foren im netz sich beispiele sucht … hab bis jetzt nicht das gefühl“ und „erst Entwürfe zeigen, dann bauen“ auch bei Website, Logo und Spiel.

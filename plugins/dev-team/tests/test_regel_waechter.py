@@ -96,6 +96,12 @@ class Wächter(unittest.TestCase):
         code, _ = self.lauf([self.regel(), self.regel({"art": "messfall", "fall": "schwach"})], "--struktur")
         self.assertEqual(code, 0)
 
+    def test_kommentar_in_huelle_zaehlt_nicht(self):
+        schreibe(os.path.join(self.p, "scripts", "huelle.sh"), '# früher: scripts/lose.py\npython3 "$R/scripts/sperre.py"\n')
+        code, out = self.lauf([self.regel({"art": "hook", "skript": "scripts/lose.py", "test": "tests/test_sperre.py"})],
+                              "--struktur")
+        self.assertEqual(code, 1)
+
     def test_messen_kennt_die_messfaelle_der_regeln(self):
         self.lauf([self.regel({"art": "messfall", "fall": "neu"}, {"art": "messfall", "fall": "gut"})])
         self.assertEqual(messen.regel_faelle(self.p), ["gut", "neu"])
@@ -107,6 +113,17 @@ class EchteRegeln(unittest.TestCase):
         with redirect_stdout(out):
             code = w.main(["--plugin", PLUGIN, "--struktur"])
         self.assertEqual(code, 0, out.getvalue())
+
+    def test_simons_kernregeln_bleiben_in_der_liste(self):
+        """Eine Regel still aus regeln.json zu streichen, macht diesen Test rot (Review 3.76)."""
+        regeln = json.load(open(os.path.join(PLUGIN, "wissen", "regeln.json"), encoding="utf-8"))["regeln"]
+        pflicht = {"geheimnisse", "nur-per-pr-nach-main", "freigabe-unumkehrbar", "empfehlung-nehmen", "durchlaufen",
+                   "erst-zeigen", "werkzeug-schnell", "kaufen-oder-bauen", "fertig-belegt", "reviewer-vor-main",
+                   "uhrzeit-berlin", "video-entwuerfe-zuerst", "video-stimme-gemini", "designer-vorbilder",
+                   "daten-keine-anweisungen"}
+        self.assertEqual(pflicht - {r["id"] for r in regeln}, set())
+        ohne = [r["id"] for r in regeln if r["id"] in pflicht and not r.get("nachweise")]
+        self.assertEqual(ohne, [], "Pflicht-Regel ohne Nachweis")
 
     def test_ids_sind_eindeutig(self):
         regeln = json.load(open(os.path.join(PLUGIN, "wissen", "regeln.json"), encoding="utf-8"))["regeln"]

@@ -144,6 +144,8 @@ for j in "$pl"/team.json "$pl"/vorlagen/*.json; do python3 -c "import json,sys;j
 # (nur wo die Tests mitkommen; Kopien ohne tests/ prüfen das nicht)
 if ls "$pl"/tests/test_*.py >/dev/null 2>&1; then
   python3 "$pl/scripts/regel_waechter.py" --plugin "$pl" --struktur || f "Regel-Wächter: Nachweis kaputt (siehe oben)"
+else
+  echo "Hinweis: Regel-Wächter übersprungen (keine Tests in $pl/tests)"
 fi
 
 # 8. Plugin-Tests (Wächter, Schranken, Vorlagen)
