@@ -5,6 +5,8 @@ Standard: wissen/ki-lesbar.md. Drei Aufrufe, ohne Zusatzpakete:
 
   python3 ki_lesbar.py --anlegen  [--ordner <projekt>]   legt fehlende Dateien aus vorlagen/ki-lesbar/ an
   python3 ki_lesbar.py --pruefen  [--ordner <projekt>]   Schranke: Exit 0 = KI-lesbar, 1 = Mängel
+  python3 ki_lesbar.py --volltext [--ordner <projekt>]   llms-full.txt: alle Text-Dokumente in einer Datei
+                                                         (zum Einlesen in die Dokumentensuche eines eigenen KI-Servers)
   python3 ki_lesbar.py --katalog <ordner> [<ordner> …] --ausgabe <datei.md>
                                                          Sammelverzeichnis aller Projektkarten (+ .json daneben)
 
@@ -28,6 +30,8 @@ PFLICHT = ("name", "kurzbeschreibung", "zweck", "status", "stand", "dokumente")
 STATUS = ("entwurf", "in arbeit", "im einsatz", "abgelöst")
 ARTEN = ("rest", "export", "mcp", "datei")
 PLATZHALTER = re.compile(r"<<[^<>\n]*>>")  # Vorlagen-Platzhalter <<…>>, nicht C++ "a << b"
+VOLLTEXT = "llms-full.txt"
+TEXTARTEN = (".md", ".txt", ".json", ".yaml", ".yml", ".csv", ".html", ".htm", ".rst", ".adoc", ".xml", ".toml")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 
 
@@ -112,8 +116,16 @@ def pruefen(wurzel):
                 maengel.append("%s: schnittstellen muss eine Liste sein" % KARTE)
                 schnitt = []
             for d in dokumente:
-                if not os.path.exists(os.path.join(wurzel, str(d))):
+                pfad = os.path.join(wurzel, str(d))
+                if not os.path.exists(pfad):
                     maengel.append("%s: Dokument %s gibt es nicht" % (KARTE, d))
+                elif os.path.isdir(pfad):
+                    continue  # Ordner: die Dateien darin stehen einzeln in llms.txt
+                elif _textquelle(wurzel, d) is None:
+                    maengel.append("%s: %s ist kein Textformat – Inhalt zusätzlich als Markdown daneben ablegen "
+                                   "(%s.md), sonst liest die Dokumentensuche ihn schlecht" % (KARTE, d, os.path.splitext(str(d))[0]))
+                elif _lies_text(os.path.join(wurzel, _textquelle(wurzel, d)))[1]:
+                    maengel.append("%s: %s ist nicht in UTF-8 gespeichert – als UTF-8 speichern" % (KARTE, _textquelle(wurzel, d)))
             for i, s in enumerate(schnitt):
                 ort = "%s: schnittstellen[%d]" % (KARTE, i)
                 if not isinstance(s, dict) or s.get("art") not in ARTEN:
@@ -148,6 +160,15 @@ def pruefen(wurzel):
                 for l in links:
                     if l and not os.path.exists(os.path.join(wurzel, l)):
                         maengel.append("llms.txt: Link %s zeigt ins Leere" % l)
+    volltext = os.path.join(wurzel, VOLLTEXT)
+    if os.path.isfile(volltext):
+        try:
+            frisch = volltext_bauen(wurzel)
+        except (OSError, ValueError, AttributeError):
+            frisch = None  # Mangel an der Karte ist schon gemeldet
+        alt = (_lies_text(volltext)[0] or "").replace("\r\n", "\n")
+        if frisch is not None and alt != frisch:
+            maengel.append("%s ist veraltet – neu erzeugen: ki_lesbar.py --volltext" % VOLLTEXT)
     if maengel:
         print("NICHT KI-LESBAR (%d Mängel):" % len(maengel))
         for m in maengel:
@@ -207,12 +228,57 @@ def katalog(ordner_liste, ausgabe):
     return 0 if eintraege else 1
 
 
+def _textquelle(wurzel, d):
+    """Pfad (relativ) der Textfassung eines Dokuments: es selbst, bei PDF/Word die .md/.txt daneben, sonst None."""
+    d = str(d)
+    if d.lower().endswith(TEXTARTEN):
+        return d
+    for e in (".md", ".txt"):
+        neben = os.path.splitext(d)[0] + e
+        if os.path.isfile(os.path.join(wurzel, neben)):
+            return neben
+    return None
+
+
+def volltext_bauen(wurzel):
+    """Alle Text-Dokumente der Projektkarte in einer Datei, je Datei mit Überschrift und Pfad."""
+    karte = lies_karte(wurzel)
+    teile = ["# %s – Volltext" % karte.get("name", ""), "",
+             "> %s" % karte.get("kurzbeschreibung", ""), "",
+             "Alle Dokumente dieses Projekts in einer Datei, erzeugt mit ki_lesbar.py --volltext. "
+             "Nicht von Hand ändern.", ""]
+    gesehen = set()
+    for d in karte.get("dokumente") or []:
+        quelle = _textquelle(wurzel, d)
+        if not quelle or quelle == VOLLTEXT or quelle in gesehen or not os.path.isfile(os.path.join(wurzel, quelle)):
+            continue
+        gesehen.add(quelle)
+        text, fehler = _lies_text(os.path.join(wurzel, quelle))
+        if fehler:
+            raise ValueError("%s %s" % (quelle, fehler))
+        teile += ["", "---", "", "## Datei: %s" % quelle, "", text.strip().replace("\r\n", "\n"), ""]
+    return "\n".join(teile).rstrip() + "\n"
+
+
+def volltext(wurzel):
+    try:
+        inhalt = volltext_bauen(wurzel)
+    except (OSError, ValueError, AttributeError) as e:
+        print("FEHLER: Volltext nicht erzeugt – %s. Projektkarte und Dokumente mit --pruefen ansehen." % e)
+        return 1
+    with open(os.path.join(wurzel, VOLLTEXT), "w", encoding="utf-8", newline="\n") as f:
+        f.write(inhalt)
+    print("GESCHRIEBEN: %s (%d Zeichen). Ab jetzt prüft --pruefen, dass sie aktuell bleibt." % (VOLLTEXT, len(inhalt)))
+    return 0
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = a.add_mutually_exclusive_group(required=True)
     g.add_argument("--anlegen", action="store_true")
     g.add_argument("--pruefen", action="store_true")
     g.add_argument("--katalog", nargs="+", metavar="ORDNER")
+    g.add_argument("--volltext", action="store_true")
     a.add_argument("--ordner", default=".")
     a.add_argument("--ausgabe", default="PROJEKTE.md")
     arg = a.parse_args()
@@ -220,6 +286,8 @@ def main():
         return anlegen(os.path.abspath(arg.ordner))
     if arg.pruefen:
         return pruefen(os.path.abspath(arg.ordner))
+    if arg.volltext:
+        return volltext(os.path.abspath(arg.ordner))
     return katalog(arg.katalog, arg.ausgabe)
 
 

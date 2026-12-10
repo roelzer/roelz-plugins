@@ -152,6 +152,70 @@ class Randfaelle(unittest.TestCase):
         self.assertNotIn("Dokument A gibt es nicht", aus)
 
 
+class Volltext(unittest.TestCase):
+    def test_volltext_sammelt_dokumente_und_veraltet_wird_rot(self):
+        d = gutes_projekt()
+        code, aus = lauf("--volltext", "--ordner", d)
+        self.assertEqual(code, 0, aus)
+        text = open(os.path.join(d, "llms-full.txt"), encoding="utf-8").read()
+        self.assertIn("## Datei: docs/lastenheft.md", text)
+        self.assertIn("# Lastenheft", text)
+        self.assertEqual(lauf("--pruefen", "--ordner", d)[0], 0)
+        schreibe(d, "docs/lastenheft.md", "# Lastenheft\n\nA1 neu\n")
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("llms-full.txt ist veraltet", aus)
+        lauf("--volltext", "--ordner", d)
+        self.assertEqual(lauf("--pruefen", "--ordner", d)[0], 0)
+
+    def test_pdf_nur_mit_markdown_daneben(self):
+        d = gutes_projekt()
+        schreibe(d, "docs/handbuch.pdf", "%PDF")
+        k = json.load(open(os.path.join(d, "docs/ki/projekt.json"), encoding="utf-8"))
+        k["dokumente"].append("docs/handbuch.pdf")
+        schreibe(d, "docs/ki/projekt.json", k)
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("kein Textformat", aus)
+        schreibe(d, "docs/handbuch.md", "# Handbuch\n")
+        self.assertEqual(lauf("--pruefen", "--ordner", d)[0], 0)
+
+    def test_review_randfaelle_volltext(self):
+        d = gutes_projekt()
+        # Markdown neben PDF kommt in den Volltext, Ordner und HTML sind erlaubt
+        schreibe(d, "docs/handbuch.pdf", "%PDF")
+        schreibe(d, "docs/handbuch.md", "# Handbuch\nInhalt H\n")
+        schreibe(d, "docs/seite.html", "<h1>Seite</h1>")
+        os.makedirs(os.path.join(d, "docs", "bilder"))
+        k = json.load(open(os.path.join(d, "docs/ki/projekt.json"), encoding="utf-8"))
+        k["dokumente"] += ["docs/handbuch.pdf", "docs/seite.html", "docs/bilder"]
+        schreibe(d, "docs/ki/projekt.json", k)
+        self.assertEqual(lauf("--volltext", "--ordner", d)[0], 0)
+        roh = open(os.path.join(d, "llms-full.txt"), "rb").read()
+        self.assertIn(b"Inhalt H", roh)
+        self.assertNotIn(b"\r\n", roh)
+        self.assertEqual(lauf("--pruefen", "--ordner", d)[0], 0)
+        # Windows-Zeilenenden nach dem Auschecken sind kein "veraltet"
+        with open(os.path.join(d, "llms-full.txt"), "wb") as f:
+            f.write(roh.replace(b"\n", b"\r\n"))
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 0, aus)
+        # Dokument nicht in UTF-8: pruefen rot, volltext bricht ab statt still wegzulassen
+        with open(os.path.join(d, "docs/lastenheft.md"), "wb") as f:
+            f.write("# Übersicht\n".encode("cp1252"))
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("lastenheft.md ist nicht in UTF-8", aus)
+        code, aus = lauf("--volltext", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("FEHLER", aus)
+
+    def test_volltext_ohne_karte_klare_meldung(self):
+        code, aus = lauf("--volltext", "--ordner", tempfile.mkdtemp())
+        self.assertEqual(code, 1)
+        self.assertNotIn("Traceback", aus)
+
+
 class Katalog(unittest.TestCase):
     def test_sammelt_projekte_aus_oberordner(self):
         wurzel = tempfile.mkdtemp()
