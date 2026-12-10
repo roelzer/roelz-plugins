@@ -1,5 +1,8 @@
 # Änderungsprotokoll Website-Bauer
 
+## Dev-Team 3.76.0 – Erklär-Reise nach Simons eigenem Entwurf (10.12.2026)
+- `wissen/handwerk.md` 1d, Hauptidee-Kandidat bei Erklärseiten, Kritiker-Prüfung 5g2. Einzelheiten im CHANGELOG des Dev-Teams.
+
 ## Dev-Team 3.61.0 – Datenschutz-Checkliste, recht.mjs, Kurzweg ohne Netz (05.12.2026)
 - `wissen/recht.md` 3 als Checkliste mit Beschwerderecht (Art. 77 DSGVO), Widerruf, Speicherdauer, Kontakt-Daten.
 - `scripts/recht.mjs`: Pflichtpunkte von Datenschutzerklärung und Impressum ohne Browser; P0 in `pruefen.mjs`, Teil der Abschluss-Sperre.

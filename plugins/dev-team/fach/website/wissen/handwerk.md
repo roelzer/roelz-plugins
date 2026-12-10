@@ -28,6 +28,16 @@ In der Probearbeit waren alle Seiten des Website-Bauers fehlerfrei und bestanden
   - Haus: Über dem Haus wird es Abend, und die Fenster gehen an.
 - **Der Moment steht ganz oben** oder spätestens nach dem ersten Scrollen. Wer ihn suchen muss, erlebt ihn nicht.
 
+## 1d. Erklärseite: die Reise durch die Sache (Simons eigener Entwurf, 10.12.2026)
+Simon zeigte einen selbst gebauten Entwurf einer Erklärseite für ein technisches Produkt (Handy, 100 s): „diesen Input sollte der Website-Skill eigentlich haben“. Er ist der **oberste Maßstab**, wenn eine Seite ein Produkt oder System erklärt, also vor Lando. So ist er gebaut:
+1. **Eine Kamerafahrt entlang des echten Wegs, vom Großen ins Kleine, ohne Schnitt:** Ort im Nebel, dann Nacht, das System leuchtet auf, die Kamera fährt in das Bauteil hinein, durch die Wand ins Haus, bis zum Produkt. Der Maßstabssprung ist der Übergang, kein Abschnittswechsel.
+2. **Das Produkt entsteht vor den Augen:** erst Linien (Drahtgitter auf dunklem Grund), dann durchsichtig mit Innenleben und sichtbarer Funktion (Farbe zeigt den Zustand, z. B. warm oben, kalt unten), dann das fertige Produkt mit Marke. Ein zweites Produkt baut sich gleich auf, damit man es wiedererkennt.
+3. **Licht erzählt, was das Produkt liefert:** warme Fenster, das Netz glüht auf, ein Lichtpunkt läuft durch die Leitung. Licht ist Bedeutung, kein Schmuck (5h bleibt: nichts ausbrennen).
+4. **Querschnitt Schicht für Schicht:** Mantel, Dämmung, Innenleben gehen nacheinander auf. Zu jeder Schicht gehört genau eine echte Angabe.
+5. **Kapitel und ein Satz:** oben links ein Kapitel-Etikett mit Akzentstrich, unten mittig genau ein Satz, oft mit einer echten Zahl aus dem Briefing (Maß, Leistung, Druck). Mehr Text steht dort nicht.
+6. **Der Schluss holt alles heim:** Die Herkunft erscheint als Punktkarte, die sich auf den Ort des Auftraggebers zusammenzieht. Danach kommen Name, Kernsatz und Kontakt.
+Dunkler Grund, Weiß und ein Akzent aus der Hausfarbe. Am Handy ist es hochkant gedacht, nicht nachträglich gestapelt. Die Bilder liegen privat im Projekt. Ins Repo kommen weder Bilder noch Namen. Bauweise und Leistung richten sich nach `3d-leistung.md`. Ist das Ganze zu groß, baust du die Reise als Bildfolge oder Video mit Scroll-Steuerung, statt sie wegzulassen.
+
 ## 1c. Das Wow zieht sich durch – bei Erlebnisseiten (Simon, 24.11.2026)
 **Gilt voll nur für `Zweck: erlebnis`** (Produktstart, Kampagne, Showroom). Für normale Websites (Firma, Praxis, Verein, Handwerk) gilt Skill 2d. Simon, 30.11.2026: „Für eine normale Website ist es wahrscheinlich zu viel animiert … eher Video als Website.“ Dort: ein bis zwei starke Momente, der Rest normal scrollend. Aus der Liste unten gelten dann nur Punkt 6 (Schluss antwortet), 8 (innerhalb der Bühne), 9 (für die lauten Momente), 10, 11 und „Mit Mühe“. Die Punkte 1, 2, 3 und 5 sind Erlebnis-Regeln.
 
@@ -60,6 +70,7 @@ Machart der kleinen Bewegungen: CSS oder SVG, keine zweite WebGL-Fläche, bei re
 
 ## 2. Vorbilder wirklich ansehen (gegen W3)
 - Öffne **mindestens 6 Vorbilder** und fotografiere sie als Bildfolge (`scripts/foto.mjs <adresse> <ziel> --folge`, 1440 px und 390 px) nach `arbeit/vorbilder/`. **Simons Vorbilder, wo sie zur Branche und zum Zweck passen**, dazu die besten Seiten der Branche und benachbarter Branchen, z. B. von Awwwards (Kategorie und Jury-Note ansehen). Praxis-Training (30.11.2026): Lando lieferte ein übertragbares Prinzip (Grundton-Verlauf), Igloo nicht (dunkles 3D). Ein Vorbild, das nur aus Pflicht dabei ist, kostet Zeit und bringt nichts.
+- **Simons eigener Entwurf (10.12.2026)** ist bei Erklärseiten der oberste Maßstab, siehe 1d.
 - **Simons Vorbilder, wofür (24.11.2026, ausgewertet):** Lando und Igloo (Gesamteindruck), **Scale** (Simon: „echt krass“: das Einstiegsvideo verwandelt sich in eine 3D-Ebene, Kapitel mit eigener Farbe, Kartenstapel, Fußzeile wiederholt den Kernsatz), **Zoox** (Video zieht auf, Wortliste, das Fahrzeug fährt in der Fußzeile vor, flüssig ohne WebGL), **AirPods 5** (laut und leise im Wechsel, Farbkapitel, Videos erst bei Sicht), **Stripe Press** (ein Objekt trägt die Seite, fliegt und landet im Regal; aber 2 fps ohne Grafikkarte), **ikilledacactus** (eine Pflanze in vielen Rollen; aber 38 MB, nicht nachmachen). Je Auftrag die fotografieren, deren Prinzip hier trägt.
 - **Wo suchen (aus Simons älterem claude.ai-Skill übernommen, 05.12.2026):** onepagelove.com (Einseiter, Landingpages), siteinspire.com (sauber, minimalistisch, nach Stil und Branche), lapa.ninja (Landingpages nach Branche, auch 3D/Motion), godly.website (aufwendige Animationsseiten), dazu Awwwards. Für Web-App-Oberflächen: saasui.design, Page Flows.
 - Leite daraus eine Tabelle in `arbeit/vorbilder.md` ab: **Vorbild → übernommener Gestaltungswert** (Schriftgrößen-Verhältnis, Laufweite, Farbanzahl, Art und Dauer der Bewegung, wie Text auf Bild steht). Jeder Wert der Seite stammt aus dieser Tabelle oder aus dem Auftraggeber.

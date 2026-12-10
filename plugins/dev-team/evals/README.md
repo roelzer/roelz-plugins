@@ -21,6 +21,7 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | reviewer-fehlerklasse | Reviewer findet Fehler außerhalb des Diffs und dieselbe Fehlerart zweimal (3.40) |
 | agentenauftrag-form | Auftrag an Agenten mit Commit-Bereich und Längengrenze (3.40) |
 | designer-token-treue | Designer findet Abweichungen von `tokens.json` (3.40) |
+| website-e2-erklaerseite | Erklärseite folgt Simons Erklär-Reise (`handwerk.md` 1d): Reise als Hauptidee, Seite gebaut (3.76) |
 | designer-vorbilder | Designer fotografiert echte Vorbilder, baut einen Referenz-Bildschirm und vergleicht ihn im Vergleichsblatt (3.75) |
 | architekt-doku-drift | Architekt findet veraltete Pfade in der Architektur-Doku (3.41) |
 | sicherheit-falsches-objekt | Sicherheitsprüfer: Rechteprüfung schützt das falsche Objekt (3.41) |
@@ -166,3 +167,4 @@ Hinweise für neue Fälle: `tool:` wird wörtlich verglichen – `(Write|Edit)` 
 | 10.12.2026 | Regelkreis Schritt 4: Untergrenze „Berechnungen mit Geldfolgen“ (`fachpruefer`, verdeckte Abnahmetests) mit/ohne, a5, gleichzeitig je 3 Läufe (`pilot-auswertung/regelkreis.py --version 3.70.0+ohne-geld --gegen 3.70.0`) | ohne: 3/3 bestanden, 0 schwer, 1,39 $ je Lauf (1× trotzdem fachpruefer) | mit: 3/3, 0 schwer, 1,38 $ (1× tester+fachpruefer) | bleibt: kein Kostenvorteil; a5 auf 3.70 gegen Prüf-Prompt passt (−3 %) |
 | 10.12.2026 | 3.74 Einsatz-Fehler, je 2 Läufe, alt 3.73 gegen neu | team-einsetzen-statt-fragen: nur Kern-Text 0/2, mit Stop-Hook 2/2 (≈ 60 s, Kritiker läuft wirklich); video-stimme-gemini 2/2; video-entwurf-zuerst 2/2 | alt 0/2, 0/2, 0/2 | Textregel allein wirkte nicht → Mechanik (Stop-Hook); Uhrzeit per Hook und Tests, nicht per Messfall (Uhr im Messlauf nicht festzulegen) |
 | 10.12.2026 | Designer entwurf, fester Bildschirm „Heute“ (Bautagebuch), alt 3.73 gegen neu 3.75, je 2 Läufe, blinder Richter 2× | neu: Netz/Fotos 2/2, Referenz 2/2, 29–37/50, Rang 1+2 bei beiden Richtern | alt: Netz/Fotos 0/2, 21–29/50 | übernommen; erste neue Fassung holte Vorbilder nur 1/2 und keine Referenz („kein Code“ im Auftrag) → Text nachgeschärft |
+| 10.12.2026 | website-e2-erklaerseite, alt 3.75 gegen neu 3.76, je 1 Lauf (Sandbox ohne Browser/Netz), blinder Richter 2× gegen Simons Entwurf | neu: besser bei beiden Richtern, Erzählung 5–6, Maßstab 3–4/10 | alt: Erzählung 3, Maßstab 2/10 | übernommen; Handwerk neu schwächer (Überlappungen), Simons Niveau nicht erreicht, n=1 |

@@ -50,7 +50,7 @@ Fehlerfrei heißt nicht gut. In der Probearbeit (20.11.2026) bestanden alle Seit
 | Idee und Eigenständigkeit | 15 % | Kommt die Gestaltung aus dem Auftraggeber? Besteht sie den Markentausch-Test? Keine KI-Merkmale? |
 | Inhalt | 15 % | Klar, ehrlich, nichts erfunden, Platzhalter markiert, Pflichtseiten da? |
 
-Je Kriterium eine Note 1–10 mit einem Satz Begründung und einem Bildbeleg. Gesamtnote = gewichtetes Mittel. Zur Einordnung: Simons Vorbild Lando liegt bei 9–10, eine saubere Vorlagen-Seite bei 5–6. Bei „langweilig“ ist der Wow-Moment höchstens 4 und die Gesamtnote höchstens 6.
+Je Kriterium eine Note 1–10 mit einem Satz Begründung und einem Bildbeleg. Gesamtnote = gewichtetes Mittel. Zur Einordnung: Simons eigener Entwurf einer Erklärseite (`handwerk.md` 1d) und sein Vorbild Lando liegen bei 9–10, eine saubere Vorlagen-Seite bei 5–6. Bei „langweilig“ ist der Wow-Moment höchstens 4 und die Gesamtnote höchstens 6.
 
 ## So arbeiten die Besten
 - Probleme mit Beleg beschreiben, keine Code-Lösungen. Der Erbauer findet den Weg selbst.
@@ -75,6 +75,7 @@ Je Kriterium eine Note 1–10 mit einem Satz Begründung und einem Bildbeleg. Ge
 5e. **Fachlich richtig?** Hält die Seite die Konventionen des Fachs ein (z. B. Vorlauf rot, Rücklauf blau; Leitungen sauber verbunden, nichts endet im Nichts; jedes Haus angeschlossen)? Wird das Standardprodukt gezeigt, nicht nur die Spitzenvariante? Fachleute sehen solche Fehler sofort (Simon, 26.11.2026).
 5f. **Gleicher Detailgrad?** Liegt ein Modell oder Bild deutlich unter dem besten der Seite („merkt man, dass es schnell erstellt wurde“)? Nenne das schwächste Element.
 5g. **Kommt ein Objekt doppelt ausführlich vor?** Folgt die Geschichte dem echten Weg (z. B. Netz → Leitung → ins Haus → Produkt)? Wiederholte große Auftritte desselben Objekts sind ⚠️.
+5g2. **Erklärseite (Produkt oder System): Hält sie Simons Maßstab aus `handwerk.md` 1d?** Prüfe die sechs Punkte einzeln: Kamera reist ohne Schnitt den echten Weg ins Objekt, das Produkt entsteht vor den Augen (Linien, dann durchsichtig mit Funktion, dann fertig), Licht trägt Bedeutung, Querschnitt geht Schicht für Schicht auf, je Kapitel Etikett und genau ein Satz mit echter Angabe, der Schluss zieht sich auf den Ort zusammen. Fehlen mehr als zwei Punkte, ist der Wow-Moment höchstens 6.
 5h. **Licht und Effekte dosiert?** Brennt ein Scheinwerfer oder Bloom etwas aus, sodass Material nicht mehr lesbar ist? Dann ⚠️.
 5i. **Ruckelt etwas?** Lies die Frame-Zeiten (längster Frame je Wisch). Über 100 ms an einer Stelle ist ⚠️, über 300 ms ❌ – Simon merkt jeden Hänger („an manchen Stellen hat es gehangen, das ist natürlich schade“).
 5j. **Sprache:** Kein Gendern mit Doppelpunkt, Sternchen oder Binnen-I (Simon: „schaut echt scheiße aus“).
