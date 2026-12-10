@@ -66,6 +66,11 @@ HINWEIS_ZUGRIFF = (
     "der wöchentliche Gehirn-Pfleger trägt ihn nach.")
 
 
+def fuer_simon():
+    """Simons Gehirn nur für Simon: bei anderem Auftraggeber nur mit eigener Quelle."""
+    return not os.environ.get("DEV_TEAM_AUFTRAGGEBER") or bool(os.environ.get("DEV_TEAM_GEHIRN_QUELLE"))
+
+
 def cloud_holen():
     """Cloud ohne eingetragenes Gehirn: nach ~/roelz-brain klonen und in ~/.claude/CLAUDE.md eintragen.
 
@@ -73,7 +78,7 @@ def cloud_holen():
     oder None. Nie brain-privat: Privates gehört nicht in fremde Projekte."""
     if os.environ.get("CLAUDE_CODE_REMOTE") != "true" or os.environ.get("DEV_TEAM_GEHIRN_TEST"):
         return None
-    if os.environ.get("DEV_TEAM_AUFTRAGGEBER") and not os.environ.get("DEV_TEAM_GEHIRN_QUELLE"):
+    if not fuer_simon():
         return None
     heim = os.path.expanduser("~")
     ziel = os.path.join(heim, "roelz-brain")
@@ -87,9 +92,11 @@ def cloud_holen():
         try:
             r = subprocess.run(["git", "clone", "-q", "--depth", "50", quelle, ziel], capture_output=True, text=True,
                                env=env, timeout=300)
-        except (OSError, subprocess.TimeoutExpired):
+        except (OSError, subprocess.TimeoutExpired) as e:
+            print("HINWEIS: Gehirn-Klon ging nicht: %s" % e)
             return None
         if r.returncode != 0 or not os.path.isfile(os.path.join(ziel, "00 Start.md")):
+            print("HINWEIS: Gehirn-Klon ging nicht: %s" % (r.stderr or "").strip()[:160])
             return None
     cm = os.path.join(heim, ".claude", "CLAUDE.md")
     os.makedirs(os.path.dirname(cm), exist_ok=True)
@@ -392,7 +399,8 @@ def main():
     if not w or not os.path.isfile(os.path.join(w, "00 Start.md")):
         w = cloud_holen() or w
     if not w or not os.path.isfile(os.path.join(w, "00 Start.md")):
-        if os.environ.get("CLAUDE_CODE_REMOTE") == "true" and not os.environ.get("DEV_TEAM_GEHIRN_TEST"):
+        if os.environ.get("CLAUDE_CODE_REMOTE") == "true" and not os.environ.get("DEV_TEAM_GEHIRN_TEST") \
+                and fuer_simon():
             print("HINWEIS: " + HINWEIS_ZUGRIFF)
             sys.exit(3)
         print("HINWEIS: Das Gehirn ist auf diesem Rechner nicht eingerichtet (Zeile „Gehirn:“ in ~/.claude/CLAUDE.md "

@@ -314,6 +314,40 @@ class GehirnInDerCloud(unittest.TestCase):
             with open(os.path.join(pruef, "05 Lektionen", "Dev-Team-Lektionen.md"), encoding="utf-8") as f:
                 self.assertIn("Aus der Cloud", f.read())
 
+    def test_gehirn_py_fremder_auftraggeber_ohne_simon_hinweis(self):
+        with tempfile.TemporaryDirectory() as t:
+            remote = self.bau_quelle(t)
+            heim, r = self.gehirn_py(t, "holen", DEV_TEAM_AUFTRAGGEBER="Erika")
+            self.assertEqual(r.returncode, 3)
+            self.assertNotIn("add_repo", r.stdout)
+            self.assertNotIn("roelzer", r.stdout)
+            self.assertFalse(os.path.exists(os.path.join(heim, "roelz-brain")))
+
+    def test_fremder_inhalt_im_zielordner_bleibt(self):
+        with tempfile.TemporaryDirectory() as t:
+            remote = self.bau_quelle(t)
+            ziel = os.path.join(t, "heim", "roelz-brain")
+            os.makedirs(ziel)
+            with open(os.path.join(ziel, "meins.txt"), "w") as f:
+                f.write("x")
+            _, r = self.gehirn_py(t, "holen", DEV_TEAM_GEHIRN_QUELLE=remote)
+            self.assertEqual(r.returncode, 3)
+            self.assertTrue(os.path.isfile(os.path.join(ziel, "meins.txt")))
+
+    def test_viele_lektionen_bleiben_unter_kuerzungsgrenze(self):
+        with tempfile.TemporaryDirectory() as t:
+            remote = self.bau_quelle(t)
+            arbeit = os.path.join(t, "arbeit")
+            subprocess.run(["git", "clone", "-q", remote, arbeit], check=True)
+            with open(os.path.join(arbeit, "05 Lektionen", "Dev-Team-Lektionen.md"), "a", encoding="utf-8") as f:
+                for i in range(200):
+                    f.write("- [Ä] Lange Lektion Nummer %d mit Umlauten äöü und etwas Text dazu. (T, 2026)\n" % i)
+            git(arbeit, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "viele")
+            git(arbeit, "push", "-q", "origin", "HEAD")
+            _, aus = self.start(t, CLAUDE_CODE_REMOTE="true", DEV_TEAM_GEHIRN_QUELLE=remote)
+            self.assertLess(len(aus), 10000)
+            self.assertIn("weitere Lektionen", aus)
+
     def test_holen_ohne_zugriff_nennt_add_repo(self):
         with tempfile.TemporaryDirectory() as t:
             _, r = self.gehirn_py(t, "holen", DEV_TEAM_GEHIRN_QUELLE=os.path.join(t, "fehlt.git"))

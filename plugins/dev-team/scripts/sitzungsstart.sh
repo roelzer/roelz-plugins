@@ -116,7 +116,7 @@ if [ -n "$gehirn" ] && [ -f "$gehirn/00 Start.md" ]; then
     # Nur das Kurzprofil (ohne Privates, das steht in brain-privat und kommt nie hierher).
     echo
     echo "### Über Simon (Kurzprofil aus dem Gehirn – nur im Kopf behalten, nie in Projektdateien kopieren)"
-    grep '^- ' "$kp" 2>/dev/null | head -c 2000
+    grep '^- ' "$kp" 2>/dev/null | head -n 15
   fi
   if [ -f "$gehirn/01 Projekte/Projektübersicht.md" ]; then
     echo "Projektübersicht im Gehirn: $gehirn/01 Projekte/Projektübersicht.md – bei einem neuen Projekt oder Auftrag zuerst lesen: Ist es eine Erweiterung eines bestehenden Projekts? Dann Simon fragen, ob darauf aufgebaut werden soll."
