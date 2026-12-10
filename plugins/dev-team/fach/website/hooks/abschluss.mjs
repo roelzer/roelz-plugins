@@ -81,7 +81,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     if (!umbau) {
       const arbeit = join(wurzel, name, "arbeit");
       // Erst Entwurf, dann bauen – auch bei „mach einfach“ (Simon, 10.12.2026): Bildserie des Durchstichs in arbeit/entwurf/
-      // Ältere Seiten (Hauptidee älter als 6 Stunden) brauchen für eine Korrektur keinen neuen Entwurf (Review 3.74).
+      // Ältere Seiten (Hauptidee älter als 6 Stunden) brauchen für eine Korrektur keinen neuen Entwurf (Review 3.75).
       const hauptidee = join(arbeit, "hauptidee.md");
       const neueSeite = !existsSync(hauptidee) || jetzt - statSync(hauptidee).mtimeMs < 6 * 3600 * 1000;
       if (neueSeite && !finde(join(arbeit, "entwurf"), (f) => /\.(png|jpe?g|webp)$/i.test(f)).length) offen.push(`${relative(cwd, site)} (kein Entwurf in arbeit/entwurf/ – erst den Moment als Durchstich bauen, Bildserie mit ablauf.mjs dorthin und Simon zeigen, auch bei „mach einfach“)`);

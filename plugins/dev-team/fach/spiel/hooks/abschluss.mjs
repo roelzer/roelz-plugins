@@ -32,7 +32,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     const pruefung = join(spiel, "arbeit", "pruefung.json");
     const zeit = existsSync(pruefung) ? statSync(pruefung).mtimeMs : 0;
     // Erst Entwurf, dann bauen – auch bei „mach einfach“ (Simon, 10.12.2026): ein neues Spiel (arbeit/idee.md in den letzten
-    // 6 Stunden geschrieben) hat die Skizze. Reparaturen älterer Spiele berühren idee.md nicht und bleiben frei (Review 3.74).
+    // 6 Stunden geschrieben) hat die Skizze. Reparaturen älterer Spiele berühren idee.md nicht und bleiben frei (Review 3.75).
     const idee = join(spiel, "arbeit", "idee.md");
     if (existsSync(idee) && jetzt - statSync(idee).mtimeMs < 6 * 3600 * 1000 && !existsSync(join(spiel, "arbeit", "ideen.html")))
       offen.push(`${relative(cwd, spiel)} (keine arbeit/ideen.html – erst die 2–3 Ideen als anklickbare Skizze zeigen, auch bei „mach einfach“)`);

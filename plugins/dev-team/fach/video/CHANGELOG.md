@@ -1,5 +1,9 @@
 # Änderungsprotokoll Video-Editor
 
+## 0.4.0 – Sprecher über Gemini, Entwürfe immer zuerst (Dev-Team 3.74.0, 10.12.2026)
+- `scripts/stimme.py`: Sprecherstimme über Gemini (Simon hat das festgelegt), lokale Stimmen nur noch Rückfall.
+- „mach einfach“ / „Claude entscheidet selbst“: Storylines und Stilbilder werden trotzdem gezeigt, nur nicht abgewartet.
+
 ## 0.3.0 – Praxistauglich (Dev-Team 3.66.0, 06.12.2026)
 - Plattform-Tabelle im Skill: Format, Auflösung, Länge, Technik je Ziel (Reel, LinkedIn, YouTube, Website) – Simon muss sie nicht nennen.
 - `scripts/ansehen.py`: zweiter Blick durch Gemini (sieht und hört), mit Datenschutz-Regel (kostenlose Stufe: Google darf die Daten nutzen; Vertrauliches nur mit Simons Ja; Bezahltes nie ohne sein Wort).
