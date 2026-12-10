@@ -1,0 +1,29 @@
+{
+  "schema": "ki-projektkarte/1",
+  "name": "<<Projektname>>",
+  "kurzbeschreibung": "<<Ein Satz: Was macht die Software, für wen.>>",
+  "zweck": "<<Welches Problem löst sie, wer nutzt sie wofür.>>",
+  "nutzer": ["<<Abteilung oder Rolle>>"],
+  "fachgebiet": "<<z. B. Rohrleitungsbau>>",
+  "status": "in arbeit",
+  "stand": "<<JJJJ-MM-TT>>",
+  "technik": {
+    "typ": "<<Web-App / Desktop-App / Excel-Add-In / Skript>>",
+    "sprache": "<<z. B. Python>>",
+    "starten": "<<Befehl oder Adresse>>"
+  },
+  "fachbegriffe": [
+    {"begriff": "<<Begriff>>", "bedeutung": "<<Erklärung in einem Satz>>"}
+  ],
+  "daten": [
+    {"name": "<<z. B. Projekte>>", "beschreibung": "<<Was steht drin>>", "ort": "<<Datei, Tabelle oder Schnittstelle>>", "vertraulich": false}
+  ],
+  "schnittstellen": [],
+  "dokumente": ["AGENTS.md", "llms.txt"],
+  "_hilfe": {
+    "status": "entwurf, in arbeit, im einsatz oder abgelöst",
+    "stand": "Datum der letzten inhaltlichen Änderung der Karte",
+    "schnittstellen": "Einträge {\"art\": \"rest|export|mcp|datei\", \"beschreibung\": \"…\", \"beschreibung_datei\": \"z. B. docs/ki/openapi.json\", \"nur_lesen\": true}. Schreibender Zugriff nur mit \"schreiben_begruendung\".",
+    "dokumente": "Pfade aller Dokumente, die eine KI lesen soll (Markdown bevorzugt, kein reines PDF)"
+  }
+}

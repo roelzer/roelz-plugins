@@ -7,7 +7,7 @@ import re
 VERSCHAERFBAR = ("zusatzbefehle", "meilensteinbefehle")
 FREI_EINSTELLBAR = ("kontext_grenze", "kontext_grenze_agent", "_hilfe", "autopilot",
                     "schnelltestbefehl")  # Schnelltest ergibt nie einen Grün-Nachweis, also frei
-NUR_STRENGER = ("kundendaten", "betrieb")  # darf ohne Freigabe auf true, nie zurück (false = Lockerung)
+NUR_STRENGER = ("kundendaten", "betrieb", "ki_lesbar")  # darf ohne Freigabe auf true, nie zurück (false = Lockerung)
 
 
 def _mutation_echt(befehl):

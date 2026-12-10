@@ -841,6 +841,17 @@ class TestSchranke(unittest.TestCase):
         self.assertNotIn("F3", aus.split("Fachregeln ohne")[1].split("\n")[0])
         self.assertIn("ohne Mutationstest", aus)  # 'echo mutation' zählt nicht
 
+    def test_ki_lesbar_ohne_pruefung_ist_rot(self):
+        k = json.load(open(os.path.join(self.p, ".claude", "dev-team.json")))
+        k["ki_lesbar"] = True
+        self.konfig(k)
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "k")
+        self.basis = git(self.p, "rev-parse", "HEAD").strip()
+        code, aus = self.lauf("--rolle", "projektleiter")
+        self.assertEqual(code, 1, aus)
+        self.assertIn("ki_lesbar ist an, aber die Prüfung fehlt", aus)
+
     def test_vorgeschlagene_fachregeln_zaehlen_nicht(self):
         # „Vorgeschlagen (… noch nicht bestätigt)“ enthält das Wort „bestätigt“ – früher Fehlalarm.
         k = json.load(open(os.path.join(self.p, ".claude", "dev-team.json")))

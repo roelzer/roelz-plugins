@@ -6,7 +6,7 @@ bei Dateien unter .claude/ aber immer nach („sensitive file“), im unbeaufsic
 Schranke lief deshalb nie grün, und die statische Analyse wurde nie eingerichtet. Dieses Skript schreibt die Datei
 über die Shell, erkennt die Technik und trägt Testbefehl, Zählmuster und statische Analyse ein.
 
-  python3 einstellungen.py --anlegen [--profil web|fachsoftware] [--groesse werkzeug|app|gross] [--ordner <projekt>]
+  python3 einstellungen.py --anlegen [--profil web|fachsoftware] [--groesse werkzeug|app|gross] [--ki-lesbar] [--ordner <projekt>]
 
 Trägt auch das Budget der Agentenläufe ein (agentenlaeufe_max, Kostenwächter budget.py): werkzeug 4, app 25 (Standard),
 gross 60.
@@ -115,6 +115,9 @@ def erkennen(wurzel):
     return e, hinweise
 
 
+KI_PRUEFUNG = "python3 ${DEV_TEAM_PLUGIN}/scripts/ki_lesbar.py --pruefen"
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--anlegen", action="store_true", required=True)
@@ -123,6 +126,8 @@ def main():
                    help="Budget der Agentenläufe je Auftrag: werkzeug 4, app 25 (Standard), gross 60")
     a.add_argument("--besetzung", choices=["kunde", "voll"],
                    help="Kurzwort aus dem Auftrag eintragen (Mindestmaß; Budget dann standardmäßig gross)")
+    a.add_argument("--ki-lesbar", action="store_true",
+                   help="Projekt für eine Firmen-KI auffindbar halten (wissen/ki-lesbar.md): Schalter + Prüfung in zusatzbefehle")
     a.add_argument("--ordner", default=".")
     a.add_argument("--neu", action="store_true", help="unversionierte, noch unfertige Datei neu erkennen")
     arg = a.parse_args()
@@ -153,13 +158,17 @@ def main():
         for k in ("setup", "testbefehl", "testzahl_muster", "sicherheitsbefehl"):
             daten[k] = ""
         daten["zusatzbefehle"] = []
+    if arg.ki_lesbar:
+        daten["ki_lesbar"] = True
+        if KI_PRUEFUNG not in daten["zusatzbefehle"]:
+            daten["zusatzbefehle"] = list(daten["zusatzbefehle"]) + [KI_PRUEFUNG]
     os.makedirs(os.path.dirname(ziel), exist_ok=True)
     with open(ziel, "w", encoding="utf-8") as f:
         json.dump(daten, f, ensure_ascii=False, indent=2)
         f.write("\n")
     print("ANGELEGT: %s" % ziel)
     for k in ("profil", "setup", "testbefehl", "testzahl_muster", "zusatzbefehle", "sicherheitsbefehl",
-              "besetzung", "agentenlaeufe_max"):
+              "besetzung", "agentenlaeufe_max", "ki_lesbar"):
         print("  %s: %s" % (k, daten.get(k)))
     for h in hinweise:
         print("HINWEIS: " + h)

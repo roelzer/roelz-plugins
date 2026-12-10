@@ -1,0 +1,161 @@
+"""Tests für scripts/ki_lesbar.py (Standard wissen/ki-lesbar.md) und den Schalter ki_lesbar."""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+PLUGIN = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+SKRIPT = os.path.join(PLUGIN, "scripts", "ki_lesbar.py")
+sys.path.insert(0, os.path.join(PLUGIN, "scripts", "schranke"))
+import teamkonfig  # noqa: E402
+
+
+def lauf(*args, cwd=None):
+    r = subprocess.run([sys.executable, SKRIPT] + list(args), capture_output=True, text=True, cwd=cwd)
+    return r.returncode, r.stdout + r.stderr
+
+
+def schreibe(ordner, pfad, inhalt):
+    p = os.path.join(ordner, pfad)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(inhalt if isinstance(inhalt, str) else json.dumps(inhalt, ensure_ascii=False))
+
+
+def gutes_projekt(name="Rohrrechner"):
+    d = tempfile.mkdtemp()
+    schreibe(d, "AGENTS.md", "# %s\n\nAnleitung.\n" % name)
+    schreibe(d, "docs/lastenheft.md", "# Lastenheft\n")
+    schreibe(d, "llms.txt", "# %s\n\n> Rechnet Rohre.\n\n- [Projektkarte](docs/ki/projekt.json)\n"
+                            "- [Lastenheft](docs/lastenheft.md)\n- [Norm](https://example.org/norm)\n" % name)
+    schreibe(d, "docs/ki/projekt.json", {
+        "schema": "ki-projektkarte/1", "name": name, "kurzbeschreibung": "Rechnet Rohre.",
+        "zweck": "Dimensionierung", "status": "in arbeit", "stand": "2026-12-10",
+        "dokumente": ["AGENTS.md", "llms.txt", "docs/lastenheft.md"], "schnittstellen": []})
+    return d
+
+
+class Anlegen(unittest.TestCase):
+    def test_legt_an_ueberschreibt_nicht_und_vorlage_ist_noch_nicht_lesbar(self):
+        d = tempfile.mkdtemp()
+        schreibe(d, "AGENTS.md", "# Eigenes\n")
+        code, aus = lauf("--anlegen", "--ordner", d)
+        self.assertEqual(code, 0)
+        self.assertIn("VORHANDEN: AGENTS.md", aus)
+        with open(os.path.join(d, "AGENTS.md"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), "# Eigenes\n")
+        self.assertTrue(os.path.isfile(os.path.join(d, "docs", "ki", "projekt.json")))
+        self.assertTrue(os.path.isfile(os.path.join(d, "llms.txt")))
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("Platzhalter", aus)
+
+    def test_vorlage_projektkarte_ist_gueltiges_json_mit_schema(self):
+        with open(os.path.join(PLUGIN, "vorlagen", "ki-lesbar", "projekt.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["schema"], "ki-projektkarte/1")
+
+
+class Pruefen(unittest.TestCase):
+    def test_vollstaendiges_projekt_ist_gruen(self):
+        code, aus = lauf("--pruefen", "--ordner", gutes_projekt())
+        self.assertEqual(code, 0, aus)
+
+    def test_fehlende_datei_ist_rot(self):
+        d = gutes_projekt()
+        os.remove(os.path.join(d, "AGENTS.md"))
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("AGENTS.md fehlt", aus)
+
+    def test_toter_link_und_fehlende_karte_in_llms_txt(self):
+        d = gutes_projekt()
+        schreibe(d, "llms.txt", "# X\n\n- [Weg](docs/gibtsnicht.md)\n")
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("docs/gibtsnicht.md zeigt ins Leere", aus)
+        self.assertIn("verlinkt die Projektkarte", aus)
+
+    def test_pflichtfeld_status_und_datum(self):
+        d = gutes_projekt()
+        k = json.load(open(os.path.join(d, "docs/ki/projekt.json"), encoding="utf-8"))
+        k.update({"zweck": "", "status": "fertig", "stand": "10.12.2026"})
+        schreibe(d, "docs/ki/projekt.json", k)
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("Pflichtfeld zweck", aus)
+        self.assertIn("status muss", aus)
+        self.assertIn("JJJJ-MM-TT", aus)
+
+    def test_schnittstelle_nur_lesend_mit_beschreibung(self):
+        d = gutes_projekt()
+        k = json.load(open(os.path.join(d, "docs/ki/projekt.json"), encoding="utf-8"))
+        k["schnittstellen"] = [{"art": "mcp", "beschreibung": "Projekte abfragen"},
+                               {"art": "rest", "beschreibung": "API", "beschreibung_datei": "docs/ki/openapi.json",
+                                "nur_lesen": True},
+                               {"art": "fax", "beschreibung": "?"}]
+        schreibe(d, "docs/ki/projekt.json", k)
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("schnittstellen[0]: nur_lesen", aus)
+        self.assertIn("schnittstellen[0]: beschreibung_datei fehlt", aus)
+        self.assertIn("openapi.json gibt es nicht", aus)
+        self.assertIn("schnittstellen[2]: art muss", aus)
+        schreibe(d, "docs/ki/openapi.json", "{}")
+        k["schnittstellen"] = [k["schnittstellen"][1],
+                               {"art": "export", "beschreibung": "CSV", "nur_lesen": False,
+                                "schreiben_begruendung": "Rückmeldung der Baustelle"}]
+        schreibe(d, "docs/ki/projekt.json", k)
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 0, aus)
+
+    def test_kaputtes_json(self):
+        d = gutes_projekt()
+        schreibe(d, "docs/ki/projekt.json", "{kaputt")
+        code, aus = lauf("--pruefen", "--ordner", d)
+        self.assertEqual(code, 1)
+        self.assertIn("kein gültiges JSON", aus)
+
+
+class Katalog(unittest.TestCase):
+    def test_sammelt_projekte_aus_oberordner(self):
+        wurzel = tempfile.mkdtemp()
+        for n in ("b-projekt", "a-projekt"):
+            d = gutes_projekt(n.upper())
+            os.rename(d, os.path.join(wurzel, n))
+        os.makedirs(os.path.join(wurzel, "ohne-karte"))
+        ausgabe = os.path.join(tempfile.mkdtemp(), "PROJEKTE.md")
+        code, aus = lauf("--katalog", wurzel, "--ausgabe", ausgabe)
+        self.assertEqual(code, 0, aus)
+        text = open(ausgabe, encoding="utf-8").read()
+        self.assertLess(text.index("## A-PROJEKT"), text.index("## B-PROJEKT"))
+        self.assertIn("a-projekt/docs/ki/projekt.json", text)
+        daten = json.load(open(ausgabe[:-3] + ".json", encoding="utf-8"))
+        self.assertEqual(len(daten["projekte"]), 2)
+
+    def test_leer_ist_rot(self):
+        code, _ = lauf("--katalog", tempfile.mkdtemp(), "--ausgabe", os.path.join(tempfile.mkdtemp(), "P.md"))
+        self.assertEqual(code, 1)
+
+
+class Schalter(unittest.TestCase):
+    def test_einstellungen_traegt_schalter_und_pruefung_ein(self):
+        d = tempfile.mkdtemp()
+        r = subprocess.run([sys.executable, os.path.join(PLUGIN, "scripts", "einstellungen.py"), "--anlegen",
+                            "--ki-lesbar", "--ordner", d], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        k = json.load(open(os.path.join(d, ".claude", "dev-team.json"), encoding="utf-8"))
+        self.assertIs(k["ki_lesbar"], True)
+        self.assertIn("python3 ${DEV_TEAM_PLUGIN}/scripts/ki_lesbar.py --pruefen", k["zusatzbefehle"])
+
+    def test_einschalten_ist_verschaerfung_ausschalten_nicht(self):
+        alt = json.dumps({"ki_lesbar": False, "zusatzbefehle": []})
+        neu = json.dumps({"ki_lesbar": True, "zusatzbefehle": ["python3 x/ki_lesbar.py --pruefen"]})
+        self.assertTrue(teamkonfig.nur_verschaerft(alt, neu))
+        self.assertFalse(teamkonfig.nur_verschaerft(neu, alt))
+
+
+if __name__ == "__main__":
+    unittest.main()
