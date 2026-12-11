@@ -1,4 +1,4 @@
-"""Bewegung im Abspielen und Szenentreue (Dev-Team 3.81, Simon 11.12.2026: „ein Video, das so ruckelt, ist doch kein
+"""Bewegung im Abspielen und Szenentreue (Dev-Team 3.80.3, Simon 11.12.2026: „ein Video, das so ruckelt, ist doch kein
 Video“ und „du machst auf einmal aus dem Büro einen Holztisch“).
 - messen.py meldet Bildsprünge in derselben Szene und Einzelbild-Blitzer als P0, echte Schnitte nicht.
 - treue.py legt Freigabe und neue Fassung nebeneinander und markiert Stellen mit anderem Motiv.
@@ -19,6 +19,7 @@ PLUGIN = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "fa
 MESSEN = os.path.join(PLUGIN, "scripts", "messen.py")
 TREUE = os.path.join(PLUGIN, "scripts", "treue.py")
 HOOK = os.path.join(PLUGIN, "hooks", "abschluss.mjs")
+STOPP = os.path.join(os.path.dirname(os.path.dirname(PLUGIN)), "fach", "stopp.mjs")  # Stopp-Kette des Plugins
 spec = importlib.util.spec_from_file_location("video_messen_b", MESSEN)
 messen = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(messen)
@@ -207,6 +208,10 @@ class SperreTreue(unittest.TestCase):
         r = hook(self.ws)
         self.assertEqual(r["decision"], "block")
         self.assertIn("treue.py", r["reason"])
+
+    def test_sperre_haengt_in_der_stopp_kette(self):
+        r = subprocess.run(["node", STOPP], input=json.dumps({"cwd": self.ws}), capture_output=True, text=True)
+        self.assertIn("treue.py", r.stdout + r.stderr)
 
     def test_abweichende_szene_blockt(self):
         self.datei("pruefung/treue/treue.json", json.dumps({"treu": False, "abweichend": [4]}), 12)

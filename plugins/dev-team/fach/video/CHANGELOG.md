@@ -1,6 +1,6 @@
 # Änderungsprotokoll Video-Editor
 
-## 0.7.0 – Bewegung und Szenentreue (Dev-Team 3.81.0, 11.12.2026)
+## 0.7.0 – Bewegung und Szenentreue (Dev-Team 3.80.3, 11.12.2026)
 - `messen.py` misst Bildsprünge und Einzelbild-Blitzer (P0), neues `scripts/treue.py` (Freigabe gegen neue Fassung), Sperre bei Aufwertung ohne Treue-Urteil.
 
 ## 0.6.2 – Dichte Szenen, Menschen über MakeHuman (Dev-Team 3.80.2, 11.12.2026)

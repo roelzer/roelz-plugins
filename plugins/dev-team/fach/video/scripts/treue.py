@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Szenentreue beim Aufwerten: freigegebene Fassung und neue Fassung nebeneinander (Dev-Team 3.81).
+"""Szenentreue beim Aufwerten: freigegebene Fassung und neue Fassung nebeneinander (Dev-Team 3.80.3).
 
 Anlass (Simon, 11.12.2026): „Das schaut gut aus, nur eben besser aufgelöst soll es sein – und du machst auf einmal aus
 dem Büro einen Holztisch mit Dokumenten.“ Beim Aufwerten wird nur die Ausführung besser (Auflösung, Licht, Material,

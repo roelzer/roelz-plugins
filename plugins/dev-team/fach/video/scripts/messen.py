@@ -14,7 +14,7 @@ Schwellen (Herkunft: docs/personal/video-editor/recherche.md; Eichung an den Pro
 - Lautheit −16…−14 LUFS integriert, True Peak ≤ −1 dBTP; Film > 15 s ohne Ton ist P0 (F5).
 - Untertitel: ≤ 20 Zeichen/s, ≤ 2 Zeilen, ≤ 42 Zeichen je Zeile, Standzeit ≥ 0,8 s (Netflix/BBC); kein Block nach
   dem Filmende.
-- Bewegung im Abspielen (seit 3.81, Simon 11.12.2026: Fassung ruckelte, der Kritiker sah nur Standbilder): Bild für
+- Bewegung im Abspielen (seit 3.80.3, Simon 11.12.2026: Fassung ruckelte, der Kritiker sah nur Standbilder): Bild für
   Bild in 64×36 Graustufen. Bildsprung = Änderung ≥ 4 (mittlere Abweichung) und ≥ 4× der Umgebung, aber dieselbe
   Szene davor und danach (Korrelation ≥ 0,75; ein echter Schnitt hat ein anderes Motiv). Blitzer = ein einzelnes Bild,
   das von beiden Nachbarn viel stärker abweicht als die Nachbarn voneinander (auch bei bewegtem Hintergrund). P0: jeder Blitzer, ≥ 3 Bildsprünge in 30 s. Geeicht an der ruckelnden 4K-Fassung (7

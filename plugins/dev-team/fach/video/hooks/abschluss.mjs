@@ -193,7 +193,7 @@ export function stufenFehlen(cwd, alle, frisch) {
   return meldungen.length ? "Video-Stufen: " + meldungen.join(" ") : null;
 }
 
-// Seit 3.81 (Simon, 11.12.2026: „Das schaut gut aus, nur eben besser aufgelöst soll es sein – und du machst auf
+// Seit 3.80.3 (Simon, 11.12.2026: „Das schaut gut aus, nur eben besser aufgelöst soll es sein – und du machst auf
 // einmal aus dem Büro einen Holztisch“): Liegt in video/<name>/FREIGEGEBEN.md eine freigegebene Fassung, ist jedes
 // neuere Abgabe-Video eine Aufwertung. Sie braucht ein Treue-Urteil (pruefung/treue/treue.json aus scripts/treue.py,
 // jünger als das Video, treu: true). Abweichende Szenen blockieren.
