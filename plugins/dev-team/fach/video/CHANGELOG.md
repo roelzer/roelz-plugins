@@ -1,5 +1,8 @@
 # Änderungsprotokoll Video-Editor
 
+## 0.6.2 – Dichte Szenen, Menschen über MakeHuman (Dev-Team 3.80.2, 11.12.2026)
+- `scripts/mensch.py` (Person mit Kleidung und gesenkten Armen), `scripts/bewegung.py` (echte Bewegungsaufnahmen), `polyhaven.py textur`, Regel „Hintergrund dicht, Menschen realistisch“.
+
 ## 0.6.1 – Probe mit echten Stationsbildern (Dev-Team 3.80.1, 11.12.2026)
 - Stufe 2 zeigt jede Station als Standbild in Stilbild-Qualität; die Sperre zählt die Bilder in `probe/stationen/`.
 

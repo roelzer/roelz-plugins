@@ -201,6 +201,18 @@ class FreieWerkzeuge(unittest.TestCase):
                 ph.sicher(z, boese)
         self.assertTrue(ph.sicher(z, "textures/t.jpg").startswith(os.path.realpath(z)))
 
+    def test_polyhaven_textur_ohne_karten_bricht_ab_ohne_lizenzzeile(self):
+        ph = self.lade_ph()
+        karten = {k: {"1k": {"jpg": {"url": "https://dl.polyhaven.org/t/%s_1k.jpg" % k, "md5": "a"}}}
+                  for k in ("Diffuse", "Rough", "nor_gl")}
+        self.assertEqual(len(ph.dateien_textur(karten, "2k")), 3)
+        z = tempfile.mkdtemp()
+        liz = os.path.join(z, "LIZENZEN.md")
+        ph.hole_json = lambda url: {"gltf": {}}               # Modell-Kennung statt Textur
+        with self.assertRaises(SystemExit):
+            ph.main(["textur", "sofa_01", "--ziel", z, "--lizenzen", liz])
+        self.assertFalse(os.path.exists(liz))
+
     def test_polyhaven_ohne_pruefsumme_bricht_ab(self):
         ph = self.lade_ph()
         with self.assertRaises(SystemExit):
@@ -224,6 +236,64 @@ class FreieWerkzeuge(unittest.TestCase):
         open(os.path.join(v, "szene.py"), "w").write("")
         r = subprocess.run(["bash", sh, os.path.join(v, "szene.py"), "--", "A"], capture_output=True, text=True, env=env)
         self.assertIn("LIEF", r.stdout)
+
+    def test_mensch_paket_gepinnt_und_sicher_entpackt(self):
+        import importlib.util, zipfile
+        spec = importlib.util.spec_from_file_location("mensch", os.path.join(PLUGIN, "scripts", "mensch.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)  # ohne Blender ladbar: bpy erst in den Funktionen
+        self.assertRegex(m.MPFB_SHA, "^[0-9a-f]{64}$")
+        self.assertRegex(m.DATEN_SHA, "^[0-9a-f]{64}$")
+        z = os.path.join(tempfile.mkdtemp(), "b.zip")
+        with zipfile.ZipFile(z, "w") as zz:
+            zz.writestr("../../boese.txt", "x")
+        with self.assertRaises(SystemExit):
+            m._entpacke_sicher(z, tempfile.mkdtemp())
+
+    def test_arme_nie_im_rumpf(self):
+        # Lektion 11.12.2026: Oberarme wurden in den Körper gedreht, die Figuren hatten scheinbar keine Arme.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("mensch", os.path.join(PLUGIN, "scripts", "mensch.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        for sx in (0.18, -0.18):                              # linke und rechte Schulter
+            schulter = (sx, 0.0, 1.45)
+            aussen = 1 if sx > 0 else -1
+            self.assertIsNone(m.ellbogen_fehler(schulter, (sx - aussen * 0.05, 0.0, 1.2)))   # im Rumpf
+            self.assertIsNone(m.ellbogen_fehler(schulter, (sx + aussen * 0.2, 0.0, 1.5)))    # über der Schulter
+            gut = m.ellbogen_fehler(schulter, (sx + aussen * 0.035, 0.0, 1.17))             # hängt seitlich
+            schraeg = m.ellbogen_fehler(schulter, (sx + aussen * 0.2, 0.0, 1.25))           # A-Haltung
+            vorn = m.ellbogen_fehler(schulter, (sx + aussen * 0.035, -0.2, 1.25))           # nach vorn gestreckt
+            self.assertLess(gut, schraeg)
+            self.assertLess(gut, vorn)
+
+    def test_bewegung_klips_gepinnt_und_geprueft(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("bewegung", os.path.join(PLUGIN, "scripts", "bewegung.py"))
+        b = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(b)  # ohne Blender ladbar
+        for name, (datei, sha, start, _) in b.KLIPS.items():
+            self.assertRegex(sha, "^[0-9a-f]{64}$", name)
+            self.assertTrue(datei.endswith(".bvh"))
+        cmu = {"LowerBack", "Spine", "Spine1", "Neck", "Head", "Head~tail"} | {
+            s + t for s in ("Left", "Right") for t in ("UpLeg", "Leg", "Foot", "ToeBase", "Arm", "ForeArm", "Hand", "FingerBase")}
+        for ziel, a, e in b.ZUORDNUNG:
+            self.assertIn(a, cmu); self.assertIn(e, cmu)
+        b.CACHE = tempfile.mkdtemp()
+        class Antwort:
+            def __enter__(s): return s
+            def __exit__(s, *a): return False
+            def read(s): return b"HIERARCHY falsch"
+        from unittest import mock
+        with mock.patch.object(b.urllib.request, "urlopen", lambda *a, **k: Antwort()):
+            with self.assertRaises(SystemExit):
+                b.lade("erklaeren_ruhig")
+        with self.assertRaises(SystemExit):
+            b.lizenz(os.path.join(b.CACHE, "L.md"), "/eigene/datei.bvh")
+        self.assertEqual(os.listdir(b.CACHE), [])
+        bvh = os.path.join(b.CACHE, "x.bvh")
+        open(bvh, "w").write("HIERARCHY\nMOTION\nFrames: 2\nFrame Time: .0083333\n")
+        self.assertAlmostEqual(b.bild_rate(bvh), 120.0, places=0)
 
     def test_blender_version_gepinnt(self):
         text = open(os.path.join(PLUGIN, "scripts", "blender.sh")).read()

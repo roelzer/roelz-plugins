@@ -8,6 +8,7 @@ LIZENZEN.md (CC0, Nennung freiwillig, aber üblich).
   python3 polyhaven.py suche <wort> [--art models|hdris|textures]
   python3 polyhaven.py modell <id> --ziel <ordner> [--aufloesung 2k] [--lizenzen video/<name>/LIZENZEN.md]
   python3 polyhaven.py hdri <id> --ziel <ordner> [--aufloesung 2k] [--lizenzen …]
+  python3 polyhaven.py textur <id> --ziel <ordner> [--aufloesung 2k] [--lizenzen …]   (Farbe, Rauheit, Normalen)
 Ergebnis von `modell`: <ziel>/<id>/<id>_<aufl>.gltf samt Texturen (in Blender: bpy.ops.import_scene.gltf(filepath=…)).
 """
 import argparse
@@ -52,6 +53,20 @@ def lade(url, pfad, md5=None):
     return pfad
 
 
+def dateien_textur(info, wunsch):
+    """Farbe, Rauheit und Normalen (OpenGL) als [(url, md5)]; leer, wenn die Kennung keine Textur ist."""
+    liste = []
+    for karte in ("Diffuse", "Rough", "nor_gl"):
+        stufen = info.get(karte) or {}
+        if not stufen:
+            continue
+        aufl = wunsch if wunsch in stufen else sorted(stufen, key=lambda k: int(k.rstrip("k")))[0]
+        f = stufen[aufl].get("jpg") or stufen[aufl].get("png")
+        if f:
+            liste.append((f["url"], f.get("md5")))
+    return liste
+
+
 def dateien_modell(info, aufl):
     """Aus der Antwort von /files/<id> die glTF-Datei und ihre Texturen für eine Auflösung (Liste von (rel, url, md5))."""
     stufen = info.get("gltf") or {}
@@ -78,7 +93,7 @@ def lizenzzeile(lizenzen, art, ident):
 
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("befehl", choices=["suche", "modell", "hdri"])
+    a.add_argument("befehl", choices=["suche", "modell", "hdri", "textur"])
     a.add_argument("name")
     a.add_argument("--art", default="models")
     a.add_argument("--ziel", default=".")
@@ -103,6 +118,14 @@ def main(argv=None):
             lade(url, sicher(ordner, rel), md5)
         print(os.path.join(ordner, liste[0][0]))
         lizenzzeile(arg.lizenzen, "3D-Modell", arg.name)
+    elif arg.befehl == "textur":
+        # Farbe, Rauheit und Normalen (OpenGL) als JPG: <ziel>/<id>/<id>_<karte>_<aufl>.jpg
+        liste = dateien_textur(info, arg.aufloesung)
+        if not liste:
+            raise SystemExit("Keine Texturkarten für %s (ist das eine Textur-Kennung?)" % arg.name)
+        for url, md5 in liste:
+            print(lade(url, sicher(os.path.join(arg.ziel, arg.name), os.path.basename(url)), md5))
+        lizenzzeile(arg.lizenzen, "Textur", arg.name)
     else:
         stufen = info.get("hdri") or {}
         aufl = arg.aufloesung if arg.aufloesung in stufen else sorted(stufen)[0]
