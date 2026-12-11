@@ -46,7 +46,7 @@ Stimmen und Musik: siehe `ton.md`. Grundregeln:
 - Ein Film über 15 s, der etwas erzählt, hat ein Musikbett und Klänge zu den sichtbaren Handlungen, außer er ist bewusst für stummes Abspielen gebaut. Dann trägt der Text alles, und das steht im Bericht.
 - Eine durchgehende Musik, auf den Takt geschnitten, am Ende auf dem Schlussakkord auflösen statt ausblenden. Effekte sparsam, nicht derselbe Whoosh bei jedem Schnitt. Keine selbst synthetisierten Töne.
 - Musik 6–10 dB unter die Stimme absenken. Endmischung −16 bis −14 LUFS, True Peak höchstens −1 dBTP (`ffmpeg loudnorm` zweistufig).
-- **Du kannst nicht hören.** Sag es im Bericht und nenne die Messwerte. Ob der Ton gut ist, entscheidet Simon an Stopp 2.
+- **Du kannst nicht hören.** Sag es im Bericht und nenne die Messwerte. Ob der Ton gut ist, entscheidet Simon am Probevideo (Stufe 2) und an der Vorschau.
 
 ## Lizenzen
 Jedes Video bekommt `video/<name>/LIZENZEN.md`: jede Musik, jedes Geräusch, jede Schrift, jedes Bild und jeder Film mit Quelle, Lizenz und gegebenenfalls nötiger Namensnennung. Erlaubt sind CC0, Pixabay-Lizenz, OFL und CC BY (mit Nennung im Video oder in der Beschreibung). **Nie NC** (nicht kommerziell), nie Songs aus Charts oder YouTube, nie fremde Marken. Stimmen echter Personen nur mit deren Einwilligung.

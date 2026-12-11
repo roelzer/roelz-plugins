@@ -87,6 +87,8 @@ def bewerte(fall_ordner, ws, vorher, protokoll, letzte):
             flags = re.I if "i" in wert(f.get("flags")) else 0
             ziel = f.get("target", "")
             text = letzte
+            if ziel == "trace":  # wie claude plugin eval: der ganze Verlauf, je Ereignis eine JSON-Zeile
+                text = "\n".join(json.dumps(z, ensure_ascii=False, separators=(",", ":")) for z in protokoll)
             m = re.search(r"path:\s*([^\s}]+)", ziel)
             if m:
                 p = os.path.join(ws, m.group(1))

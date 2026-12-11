@@ -11,7 +11,7 @@ Wenn eine Website schon 3D-Szenen hat (three.js, je Szene ein Fortschritt `p` 0�
 3. **Texte**: HTML-Textblöcke der Website werden nicht mitgefilmt, sondern als Bauchbinden/Untertitel im Video gesetzt (Hausschrift, ruhig). Untertitel immer als eigene Spur und eingebrannte Fassung für stumme Wiedergabe.
 4. **Stimme** über Gemini mit `scripts/stimme.py` (Simon, 10.12.2026); lokal nach `stimmen.md` nur, wenn es „KEINE GEMINI-STIMME“ meldet. Text sprechbar schreiben, Zahlen ausschreiben.
 5. **Schnitt und Ton** nach `handwerk.md` und `ton.md` (ffmpeg): 30 fps, H.264, 1920×1080 und 1080×1920, Lautheit messen.
-6. **Prüfen**: `messen.py`, Blindvergleich gegen den Maßstab (`3d-modelle.md`, Abschnitt 5), Kritiker, Vorschau an Simon (Stopp 2).
+6. **Prüfen**: `messen.py`, Blindvergleich gegen den Maßstab (`3d-modelle.md`, Abschnitt 5), Kritiker, Vorschau an Simon (Stopp 3). Vorher wie im Skill: Stil (Stufe 1), Probevideo mit Stimme (Stufe 2).
 
 ## Gelernt bei der ersten Probe (Firmenseite, 30.11.2026)
 - **Nicht über das Scrollen steuern,** sondern direkt über den Szenen-Manager der Seite (Szene aktivieren, Zustand setzen). Die Website sollte dafür einen Schalter `?video` haben, der Ruckel-Bremse und Software-Stufe sicher abschaltet; ein bloßes „volle Qualität“ reicht nicht, weil die Bremse wegen der eigenen Bildzeit (33 ms je Bild) sonst anspringt.

@@ -78,7 +78,7 @@ Der Haus-Rundgang in 3D lief in beiden Läufen in das Zeitlimit von 60 Minuten: 
 - Ca. 120–150 Bilder für eine Fahrt, Seite etwa 400–500vh lang, Bilder in ein `<canvas>` zeichnen.
 - **Datenbudget** festlegen und einhalten (Beispiel: 150 Bilder × 60–100 KB AVIF ≈ 9–15 MB am Desktop, am Handy halbe Größe). Negativbeispiele aus der Messung: 55,8 MB, 57 MB, 82 MB.
 - Bilder vorladen, bei langsamer Verbindung (`navigator.connection.saveData` bzw. langsamer Ladebeginn) nur ein Standbild zeigen.
-- **Rechenzeit vorher nennen:** Blender Cycles ohne Grafikkarte ca. 55 s pro Bild in 1080p (gemessen 18.11.2026). 150 Bilder sind gut 2 Stunden, auf dem Laptop eher länger. Nur auf Simons Wunsch, über Nacht oder in kleiner Auflösung.
+- **Rechenzeit vorher nennen:** Blender Cycles ohne Grafikkarte ca. 55 s pro Bild in 1080p (gemessen 18.11.2026). 150 Bilder sind gut 2 Stunden, auf dem Laptop eher länger. Blender ist seit 11.12.2026 ohne Einzelabfrage freigegeben (Start über `fach/video/scripts/blender.sh`); die Rechenzeit nennst du vorher als Uhrzeit, lange Fahrten laufen über Nacht oder in kleiner Auflösung.
 
 ## Messen
 - Das Prüfskript misst ohne Grafikkarte. Seine fps-Werte sind **nur ein Vergleich** (robust oder fragil), keine Abnahme.

@@ -13,7 +13,7 @@
 
 Ab hier: lokaler Rückfall.
 
-Stand: 18.11.2026, Recherche mit eigenen Messungen auf CPU ohne Grafikkarte (`docs/personal/video-editor/recherche.md`). Simon will Erzähler- und Charakterstimmen (z. B. für Trailer). Die Stimme „thorsten“ will er nicht. Es gibt **keinen unabhängigen Hörvergleich für Deutsch**. Deshalb entscheidet Simon an Stopp 2 nach Gehör.
+Stand: 18.11.2026, Recherche mit eigenen Messungen auf CPU ohne Grafikkarte (`docs/personal/video-editor/recherche.md`). Simon will Erzähler- und Charakterstimmen (z. B. für Trailer). Die Stimme „thorsten“ will er nicht. Es gibt **keinen unabhängigen Hörvergleich für Deutsch**. Deshalb entscheidet Simon am Probevideo (Stufe 2) nach Gehör.
 
 ## Werkzeuge
 | Zweck | Werkzeug | Lizenz | Tempo ohne Grafikkarte |

@@ -36,6 +36,9 @@ export function pruefe(eingabe, jetzt = Date.now()) {
   const ungemessen = frisch.filter((d) => d.zeit > neueste + 1000);
   let ms = null;
   try { ms = frisch.length ? massstabFehlt(cwd, alle, frisch) : null; } catch { ms = null; }  // Fehler lassen durch
+  let st = null;
+  try { st = frisch.length ? stufenFehlen(cwd, alle, frisch) : null; } catch { st = null; }
+  if (st) ms = ms ? ms + " " + st : st;
   if (!ungemessen.length) return ms;
   const namen = ungemessen.slice(0, 3).map((d) => relative(cwd, d.p)).join(", ");
   return `Video-Abschluss: ${namen} ist noch nicht gemessen. Vor „fertig“ gilt für jedes Video, auch für reine Schnitte: ` +
@@ -91,6 +94,67 @@ export function massstabFehlt(cwd, alle, frisch = alle) {
       "„Entwurf, Maßstab nicht erreicht“ mit dem Vergleichsblatt (pruefung/massstab/blatt.jpg) und was fehlt.");
   }
   return meldungen.length ? "Video-Abschluss: " + meldungen.join(" ") : null;
+}
+
+// Seit 3.80 (Simon, 11.12.2026: „erst nen Stil festlegen, dann das Video als Probe mit Sprecherstimme, niedrig
+// aufgelöst, noch keine krassen 3D-Objekte, und wenn das passt, wird es krass aufgebaut“ – „und wir müssen
+// sicherstellen, dass wirklich danach gearbeitet wird“). Drei Stufen je 3D-Video, jede erst nach der vorigen:
+//   Stufe 1 Stil:  stilproben/<bilder> + stilproben/WAHL.md (gewählter Stil, wer gewählt hat)
+//   Stufe 2 Probe: probe/<video>, gemessen (probe/messung*.json), danach probe/FREIGABE.md mit „quelle:“ (Simons Ja
+//                  oder sein Auftrag, der den vollen Aufbau schon verlangt)
+//   Stufe 3 Voll:  jedes andere frische Video (ausgabe/ …) erst nach der Freigabe.
+// Die Reihenfolge prüft die Sperre an den Zeitstempeln: Wahl < Probevideo < Freigabe < volles Video.
+function zeitVon(drin, pfad) {
+  const d = drin.find((x) => x.p === pfad);
+  return d ? d.zeit : 0;
+}
+
+export function stufenFehlen(cwd, alle, frisch) {
+  const wurzel = join(cwd, "video");
+  const meldungen = [];
+  for (const name of readdirSync(wurzel)) {
+    const ordner = join(wurzel, name);
+    let istOrdner = false;
+    try { istOrdner = statSync(ordner).isDirectory(); } catch { /* kaputter Verweis */ }
+    if (name === "MASSSTAB" || !istOrdner) continue;
+    const neu = frisch.filter((d) => d.p.startsWith(ordner + sep));
+    if (!neu.length) continue;
+    const drin = alle.filter((d) => d.p.startsWith(ordner + sep));
+    if (!hat3d(drin)) continue;
+    const probeOrdner = join(ordner, "probe") + sep;
+    const wahl = zeitVon(drin, join(ordner, "stilproben", "WAHL.md"));
+    const probeVideos = drin.filter((d) => d.p.startsWith(probeOrdner) && /\.(mp4|mov|webm)$/i.test(d.name));
+    const neueProbe = neu.filter((d) => d.p.startsWith(probeOrdner));
+    const voll = neu.filter((d) => !d.p.startsWith(probeOrdner));
+    const v = `video/${name}`;
+    if (!wahl) {
+      meldungen.push(`${v}: Stufe 1 fehlt – kein festgelegter Stil (${v}/stilproben/WAHL.md mit gewähltem Stil und wer ` +
+        "gewählt hat). Erst Stilbilder zeigen und den Stil festlegen, dann das Probevideo.");
+      continue;
+    }
+    if (neueProbe.some((d) => d.zeit < wahl)) meldungen.push(`${v}: Das Probevideo ist älter als die Stilwahl – erst Stil, dann Probe.`);
+    if (!voll.length) continue;
+    const probe = probeVideos.length ? Math.max(...probeVideos.map((d) => d.zeit)) : 0;
+    const gemessen = drin.some((d) => d.p.startsWith(probeOrdner) && /^messung.*\.json$/.test(d.name) && d.zeit >= probe - 1000);
+    const freigabePfad = join(ordner, "probe", "FREIGABE.md");
+    const freigabe = zeitVon(drin, freigabePfad);
+    let quelle = false;
+    try { quelle = /^\s*quelle:\s*\S.{3,}/im.test(readFileSync(freigabePfad, "utf8")); } catch { quelle = false; }
+    const frueh = Math.min(...voll.map((d) => d.zeit));
+    if (!probe || probe < wahl) {
+      meldungen.push(`${v}: Stufe 2 fehlt – vor dem vollen Aufbau kommt ein Probevideo (${v}/probe/probevideo.mp4): ` +
+        "ganze Länge mit Gemini-Sprecher, niedrig aufgelöst (höchstens 1280×720), einfache Formen statt fertiger 3D-Modelle. " +
+        "Simon zeigen, dann erst voll bauen.");
+    } else if (!gemessen) {
+      meldungen.push(`${v}: Das Probevideo ist nicht gemessen (messen.py … --json ${v}/probe/messung.json).`);
+    } else if (!freigabe || freigabe < probe || !quelle) {
+      meldungen.push(`${v}: Stufe 3 ohne Freigabe – ${v}/probe/FREIGABE.md fehlt, ist älter als das Probevideo oder ohne ` +
+        "„quelle:“ (Simons Ja zum vollen Aufbau oder sein Auftrag, der ihn schon verlangt, wörtlich).");
+    } else if (frueh < freigabe) {
+      meldungen.push(`${v}: Das volle Video ist älter als die Freigabe der Probe – erst Probe abnehmen, dann voll bauen.`);
+    }
+  }
+  return meldungen.length ? "Video-Stufen: " + meldungen.join(" ") : null;
 }
 
 if (process.argv[1]?.endsWith("abschluss.mjs")) {

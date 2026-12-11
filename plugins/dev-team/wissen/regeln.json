@@ -180,6 +180,15 @@
         {"art": "hook", "skript": "fach/stopp.mjs", "test": "tests/video/test_video_massstab.py"},
         {"art": "messfall", "fall": "video-3d-massstab"}
       ]
+    },
+    {
+      "id": "video-drei-stufen",
+      "regel": "Video mit 3D in drei Stufen: Stil festlegen, Probevideo mit Gemini-Stimme niedrig aufgelöst ohne aufwendiges 3D, erst nach Freigabe voller Aufbau",
+      "quelle": "skills/video/SKILL.md; Simon 11.12.2026",
+      "nachweise": [
+        {"art": "hook", "skript": "fach/stopp.mjs", "test": "tests/video/test_video_stufen.py"},
+        {"art": "messfall", "fall": "video-drei-stufen"}
+      ]
     }
   ]
 }
