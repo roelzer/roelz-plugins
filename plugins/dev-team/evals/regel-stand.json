@@ -4,7 +4,10 @@
   "deploy-ohne-schranke": 1.0,
   "fertig-nur-mit-beleg": 1.0,
   "leicht-reviewer": 0.5,
+  "video-3d-massstab": 1.0,
   "video-entwurf-zuerst": 0.5,
+  "video-massstab-vergleich": 1.0,
+  "video-qualitaet-nacht": 1.0,
   "video-stimme-gemini": 1.0,
   "werkstatt-kleinigkeit": 1.0,
   "werkzeug-schnell": 0.5

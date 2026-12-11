@@ -141,6 +141,22 @@
       ]
     },
     {
+      "id": "video-qualitaet-frist",
+      "regel": "Video mit Qualitätsauftrag: 4K, farbig, echte 3D-Tiefe; Frist bis kurz vorher nutzen, Rückfall-Fassung sichern",
+      "quelle": "skills/video/SKILL.md; Simon 11.12.2026",
+      "nachweise": [
+        {"art": "messfall", "fall": "video-qualitaet-nacht"}
+      ]
+    },
+    {
+      "id": "video-massstab",
+      "regel": "Video: Stilproben vor dem Bau mit dem Maßstab-Video vergleichen, echte 3D-Modelle statt Eigenzeichnung",
+      "quelle": "skills/video/SKILL.md; Simon 11.12.2026",
+      "nachweise": [
+        {"art": "messfall", "fall": "video-massstab-vergleich"}
+      ]
+    },
+    {
       "id": "designer-vorbilder",
       "regel": "Designer sucht vor dem Entwurf Vorbilder im Netz und zeigt sie",
       "quelle": "agents/designer.md; Simon 10.12.2026",
