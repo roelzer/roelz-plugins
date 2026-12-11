@@ -43,7 +43,17 @@ class Stufen(unittest.TestCase):
     def wahl(self, m=5):
         self.datei("stilproben/WAHL.md", "Stil A – Empfehlung, weil Hausfarben", m)
 
-    def probe(self, m=10, gemessen=True):
+    def png(self, rel, b, h, minute):
+        import struct, zlib
+        p = os.path.join(self.v, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        kopf = struct.pack(">IIBBBBB", b, h, 8, 2, 0, 0, 0)
+        open(p, "wb").write(b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + kopf + struct.pack(">I", zlib.crc32(b"IHDR" + kopf)))
+        os.utime(p, (self.t + minute * 60, self.t + minute * 60))
+
+    def probe(self, m=10, gemessen=True, stationen=2, b=1280, h=720):
+        for i in range(stationen):
+            self.png("probe/stationen/s%d.png" % (i + 1), b, h, m - 1)
         self.datei("probe/probevideo.mp4", "", m)
         if gemessen:
             self.datei("probe/messung.json", "{}", m + 1)
@@ -102,6 +112,16 @@ class Stufen(unittest.TestCase):
         self.datei("probe/FREIGABE.md", "quelle: Simon: passt, bau es voll", 20)
         self.voll()
         self.assertIsNone(hook(self.ws))
+
+    def test_probe_ohne_stationsbilder_blockt(self):
+        self.wahl()
+        self.probe(stationen=0)
+        self.assertIn("Probe ohne Stationsbilder", self.grund())
+
+    def test_kleine_stationsbilder_zaehlen_nicht(self):
+        self.wahl()
+        self.probe(b=640, h=360)
+        self.assertIn("Probe ohne Stationsbilder", self.grund())
 
     def test_ueber_stopp_kette(self):
         self.wahl()

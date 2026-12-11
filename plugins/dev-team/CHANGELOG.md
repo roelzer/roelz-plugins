@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.80.1 – Video: Probevideo mit Standbildern in Stilbild-Qualität statt Platzhaltern
+Anlass: Simon, 11.12.2026, zum Testfilm: „Das erste Bild ist gut, genau so stell ich mir die Auflösung vor. Das danach find ich zu schlecht aufgelöst, da kann ich mir noch gar nix drunter vorstellen.“ Die Probe zeigte Stationen als einfache Formen.
+- `skills/video/SKILL.md` Schritt 3a und `3d-modelle.md`: In Stufe 2 ist jede Station ein Standbild in Stilbild-Qualität (echte Modelle, echtes Licht, ab 1280×720, in `probe/stationen/`). Einfach bleiben nur Bewegung (Zoom über das Standbild), Filmauflösung und Feinschliff. Keine Platzhalter-Formen.
+- Abschluss-Sperre: Probevideo und volles Video nur mit mindestens 2 Stationsbildern (PNG ab 1280×720, Größe aus dem Dateikopf gelesen). 2 neue Tests.
+- **Messung** (`video-drei-stufen`, Prüfer `niedrig-ohne-3d` ersetzt durch `stationen-standbilder`): alt 3.80.0 0/2 (plant Platzhalter bzw. nennt keine Stationsbilder), neu 4/4 (2 Läufe zum Schärfen des Prüfers, 2 frische Läufe 2/2).
+
 ## 3.80.0 – Video in drei Stufen (Stil, Probevideo mit Stimme, voller Aufbau), freie Werkzeuge ohne Einzelabfrage
 Anlass: Simon, 11.12.2026: „erst nen Stil festlegen, dann kriegt man das Video als Probe vllt auch schon mit Sprecherstimme, niedrig aufgelöst und noch keine krassen 3D-Objekte, und dann, wenn das alles passt, wird es falls gewollt wirklich krass aufgebaut“ und „wir müssen sicherstellen, dass wirklich danach gearbeitet wird“. Dazu sein Grundsatz-Ja: „du kannst all mögliche Tools gern nutzen, genau so beim Design-Skill“.
 - `skills/video/SKILL.md`: drei Stufen mit drei Stopps. Stufe 1 Stil endet mit `stilproben/WAHL.md`. Neu Schritt 3a Probevideo (Stufe 2): ganze Länge mit Gemini-Stimme, höchstens 1280×720, einfache Formen statt fertiger 3D-Modelle, gemessen in `probe/messung.json`, Freigabe in `probe/FREIGABE.md` mit `quelle:` (Simons Satz oder sein Auftrag). Stufe 3 (voller, fotorealer Aufbau) erst danach. Wissen (`3d-modelle.md`, `handwerk.md`, `ton.md`, `stimmen.md`, `aus-website.md`) angepasst.

@@ -104,6 +104,23 @@ export function massstabFehlt(cwd, alle, frisch = alle) {
 //                  oder sein Auftrag, der den vollen Aufbau schon verlangt)
 //   Stufe 3 Voll:  jedes andere frische Video (ausgabe/ …) erst nach der Freigabe.
 // Die Reihenfolge prüft die Sperre an den Zeitstempeln: Wahl < Probevideo < Freigabe < volles Video.
+// Breite und Höhe einer PNG-Datei aus dem Kopf (IHDR) – ohne Zusatzpaket. Unlesbar = 0×0.
+function pngGroesse(pfad) {
+  try {
+    const b = readFileSync(pfad).subarray(0, 24);
+    if (b.length < 24 || b.toString("latin1", 12, 16) !== "IHDR") return [0, 0];
+    return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  } catch { return [0, 0]; }
+}
+
+// Seit 3.80.1 (Simon, 11.12.2026: Platzhalter-Formen in der Probe „zu schlecht aufgelöst, da kann ich mir nix
+// drunter vorstellen“): Die Probe zeigt jede Station als Standbild in Stilbild-Qualität, mindestens 2 Bilder.
+function stationsbilder(drin, ordner) {
+  const st = join(ordner, "probe", "stationen") + sep;
+  return drin.filter((d) => d.p.startsWith(st) && /\.png$/i.test(d.name))
+    .filter((d) => { const [w, h] = pngGroesse(d.p); return w >= 1280 && h >= 720; }).length;
+}
+
 function zeitVon(drin, pfad) {
   const d = drin.find((x) => x.p === pfad);
   return d ? d.zeit : 0;
@@ -133,6 +150,10 @@ export function stufenFehlen(cwd, alle, frisch) {
       continue;
     }
     if (neueProbe.some((d) => d.zeit < wahl)) meldungen.push(`${v}: Das Probevideo ist älter als die Stilwahl – erst Stil, dann Probe.`);
+    if ((neueProbe.length || voll.length) && probeVideos.length && stationsbilder(drin, ordner) < 2) {
+      meldungen.push(`${v}: Probe ohne Stationsbilder – jede Station gehört als Standbild in Stilbild-Qualität (echte Modelle, ` +
+        `echtes Licht, PNG ab 1280×720) nach ${v}/probe/stationen/, keine einfachen Formen oder Platzhalter.`);
+    }
     if (!voll.length) continue;
     const probe = probeVideos.length ? Math.max(...probeVideos.map((d) => d.zeit)) : 0;
     const gemessen = drin.some((d) => d.p.startsWith(probeOrdner) && /^messung.*\.json$/.test(d.name) && d.zeit >= probe - 1000);

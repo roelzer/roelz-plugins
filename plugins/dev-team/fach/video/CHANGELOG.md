@@ -1,5 +1,8 @@
 # Änderungsprotokoll Video-Editor
 
+## 0.6.1 – Probe mit echten Stationsbildern (Dev-Team 3.80.1, 11.12.2026)
+- Stufe 2 zeigt jede Station als Standbild in Stilbild-Qualität; die Sperre zählt die Bilder in `probe/stationen/`.
+
 ## 0.6.0 – Drei Stufen, Blender ohne Einzelabfrage (Dev-Team 3.80.0, 11.12.2026)
 - Stil → Probevideo mit Stimme (niedrig aufgelöst, einfaches 3D) → voller Aufbau, mit Abschluss-Sperre für die Reihenfolge.
 - `scripts/blender.sh`: gepinntes Blender (bpy 5.3.1), in den Projekt-Einstellungen erlaubt.
