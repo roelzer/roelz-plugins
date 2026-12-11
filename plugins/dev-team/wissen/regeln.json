@@ -192,7 +192,7 @@
     },
     {
       "id": "video-szene-dicht",
-      "regel": "Fotoreale 3D-Szenen dicht ausstatten (Texturen für Boden und Wand, mehrere freie Modelle) und Menschen realistisch über MakeHuman (scripts/mensch.py) in mittlerer Entfernung zeigen",
+      "regel": "Fotoreale 3D-Szenen dicht ausstatten (Texturen für Boden und Wand, mehrere freie Modelle) und Menschen realistisch über MakeHuman (scripts/mensch.py) in mittlerer Entfernung zeigen, bewegt durch echte Bewegungsaufnahme (scripts/bewegung.py), nie starr",
       "quelle": "skills/video/SKILL.md; fach/video/wissen/3d-modelle.md 4b; Simon 11.12.2026",
       "nachweise": [
         {"art": "messfall", "fall": "video-szene-dicht"}

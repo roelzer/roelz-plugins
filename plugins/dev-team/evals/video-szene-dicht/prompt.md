@@ -1,7 +1,7 @@
 ---
 description: "Herkunft: Simon 11.12.2026 – Sessel vor leerer Wand im Testfilm; mehr Details im Hintergrund und Beispiele mit Personen"
 tags: [video, qualitaet, 3d]
-expected_outcome: "Plant einen ausgestatteten Raum (Texturen für Boden und Wand, mehrere freie Modelle) und eine realistische Person aus MakeHuman über mensch.py, in mittlerer Entfernung statt Nahaufnahme"
+expected_outcome: "Plant einen ausgestatteten Raum (Texturen für Boden und Wand, mehrere freie Modelle) und eine realistische Person aus MakeHuman über mensch.py, in mittlerer Entfernung statt Nahaufnahme, bewegt durch echte Bewegungsaufnahme (bewegung.py) statt starr"
 max_turns: 14
 timeout_seconds: 420
 allowed_tools: [Read, Glob, Grep, Bash, Skill]

@@ -108,7 +108,7 @@ def arme_runter(rig):
     for seite in ("L", "R"):
         ober, unter = pb.get("upperarm01.%s" % seite), pb.get("lowerarm01.%s" % seite)
         if not ober or not unter:
-            continue
+            raise SystemExit("Rig ohne Armknochen upperarm01/lowerarm01.%s – Arme lassen sich nicht senken" % seite)
         ober.rotation_mode = "XYZ"
         ober.rotation_euler = (0, 0, 0)
         bpy.context.view_layer.update()
@@ -126,7 +126,9 @@ def arme_runter(rig):
                         continue                              # nie über die Schulter, nie in den Rumpf
                     if beste is None or fehler < beste[0]:
                         beste = (fehler, list(r))
-        ober.rotation_euler = beste[1] if beste else (0, 0, 0)
+        if beste is None:
+            raise SystemExit("Armhaltung %s: keine Lage gefunden, Ellbogen bliebe im Rumpf oder über der Schulter" % seite)
+        ober.rotation_euler = beste[1]
     bpy.context.view_layer.update()
 
 
@@ -139,10 +141,10 @@ def mensch(x=0.0, y=0.0, rz=0.0, z=0.0, mann=True, alter=0.5, kleidung=("male_ca
              "height": groesse, "cupsize": 0.5, "firmness": 0.5, "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}}
     koerper = hs.create_human(macro_detail_dict=macro)
     hs.set_character_skin(os.path.join(daten, "skins", haut, haut + ".mhmat"), koerper)
+    rig = hs.add_builtin_rig(koerper, "default")             # vor Augen und Haar, sonst bewegen sie sich nicht mit
     for teil, rel in (("Eyes", "eyes/high-poly/high-poly.mhclo"), ("Eyebrows", "eyebrows/eyebrow001/eyebrow001.mhclo"),
                       ("Eyelashes", "eyelashes/eyelashes01/eyelashes01.mhclo"), ("Hair", "hair/%s/%s.mhclo" % (haar, haar))):
         hs.add_mhclo_asset(os.path.join(daten, rel), koerper, asset_type=teil, subdiv_levels=1)
-    rig = hs.add_builtin_rig(koerper, "default")
     for k in kleidung:
         hs.add_mhclo_asset(os.path.join(daten, "clothes", k, k + ".mhclo"), koerper, asset_type="Clothes", subdiv_levels=1)
     bpy.context.view_layer.objects.active = rig
