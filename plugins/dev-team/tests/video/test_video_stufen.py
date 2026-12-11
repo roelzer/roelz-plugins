@@ -43,12 +43,13 @@ class Stufen(unittest.TestCase):
     def wahl(self, m=5):
         self.datei("stilproben/WAHL.md", "Stil A – Empfehlung, weil Hausfarben", m)
 
-    def png(self, rel, b, h, minute):
+    def png(self, rel, b, h, minute, inhalt=None):
         import struct, zlib
         p = os.path.join(self.v, rel)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         kopf = struct.pack(">IIBBBBB", b, h, 8, 2, 0, 0, 0)
-        open(p, "wb").write(b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + kopf + struct.pack(">I", zlib.crc32(b"IHDR" + kopf)))
+        rest = os.urandom(60000) if inhalt is None else inhalt
+        open(p, "wb").write(b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + kopf + struct.pack(">I", zlib.crc32(b"IHDR" + kopf)) + rest)
         os.utime(p, (self.t + minute * 60, self.t + minute * 60))
 
     def probe(self, m=10, gemessen=True, stationen=2, b=1280, h=720):
@@ -122,6 +123,39 @@ class Stufen(unittest.TestCase):
         self.wahl()
         self.probe(b=640, h=360)
         self.assertIn("Probe ohne Stationsbilder", self.grund())
+
+    def test_nur_kopf_zaehlt_nicht(self):
+        self.wahl()
+        self.probe(stationen=0)
+        self.png("probe/stationen/a.png", 1280, 720, 9, inhalt=b"")
+        self.png("probe/stationen/b.png", 1280, 720, 9, inhalt=b"x")
+        self.assertIn("Probe ohne Stationsbilder", self.grund())
+
+    def test_doppelte_bilder_zaehlen_einmal(self):
+        self.wahl()
+        self.probe(stationen=0)
+        gleich = os.urandom(60000)
+        self.png("probe/stationen/a.png", 1280, 720, 9, inhalt=gleich)
+        self.png("probe/stationen/b.png", 1280, 720, 9, inhalt=gleich)
+        self.assertIn("Probe ohne Stationsbilder", self.grund())
+
+    def test_grenze_1279_zaehlt_nicht(self):
+        self.wahl()
+        self.probe(b=1279, h=720)
+        self.assertIn("Probe ohne Stationsbilder", self.grund())
+
+    def test_kaputtes_png_bricht_nicht(self):
+        self.wahl()
+        self.probe()
+        open(os.path.join(self.v, "probe", "stationen", "kaputt.png"), "wb").write(b"\x89PN")
+        self.assertNotIn("Probe ohne Stationsbilder", self.grund())
+
+    def test_meldung_verlangt_keine_platzhalter(self):
+        self.wahl()
+        self.voll()
+        g = self.grund()
+        self.assertIn("Stilbild-Qualität", g)
+        self.assertNotIn("einfache Formen statt", g)
 
     def test_ueber_stopp_kette(self):
         self.wahl()

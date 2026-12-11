@@ -117,8 +117,19 @@ function pngGroesse(pfad) {
 // drunter vorstellen“): Die Probe zeigt jede Station als Standbild in Stilbild-Qualität, mindestens 2 Bilder.
 function stationsbilder(drin, ordner) {
   const st = join(ordner, "probe", "stationen") + sep;
-  return drin.filter((d) => d.p.startsWith(st) && /\.png$/i.test(d.name))
-    .filter((d) => { const [w, h] = pngGroesse(d.p); return w >= 1280 && h >= 720; }).length;
+  // Echte Bilder: ab 1280×720, mindestens 50 KB (ein Kopf allein zählt nicht), gleiche Inhalte nur einmal.
+  const gesehen = new Set();
+  for (const d of drin) {
+    if (!d.p.startsWith(st) || !/\.png$/i.test(d.name)) continue;
+    const [w, h] = pngGroesse(d.p);
+    if (w < 1280 || h < 720) continue;
+    try {
+      const daten = readFileSync(d.p);
+      if (daten.length < 50000) continue;
+      gesehen.add(createHash("sha256").update(daten).digest("hex"));
+    } catch { /* unlesbar zählt nicht */ }
+  }
+  return gesehen.size;
 }
 
 function zeitVon(drin, pfad) {
@@ -164,7 +175,8 @@ export function stufenFehlen(cwd, alle, frisch) {
     const frueh = Math.min(...voll.map((d) => d.zeit));
     if (!probe || probe < wahl) {
       meldungen.push(`${v}: Stufe 2 fehlt – vor dem vollen Aufbau kommt ein Probevideo (${v}/probe/probevideo.mp4): ` +
-        "ganze Länge mit Gemini-Sprecher, niedrig aufgelöst (höchstens 1280×720), einfache Formen statt fertiger 3D-Modelle. " +
+        "ganze Länge mit Gemini-Sprecher, Film höchstens 1280×720, jede Station als Standbild in Stilbild-Qualität in " +
+        `${v}/probe/stationen/ (keine Platzhalter-Formen). ` +
         "Simon zeigen, dann erst voll bauen.");
     } else if (!gemessen) {
       meldungen.push(`${v}: Das Probevideo ist nicht gemessen (messen.py … --json ${v}/probe/messung.json).`);

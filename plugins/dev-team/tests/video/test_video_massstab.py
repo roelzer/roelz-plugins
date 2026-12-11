@@ -32,7 +32,7 @@ def stufen_erledigt(v):
     png = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + kopf + struct.pack(">I", zlib.crc32(b"IHDR" + kopf))
     os.makedirs(os.path.join(v, "probe", "stationen"), exist_ok=True)
     for n in ("s1.png", "s2.png"):
-        open(os.path.join(v, "probe", "stationen", n), "wb").write(png)
+        open(os.path.join(v, "probe", "stationen", n), "wb").write(png + os.urandom(60000))
     for rel, alter, inhalt in (("stilproben/WAHL.md", 40, "Stil A, Empfehlung"), ("probe/probevideo.mp4", 30, ""),
                                ("probe/messung.json", 20, "{}"), ("probe/FREIGABE.md", 10, "quelle: Simon: passt, bau es voll")):
         pf = os.path.join(v, rel)
