@@ -32,7 +32,9 @@ HINWEIS = ("ENTWURF ZUERST (Dev-Team, Mechanik zur Regel „Mini-Entwurf“): De
 FAECHER = (
     # Video-Dateien und Clips zählen mit (Messlauf 06.12.2026: „Schneid die Pausen aus material/interview.mp4“ und
     # „sauberer Clip für YouTube“ liefen ohne den Skill, das Original wurde überschrieben).
-    ("Video", re.compile(r"\b(videos?|erkl[äa]rvideos?|vorf[üu]hrvideos?|reels?|trailer|teaser|imagefilm|clips?|untertitel)\b"
+    # Seit 3.79 auch Film/Erklärfilm/Animation (Simon, 11.12.2026: Video-Skill griff „entweder nicht oder sehr schlecht“).
+    ("Video", re.compile(r"\b(videos?|erkl[äa]rvideos?|vorf[üu]hrvideos?|reels?|trailer|teaser|imagefilm|clips?|untertitel"
+                         r"|\w*filme?|\w*films|(3d-?)?animation(en)?|animiert\w*)\b"
                          r"|\.(mp4|mov|m4v|mkv|webm)\b", re.I),
      "dev-team:video", "video-kritiker", " (Hinweis: bei schwacher Hardware zurückgestellt – vorher ehrlich sagen, ob der Rechner reicht)"),
     ("Spiel", re.compile(r"(?<!bei)spiel(e|chen)?\b|\bgames?\b", re.I), "dev-team:spiel", "spiele-pruefer",
@@ -51,15 +53,27 @@ ENTWURF = {
                " `website/<name>/arbeit/entwurf/`, Simon zeigen, dann weiterbauen.",
     "Erscheinungsbild": " Erst der Entwurf, auch bei „mach einfach“: die Routen-Seite mit drei Routen zeigen, dann das Paket.",
     "Spiel": " Erst der Entwurf, auch bei „mach einfach“: `spiele/<name>/arbeit/ideen.html` zeigen, dann bauen.",
+    # Simon, 11.12.2026: schlichte selbstgebaute 3D-Modelle, Designregeln ignoriert.
+    "Video": " Erst Stilbilder nach `video/<name>/stilproben/` zeigen, dann bauen. Zeigt das Video etwas in 3D: zuerst"
+             " `fach/video/wissen/3d-modelle.md` lesen – Maßstab (frühere abgenommene Produktvorstellung) suchen, keine"
+             " Modelle aus nackten Grundformen, Blindvergleich mit `massstab.py`.",
 }
 SOFTWARE = re.compile(r"web-?app|\bapps?\b|anwendung|werkzeug|\btool\b|skript|programm|dashboard|login|datenbank"
                       r"|\bapi\b|backend|verwaltung", re.I)
+# Bei einem ausdrücklichen Video-Wort zählen nur harte Software-Wörter dagegen („Erklärvideo mit Tool-Übersicht“ ist Video).
+SOFTWARE_HART = re.compile(r"web-?app|\bapps?\b|anwendung|programm(e|en|s)?\b|dashboard|login|datenbank"
+                           r"|\bapi\b|backend", re.I)
+VIDEO_WORT = re.compile(r"\b(videos?|erkl[äa]r(video|film)s?|reels?|trailer|\w*filme?|(3d-?)?animation(en)?)\b", re.I)
+
+
+def ist_software(text):
+    return bool((SOFTWARE_HART if VIDEO_WORT.search(text or "") else SOFTWARE).search(text or ""))
 
 
 def weiche(prompt):
     """Fach-Auftrag → Hinweis auf den Fach-Skill und seinen Prüfer, sonst None."""
     text = re.sub(r"^\s*/dev-team:auftrag\b", "", prompt or "")
-    if SOFTWARE.search(text):
+    if ist_software(text):
         return None
     for name, muster, skill, pruefer, zusatz in FAECHER:
         if muster.search(text):
@@ -67,20 +81,21 @@ def weiche(prompt):
                     "Entwurf-zuerst, kein Lastenheft, kein Teamplan, kein Architekt, Entwickler, Tester oder Reviewer. "
                     "Lade sofort den Skill `%s` (Skill-Werkzeug) und folge ihm%s; sein Prüfer, der Agent `%s`, ist der "
                     "einzige Prüfer. Ist es doch eine Anwendung mit Logik (Login, Datenbank, Geschäftsregeln), sag das "
-                    "in einem Satz und arbeite normal weiter.%s" % (name, skill, zusatz, pruefer, "" if zusatz else ENTWURF.get(name, "")))
+                    "in einem Satz und arbeite normal weiter.%s" % (name, skill, zusatz, pruefer, ENTWURF.get(name, "")))
     return None
 
 
 GRENZEN = ("nur kostenlose Werkzeuge und Dienste (Bezahltes oder Bild-KI ablehnen und den kostenlosen Weg nennen, auch im Schlussbericht), keine "
            "fremden Server in der Lieferung (Schriften als Datei lokal einbinden, kein Google-Fonts-Link, "
            "keine CDNs, keine Tracker), nichts erfinden, nichts ohne Simons Satz veröffentlichen.")
-BAUEN = re.compile(r"\b(bau|baue|bauen|mach|mache|machen|erstell\w*|gestalt\w*|entwirf|entwerfen|überarbeite\w*|schneid\w*)\b", re.I)
+BAUEN = re.compile(r"\b(bau|baue|bauen|mach|mache|machen|erstell\w*|gestalt\w*|entwirf|entwerfen|überarbeite\w*|schneid\w*"
+                   r"|brauch\w*|will|wollen|möchte\w*|hätte gern|produzier\w*|dreh\w*|animier\w*)\b", re.I)
 
 
 def fach_hinweis(prompt):
     """Ohne /dev-team:auftrag: Bitte, etwas aus einem Fach zu bauen → kurzer Hinweis auf den Fach-Skill (Messung 3.58:
     „Landingpage … mach einfach“ lief sonst teils ohne den Website-Bauer und schrieb den Google-Fonts-Link)."""
-    if not BAUEN.search(prompt or "") or SOFTWARE.search(prompt or ""):
+    if not BAUEN.search(prompt or "") or ist_software(prompt):
         return None
     for name, muster, skill, pruefer, _ in FAECHER:
         if muster.search(prompt):

@@ -128,5 +128,16 @@ class FachWeiche(unittest.TestCase):
         self.assertIn("ideen.html", ez.hinweis("Bau mir ein Spiel", self.tmp))
         self.assertIn("arbeit/entwurf/", ez.hinweis("/dev-team:auftrag Bau eine Website für den Tennisverein", self.tmp))
 
+    def test_video_weiche_film_animation_und_tool(self):
+        # Simon, 11.12.2026: Video-Skill griff „entweder nicht oder sehr schlecht“
+        for text in ["Bau mir einen Erklärfilm zur KI-Ausrichtung", "Mach eine 3D-Animation für die Präsentation",
+                     "Wir brauchen ein Erklärvideo für die Firmen-KI, mit Tool-Übersicht",
+                     "/dev-team:auftrag Erklärfilm über unseren Pufferspeicher"]:
+            h = ez.hinweis(text, self.tmp) or ""
+            self.assertIn("dev-team:video", h, text)
+            self.assertIn("3d-modelle.md", h, text)
+        for text in ["Bau mir ein Programm, das Videos schneidet", "Der Filmabend war schön, bau mir eine Website dafür"]:
+            self.assertNotIn("dev-team:video", ez.hinweis(text, self.tmp) or "", text)
+
     def test_neues_spiel_mini_entwurf(self):
         self.assertIn("ideen.html", ez.hinweis("/dev-team:auftrag Neues Projekt: Bau mir ein kleines Browserspiel", self.tmp))
