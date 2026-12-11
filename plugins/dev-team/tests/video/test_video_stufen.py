@@ -284,9 +284,12 @@ class FreieWerkzeuge(unittest.TestCase):
             def __enter__(s): return s
             def __exit__(s, *a): return False
             def read(s): return b"HIERARCHY falsch"
-        b.urllib.request.urlopen = lambda *a, **k: Antwort()
+        from unittest import mock
+        with mock.patch.object(b.urllib.request, "urlopen", lambda *a, **k: Antwort()):
+            with self.assertRaises(SystemExit):
+                b.lade("erklaeren_ruhig")
         with self.assertRaises(SystemExit):
-            b.lade("erklaeren_ruhig")
+            b.lizenz(os.path.join(b.CACHE, "L.md"), "/eigene/datei.bvh")
         self.assertEqual(os.listdir(b.CACHE), [])
         bvh = os.path.join(b.CACHE, "x.bvh")
         open(bvh, "w").write("HIERARCHY\nMOTION\nFrames: 2\nFrame Time: .0083333\n")

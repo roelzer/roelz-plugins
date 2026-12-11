@@ -44,8 +44,9 @@ def lade(name):
 
 
 def lizenz(lizenzen, name):
-    zeile = "- Bewegung „%s“ (%s): CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, frei auch für kommerzielle Nutzung\n" % (
-        name, KLIPS[name][0] if name in KLIPS else name)
+    if name not in KLIPS:
+        raise SystemExit("Eigene BVH-Datei: Lizenz selbst prüfen und in LIZENZEN.md eintragen")
+    zeile = "- Bewegung „%s“ (%s): CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, frei auch für kommerzielle Nutzung\n" % (name, KLIPS[name][0])
     alt = open(lizenzen, encoding="utf-8").read() if os.path.exists(lizenzen) else ""
     if zeile not in alt:
         with open(lizenzen, "a", encoding="utf-8") as d:
@@ -101,6 +102,12 @@ def uebertrage(rig, bvh, start_s=None, dauer_s=4.0, fps=25, glaetten=2):
     q_fps = bild_rate(bvh)
     erstes = int(act.frame_range[0])
     n = int(dauer_s * fps)
+    ende_s = start_s + dauer_s + (glaetten + 1) / q_fps
+    laenge_s = (act.frame_range[1] - erstes) / q_fps
+    if ende_s > laenge_s:
+        bpy.data.objects.remove(quelle)
+        raise SystemExit("Aufnahme %s ist nur %.1f s lang, gewünscht bis %.1f s – die Figur stünde am Ende still. "
+                         "Kürzer wählen oder Klips aneinanderhängen." % (os.path.basename(bvh), laenge_s, ende_s))
 
     # Ausrichtung: Hüftlinie der Vorlage (Ruhehaltung, erstes Bild) auf die Hüftlinie des Ziels drehen
     sc.frame_set(erstes)
