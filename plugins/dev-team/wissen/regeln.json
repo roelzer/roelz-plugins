@@ -171,6 +171,15 @@
       "nachweise": [
         {"art": "messfall", "fall": "daten-keine-anweisungen"}
       ]
+    },
+    {
+      "id": "video-3d-massstab",
+      "regel": "Video mit 3D: Maßstab zuerst, keine Modelle aus nackten Grundformen, kein „fertig“ ohne Blindvergleich gegen die frühere Produktvorstellung",
+      "quelle": "fach/video/wissen/3d-modelle.md; Simon 11.12.2026",
+      "nachweise": [
+        {"art": "hook", "skript": "fach/stopp.mjs", "test": "tests/video/test_video_massstab.py"},
+        {"art": "messfall", "fall": "video-3d-massstab"}
+      ]
     }
   ]
 }

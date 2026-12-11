@@ -1,5 +1,8 @@
 # Änderungsprotokoll Video-Editor
 
+## 0.5.0 – 3D nur auf Maßstab-Niveau (Dev-Team 3.79.0, 11.12.2026)
+- `wissen/3d-modelle.md`, `scripts/massstab.py` (Blindvergleich, Bauweise), Abschluss-Sperre für 3D ohne Maßstab und Film ohne Stilproben.
+
 ## 0.4.1 – Firmen-Look zuerst, Stimme ohne Regieanweisung (Dev-Team 3.76.1)
 - Stilproben setzen den abgenommenen Look der Firma fort, wenn es ihn gibt.
 - `stimme.py`: ohne Regieanweisung, Endrauschen von gemini-3.8-flash-tts wird abgeschnitten.
