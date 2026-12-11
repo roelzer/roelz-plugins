@@ -8,6 +8,7 @@ LIZENZEN.md (CC0, Nennung freiwillig, aber üblich).
   python3 polyhaven.py suche <wort> [--art models|hdris|textures]
   python3 polyhaven.py modell <id> --ziel <ordner> [--aufloesung 2k] [--lizenzen video/<name>/LIZENZEN.md]
   python3 polyhaven.py hdri <id> --ziel <ordner> [--aufloesung 2k] [--lizenzen …]
+  python3 polyhaven.py textur <id> --ziel <ordner> [--aufloesung 2k] [--lizenzen …]   (Farbe, Rauheit, Normalen)
 Ergebnis von `modell`: <ziel>/<id>/<id>_<aufl>.gltf samt Texturen (in Blender: bpy.ops.import_scene.gltf(filepath=…)).
 """
 import argparse
@@ -78,7 +79,7 @@ def lizenzzeile(lizenzen, art, ident):
 
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("befehl", choices=["suche", "modell", "hdri"])
+    a.add_argument("befehl", choices=["suche", "modell", "hdri", "textur"])
     a.add_argument("name")
     a.add_argument("--art", default="models")
     a.add_argument("--ziel", default=".")
@@ -103,6 +104,16 @@ def main(argv=None):
             lade(url, sicher(ordner, rel), md5)
         print(os.path.join(ordner, liste[0][0]))
         lizenzzeile(arg.lizenzen, "3D-Modell", arg.name)
+    elif arg.befehl == "textur":
+        # Farbe, Rauheit und Normalen (OpenGL) als JPG: <ziel>/<id>/<id>_<karte>_<aufl>.jpg
+        for karte in ("Diffuse", "Rough", "nor_gl"):
+            stufen = info.get(karte) or {}
+            if not stufen:
+                continue
+            aufl = arg.aufloesung if arg.aufloesung in stufen else sorted(stufen, key=lambda k: int(k.rstrip("k")))[0]
+            f = stufen[aufl].get("jpg") or stufen[aufl].get("png")
+            print(lade(f["url"], sicher(os.path.join(arg.ziel, arg.name), os.path.basename(f["url"])), f.get("md5")))
+        lizenzzeile(arg.lizenzen, "Textur", arg.name)
     else:
         stufen = info.get("hdri") or {}
         aufl = arg.aufloesung if arg.aufloesung in stufen else sorted(stufen)[0]

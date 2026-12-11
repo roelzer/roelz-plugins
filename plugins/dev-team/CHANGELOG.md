@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.80.2 – Video: dichte Szenen und realistische Menschen
+Anlass: Simon, 11.12.2026, zum Testfilm: „beim Sessel bitte mehr Details, auch im Hintergrund, zeig mir auch Beispiele mit einer Person“ und danach „die Menschen haben ja gar keine Arme“.
+- `skills/video/SKILL.md` und `3d-modelle.md` (neu Abschnitt 4b): Fotoreale Räume dicht ausstatten (Texturen für Boden und Wand, mindestens fünf freie Modelle), Menschen über MakeHuman in mittlerer Entfernung, keine Gesichts-Nahaufnahme.
+- Neues Skript `fach/video/scripts/mensch.py`: richtet MPFB und die MakeHuman-CC0-Daten gepinnt und mit Prüfsumme ein (sicher entpackt) und baut eine bekleidete Person mit Rig. Die Arme werden aus der A-Haltung des Rigs so gesenkt, dass der Ellbogen außen unter der Schulter hängt; ein fester Winkel hatte die Oberarme in den Rumpf gedreht. 2 neue Tests.
+- `polyhaven.py textur <id>`: lädt Farb-, Rauheits- und Normalen-Textur für Boden und Wände.
+- **Messung** (neuer Fall `video-szene-dicht`): alt 3.80.1 Raum 0/4, neu 4/4; Person in beiden 4/4, weil MakeHuman schon seit 3.80.0 genannt war.
+
 ## 3.80.1 – Video: Probevideo mit Standbildern in Stilbild-Qualität statt Platzhaltern
 Anlass: Simon, 11.12.2026, zum Testfilm: „Das erste Bild ist gut, genau so stell ich mir die Auflösung vor. Das danach find ich zu schlecht aufgelöst, da kann ich mir noch gar nix drunter vorstellen.“ Die Probe zeigte Stationen als einfache Formen.
 - `skills/video/SKILL.md` Schritt 3a und `3d-modelle.md`: In Stufe 2 ist jede Station ein Standbild in Stilbild-Qualität (echte Modelle, echtes Licht, ab 1280×720, in `probe/stationen/`). Einfach bleiben nur Bewegung (Zoom über das Standbild), Filmauflösung und Feinschliff. Keine Platzhalter-Formen.

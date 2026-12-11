@@ -225,6 +225,36 @@ class FreieWerkzeuge(unittest.TestCase):
         r = subprocess.run(["bash", sh, os.path.join(v, "szene.py"), "--", "A"], capture_output=True, text=True, env=env)
         self.assertIn("LIEF", r.stdout)
 
+    def test_mensch_paket_gepinnt_und_sicher_entpackt(self):
+        import importlib.util, zipfile
+        spec = importlib.util.spec_from_file_location("mensch", os.path.join(PLUGIN, "scripts", "mensch.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)  # ohne Blender ladbar: bpy erst in den Funktionen
+        self.assertRegex(m.MPFB_SHA, "^[0-9a-f]{64}$")
+        self.assertRegex(m.DATEN_SHA, "^[0-9a-f]{64}$")
+        z = os.path.join(tempfile.mkdtemp(), "b.zip")
+        with zipfile.ZipFile(z, "w") as zz:
+            zz.writestr("../../boese.txt", "x")
+        with self.assertRaises(SystemExit):
+            m._entpacke_sicher(z, tempfile.mkdtemp())
+
+    def test_arme_nie_im_rumpf(self):
+        # Lektion 11.12.2026: Oberarme wurden in den Körper gedreht, die Figuren hatten scheinbar keine Arme.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("mensch", os.path.join(PLUGIN, "scripts", "mensch.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        for sx in (0.18, -0.18):                              # linke und rechte Schulter
+            schulter = (sx, 0.0, 1.45)
+            aussen = 1 if sx > 0 else -1
+            self.assertIsNone(m.ellbogen_fehler(schulter, (sx - aussen * 0.05, 0.0, 1.2)))   # im Rumpf
+            self.assertIsNone(m.ellbogen_fehler(schulter, (sx + aussen * 0.2, 0.0, 1.5)))    # über der Schulter
+            gut = m.ellbogen_fehler(schulter, (sx + aussen * 0.035, 0.0, 1.17))             # hängt seitlich
+            schraeg = m.ellbogen_fehler(schulter, (sx + aussen * 0.2, 0.0, 1.25))           # A-Haltung
+            vorn = m.ellbogen_fehler(schulter, (sx + aussen * 0.035, -0.2, 1.25))           # nach vorn gestreckt
+            self.assertLess(gut, schraeg)
+            self.assertLess(gut, vorn)
+
     def test_blender_version_gepinnt(self):
         text = open(os.path.join(PLUGIN, "scripts", "blender.sh")).read()
         self.assertIn('VERSION="5.3.1"', text)

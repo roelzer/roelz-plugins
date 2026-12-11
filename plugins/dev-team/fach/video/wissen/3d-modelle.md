@@ -37,6 +37,12 @@ Erklärvideo Wald und Forst: three.js im Browser wirkte trotz Nebel, Licht und C
 - **Ohne Grafikkarte: Standbilder statt Bildfolge.** Je Szene ein 4K-Standbild (3840×2160) in Cycles, mit Vorder-, Mittel- und Hintergrund als getrennte Ebenen (transparente PNG). Gemessen: rund 11 Minuten je 4K-Szene auf 4 CPU-Kernen. Die Kamerafahrt entsteht in HyperFrames aus den Ebenen (Parallaxe, langsamer Zoom, Dunst darüber), Text und Ton wie gewohnt.
 - **Zeit:** 9 Szenen ≈ 1¾ Stunden Rendern. Erst ein Standbild als Stilprobe an Simon, dann alle Szenen, dann der Film.
 
+### 4b. Szene dicht, Menschen realistisch (Simon, 11.12.2026)
+Anlass: Im Testfilm stand ein Sessel mit einer Pflanze vor einer leeren Wand. Simon: „beim Sessel bitte mehr Details, auch im Hintergrund, zeig mir auch Beispiele mit einer Person“.
+- **Ort statt Objekt:** Boden und Wände bekommen echte Texturen (`polyhaven.py textur <id>`, z. B. `wood_floor`, `beige_wall_001`; Farbe, Rauheit und Normalen), dazu mindestens fünf freie Modelle im Bild, die zum Ort passen (Wohnzimmer: Sofa, Sessel, Tisch, Bücher, Pflanze; Technikraum: Rohre, Regal, Werkzeug). Zwei Wände als Ecke statt einer Fläche, Licht von Fenster und Lampe. Leere Wandflächen über einem Drittel des Bildes vermeiden.
+- **Menschen:** `python3`-Modul `<Plugin>/fach/video/scripts/mensch.py` im Szenen-Skript importieren, `mensch.mensch(x, y, rz, kleidung=…, haar=…, haut=…)`. Es richtet MPFB 2.0.18 und die MakeHuman-Systemdaten (CC0) beim ersten Mal selbst ein (feste Prüfsummen, ca. 300 MB), senkt die Arme aus der T-Haltung und gibt Rig und Körper zurück. Kleidung ohne Aufdruck wählen (`male_casualsuit01`, `male_worksuit01` für Monteure, `female_casualsuit01`). Aufbau dauert etwa 1 Minute je Figur.
+- **Grenze ehrlich nennen:** MakeHuman-Figuren tragen Halbtotale und mittlere Entfernung. Gesichter in Nahaufnahme wirken nach Computerspiel; dann Figur von hinten, angeschnitten oder unscharf im Hintergrund zeigen.
+
 ## 5. Blindvergleich gegen den Maßstab (harte Prüfung)
 1. Nach der Stilprobe und nach dem Entwurf: `python3 <Plugin>/fach/video/scripts/massstab.py blatt --kandidat <Bilder oder Video> --massstab video/MASSSTAB --ziel video/<name>/pruefung/massstab` baut ein Vergleichsblatt mit den Seiten A und B in zufälliger Reihenfolge. Die Zuordnung steht verschlüsselt in `schluessel.json`.
 2. Der Agent `video-kritiker` sieht nur das Blatt (nicht, welche Seite deine ist) und urteilt je Punkt (Detail, Kontur, Material, Licht, Gesamteindruck), welche Seite besser ist.
