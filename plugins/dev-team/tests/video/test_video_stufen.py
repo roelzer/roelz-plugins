@@ -132,6 +132,45 @@ class FreieWerkzeuge(unittest.TestCase):
         self.assertEqual(aufl, "1k")
         self.assertEqual([r for r, _, _ in liste], ["m_1k.gltf", "textures/t.jpg"])
 
+    def lade_ph(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("polyhaven", os.path.join(PLUGIN, "scripts", "polyhaven.py"))
+        ph = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ph)
+        return ph
+
+    def test_polyhaven_kein_pfad_ausserhalb(self):
+        ph = self.lade_ph()
+        z = tempfile.mkdtemp()
+        for boese in ("../../.bashrc", "/etc/cron.d/x", "textures/../../x"):
+            with self.assertRaises(SystemExit):
+                ph.sicher(z, boese)
+        self.assertTrue(ph.sicher(z, "textures/t.jpg").startswith(os.path.realpath(z)))
+
+    def test_polyhaven_ohne_pruefsumme_bricht_ab(self):
+        ph = self.lade_ph()
+        with self.assertRaises(SystemExit):
+            ph.lade("https://dl.polyhaven.org/x.jpg", os.path.join(tempfile.mkdtemp(), "x.jpg"), None)
+
+    def test_blender_nimmt_keinen_beliebigen_code(self):
+        sh = os.path.join(PLUGIN, "scripts", "blender.sh")
+        umg = tempfile.mkdtemp()
+        os.makedirs(os.path.join(umg, "bin"))
+        # Attrappe statt echter Umgebung: python meldet bpy 5.3.1 und gibt Argumente aus
+        attrappe = os.path.join(umg, "bin", "python")
+        open(attrappe, "w").write("#!/bin/sh\ncase \"$1\" in -c) exit 0;; esac\necho LIEF \"$@\"\n")
+        os.chmod(attrappe, 0o755)
+        env = dict(os.environ, BPY_UMGEBUNG=umg)
+        for args in (["-c", "print(1)"], ["-m", "http.server"], [os.path.join(tempfile.mkdtemp(), "x.py")]):
+            r = subprocess.run(["bash", sh] + args, capture_output=True, text=True, env=env)
+            self.assertNotEqual(r.returncode, 0, args)
+            self.assertNotIn("LIEF", r.stdout)
+        v = os.path.join(tempfile.mkdtemp(), "video", "film", "arbeit")
+        os.makedirs(v)
+        open(os.path.join(v, "szene.py"), "w").write("")
+        r = subprocess.run(["bash", sh, os.path.join(v, "szene.py"), "--", "A"], capture_output=True, text=True, env=env)
+        self.assertIn("LIEF", r.stdout)
+
     def test_blender_version_gepinnt(self):
         text = open(os.path.join(PLUGIN, "scripts", "blender.sh")).read()
         self.assertIn('VERSION="5.3.1"', text)

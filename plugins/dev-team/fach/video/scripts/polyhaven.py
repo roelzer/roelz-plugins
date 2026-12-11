@@ -26,7 +26,20 @@ def hole_json(url):
         return json.load(r)
 
 
+def sicher(ordner, rel):
+    """Pfad aus der Antwort von Poly Haven nur innerhalb des Zielordners zulassen (kein ../, kein absoluter Pfad)."""
+    basis = os.path.realpath(ordner)
+    ziel = os.path.realpath(os.path.join(basis, rel))
+    if os.path.isabs(rel) or not ziel.startswith(basis + os.sep):
+        raise SystemExit("Unsicherer Dateipfad in der Antwort von Poly Haven: %r" % rel)
+    return ziel
+
+
 def lade(url, pfad, md5=None):
+    if not md5:
+        raise SystemExit("Keine Prüfsumme für %s – nicht geladen." % url)
+    if not url.startswith("https://dl.polyhaven.org/"):
+        raise SystemExit("Fremde Download-Adresse: %s" % url)
     if os.path.exists(pfad) and md5 and hashlib.md5(open(pfad, "rb").read()).hexdigest() == md5:
         return pfad
     os.makedirs(os.path.dirname(pfad), exist_ok=True)
@@ -87,14 +100,14 @@ def main(argv=None):
             raise SystemExit("Kein glTF für %s" % arg.name)
         ordner = os.path.join(arg.ziel, arg.name)
         for rel, url, md5 in liste:
-            lade(url, os.path.join(ordner, rel), md5)
+            lade(url, sicher(ordner, rel), md5)
         print(os.path.join(ordner, liste[0][0]))
         lizenzzeile(arg.lizenzen, "3D-Modell", arg.name)
     else:
         stufen = info.get("hdri") or {}
         aufl = arg.aufloesung if arg.aufloesung in stufen else sorted(stufen)[0]
         f = stufen[aufl].get("exr") or stufen[aufl].get("hdr")
-        print(lade(f["url"], os.path.join(arg.ziel, os.path.basename(f["url"])), f.get("md5")))
+        print(lade(f["url"], sicher(arg.ziel, os.path.basename(f["url"])), f.get("md5")))
         lizenzzeile(arg.lizenzen, "HDRI", arg.name)
     return 0
 
