@@ -82,13 +82,23 @@ def blatt(args):
     n = min(len(kand), len(mass))
     seite = "A" if secrets.randbelow(2) == 0 else "B"
     links, rechts = (kand, mass) if seite == "A" else (mass, kand)
+    # Gleiche Schärfe für beide Seiten: alles erst auf die kleinste Breite bringen, sonst verrät die Auflösung die Seite.
+    breiten = []
+    for b in links[:n] + rechts[:n]:
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width",
+                            "-of", "csv=p=0", b], capture_output=True, text=True)
+        try:
+            breiten.append(int(r.stdout.strip().split(",")[0]))
+        except ValueError:
+            pass
+    klein = min(breiten + [960])
     eingaben, filter_, zeilen = [], [], []
     for i in range(n):
         for j, b in enumerate((links[i], rechts[i])):
             eingaben += ["-i", b]
             k = 2 * i + j
-            filter_.append("[%d:v]scale=960:540:force_original_aspect_ratio=decrease,pad=960:540:(ow-iw)/2:(oh-ih)/2:"
-                           "color=0x202020[v%d]" % (k, k))
+            filter_.append("[%d:v]scale=%d:-2,scale=960:540:force_original_aspect_ratio=decrease,pad=960:540:(ow-iw)/2:(oh-ih)/2:"
+                           "color=0x202020[v%d]" % (k, klein, k))
         filter_.append("[v%d][v%d]hstack=inputs=2[z%d]" % (2 * i, 2 * i + 1, i))
         zeilen.append("[z%d]" % i)
     if n > 1:
