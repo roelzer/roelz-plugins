@@ -14,6 +14,11 @@ Schwellen (Herkunft: docs/personal/video-editor/recherche.md; Eichung an den Pro
 - Lautheit −16…−14 LUFS integriert, True Peak ≤ −1 dBTP; Film > 15 s ohne Ton ist P0 (F5).
 - Untertitel: ≤ 20 Zeichen/s, ≤ 2 Zeilen, ≤ 42 Zeichen je Zeile, Standzeit ≥ 0,8 s (Netflix/BBC); kein Block nach
   dem Filmende.
+- Bewegung im Abspielen (seit 3.80.3, Simon 11.12.2026: Fassung ruckelte, der Kritiker sah nur Standbilder): Bild für
+  Bild in 64×36 Graustufen. Bildsprung = Änderung ≥ 4 (mittlere Abweichung) und ≥ 4× der Umgebung, aber dieselbe
+  Szene davor und danach (Korrelation ≥ 0,75; ein echter Schnitt hat ein anderes Motiv). Blitzer = ein einzelnes Bild,
+  das von beiden Nachbarn viel stärker abweicht als die Nachbarn voneinander (auch bei bewegtem Hintergrund). P0: jeder Blitzer, ≥ 3 Bildsprünge in 30 s. Geeicht an der ruckelnden 4K-Fassung (7
+  Sprünge, bis 5 in 30 s, 8 Blitzer) gegen die freigegebene Fassung (0) und ein 2D-Erklärvideo (3 einzelne Sprünge).
 - Technik je Plattform (PLATTFORMEN unten): Seitenverhältnis, kürzere Seite ≥ 1080 px, H.264 in yuv420p (spielt
   überall), konstante Bildrate. Feeds (Reel, LinkedIn) laufen stumm an: ohne --srt ein Hinweis auf Untertitel.
 """
@@ -108,6 +113,58 @@ def stillstand(video):
     starts = [float(x) for x in re.findall(r"freeze_start: ([0-9.]+)", r.stderr)]
     dauern = [float(x) for x in re.findall(r"freeze_duration: ([0-9.]+)", r.stderr)]
     return [[round(s, 2), round(d, 2)] for s, d in zip(starts, dauern)]
+
+
+SPRUNG_MIN, SPRUNG_FAKTOR, GLEICHE_SZENE, SPRUNG_FENSTER, SPRUNG_MAX = 4.0, 4.0, 0.75, 30.0, 3
+
+
+def bewegung(video):
+    """Bildsprünge und Einzelbild-Blitzer Bild für Bild (geprüft wird, was beim Abspielen zu sehen ist)."""
+    import numpy as np
+    r = lauf(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=avg_frame_rate",
+              "-of", "csv=p=0", video])
+    try:
+        z, n = r.stdout.strip().split("/")
+        fps = float(z) / float(n)
+    except (ValueError, ZeroDivisionError):
+        fps = 30.0
+    b = graubilder(video, fps, 64, 36).astype(np.float32)
+    d = np.abs(np.diff(b, axis=0)).mean(axis=(1, 2)) if len(b) > 1 else np.zeros(0)
+    spruenge, blitzer, doppel = [], [], 0
+    # Blitzer: ein Bild weicht von beiden Nachbarn viel stärker ab als die Nachbarn voneinander (auch bei Eigenbewegung)
+    blitzbilder = set()
+    for i in range(1, len(b) - 1):
+        a_, c_ = d[i - 1], d[i]
+        nachbarn = float(np.abs(b[i + 1] - b[i - 1]).mean())
+        if min(a_, c_) >= 3.0 and min(a_, c_) >= 1.5 * nachbarn + 2.0:
+            blitzbilder.add(i)
+            blitzer.append(round(i / fps, 2))
+    for t in range(len(d)):
+        if t in blitzbilder or t + 1 in blitzbilder:
+            continue  # Sprung in einen Blitzer hinein oder aus ihm heraus
+        umg = np.concatenate([d[max(0, t - 6):t], d[t + 1:t + 7]])
+        if 0 < t < len(d) - 1 and d[t] < 0.02 and d[t - 1] > 0.3 and d[t + 1] > 0.3:
+            doppel += 1
+        if d[t] < SPRUNG_MIN or d[t] < SPRUNG_FAKTOR * max(float(np.median(umg)) if len(umg) else 0.0, 0.05):
+            continue
+        a, c = b[t] - b[t].mean(), b[t + 1] - b[t + 1].mean()
+        korr = float((a * c).sum() / (np.sqrt((a * a).sum() * (c * c).sum()) + 1e-9))
+        if korr >= GLEICHE_SZENE:
+            spruenge.append(round((t + 1) / fps, 2))
+    return {"spruenge": spruenge, "blitzer": blitzer, "doppelbilder": doppel, "fps": round(fps, 3)}
+
+
+def bewegung_p0(b):
+    p0 = []
+    if b["blitzer"]:
+        p0.append("F10: %d Einzelbild-Blitzer (ein Bild springt weg und zurück) bei %s s – Ebenen- oder Plattenwechsel "
+                  "prüfen" % (len(b["blitzer"]), ", ".join("%.2f" % x for x in b["blitzer"][:8])))
+    s = b["spruenge"]
+    dicht = max((sum(1 for y in s if x <= y < x + SPRUNG_FENSTER) for x in s), default=0)
+    if dicht >= SPRUNG_MAX:
+        p0.append("F10: %d Bildsprünge in derselben Szene (bis %d in 30 s) bei %s s – die Fahrt ruckelt; Ebenen nicht "
+                  "hart wechseln, durchgehend rendern oder überblenden" % (len(s), dicht, ", ".join("%.2f" % x for x in s[:8])))
+    return p0
 
 
 def lautheit(video):
@@ -225,6 +282,10 @@ def main():
     if ni["schluss_halten_s"] > 2:
         hinweise.append("F1: Schlussbild hält %.1f s (Ziel ≤ 2 s)" % ni["schluss_halten_s"])
     m["stillstand_freezedetect"] = stillstand(arg.video)
+    m["bewegung"] = bewegung(arg.video)
+    p0 += bewegung_p0(m["bewegung"])
+    if m["bewegung"]["spruenge"] and not any("Bildsprünge" in x for x in p0):
+        hinweise.append("F10: einzelne Bildsprünge bei %s s – ansehen, ob gewollt" % ", ".join("%.2f" % x for x in m["bewegung"]["spruenge"]))
 
     if m["ton"]:
         m.update(lautheit(arg.video))
@@ -258,6 +319,8 @@ def main():
     if m.get("lufs") is not None:
         print("  Lautheit %.1f LUFS, True Peak %s dBTP" % (m["lufs"], m.get("true_peak_dbtp")))
     print("  Bild 0 Spanne %s, Bild 1 s Spanne %s" % (m["bild0_spanne"], m["bild1s_spanne"]))
+    bw = m["bewegung"]
+    print("  Bewegung: %d Bildsprünge, %d Blitzer, %d wiederholte Bilder" % (len(bw["spruenge"]), len(bw["blitzer"]), bw["doppelbilder"]))
     print("  Neue Information in %d %% der Sekunden; längste Strecke ohne: %.1f s ab %.1f s; Schlussbild %.1f s"
           % (ni["anteil_sekunden_mit_neuer_info"] * 100, ni["laengste_strecke_s"], ni["laengste_ab_s"], ni["schluss_halten_s"]))
     for t in p0:

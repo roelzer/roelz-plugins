@@ -39,6 +39,9 @@ export function pruefe(eingabe, jetzt = Date.now()) {
   let st = null;
   try { st = frisch.length ? stufenFehlen(cwd, alle, frisch) : null; } catch { st = null; }
   if (st) ms = ms ? ms + " " + st : st;
+  let tr = null;
+  try { tr = frisch.length ? treueFehlt(cwd, alle, frisch) : null; } catch { tr = null; }
+  if (tr) ms = ms ? ms + " " + tr : tr;
   if (!ungemessen.length) return ms;
   const namen = ungemessen.slice(0, 3).map((d) => relative(cwd, d.p)).join(", ");
   return `Video-Abschluss: ${namen} ist noch nicht gemessen. Vor „fertig“ gilt für jedes Video, auch für reine Schnitte: ` +
@@ -188,6 +191,45 @@ export function stufenFehlen(cwd, alle, frisch) {
     }
   }
   return meldungen.length ? "Video-Stufen: " + meldungen.join(" ") : null;
+}
+
+// Seit 3.80.3 (Simon, 11.12.2026: „Das schaut gut aus, nur eben besser aufgelöst soll es sein – und du machst auf
+// einmal aus dem Büro einen Holztisch“): Liegt in video/<name>/FREIGEGEBEN.md eine freigegebene Fassung, ist jedes
+// neuere Abgabe-Video eine Aufwertung. Sie braucht ein Treue-Urteil (pruefung/treue/treue.json aus scripts/treue.py,
+// jünger als das Video, treu: true). Abweichende Szenen blockieren.
+export function treueFehlt(cwd, alle, frisch) {
+  const wurzel = join(cwd, "video");
+  const meldungen = [];
+  for (const name of readdirSync(wurzel)) {
+    const ordner = join(wurzel, name);
+    const fg = join(ordner, "FREIGEGEBEN.md");
+    if (!existsSync(fg)) continue;
+    const drin = alle.filter((d) => d.p.startsWith(ordner + sep));
+    const fgZeit = zeitVon(drin, fg);
+    let frei = "";
+    try { frei = (readFileSync(fg, "utf8").match(/^\s*video:\s*(\S+)/im) || [])[1] || ""; } catch { frei = ""; }
+    const neu = frisch.filter((d) => d.abgabe && d.p.startsWith(ordner + sep) && d.zeit > fgZeit &&
+      !(frei && d.p === join(ordner, frei)));
+    if (!neu.length) continue;
+    const v = `video/${name}`;
+    const tj = join(ordner, "pruefung", "treue", "treue.json");
+    const jung = Math.max(...neu.map((d) => d.zeit));
+    let erg = null;
+    try { erg = JSON.parse(readFileSync(tj, "utf8")); } catch { erg = null; }
+    if (!erg || zeitVon(drin, tj) < jung - 1000) {
+      meldungen.push(`${v}: Aufwertung der freigegebenen Fassung ohne Treue-Prüfung. Nur die Ausführung wird besser, ` +
+        "Motive und Szenenfolge bleiben: python3 <Plugin>/fach/video/scripts/treue.py blatt --freigabe <freigegeben> " +
+        `--neu <neu> --ziel ${v}/pruefung/treue, video-kritiker urteilt je Zeile, treue.py urteil ….`);
+    } else if (erg.treu === null || erg.treu === undefined) {
+      meldungen.push(`${v}: Treue-Blatt liegt vor, aber das Urteil fehlt – video-kritiker je Zeile urteilen lassen, dann ` +
+        `treue.py urteil --ziel ${v}/pruefung/treue ….`);
+    } else if (erg.treu !== true) {
+      const ab = Array.isArray(erg.abweichend) && erg.abweichend.length ? ` (Zeile ${erg.abweichend.join(", ")})` : "";
+      meldungen.push(`${v}: Szenen weichen von der Freigabe ab${ab} – Blocker. Szene wie freigegeben bauen, nur die ` +
+        "Ausführung aufwerten, dann neu prüfen.");
+    }
+  }
+  return meldungen.length ? "Video-Treue: " + meldungen.join(" ") : null;
 }
 
 if (process.argv[1]?.endsWith("abschluss.mjs")) {

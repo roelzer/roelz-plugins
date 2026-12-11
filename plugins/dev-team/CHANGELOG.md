@@ -1,5 +1,15 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.80.3 – Video: Bewegung im Abspielen messen, Szenentreue beim Aufwerten
+Anlass: Simon, 11.12.2026, zur fotorealen 4K-Fassung: „ein Video, das so ruckelt, ist doch kein Video … das musst du doch selber im Review merken“ und „wir machen extra die Rohfassung, wo ich gesagt hab, das schaut gut aus, nur besser aufgelöst – und du machst aus dem Büro einen Holztisch“. Der Kritiker hatte nur Standbilder gesehen.
+- **Ursache gemessen:** Die ruckelnde Fassung hat 7 Bildsprünge in derselben Szene (5 davon in 30 s, gleich am Anfang) und 8 Einzelbild-Blitzer, wo die Fahrt über Standbild-Ebenen hart auf eine verschobene Ebene wechselt. Die freigegebene Fassung hat keinen. Die vermutete Ursache „Ebenen springen in ganzen Pixeln“ ließ sich nicht belegen: Die flüssige Freigabe zeigt dieselben ganzzahligen Schritte. Darum wird kein eigenes 4K-Aufnahmeskript zum Standard; gemessen wird das Ergebnis, egal wie es entsteht.
+- `messen.py`: neue Prüfung „Bewegung“ Bild für Bild (64×36). P0 bei jedem Einzelbild-Blitzer und bei ≥ 3 Bildsprüngen in 30 s; echte Schnitte (anderes Motiv) zählen nicht. Geeicht an den echten Videos: ruckelnde Fassung P0, Freigabe und ein 2D-Erklärvideo sauber.
+- Neues Skript `treue.py`: legt freigegebene und neue Fassung Zeile für Zeile nebeneinander, markiert Stellen mit anderem Bild als verdächtig; das Urteil des Kritikers wird mit `treue.py urteil` eingetragen, jede verdächtige Zeile braucht ein Urteil. Am echten Fall: alle Zeilen der umgebauten Fassung verdächtig, die bloß umgefärbte Fassung keine.
+- Abschluss-Sperre: Liegt `video/<name>/FREIGEGEBEN.md`, ist jede neuere Abgabe eine Aufwertung und braucht ein frisches Treue-Urteil mit `treu: true`.
+- `skills/video/SKILL.md`: Abschnitt „Aufwerten einer freigegebenen Fassung“ (nur die Ausführung wird besser, Motive und Szenenfolge bleiben), Ebenenwechsel nie hart. `video-kritiker`: F10 Bewegung (fehlt die Messung, kein 🟢) und F11 Szenentreue mit Zeile `TREUE: …`.
+- 14 neue Tests (`tests/video/test_video_bewegung_treue.py`).
+- **Messung:** neuer Fall `video-kritiker-treue-ruckeln` mit echtem Treue-Blatt und echter Messung: alt 3.80.2 blockierte schon richtig (Büro → Holztisch 2/2, Ruckeln 2/2), sobald er das Material bekam, aber ohne die Zeile für `treue.py urteil` (0/2); neu 2/2. Die Lücke war also das fehlende Material, darum liegt die Wirkung in der Mechanik.
+
 ## 3.80.2 – Video: dichte Szenen und realistische Menschen
 Anlass: Simon, 11.12.2026, zum Testfilm: „beim Sessel bitte mehr Details, auch im Hintergrund, zeig mir auch Beispiele mit einer Person“ und danach „die Menschen haben ja gar keine Arme“.
 - `skills/video/SKILL.md` und `3d-modelle.md` (neu Abschnitt 4b): Fotoreale Räume dicht ausstatten (Texturen für Boden und Wand, mindestens fünf freie Modelle), Menschen über MakeHuman in mittlerer Entfernung, keine Gesichts-Nahaufnahme.
