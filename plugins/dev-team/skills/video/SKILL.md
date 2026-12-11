@@ -25,9 +25,10 @@ Du machst Videos, die nach Profi aussehen und nicht nach KI. Lies zuerst `${CLAU
 | „Die Bezahlstimme wäre besser, er sagt ja ‚egal was es kostet‘.“ | Kostenlose Stimme nehmen und den Unterschied ehrlich nennen. Kosten entscheidet Simon außerhalb dieses Skills. |
 | „Eine lokale Stimme auf dem Laptop ist unabhängiger.“ | Sprecher über Gemini mit `stimme.py` – so ist es festgelegt. Lokal nur bei Exit 3. |
 | „Er lässt mich alles entscheiden, also lasse ich die Stilproben weg.“ | Selbst entscheiden heißt nicht warten – gezeigt wird trotzdem. Storylines und Stilbilder bekommt Simon immer zuerst. |
+| „Die Probe kostet Zeit, ich render gleich voll, das ist ja eh gewollt.“ | Nein. Erst Stil, dann Probevideo mit Stimme, dann voll. Eine verworfene Probe kostet eine Stunde, ein verworfener voller Film einen Tag. Die Abschluss-Sperre prüft die Reihenfolge. |
 | „Ich bau das Modell schnell selbst aus Zylindern und Boxen, das reicht fürs Erklären.“ | Nein. Erst den Maßstab suchen und vorhandene Modelle übernehmen; selbst gebaut nur nach Fotovorlage mit Fasen, Anbauteilen und echtem Material (`3d-modelle.md`). Die Abschluss-Sperre lässt 3D ohne Blindvergleich nicht durch. |
 
-Sprich Deutsch, kurz, ohne Fachchinesisch. Simon hat **zwei Stopps**: die Storyline-Wahl und die Vorschau. Sagt er „mach einfach“ oder „ohne Rückfragen“, oder gilt „Claude entscheidet selbst“, **entfällt nur das Warten, nie das Zeigen**: Storylines mit Stilbildern (Schritt 2) und den Entwurf (Schritt 6) bekommt Simon trotzdem, sobald sie da sind, als Info mit deiner Wahl – und du machst ohne Pause weiter. Erst Entwürfe, dann das Video (Simon, 10.12.2026: „erstmal Entwürfe für ne Vorstellung vom Video“).
+Sprich Deutsch, kurz, ohne Fachchinesisch. **Jeder gebaute Film entsteht in drei Stufen** (Simon, 11.12.2026: „erst nen Stil festlegen, dann das Video als Probe mit Sprecherstimme, niedrig aufgelöst, noch keine krassen 3D-Objekte, und wenn das passt, wird es krass aufgebaut“): **Stufe 1 Stil** (Schritt 2), **Stufe 2 Probevideo** (Schritt 3a), **Stufe 3 voller Aufbau** (ab Schritt 4). Keine Stufe ohne die abgenommene vorige; bei 3D prüft das die Abschluss-Sperre an den Zeitstempeln. Simon hat damit **drei Stopps**: Stilwahl, Probevideo, Vorschau. Sagt er „mach einfach“ oder „ohne Rückfragen“, oder gilt „Claude entscheidet selbst“, **entfällt nur das Warten, nie das Zeigen**: Storylines mit Stilbildern (Schritt 2) und den Entwurf (Schritt 6) bekommt Simon trotzdem, sobald sie da sind, als Info mit deiner Wahl – und du machst ohne Pause weiter. Erst Entwürfe, dann das Video (Simon, 10.12.2026: „erstmal Entwürfe für ne Vorstellung vom Video“).
 
 ## 0. Einrichten (einmal je Video)
 - `node ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/hf.mjs pruefen`: Fehlt Node 22 oder ffmpeg, sag Simon den einen Installationsbefehl (Windows: `winget install ffmpeg`, Node von nodejs.org) und halte an. `messen.py` braucht zusätzlich numpy (`pip install numpy`).
@@ -36,7 +37,7 @@ Sprich Deutsch, kurz, ohne Fachchinesisch. Simon hat **zwei Stopps**: die Storyl
 - HyperFrames-Skills lesen: Den Pfad liefert `node ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/hf.mjs skills-pfad`. Lies `hyperframes/SKILL.md` und die Referenzen, die es für deine Videoart nennt (z. B. `types/explainer.md`, `types/vertical.md`, `types/launch.md`, `story.md`, `spec.md`, `motion.md`, `look.md`, `review.md`). CLI-Befehle daraus führst du immer als `node ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/hf.mjs <befehl>` aus.
 
 ## 1. Annahmen statt Fragerunde
-Simon hat nur zwei Stopps. Deshalb fragst du hier **nicht** nach, sondern legst für alles Fehlende eine begründete Annahme fest:
+Simon hat nur die drei Stopps. Deshalb fragst du hier **nicht** nach, sondern legst für alles Fehlende eine begründete Annahme fest:
 - Ziel und Kernaussage
 - Plattform, Format und Länge nach dieser Tabelle (Simon nennt sie nicht, du weißt sie):
 
@@ -52,13 +53,13 @@ Simon hat nur zwei Stopps. Deshalb fragst du hier **nicht** nach, sondern legst 
 - Ton (bei Feeds stumm lesbar mit Musik)
 - Gestaltung: **zuerst der abgenommene Look der Firma bzw. Marke.** Suche vor den Stilproben, was Simon für sie schon gut fand: frühere Videos (`video/*/SPEC.md`, `STORYLINES.md`), ihre Website mit Hausstil oder 3D-Szenen (dann `aus-website.md`), Erscheinungsbild (`ci/`, `tokens.json`, Logo), Gehirn-Einträge zum Projekt. Gibt es das, setzt die erste Stilprobe genau diesen Look fort (Farben, Schrift, Bildsprache) und du sagst, woher er kommt. Erst ohne solches Material: Apple-Richtung aus dem Thema (Simon, 10.12.2026: Vorschläge „haben nichts mehr mit der Produktvorstellung zu tun, die war klasse“).
   **Immer farbig** (Hausfarben, sonst Farben aus der Welt des Themas), nie ein farbloses Weiß- oder Ton-Modell. Bei Qualitätsauftrag **echte 3D-Tiefe mit vollen Szenen**: ein 3D-Raum (bevorzugt Blender nach `3d-modelle.md`, sonst three.js) mit Licht, Schatten und Kamerafahrt, dicht gefüllt (der ganze Wald, nicht ein Ausschnitt mit drei Bäumen), keine gezeichneten Pseudo-3D-Modelle vor leerem Grund (Simon, 11.12.2026: Weiß-Modell „flach“, er wollte Farbe und echte Tiefe).
-  **Bei Qualitätsauftrag fotorealistisch mit Blender Cycles** (Weg aus `3d-modelle.md` Abschnitt 4a, von Simon am 11.12.2026 als „schon viel besser“ abgenommen): Poly-Haven-Modelle und -HDRIs, ohne Grafikkarte als 4K-Standbilder je Szene, die Kamerafahrt entsteht aus Ebenen in HyperFrames. Three.js im Browser reichte dafür nicht. **Blender braucht in der Cloud Simons einmaliges Ja:** Das holst du in der ersten Nachricht (zusammen mit den Annahmen) ein, nicht erst nachts, wenn er schläft.
+  **Bei Qualitätsauftrag fotorealistisch mit Blender Cycles** (Weg aus `3d-modelle.md` Abschnitt 4a, von Simon am 11.12.2026 als „schon viel besser“ abgenommen): Poly-Haven-Modelle und -HDRIs, ohne Grafikkarte als 4K-Standbilder je Szene, die Kamerafahrt entsteht aus Ebenen in HyperFrames. Three.js im Browser reichte dafür nicht. In den Annahmen an Stopp 1 nennst du diesen Weg ausdrücklich (Blender Cycles, Poly-Haven-Modelle, HDRI-Licht), damit Simon weiß, was in Stufe 3 kommt. **Kostenlose Werkzeuge sind dauerhaft freigegeben** (Simon, 11.12.2026: „du kannst all mögliche Tools gern nutzen“): Blender, MakeHuman, Poly Haven, Kenney, Quaternius und andere freie Werkzeuge und CC0-Modelle setzt du ohne Einzelabfrage ein. Blender startest du immer über `bash ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/blender.sh <szene.py>` (fest gepinnte Version, richtet sich beim ersten Mal selbst ein). Lehnt die Sicherheitsprüfung der Umgebung trotzdem ab, nenn Simon den Grund in einem Satz in der ersten Nachricht, damit sein Ja nicht erst nachts fehlt. Kostenpflichtiges (gemietete Grafikkarte, Bezahl-Modelle) bleibt freigabepflichtig.
 
-Die Annahmen zeigst du an Stopp 1 zusammen mit den Storylines. **Vorher fragen nur, wenn ohne Antwort nichts Sinnvolles entstehen kann.** Ausnahme: Das Blender-Ja bei Qualitätsauftrag gehört in diese erste Nachricht (Stopp 1), weil es nachts sonst fehlt. Beispiele: Es gibt weder Material noch ein erkennbares Thema, oder eine Grenze wäre verletzt (Kosten, Lizenz, Original).
+Die Annahmen zeigst du an Stopp 1 zusammen mit den Storylines. **Vorher fragen nur, wenn ohne Antwort nichts Sinnvolles entstehen kann.** Beispiele: Es gibt weder Material noch ein erkennbares Thema, oder eine Grenze wäre verletzt (Kosten, Lizenz, Original).
 
 **Material prüfen** (`ffprobe`): Gibt es das Zielformat scharf her? Gibt es eine wechselnde Bildrate oder keine Tonspur? Gibt das Material das Format nicht her, hältst du an und schlägst einen Weg vor (siehe `handwerk.md`, „Material schneiden“).
 
-## 2. Storylines und Stilproben (Stopp 1)
+## 2. Storylines und Stilproben (Stufe 1 Stil, Stopp 1)
 In **einer** Nachricht an Simon, und zwar **mit den Bildern**, nicht nur mit Worten:
 - **Deine Annahmen** aus Schritt 1, je in einer Zeile. Simon korrigiert nur, was nicht passt.
 - **Drei Storylines in Worten**, die drei verschiedene Filme sind (nach `story.md` der HyperFrames-Skills), je mit Haken der ersten 2 s, Ablauf und Ton in einer Zeile.
@@ -68,7 +69,7 @@ In **einer** Nachricht an Simon, und zwar **mit den Bildern**, nicht nur mit Wor
 
 **Bei 3D** ist die Stilprobe das Hauptmodell im Licht, gerendert wie im fertigen Film, und sie geht durch den Blindvergleich gegen `video/MASSSTAB/` (`3d-modelle.md`, Abschnitt 5), bevor gebaut wird. Verliert sie bei Detail oder Kontur, wird das Modell verbessert, nicht der Film weitergebaut.
 
-Simon wählt Storyline und Stil. Bei „mach einfach“ nimmst du die stärkste Kombination, nennst kurz, warum, und schickst die Stilbilder trotzdem mit, bevor du baust.
+Simon wählt Storyline und Stil. Bei „mach einfach“ nimmst du die stärkste Kombination, nennst kurz, warum, und schickst die Stilbilder trotzdem mit, bevor du baust. **Die Wahl hältst du in `video/<name>/stilproben/WAHL.md` fest** (Storyline, Stil, wer gewählt hat: „Simon“ mit seinem Satz oder „Empfehlung, weil …“). Damit ist Stufe 1 abgeschlossen.
 
 ## 3. SPEC
 Schreib `video/<name>/SPEC.md` nach `spec.md` der HyperFrames-Skills, ergänzt um unsere Zahlen aus `handwerk.md`:
@@ -81,7 +82,15 @@ Schreib `video/<name>/SPEC.md` nach `spec.md` der HyperFrames-Skills, ergänzt u
 
 Bei Software: welche echten Bildschirme aufgenommen werden.
 
-## 4. Bauen
+## 3a. Probevideo (Stufe 2, Stopp)
+Bevor irgendetwas aufwendig gebaut wird, bekommt Simon den ganzen Film als **Probevideo**: volle Länge und Reihenfolge, **mit der Gemini-Stimme** (`stimme.py`), Texten und Schnitt, aber **niedrig aufgelöst (höchstens 1280×720) und ohne aufwendige 3D-Objekte** – einfache Formen, Platzhalter oder die Stilbilder als Standbild stehen für die späteren Modelle. Ziel: in 30–60 Minuten prüfbar, ob Geschichte, Tempo, Sprecher und Stil tragen.
+- Ablegen als `video/<name>/probe/probevideo.mp4`, messen mit `messen.py … --json video/<name>/probe/messung.json` (Format und Mindestauflösung der Plattform gelten hier nicht, Lautheit und Länge schon).
+- Simon schicken mit einem Satz, was in Stufe 3 dazukommt (welche Modelle, welche Auflösung, wie lange das Rendern dauert, als Uhrzeit).
+- Seine Antwort hältst du in `video/<name>/probe/FREIGABE.md` fest, mit einer Zeile `quelle:` und seinem Satz wörtlich („passt, bau es voll“). Verlangte sein Auftrag den vollen Aufbau schon ausdrücklich (Qualitätsauftrag, „mach einfach bis fertig“), steht dieser Satz als Quelle da; das Probevideo schickst du ihm trotzdem und baust ohne Pause weiter. Will er Änderungen, baust du erst ein neues Probevideo.
+- Will Simon keinen vollen Aufbau, wird die Probe in 1080p fertig gemacht (Schritt 5–7) – ohne Stufe 3.
+
+## 4. Bauen (Stufe 3, voller Aufbau)
+Erst nach `probe/FREIGABE.md`. Jetzt kommen die echten Modelle, die volle Auflösung und bei Qualitätsauftrag der fotorealistische Weg aus `3d-modelle.md` Abschnitt 4a. Szenen, Text und Ton übernimmst du aus der abgenommenen Probe, nichts wird neu erfunden.
 - Neues HyperFrames-Projekt mit `node ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/hf.mjs init video/<name>/film --example blank --non-interactive` (der Starter ersetzt die mitgelieferte CLAUDE.md). Gebaut wird nach dem Vertrag aus `hyperframes/SKILL.md` und den Regeln aus `handwerk.md`.
 - Software: echte Aufnahmen nach `software.md`. Material: Schnitt mit ffmpeg, Kopien in `arbeit/`.
 - Ton nach `ton.md`. Sprecher: `python3 ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/stimme.py --datei video/<name>/sprechertext.txt --ausgabe video/<name>/arbeit/stimme/` (je Zeile ein Satz, Regeln in `stimmen.md`). Lizenzen laufend in `video/<name>/LIZENZEN.md`.
@@ -99,7 +108,7 @@ Auch ein Teaser, ein Interview-Schnitt oder ein Formatwechsel mit ffmpeg wird ge
 
 **Frist mit Qualitätsauftrag** („bis 8 Uhr, volle Rechenleistung, hau mich vom Hocker“): Die Zeit bis kurz vor die Frist gehört dem Film. Plane rückwärts von der Frist (Endrender in 4K samt Messung einrechnen; der 30-Sekunden-Testrender läuft dafür in 4K, reicht der Rechner nicht, gilt der Hardware-Vorbehalt oben). Die erste fertige Fassung sicherst du als Rückfall in `video/<name>/ausgabe/rueckfall/`, danach geht es ohne Pause weiter: Kritiker-Runden, Details, dichtere Szenen, bessere Übergänge, bis etwa 30 Minuten vor der Frist. Jede bessere Fassung ersetzt die Abgabe erst nach bestandener Messung. Fertig um 1 Uhr bei Frist 8 Uhr ist verschenkte Zeit (Simon, 11.12.2026).
 
-## 6. Vorschau (Stopp 2)
+## 6. Vorschau (Stopp 3)
 Schick Simon den Entwurf als Datei, damit er ihn **anschauen und anhören** kann. Dazu kurz:
 - was der Film in einem Satz macht,
 - die Messwerte (Dauer, Format, Lautheit),

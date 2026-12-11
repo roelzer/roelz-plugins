@@ -23,6 +23,17 @@ def bild(pfad, farbe):
                     "-frames:v", "1", pfad], check=True)
 
 
+def stufen_erledigt(v):
+    """Stufe 1 und 2 (seit 3.80) vor dem vollen Video in v/ausgabe/ ablegen, mit passender Zeitfolge."""
+    os.makedirs(os.path.join(v, "probe"), exist_ok=True)
+    voll = min(os.path.getmtime(os.path.join(v, "ausgabe", f)) for f in os.listdir(os.path.join(v, "ausgabe")))
+    for rel, alter, inhalt in (("stilproben/WAHL.md", 40, "Stil A, Empfehlung"), ("probe/probevideo.mp4", 30, ""),
+                               ("probe/messung.json", 20, "{}"), ("probe/FREIGABE.md", 10, "quelle: Simon: passt, bau es voll")):
+        pf = os.path.join(v, rel)
+        open(pf, "w").write(inhalt)
+        os.utime(pf, (voll - alter, voll - alter))
+
+
 def hook(cwd):
     r = subprocess.run(["node", HOOK], input=json.dumps({"cwd": cwd}), capture_output=True, text=True)
     return json.loads(r.stdout) if r.stdout.strip() else None
@@ -123,6 +134,7 @@ class AbschlussDreiD(unittest.TestCase):
 
     def test_massstab_erreicht_frei(self):
         self.massstab()
+        stufen_erledigt(self.v)
         self.assertIsNone(hook(self.ws))
 
     def test_handgeschriebenes_urteil_zaehlt_nicht(self):
@@ -134,6 +146,7 @@ class AbschlussDreiD(unittest.TestCase):
         os.makedirs(alt)
         open(os.path.join(alt, "index.html"), "w").write("import * as THREE from 'three';")
         self.massstab()
+        stufen_erledigt(self.v)
         self.assertIsNone(hook(self.ws))
 
     def test_schnitt_ohne_3d_braucht_keine_stilproben(self):

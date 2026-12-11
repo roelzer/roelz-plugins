@@ -5,7 +5,7 @@ Stand 18.11.2026. Alles wird **heruntergeladen und in `site/` gelegt**. Nichts w
 ## Reihenfolge
 1. **Von Simon bzw. dem Auftraggeber** (eigene Fotos, Handy-Scans von Objekten, Logos, Wappen). Frag im Briefing danach, das ist der größte Hebel.
 2. **Freie Quellen** (unten).
-3. **Selbst gerendert** (Blender) aus freien Modellen.
+3. **Selbst gerendert** (Blender über `fach/video/scripts/blender.sh`, ohne Einzelabfrage freigegeben seit 11.12.2026) aus freien Modellen.
 
 ## Suchen ohne Schlüssel
 - **Openverse** (CC0- und gemeinfreie Fotos aus vielen Archiven):

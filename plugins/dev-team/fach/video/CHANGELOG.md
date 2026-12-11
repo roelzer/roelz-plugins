@@ -1,5 +1,9 @@
 # Änderungsprotokoll Video-Editor
 
+## 0.6.0 – Drei Stufen, Blender ohne Einzelabfrage (Dev-Team 3.80.0, 11.12.2026)
+- Stil → Probevideo mit Stimme (niedrig aufgelöst, einfaches 3D) → voller Aufbau, mit Abschluss-Sperre für die Reihenfolge.
+- `scripts/blender.sh`: gepinntes Blender (bpy 5.3.1), in den Projekt-Einstellungen erlaubt.
+
 ## 0.5.0 – 3D nur auf Maßstab-Niveau (Dev-Team 3.79.0, 11.12.2026)
 - `wissen/3d-modelle.md`, `scripts/massstab.py` (Blindvergleich, Bauweise), Abschluss-Sperre für 3D ohne Maßstab und Film ohne Stilproben.
 

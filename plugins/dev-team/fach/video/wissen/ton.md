@@ -33,7 +33,7 @@ Simon will verschiedene Stimmen, auch Charakterstimmen mit Gefühl. Die Stimme �
 ## Mischung und Messung
 - Endmischung −16 bis −14 LUFS, True Peak höchstens −1 dBTP, zweistufig mit `ffmpeg loudnorm` (erst messen, dann angleichen).
 - `scripts/messen.py` prüft das.
-- **Du kannst nicht hören.** Im Bericht stehen die Messwerte und der Satz, dass Simon den Ton an Stopp 2 anhören muss.
+- **Du kannst nicht hören.** Im Bericht stehen die Messwerte und der Satz, dass Simon den Ton am Probevideo (Stufe 2) und an der Vorschau anhören muss.
 
 ## Lizenzdatei je Video
 `video/<name>/LIZENZEN.md` mit einer Zeile je Ton:
