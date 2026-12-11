@@ -5,7 +5,7 @@
 - Aufruf: `python3 scripts/stimme.py --datei video/<name>/sprechertext.txt --ausgabe video/<name>/arbeit/stimme/` (je Zeile ein Satz → `001.wav`, `002.wav` …; einzelner Satz mit `--text … --ausgabe satz.wav`).
 - Stimme: `--stimme Charon` (ruhig, männlich, Standard) oder `Kore` (klar, weiblich). Je Video eine Stimme beibehalten.
 - **Ohne Regieanweisung** erzeugen (Standard): „Sprich warm: …“ wird teils mitgesprochen. `--stil` nur, wenn nötig, und dann prüfen.
-- **Kontingent:** Die kostenlose Stufe gibt etwa 10 Aufnahmen pro Tag und Modell; das Skript nimmt dann das nächste Modell. Darum Absätze statt Einzelsätze je Zeile, und nicht für jeden Satz drei Fassungen.
+- **Kontingent:** Die kostenlose Stufe gibt etwa 10 Aufnahmen pro Tag und Modell; das Skript nimmt dann das nächste Modell mit derselben Stimme. Ist ein Modell leer, nie bis morgen warten: mit `--modell` gezielt ein anderes, auch neueres Gemini-TTS-Modell nehmen (Liste: `GET /v1beta/models`). Darum Absätze statt Einzelsätze je Zeile, und nicht für jeden Satz drei Fassungen.
 - Das bekannte Endrauschen von `gemini-3.8-flash-tts` (~170 ms) schneidet das Skript selbst ab, nur in genau diesem Muster.
 - Jede Fassung wie unten (Regel 2) zurück in Text verwandeln und mit dem Skript vergleichen. Ist faster-whisper nicht installiert, die Abschrift über Gemini (kurzer Auftrag „Schreib wörtlich auf, was gesprochen wird“). Namen im Genitiv umformulieren (ein Vorname mit „s“ wurde als Firmenname verstanden).
 - Beschriftungen an die Sprechzeit des Stichworts binden (Zeichenposition × Satzdauer), nicht an Bruchteile der Szene – sonst wirkt es „nicht im Takt“.
