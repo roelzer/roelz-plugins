@@ -34,7 +34,7 @@ FAECHER = (
     # „sauberer Clip für YouTube“ liefen ohne den Skill, das Original wurde überschrieben).
     # Seit 3.79 auch Film/Erklärfilm/Animation (Simon, 11.12.2026: Video-Skill griff „entweder nicht oder sehr schlecht“).
     ("Video", re.compile(r"\b(videos?|erkl[äa]rvideos?|vorf[üu]hrvideos?|reels?|trailer|teaser|imagefilm|clips?|untertitel"
-                         r"|\w*filme?|\w*films|(3d-?)?animation(en)?|animiert\w*)\b"
+                         r"|(erkl[äa]r|image|produkt|werbe|kurz|lehr|firmen)?-?film(e|s)?|(3d|erkl[äa]r)-?animation(en)?)\b"
                          r"|\.(mp4|mov|m4v|mkv|webm)\b", re.I),
      "dev-team:video", "video-kritiker", " (Hinweis: bei schwacher Hardware zurückgestellt – vorher ehrlich sagen, ob der Rechner reicht)"),
     ("Spiel", re.compile(r"(?<!bei)spiel(e|chen)?\b|\bgames?\b", re.I), "dev-team:spiel", "spiele-pruefer",
@@ -61,9 +61,10 @@ ENTWURF = {
 SOFTWARE = re.compile(r"web-?app|\bapps?\b|anwendung|werkzeug|\btool\b|skript|programm|dashboard|login|datenbank"
                       r"|\bapi\b|backend|verwaltung", re.I)
 # Bei einem ausdrücklichen Video-Wort zählen nur harte Software-Wörter dagegen („Erklärvideo mit Tool-Übersicht“ ist Video).
-SOFTWARE_HART = re.compile(r"web-?app|\bapps?\b|anwendung|programm(e|en|s)?\b|dashboard|login|datenbank"
+SOFTWARE_HART = re.compile(r"web-?app|\bapps?\b|anwendung|programm(e|en|s)?\b|skript|dashboard|login|datenbank"
                            r"|\bapi\b|backend", re.I)
-VIDEO_WORT = re.compile(r"\b(videos?|erkl[äa]r(video|film)s?|reels?|trailer|\w*filme?|(3d-?)?animation(en)?)\b", re.I)
+VIDEO_WORT = re.compile(r"\b(videos?|erkl[äa]r(video|film)s?|reels?|trailer|(erkl[äa]r|image|produkt|werbe|kurz|lehr|firmen)?-?film(e|s)?"
+                        r"|(3d|erkl[äa]r)-?animation(en)?)\b", re.I)
 
 
 def ist_software(text):

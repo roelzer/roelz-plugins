@@ -112,15 +112,43 @@ class AbschlussDreiD(unittest.TestCase):
         json.dump({"erreicht": False}, open(os.path.join(self.v, "pruefung", "massstab", "massstab.json"), "w"))
         self.assertIn("NICHT erreicht", hook(self.ws)["reason"])
 
+    def massstab(self, erreicht=True, seite="A", echt=True):
+        import hashlib
+        d = os.path.join(self.v, "pruefung", "massstab")
+        os.makedirs(d, exist_ok=True)
+        salz = "abc"
+        summe = hashlib.sha256((salz + ":kandidat=" + (seite if echt else "B")).encode()).hexdigest()
+        json.dump({"salz": salz, "pruefsumme": summe}, open(os.path.join(d, "schluessel.json"), "w"))
+        json.dump({"erreicht": erreicht, "kandidat_seite": seite}, open(os.path.join(d, "massstab.json"), "w"))
+
     def test_massstab_erreicht_frei(self):
-        os.makedirs(os.path.join(self.v, "pruefung", "massstab"))
-        json.dump({"erreicht": True}, open(os.path.join(self.v, "pruefung", "massstab", "massstab.json"), "w"))
+        self.massstab()
         self.assertIsNone(hook(self.ws))
+
+    def test_handgeschriebenes_urteil_zaehlt_nicht(self):
+        self.massstab(echt=False)
+        self.assertIn("NICHT erreicht", hook(self.ws)["reason"])
+
+    def test_alter_ordner_ohne_massstab_stoert_nicht(self):
+        alt = os.path.join(self.ws, "video", "alt", "film")
+        os.makedirs(alt)
+        open(os.path.join(alt, "index.html"), "w").write("import * as THREE from 'three';")
+        self.massstab()
+        self.assertIsNone(hook(self.ws))
+
+    def test_schnitt_ohne_3d_braucht_keine_stilproben(self):
+        open(os.path.join(self.v, "film", "index.html"), "w").write("<div>Untertitel</div>")
+        os.remove(os.path.join(self.v, "stilproben", "a.png"))
+        self.assertIsNone(hook(self.ws))
+
+    def test_kaputter_verweis_bricht_nicht(self):
+        os.symlink("/gibt/es/nicht", os.path.join(self.ws, "video", "kaputt"))
+        r = subprocess.run(["node", HOOK], input=json.dumps({"cwd": self.ws}), capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_film_ohne_stilproben_blockt(self):
         os.remove(os.path.join(self.v, "stilproben", "a.png"))
-        os.makedirs(os.path.join(self.v, "pruefung", "massstab"))
-        json.dump({"erreicht": True}, open(os.path.join(self.v, "pruefung", "massstab", "massstab.json"), "w"))
+        self.massstab()
         self.assertIn("Stilproben", hook(self.ws)["reason"])
 
 
