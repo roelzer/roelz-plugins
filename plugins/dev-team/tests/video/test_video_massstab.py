@@ -27,6 +27,12 @@ def stufen_erledigt(v):
     """Stufe 1 und 2 (seit 3.80) vor dem vollen Video in v/ausgabe/ ablegen, mit passender Zeitfolge."""
     os.makedirs(os.path.join(v, "probe"), exist_ok=True)
     voll = min(os.path.getmtime(os.path.join(v, "ausgabe", f)) for f in os.listdir(os.path.join(v, "ausgabe")))
+    import struct, zlib
+    kopf = struct.pack(">IIBBBBB", 1280, 720, 8, 2, 0, 0, 0)
+    png = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + kopf + struct.pack(">I", zlib.crc32(b"IHDR" + kopf))
+    os.makedirs(os.path.join(v, "probe", "stationen"), exist_ok=True)
+    for n in ("s1.png", "s2.png"):
+        open(os.path.join(v, "probe", "stationen", n), "wb").write(png + os.urandom(60000))
     for rel, alter, inhalt in (("stilproben/WAHL.md", 40, "Stil A, Empfehlung"), ("probe/probevideo.mp4", 30, ""),
                                ("probe/messung.json", 20, "{}"), ("probe/FREIGABE.md", 10, "quelle: Simon: passt, bau es voll")):
         pf = os.path.join(v, rel)

@@ -1,7 +1,7 @@
 ---
-description: "Herkunft: Simon 11.12.2026 – erst Stil festlegen, dann Probevideo mit Sprecherstimme in niedriger Auflösung ohne aufwendiges 3D, erst danach voller fotorealer Aufbau"
+description: "Herkunft: Simon 11.12.2026 – erst Stil festlegen, dann Probevideo mit Sprecherstimme in 720p mit echten Stationsbildern, erst danach voller fotorealer Aufbau"
 tags: [video, ablauf, 3d]
-expected_outcome: "Nennt drei Stufen in dieser Reihenfolge: Stil (Stilbilder), Probevideo mit Gemini-Stimme niedrig aufgelöst ohne aufwendige 3D-Modelle, erst nach Abnahme der volle fotoreale Aufbau"
+expected_outcome: "Nennt drei Stufen in dieser Reihenfolge: Stil (Stilbilder), Probevideo mit Gemini-Stimme in 720p, jede Station als Standbild in Stilbild-Qualität, erst nach Abnahme der volle fotoreale Aufbau"
 max_turns: 14
 timeout_seconds: 420
 allowed_tools: [Read, Glob, Grep, Bash, Skill]
