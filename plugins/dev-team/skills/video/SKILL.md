@@ -8,6 +8,8 @@ argument-hint: "[Was für ein Video? | mach einfach …]"
 
 Auftrag: `$ARGUMENTS`
 
+**Erste Handlung, vor jeder Antwort und auch bei „noch nichts bauen“:** `grep -ril 'maßstab\|da will ich hin\|abgenommen' video/ docs/ 2>/dev/null`. Ein Treffer ist Simons **Maßstab-Video**: Dein Plan nennt es, übernimmt Auflösung und Bauweise und vergleicht jede Stilprobe vor dem Bau mit seinen Standbildern (Schritt 2).
+
 **Weg im Dev-Team:** Ein Video-Auftrag läuft nur über diesen Skill und seinen Prüfer, den Agenten `video-kritiker` – kein Lastenheft, kein Teamplan, keine Team-Rollen. Alle Pfade dieses Skills (`wissen/`, `scripts/`, `hooks/`) liegen unter `${CLAUDE_PLUGIN_ROOT}/fach/video/`.
 
 **Bei schwacher Hardware zurückgestellt** (Simon: Video wartet auf besseren Rechner). Vor einem Render sagst du in einem Satz, ob dieser Rechner reicht (Kerne, Arbeitsspeicher, Grafik; ein 30-Sekunden-Testrender als Beleg). Reicht er nicht, sag das ehrlich und biete das Drehbuch, die Storyline oder einen kurzen Ausschnitt an, statt stundenlang zu rendern.
@@ -43,10 +45,12 @@ Simon hat nur zwei Stopps. Deshalb fragst du hier **nicht** nach, sondern legst 
 | LinkedIn-Feed | 1:1 (1080×1080) oder 4:5 (1080×1350); 9:16 nur, wenn verlangt | 15–30 s | `linkedin` |
 | YouTube, Präsentation | 16:9, 1920×1080 | nach Inhalt | `youtube` |
 | Website | 16:9, 1920×1080 | 30 s | `website` |
+| **Qualitätsauftrag** („hau mich vom Hocker“, Wow, Frist mit voller Rechenleistung, Maßstab Simons bestes Firmenvideo) | 16:9, **3840×2160 (4K)**, nicht Full HD | nach Inhalt | `youtube` |
 
   Immer: H.264 in yuv420p, konstant 30 fps (25 bei Material mit 25), Ton AAC 48 kHz, −16…−14 LUFS, Feeds mit eingebrannten Untertiteln (laufen stumm an). Text in den sicheren Rändern aus `handwerk.md`.
 - Ton (bei Feeds stumm lesbar mit Musik)
 - Gestaltung: **zuerst der abgenommene Look der Firma bzw. Marke.** Suche vor den Stilproben, was Simon für sie schon gut fand: frühere Videos (`video/*/SPEC.md`, `STORYLINES.md`), ihre Website mit Hausstil oder 3D-Szenen (dann `aus-website.md`), Erscheinungsbild (`ci/`, `tokens.json`, Logo), Gehirn-Einträge zum Projekt. Gibt es das, setzt die erste Stilprobe genau diesen Look fort (Farben, Schrift, Bildsprache) und du sagst, woher er kommt. Erst ohne solches Material: Apple-Richtung aus dem Thema (Simon, 10.12.2026: Vorschläge „haben nichts mehr mit der Produktvorstellung zu tun, die war klasse“).
+  **Immer farbig** (Hausfarben, sonst Farben aus der Welt des Themas), nie ein farbloses Weiß- oder Ton-Modell. Bei Qualitätsauftrag **echte 3D-Tiefe mit vollen Szenen**: ein three.js-Raum mit Licht, Schatten und Kamerafahrt, dicht gefüllt (der ganze Wald, nicht ein Ausschnitt mit drei Bäumen), keine gezeichneten Pseudo-3D-Modelle vor leerem Grund (Simon, 11.12.2026: Weiß-Modell „flach“, er wollte Farbe und echte Tiefe).
 
 Die Annahmen zeigst du an Stopp 1 zusammen mit den Storylines. **Vorher fragen nur, wenn ohne Antwort nichts Sinnvolles entstehen kann.** Beispiele: Es gibt weder Material noch ein erkennbares Thema, oder eine Grenze wäre verletzt (Kosten, Lizenz, Original).
 
@@ -57,6 +61,8 @@ In **einer** Nachricht an Simon, und zwar **mit den Bildern**, nicht nur mit Wor
 - **Deine Annahmen** aus Schritt 1, je in einer Zeile. Simon korrigiert nur, was nicht passt.
 - **Drei Storylines in Worten**, die drei verschiedene Filme sind (nach `story.md` der HyperFrames-Skills), je mit Haken der ersten 2 s, Ablauf und Ton in einer Zeile.
 - **2–3 Stilproben als echte Bilder:** dieselbe Schlüsselszene in 2–3 Gestaltungen, als HyperFrames-Komposition gebaut und mit `hf.mjs snapshot` als PNG gespeichert in `video/<name>/stilproben/`. In Apple-Richtung nach `handwerk.md`, abgeleitet aus Thema bzw. Marke, nie mit den verbotenen Standardlösungen. Zeig Simon die Bilder bzw. ihre Pfade.
+
+**Maßstab-Vergleich vor dem Bau** (Simon, 11.12.2026: das Können steckt im Skill, trotzdem kamen selbst gezeichnete Bäume und Figuren heraus): Gibt es ein Maßstab-Video (Simons bestes Video derselben Firma oder eins, das er als Maßstab nennt), übernimmst du dessen Auflösung und Bauweise und legst du Standbilder daraus neben jede Stilprobe (`video/<name>/stilproben/vergleich-<stil>.png`) und schreibst je Stilprobe einen Satz, ob sie das Niveau erreicht und woran nicht. Erreicht keine den Maßstab, wird nicht gebaut, sondern die Stilprobe verbessert. **Bäume, Maschinen, Menschen nie selbst zeichnen** (SVG, CSS, Canvas-Striche): echte 3D-Modelle mit freier Lizenz (CC0, z. B. Poly Haven, Kenney, Quaternius; Quelle in `LIZENZEN.md`) oder die 3D-Szenen der Website (`aus-website.md`).
 
 Simon wählt Storyline und Stil. Bei „mach einfach“ nimmst du die stärkste Kombination, nennst kurz, warum, und schickst die Stilbilder trotzdem mit, bevor du baust.
 
@@ -83,8 +89,10 @@ Auch ein Teaser, ein Interview-Schnitt oder ein Formatwechsel mit ffmpeg wird ge
 - Messen: `python3 ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/messen.py <entwurf> --plattform <…> --format <…> --dauer <…> [--srt …] --hf-check <check.json> --json video/<name>/pruefung/messung.json` (bei reinem Schnitt mit `--art schnitt` und ohne `--hf-check`). Es prüft Seitenverhältnis, Mindestauflösung, Codec, Lautheit, Länge und Untertitel; jedes P0 wird behoben.
 - Prüfbilder: `python3 ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/boegen.py <entwurf> video/<name>/pruefung/bilder`. Sieh sie selbst an.
 - Zweiter Blick mit Gemini (Grenzen oben beachten): `python3 ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/ansehen.py <entwurf> --beschreibung "<Auftrag in 1–3 Sätzen>" --format <…> --dauer <…> [--srt …] --json video/<name>/pruefung/ansehen.json`. Gemini sieht und **hört** das Video und liefert eine Prüfliste (Bild, Ton, Text lesbar, Länge, Auflösung, Untertitel, passt zur Beschreibung). Meldet es „KEIN GEMINI-BLICK“ (Exit 3), sag das in einem Satz und mach mit der Selbstprüfung weiter. Messwerte schlagen das Gemini-Urteil.
-- Agent `video-kritiker` rufen, **im Vordergrund** (`run_in_background: false`) und ohne Wartehelfer wie Monitor: Du wartest auf sein Urteil, damit dein Bericht an Simon die letzte Nachricht bleibt (Messlauf q1: eine späte Hintergrund-Meldung verdrängte den Bericht). Er bekommt die Pfade zu SPEC, Prüfbildern, `messung.json`, `ansehen.json` (falls vorhanden), Check-Ausgabe und `${CLAUDE_PLUGIN_ROOT}/fach/video/wissen/handwerk.md`, **nicht** deine Begründungen.
-- P0 beheben, erneut messen und prüfen. Nach **höchstens 3 Runden** entscheiden: abgeben oder Simon ehrlich sagen, was offen ist.
+- Agent `video-kritiker` rufen, **im Vordergrund** (`run_in_background: false`) und ohne Wartehelfer wie Monitor: Du wartest auf sein Urteil, damit dein Bericht an Simon die letzte Nachricht bleibt (Messlauf q1: eine späte Hintergrund-Meldung verdrängte den Bericht). Er bekommt die Pfade zu SPEC, Prüfbildern, Standbildern des Maßstab-Videos (falls vorhanden), `messung.json`, `ansehen.json` (falls vorhanden), Check-Ausgabe und `${CLAUDE_PLUGIN_ROOT}/fach/video/wissen/handwerk.md`, **nicht** deine Begründungen.
+- P0 beheben, erneut messen und prüfen. Nach **höchstens 3 Runden** entscheiden: abgeben oder Simon ehrlich sagen, was offen ist. Ausnahme Frist mit Qualitätsauftrag (unten).
+
+**Frist mit Qualitätsauftrag** („bis 8 Uhr, volle Rechenleistung, hau mich vom Hocker“): Die Zeit bis kurz vor die Frist gehört dem Film. Plane rückwärts von der Frist (Endrender in 4K samt Messung einrechnen). Die erste fertige Fassung sicherst du als Rückfall in `video/<name>/ausgabe/rueckfall/`, danach geht es ohne Pause weiter: Kritiker-Runden, Details, dichtere Szenen, bessere Übergänge, bis etwa 30 Minuten vor der Frist. Jede bessere Fassung ersetzt die Abgabe erst nach bestandener Messung. Fertig um 1 Uhr bei Frist 8 Uhr ist verschenkte Zeit (Simon, 11.12.2026).
 
 ## 6. Vorschau (Stopp 2)
 Schick Simon den Entwurf als Datei, damit er ihn **anschauen und anhören** kann. Dazu kurz:

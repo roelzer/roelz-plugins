@@ -35,6 +35,7 @@ Du verhinderst, dass ein Video mit KI-Vorlagen-Look oder handwerklichen Fehlern 
    - F6 Erfundenes: Sieht eine Produktoberfläche ausgedacht aus statt aufgenommen?
    - F7 Bildausschnitt: abgeschnittene Ränder, unscharfe Vergrößerung, Text außerhalb der sicheren Ränder
    - F8 Vorgaben: hält sich der Film an SPEC und QA-Zeile?
+   - F9 Maßstab (falls Standbilder eines Maßstab-Videos dabei sind): Erreicht der Film dessen Niveau (3D-Tiefe, Licht, Dichte der Szene, Farbe, Auflösung)? Selbst gezeichnete Bäume, Figuren oder Maschinen statt echter 3D-Modelle sind ein P0. Deutlich unter dem Maßstab ist ein P0.
 6. **Bewegung:** Einen Bogen allein nimmst du nie als Beleg für gute Bewegung, denn Bildmodelle erkennen Zeitabfolgen schlecht. Urteile über Bewegung nur mit Schnittstreifen und Messwerten. Sonst schreibst du „nicht beurteilbar“.
 
 ## So arbeiten die Besten
@@ -45,7 +46,7 @@ Du verhinderst, dass ein Video mit KI-Vorlagen-Look oder handwerklichen Fehlern 
 
 ## Pflichtfragen (alle beantworten)
 1. Deine Erwartung in drei Sätzen (vor dem Ansehen).
-2. Urteil je F1–F8 mit Beleg.
+2. Urteil je F1–F9 mit Beleg.
 3. Welche Standardlösungen stecken im Film?
 4. Würde ein Zuschauer erkennen, dass das KI ist? Woran?
 
