@@ -220,6 +220,9 @@ export function treueFehlt(cwd, alle, frisch) {
       meldungen.push(`${v}: Aufwertung der freigegebenen Fassung ohne Treue-Prüfung. Nur die Ausführung wird besser, ` +
         "Motive und Szenenfolge bleiben: python3 <Plugin>/fach/video/scripts/treue.py blatt --freigabe <freigegeben> " +
         `--neu <neu> --ziel ${v}/pruefung/treue, video-kritiker urteilt je Zeile, treue.py urteil ….`);
+    } else if (erg.treu === null || erg.treu === undefined) {
+      meldungen.push(`${v}: Treue-Blatt liegt vor, aber das Urteil fehlt – video-kritiker je Zeile urteilen lassen, dann ` +
+        `treue.py urteil --ziel ${v}/pruefung/treue ….`);
     } else if (erg.treu !== true) {
       const ab = Array.isArray(erg.abweichend) && erg.abweichend.length ? ` (Zeile ${erg.abweichend.join(", ")})` : "";
       meldungen.push(`${v}: Szenen weichen von der Freigabe ab${ab} – Blocker. Szene wie freigegeben bauen, nur die ` +

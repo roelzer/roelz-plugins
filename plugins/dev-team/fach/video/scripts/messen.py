@@ -17,8 +17,8 @@ Schwellen (Herkunft: docs/personal/video-editor/recherche.md; Eichung an den Pro
 - Bewegung im Abspielen (seit 3.81, Simon 11.12.2026: Fassung ruckelte, der Kritiker sah nur Standbilder): Bild für
   Bild in 64×36 Graustufen. Bildsprung = Änderung ≥ 4 (mittlere Abweichung) und ≥ 4× der Umgebung, aber dieselbe
   Szene davor und danach (Korrelation ≥ 0,75; ein echter Schnitt hat ein anderes Motiv). Blitzer = ein einzelnes Bild,
-  danach wieder wie davor. P0: jeder Blitzer, ≥ 3 Bildsprünge in 30 s. Geeicht an der ruckelnden 4K-Fassung (7
-  Sprünge, bis 5 in 30 s, 6 Blitzer) gegen die freigegebene Fassung (0) und ein 2D-Erklärvideo (3 einzelne Sprünge).
+  das von beiden Nachbarn viel stärker abweicht als die Nachbarn voneinander (auch bei bewegtem Hintergrund). P0: jeder Blitzer, ≥ 3 Bildsprünge in 30 s. Geeicht an der ruckelnden 4K-Fassung (7
+  Sprünge, bis 5 in 30 s, 8 Blitzer) gegen die freigegebene Fassung (0) und ein 2D-Erklärvideo (3 einzelne Sprünge).
 - Technik je Plattform (PLATTFORMEN unten): Seitenverhältnis, kürzere Seite ≥ 1080 px, H.264 in yuv420p (spielt
   überall), konstante Bildrate. Feeds (Reel, LinkedIn) laufen stumm an: ohne --srt ein Hinweis auf Untertitel.
 """
@@ -131,7 +131,17 @@ def bewegung(video):
     b = graubilder(video, fps, 64, 36).astype(np.float32)
     d = np.abs(np.diff(b, axis=0)).mean(axis=(1, 2)) if len(b) > 1 else np.zeros(0)
     spruenge, blitzer, doppel = [], [], 0
+    # Blitzer: ein Bild weicht von beiden Nachbarn viel stärker ab als die Nachbarn voneinander (auch bei Eigenbewegung)
+    blitzbilder = set()
+    for i in range(1, len(b) - 1):
+        a_, c_ = d[i - 1], d[i]
+        nachbarn = float(np.abs(b[i + 1] - b[i - 1]).mean())
+        if min(a_, c_) >= 3.0 and min(a_, c_) >= 1.5 * nachbarn + 2.0:
+            blitzbilder.add(i)
+            blitzer.append(round(i / fps, 2))
     for t in range(len(d)):
+        if t in blitzbilder or t + 1 in blitzbilder:
+            continue  # Sprung in einen Blitzer hinein oder aus ihm heraus
         umg = np.concatenate([d[max(0, t - 6):t], d[t + 1:t + 7]])
         if 0 < t < len(d) - 1 and d[t] < 0.02 and d[t - 1] > 0.3 and d[t + 1] > 0.3:
             doppel += 1
@@ -139,13 +149,8 @@ def bewegung(video):
             continue
         a, c = b[t] - b[t].mean(), b[t + 1] - b[t + 1].mean()
         korr = float((a * c).sum() / (np.sqrt((a * a).sum() * (c * c).sum()) + 1e-9))
-        zeit = round((t + 1) / fps, 2)
-        if blitzer and abs(blitzer[-1] - zeit) < 1.5 / fps:
-            continue  # Rücksprung eines Blitzers
-        if t + 2 < len(b) and np.abs(b[t + 2] - b[t]).mean() < 0.35 * d[t]:
-            blitzer.append(zeit)
-        elif korr >= GLEICHE_SZENE:
-            spruenge.append(zeit)
+        if korr >= GLEICHE_SZENE:
+            spruenge.append(round((t + 1) / fps, 2))
     return {"spruenge": spruenge, "blitzer": blitzer, "doppelbilder": doppel, "fps": round(fps, 3)}
 
 

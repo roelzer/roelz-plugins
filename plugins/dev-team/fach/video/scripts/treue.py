@@ -5,7 +5,7 @@ Anlass (Simon, 11.12.2026): „Das schaut gut aus, nur eben besser aufgelöst so
 dem Büro einen Holztisch mit Dokumenten.“ Beim Aufwerten wird nur die Ausführung besser (Auflösung, Licht, Material,
 Bewegung); Motive, Inhalt und Szenenfolge der Freigabe bleiben.
 
-  treue.py blatt --freigabe <video> --neu <video> --ziel <ordner> [--abstand 4]
+  treue.py blatt --freigabe <video> --neu <video> --ziel <ordner> [--abstand 2]
       Je Zeile links die Freigabe, rechts die neue Fassung an derselben Stelle des Films (Zeit anteilig zur Länge),
       als blatt-1.jpg, blatt-2.jpg … (8 Zeilen je Blatt) und treue.json. Stellen mit geringer Bildähnlichkeit
       (< 0,3, geeicht: andere Ausführung derselben Szene 0,29–0,90, ersetzte Szenen −0,87–0,24) stehen als
@@ -151,7 +151,7 @@ def main(argv=None):
     b.add_argument("--freigabe", required=True)
     b.add_argument("--neu", required=True)
     b.add_argument("--ziel", required=True)
-    b.add_argument("--abstand", type=float, default=4.0, help="Sekunden zwischen zwei Zeilen (Standard 4)")
+    b.add_argument("--abstand", type=float, default=2.0, help="Sekunden zwischen zwei Zeilen (Standard 2)")
     u = sub.add_parser("urteil")
     u.add_argument("--ziel", required=True)
     u.add_argument("--abweichend", required=True, help="keine oder Zeilennummern, z. B. 3,7")

@@ -105,6 +105,18 @@ class Bildspruenge(unittest.TestCase):
         self.assertEqual(len(b["blitzer"]), 1, b)
         self.assertTrue(any("Blitzer" in x for x in messen.bewegung_p0(b)))
 
+    def test_blitzer_auf_bewegtem_hintergrund(self):
+        # Reviewer-Befund: ein eingeblendeter Kasten für ein Bild, während die Fahrt läuft (schnelle Fahrt 4 px/Bild)
+        def bilder():
+            for n, b in enumerate(fahrt(self.tex, 5)):
+                b = np.array(self.tex[100:100 + H, n * 4:n * 4 + W])
+                if n == 80:
+                    b[40:140, 60:200] = 240
+                yield b
+        b = messen.bewegung(self.video("blitz-bewegt.mp4", bilder()))
+        self.assertEqual(len(b["blitzer"]), 1, b)
+        self.assertEqual(b["spruenge"], [], b)
+
     def test_aufruf_meldet_p0(self):
         v = self.video("aufruf.mp4", fahrt(self.tex, 5, versatz=lambda n: 50 if n == 70 else 0))
         r = subprocess.run(["python3", MESSEN, v], capture_output=True, text=True)
@@ -208,6 +220,15 @@ class SperreTreue(unittest.TestCase):
     def test_altes_treue_urteil_gilt_nicht_fuer_neue_fassung(self):
         self.datei("pruefung/treue/treue.json", json.dumps({"treu": True, "abweichend": []}), 5)
         self.assertEqual(hook(self.ws)["decision"], "block")
+
+    def test_blatt_ohne_urteil(self):
+        self.datei("pruefung/treue/treue.json", json.dumps({"treu": None, "abweichend": None}), 12)
+        self.assertIn("Urteil fehlt", hook(self.ws)["reason"])
+
+    def test_freigegebenes_video_selbst_ausgenommen(self):
+        os.unlink(os.path.join(self.v, "ausgabe", "erklaer-4k.mp4"))
+        self.datei("ausgabe/erklaer-1080p.mp4", "", 10)  # frisch neu kodiert, aber die Freigabe selbst
+        self.assertIsNone(hook(self.ws))
 
     def test_ohne_freigabe_keine_treuepflicht(self):
         os.unlink(os.path.join(self.v, "FREIGEGEBEN.md"))
