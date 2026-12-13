@@ -163,6 +163,19 @@ class Rechtsseiten(unittest.TestCase):
         self.assertIn("Anschrift", recht(d)[1])
 
 
+def massstab(arbeit, erreicht=True, seite="A", falsch=False):
+    """Blindvergleich wie aus fach/video/scripts/massstab.py (blatt + urteil), ohne Bilder."""
+    import hashlib, json
+    mo = os.path.join(arbeit, "massstab")
+    os.makedirs(mo, exist_ok=True)
+    salz = "abc123"
+    pruef = hashlib.sha256((salz + ":kandidat=" + ("B" if falsch else seite)).encode()).hexdigest()
+    with open(os.path.join(mo, "schluessel.json"), "w") as d:
+        json.dump({"salz": salz, "pruefsumme": pruef, "zeilen": 3}, d)
+    with open(os.path.join(mo, "massstab.json"), "w") as d:
+        json.dump({"erreicht": erreicht, "kandidat_seite": seite}, d)
+
+
 class Abschluss(unittest.TestCase):
     def setUp(self):
         self.ws = tempfile.mkdtemp()
@@ -191,9 +204,10 @@ class Abschluss(unittest.TestCase):
         os.makedirs(os.path.join(arbeit, "entwurf")); open(os.path.join(arbeit, "entwurf", "moment_desktop_00.jpg"), "w").close()
         with open(os.path.join(arbeit, "pruefung", "leistung.json"), "w") as d:
             d.write('{"ok": true}')
+        massstab(arbeit)
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
 
-    def _fast_fertig(self, leistung='{"ok": true}', kritik="Merk-Urteil: merkt man sich\n", hauptidee=True, entwurf=True):
+    def _fast_fertig(self, leistung='{"ok": true}', kritik="Merk-Urteil: merkt man sich\n", hauptidee=True, entwurf=True, blind=True):
         open(os.path.join(self.ws, "website", "x", "site", "index.html"), "w").close()
         time.sleep(1.2)
         arbeit = os.path.join(self.ws, "website", "x", "arbeit")
@@ -204,13 +218,48 @@ class Abschluss(unittest.TestCase):
         with open(os.path.join(arbeit, "runden", "1", "kritik.md"), "w") as d:
             d.write(kritik)
         if hauptidee:
-            open(os.path.join(arbeit, "hauptidee.md"), "w").close()
+            with open(os.path.join(arbeit, "hauptidee.md"), "w") as d:
+                d.write(hauptidee if isinstance(hauptidee, str) else "Kamerafahrt in 3D, in Blender vorab gerendert.\n")
         if entwurf:
             os.makedirs(os.path.join(arbeit, "entwurf")); open(os.path.join(arbeit, "entwurf", "moment_desktop_00.jpg"), "w").close()
         if leistung is not None:
             with open(os.path.join(arbeit, "pruefung", "leistung.json"), "w") as d:
                 d.write(leistung)
+        if blind:
+            massstab(arbeit)
         return arbeit
+
+    def test_neue_seite_ohne_blindvergleich_blockt(self):
+        # 3.81: Simon 13.12.2026 „haut mich alles nicht so um“ – Blindvergleich gegen das stärkste Vorbild ist Pflicht
+        arbeit = self._fast_fertig(blind=False)
+        self.assertIn("Blindvergleich", hook("abschluss.mjs", {"cwd": self.ws})["reason"])
+        massstab(arbeit)
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
+
+    def test_blindvergleich_mit_falschem_schluessel_zaehlt_nicht(self):
+        arbeit = self._fast_fertig(blind=False)
+        massstab(arbeit, falsch=True)
+        self.assertIn("kein Blindvergleich", hook("abschluss.mjs", {"cwd": self.ws})["reason"])
+
+    def test_vorbild_nicht_erreicht_blockt_bis_ehrlich(self):
+        arbeit = self._fast_fertig(blind=False)
+        massstab(arbeit, erreicht=False)
+        self.assertIn("NICHT erreicht", hook("abschluss.mjs", {"cwd": self.ws})["reason"])
+        open(os.path.join(arbeit, "ehrlich.md"), "w").close()   # leer zählt nicht
+        self.assertIn("NICHT erreicht", hook("abschluss.mjs", {"cwd": self.ws})["reason"])
+        with open(os.path.join(arbeit, "ehrlich.md"), "w") as d:
+            d.write("Modell aus Grundkörpern, ohne CAD-Daten des Herstellers nicht auf Vorbild-Niveau.\n")
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
+
+    def test_ruhige_seite_ohne_3d_braucht_keinen_blindvergleich(self):
+        self._fast_fertig(blind=False, hauptidee="Beim Scrollen geht das Flutlicht am eigenen Platz an (SVG).\n")
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
+
+    def test_umbau_braucht_keinen_blindvergleich(self):
+        arbeit = self._fast_fertig(blind=False)
+        open(os.path.join(arbeit, "inhaltsliste.md"), "w").close()
+        open(os.path.join(arbeit, "wuensche.md"), "w").close()
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
 
     def test_ohne_leistungsmessung_blockt(self):
         self._fast_fertig(leistung=None)

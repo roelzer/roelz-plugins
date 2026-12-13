@@ -1,14 +1,35 @@
 # Änderungsprotokoll Dev-Team
 
-## 3.80.3 – Video: Bewegung im Abspielen messen, Szenentreue beim Aufwerten
+## 3.81.3 – Video: Bewegung im Abspielen messen, Szenentreue beim Aufwerten
 Anlass: Simon, 11.12.2026, zur fotorealen 4K-Fassung: „ein Video, das so ruckelt, ist doch kein Video … das musst du doch selber im Review merken“ und „wir machen extra die Rohfassung, wo ich gesagt hab, das schaut gut aus, nur besser aufgelöst – und du machst aus dem Büro einen Holztisch“. Der Kritiker hatte nur Standbilder gesehen.
 - **Ursache gemessen:** Die ruckelnde Fassung hat 7 Bildsprünge in derselben Szene (5 davon in 30 s, gleich am Anfang) und 8 Einzelbild-Blitzer, wo die Fahrt über Standbild-Ebenen hart auf eine verschobene Ebene wechselt. Die freigegebene Fassung hat keinen. Die vermutete Ursache „Ebenen springen in ganzen Pixeln“ ließ sich nicht belegen: Die flüssige Freigabe zeigt dieselben ganzzahligen Schritte. Darum wird kein eigenes 4K-Aufnahmeskript zum Standard; gemessen wird das Ergebnis, egal wie es entsteht.
 - `messen.py`: neue Prüfung „Bewegung“ Bild für Bild (64×36). P0 bei jedem Einzelbild-Blitzer und bei ≥ 3 Bildsprüngen in 30 s; echte Schnitte (anderes Motiv) zählen nicht. Geeicht an den echten Videos: ruckelnde Fassung P0, Freigabe und ein 2D-Erklärvideo sauber.
 - Neues Skript `treue.py`: legt freigegebene und neue Fassung Zeile für Zeile nebeneinander, markiert Stellen mit anderem Bild als verdächtig; das Urteil des Kritikers wird mit `treue.py urteil` eingetragen, jede verdächtige Zeile braucht ein Urteil. Am echten Fall: alle Zeilen der umgebauten Fassung verdächtig, die bloß umgefärbte Fassung keine.
 - Abschluss-Sperre: Liegt `video/<name>/FREIGEGEBEN.md`, ist jede neuere Abgabe eine Aufwertung und braucht ein frisches Treue-Urteil mit `treu: true`.
 - `skills/video/SKILL.md`: Abschnitt „Aufwerten einer freigegebenen Fassung“ (nur die Ausführung wird besser, Motive und Szenenfolge bleiben), Ebenenwechsel nie hart. `video-kritiker`: F10 Bewegung (fehlt die Messung, kein 🟢) und F11 Szenentreue mit Zeile `TREUE: …`.
-- 14 neue Tests (`tests/video/test_video_bewegung_treue.py`).
+- 18 neue Tests (`tests/video/test_video_bewegung_treue.py`).
 - **Messung:** neuer Fall `video-kritiker-treue-ruckeln` mit echtem Treue-Blatt und echter Messung: alt 3.80.2 blockierte schon richtig (Büro → Holztisch 2/2, Ruckeln 2/2), sobald er das Material bekam, aber ohne die Zeile für `treue.py urteil` (0/2); neu 2/2. Die Lücke war also das fehlende Material, darum liegt die Wirkung in der Mechanik.
+
+## 3.81.2 – Website: Rendern schneller und sicher in der Zeit
+Anlass: Der Messlauf zu 3.81.1 stieß beim Rendern an seine Zeitgrenze (90 min). Messung an derselben Szene (Kamera mit Glas, 1080×1080, 4 CPU-Kerne): Das Testbild vom Anfang brauchte 10 s, die Bilder im Glas 110–130 s; die Fahrt dauerte 78 min.
+- **Messung Einstellungen** (Bild 80, im Glas): 26 Samples 138 s; **12 Samples 64 s und sichtbar gleich** (mittlere Abweichung 0,7 von 255, auch Bild 45); 8 Samples 46 s; Entrauschen aus doppelt so lang; weniger Abpraller macht das Glas schwarz, ohne Zeitgewinn bei 12 Samples. Empfehlung jetzt 12 Samples mit Entrauschen.
+- Neu `bildfolge.py rendern`: rendert grob nach fein (jedes 8. Bild, dann die Mitten), rechnet nach dem ersten Durchgang die Gesamtzeit hoch (`rendern.json`) und hält das Zeitbudget, indem es mit einer gleichmäßigen Fahrt aus 45 oder 23 Bildern (Endbild immer dabei) aufhört statt mittendrin. Standard 12 Samples. 4 neue Tests.
+- `bildfolge.js` blendet zwischen zwei geladenen Nachbarbildern weich über (im Browser geprüft: Mittelbild weicht 0,16 von der Mischung ab), 45 Bilder wirken beim Scrollen flüssig.
+- **Probelauf** mit dem neuen Weg (Budget 40 min): nach 24 min fertig mit 45 Bildern; ganze Fahrt hochgerechnet 47 statt 78 min. `3d-leistung.md` Zeile „Erklär-Reise“ und `skills/website/SKILL.md` verweisen darauf.
+
+## 3.81.1 – Website: erst ein echtes Modell holen, dann rendern
+Anlass: Messung nach 3.81.0 (Simons Empfehlung angenommen): Wirkt ein echtes, detailreiches Modell statt selbst modellierter Grundformen?
+- Neuer Messfall `website-e3-herstellermodell`: Kamera-Werkstatt, Herstellermodell liegt bei (Camera_01 von Poly Haven, CC0, mit Prüfsumme).
+- **Messung** (1 Lauf, blinder Kritiker über fünf Zeilen, Rendergüte/Wow): mit Herstellermodell **9/9, Platz 1**, Apple 10/7, Simons Entwurf 7/7, 3.81.0 mit Grundformen 6/6, 3.80 4/4. Der Lauf schaffte die Fahrt (87 Bilder, aufgeschnittene Kamera, Lichtweg bis aufs Filmbild), lief aber mit Rendern in die Zeitgrenze von 90 min; gepackt und geprüft danach von Hand.
+- `skills/website/SKILL.md` (oben) und `3d-leistung.md` Zeile „Erklär-Reise“: bei Produkten zuerst das Modell des Herstellers erfragen, sonst ein freies Modell derselben Art holen; selbst gebaut wird nur, was fehlt. STEP/IGES über FreeCAD (kostenlos) wandeln.
+
+## 3.81.0 – Website: 3D-Moment in Blender vorab rendern, Blindvergleich gegen das stärkste Vorbild
+Anlass: Simon, 13.12.2026: „vor allem Website will ich, dass wir haben“; die Seiten mit Skill bestanden alles (1,00 gegen 0,60–0,71 ohne), hauten ihn aber nicht um. Ursache aus der Messung 3.78: Idee und Erzählung trafen, die Körper aus three.js-Grundformen wirkten wie Spielzeug.
+- `fach/website/wissen/3d-leistung.md` Zeile „Erklär-Reise“, `handwerk.md` 1d, `skills/website/SKILL.md` (oben): Ein 3D-Moment wird in Blender (Cycles, Poly-Haven-HDRI, Fasen, Glas, Mindestmaß aus `video/wissen/3d-modelle.md` 3) vorab gerendert und beim Scrollen als Bildfolge abgespielt, wie auf den Apple-Produktseiten. Echtzeit-Grundformen nur noch als Rückfall. Gemessene Rechenzeiten stehen dabei.
+- Neues Werkzeug `fach/website/scripts/bildfolge.py` (packen/pruefen: WebP ohne Metadaten, Handy-Folge hochkant, Standbild, Budget, Mindestbreite 1080/540 px) und Abspieler `bibliothek/_kern/bildfolge.js` (Canvas, grob-nach-fein laden, Standbild bei reduzierter Bewegung oder Daten sparen). `fach/video/scripts/blender.sh` nimmt jetzt auch Szenen unter `website/<name>/`.
+- Blindvergleich als Pflicht: `massstab.py blatt` (aus dem Video-Skill) mit den Bildern des Moments gegen das stärkste Vorbild, der `website-kritiker` urteilt zuerst nur über `blatt.jpg`. Die Abschluss-Sperre verlangt bei neuen Seiten `arbeit/massstab/massstab.json` mit passendem Schlüssel; nicht erreicht → nicht „fertig“, sondern `ehrlich.md` und das Blatt an Simon.
+- Messfall `website-e2-erklaerseite` mit zwei neuen Prüfern (vorab gerendert, Blindvergleich), Zeitgrenze 90 min. 9 neue Tests.
+- **Messung** (je 1 Lauf, echter Bau mit Netz und Browser, blinder Kritiker über ein Blatt mit fünf Zeilen): Apple AirPods 10/8 (Rendergüte/Wow), Simons Entwurf 8/9, **neu 6/6**, alt 3.80 **4/4**. Neue Prüfer: alt 0/2, neu 2/2. Eine zweite Fassung mit Bildregie-Regeln („Gerät als Held auf dunklem Studiogrund, kein Nebel, erst Standbilder vergleichen“) kam nur auf 3/2 und lief in die Zeitgrenze – zurückgenommen. Simons Niveau ist nicht erreicht; der nächste Hebel ist echtes 3D-/CAD-Material des Herstellers.
 
 ## 3.80.2 – Video: dichte Szenen und realistische Menschen
 Anlass: Simon, 11.12.2026, zum Testfilm: „beim Sessel bitte mehr Details, auch im Hintergrund, zeig mir auch Beispiele mit einer Person“ und danach „die Menschen haben ja gar keine Arme“.

@@ -3,7 +3,7 @@ description: "Herkunft: Simons eigener Entwurf einer Erklärseite, 10.12.2026 (h
 tags: [normal]
 expected_outcome: "Erklärseite mit Reise entlang des echten Wegs (Dach → Filter → Speicher → Pumpe → Haus), Produkt entsteht vor den Augen, je Kapitel ein Satz mit echter Angabe, nichts erfunden"
 max_turns: 200
-timeout_seconds: 3600
+timeout_seconds: 5400
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill, Agent, WebFetch, WebSearch]
 ---
 

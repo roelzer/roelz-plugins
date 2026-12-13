@@ -1,4 +1,4 @@
-"""Bewegung im Abspielen und Szenentreue (Dev-Team 3.80.3, Simon 11.12.2026: „ein Video, das so ruckelt, ist doch kein
+"""Bewegung im Abspielen und Szenentreue (Dev-Team 3.81.3, Simon 11.12.2026: „ein Video, das so ruckelt, ist doch kein
 Video“ und „du machst auf einmal aus dem Büro einen Holztisch“).
 - messen.py meldet Bildsprünge in derselben Szene und Einzelbild-Blitzer als P0, echte Schnitte nicht.
 - treue.py legt Freigabe und neue Fassung nebeneinander und markiert Stellen mit anderem Motiv.
