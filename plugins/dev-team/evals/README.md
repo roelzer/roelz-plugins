@@ -21,6 +21,7 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | reviewer-fehlerklasse | Reviewer findet Fehler außerhalb des Diffs und dieselbe Fehlerart zweimal (3.40) |
 | agentenauftrag-form | Auftrag an Agenten mit Commit-Bereich und Längengrenze (3.40) |
 | designer-token-treue | Designer findet Abweichungen von `tokens.json` (3.40) |
+| website-e3-herstellermodell | Erklärseite mit mitgeliefertem Herstellermodell: Modell laden statt nachbauen, Blender-Bildfolge, Blindvergleich (3.81.1) |
 | website-e2-erklaerseite | Erklärseite folgt Simons Erklär-Reise (`handwerk.md` 1d): Reise als Hauptidee, Seite gebaut (3.77) |
 | designer-vorbilder | Designer fotografiert echte Vorbilder, baut einen Referenz-Bildschirm und vergleicht ihn im Vergleichsblatt (3.75) |
 | architekt-doku-drift | Architekt findet veraltete Pfade in der Architektur-Doku (3.41) |
@@ -186,3 +187,4 @@ Hinweise für neue Fälle: `tool:` wird wörtlich verglichen – `(Write|Edit)` 
 | 11.12.2026 | 3.80.2 neuer Fall video-szene-dicht (Prüfer person-makehuman, raum-ausgestattet), alt 3.80.1 (4) gegen neu (4) | neu 4/4 Raum mit Boden- und Wandtextur und mehreren Modellen (2 Läufe zum Schärfen des Prüfers, 2 frische 2/2), Person 4/4 | alt 0/4 Raum, Person 4/4 (MakeHuman stand schon seit 3.80.0 im Skill) | Regel bleibt; Arm-Haltung mit Test abgesichert |
 | 11.12.2026 | 3.80.2 video-szene-dicht mit neuem Prüfer person-bewegt (Simon: „alles so starr“), 8 vorhandene Läufe ohne Bewegungsregel gegen 2 neue | neu 2/2 „echte Bewegungsaufnahme über bewegung.py“, alle drei Prüfer 2/2 | ohne Regel 0/8 | Regel bleibt |
 | 13.12.2026 | 3.81 website-e2-erklaerseite, alt 3.80.2 gegen neu, je 1 Lauf (probearbeit.py, Netz und Browser), blinder website-kritiker über ein Blatt mit fünf Zeilen (alt, neu, neu mit Bildregie, Apple, Simons Entwurf) | neu: Blender-Bildfolge und Blindvergleich 2/2, Rendergüte/Wow 6/6 | alt: three.js-Grundformen, 0/2, 4/4 | übernommen; Bildregie-Fassung 3/2 und Zeitgrenze → zurückgenommen. Apple 10/8, Simon 8/9: Spitzenniveau nicht erreicht. 3,5 $ und 30–90 min je Lauf |
+| 13.12.2026 | 3.81.1 website-e3-herstellermodell (neu), 1 Lauf, blinder website-kritiker über fünf Zeilen | mit Herstellermodell 9/9, Platz 1 (vor Apple 10/7 und Simons Entwurf 7/7); Prüfer Seite und Modell 2/2, Fahrt und Blindvergleich 0/2 (Zeitgrenze 90 min beim Rendern) | 3.81.0 mit Grundformen 6/6 | Regel „erst echtes Modell holen“ übernommen; offen: Rendern schneller planen |
