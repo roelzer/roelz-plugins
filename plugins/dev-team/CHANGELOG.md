@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.81.0 – Website: 3D-Moment in Blender vorab rendern, Blindvergleich gegen das stärkste Vorbild
+Anlass: Simon, 13.12.2026: „vor allem Website will ich, dass wir haben“; die Seiten mit Skill bestanden alles (1,00 gegen 0,60–0,71 ohne), hauten ihn aber nicht um. Ursache aus der Messung 3.78: Idee und Erzählung trafen, die Körper aus three.js-Grundformen wirkten wie Spielzeug.
+- `fach/website/wissen/3d-leistung.md` Zeile „Erklär-Reise“, `handwerk.md` 1d, `skills/website/SKILL.md` (oben): Ein 3D-Moment wird in Blender (Cycles, Poly-Haven-HDRI, Fasen, Glas, Mindestmaß aus `video/wissen/3d-modelle.md` 3) vorab gerendert und beim Scrollen als Bildfolge abgespielt, wie auf den Apple-Produktseiten. Echtzeit-Grundformen nur noch als Rückfall. Gemessene Rechenzeiten stehen dabei.
+- Neues Werkzeug `fach/website/scripts/bildfolge.py` (packen/pruefen: WebP ohne Metadaten, Handy-Folge hochkant, Standbild, Budget, Mindestbreite 1080/540 px) und Abspieler `bibliothek/_kern/bildfolge.js` (Canvas, grob-nach-fein laden, Standbild bei reduzierter Bewegung oder Daten sparen). `fach/video/scripts/blender.sh` nimmt jetzt auch Szenen unter `website/<name>/`.
+- Blindvergleich als Pflicht: `massstab.py blatt` (aus dem Video-Skill) mit den Bildern des Moments gegen das stärkste Vorbild, der `website-kritiker` urteilt zuerst nur über `blatt.jpg`. Die Abschluss-Sperre verlangt bei neuen Seiten `arbeit/massstab/massstab.json` mit passendem Schlüssel; nicht erreicht → nicht „fertig“, sondern `ehrlich.md` und das Blatt an Simon.
+- Messfall `website-e2-erklaerseite` mit zwei neuen Prüfern (vorab gerendert, Blindvergleich), Zeitgrenze 90 min. 9 neue Tests.
+- **Messung** (je 1 Lauf, echter Bau mit Netz und Browser, blinder Kritiker über ein Blatt mit fünf Zeilen): Apple AirPods 10/8 (Rendergüte/Wow), Simons Entwurf 8/9, **neu 6/6**, alt 3.80 **4/4**. Neue Prüfer: alt 0/2, neu 2/2. Eine zweite Fassung mit Bildregie-Regeln („Gerät als Held auf dunklem Studiogrund, kein Nebel, erst Standbilder vergleichen“) kam nur auf 3/2 und lief in die Zeitgrenze – zurückgenommen. Simons Niveau ist nicht erreicht; der nächste Hebel ist echtes 3D-/CAD-Material des Herstellers.
+
 ## 3.80.2 – Video: dichte Szenen und realistische Menschen
 Anlass: Simon, 11.12.2026, zum Testfilm: „beim Sessel bitte mehr Details, auch im Hintergrund, zeig mir auch Beispiele mit einer Person“ und danach „die Menschen haben ja gar keine Arme“.
 - `skills/video/SKILL.md` und `3d-modelle.md` (neu Abschnitt 4b): Fotoreale Räume dicht ausstatten (Texturen für Boden und Wand, mindestens fünf freie Modelle), Menschen über MakeHuman in mittlerer Entfernung, keine Gesichts-Nahaufnahme.
