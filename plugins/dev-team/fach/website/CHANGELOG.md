@@ -1,5 +1,8 @@
 # Änderungsprotokoll Website-Bauer
 
+## Dev-Team 3.81.2 – Rendern schneller und sicher in der Zeit (13.12.2026)
+- `scripts/bildfolge.py rendern`, Überblenden in `bibliothek/_kern/bildfolge.js`, `wissen/3d-leistung.md` Zeile „Erklär-Reise“ (12 Samples). Messung im Dev-Team-CHANGELOG 3.81.2.
+
 ## Dev-Team 3.81.1 – Erst ein echtes Modell holen (13.12.2026)
 - `SKILL.md` oben, `wissen/3d-leistung.md` Zeile „Erklär-Reise“, Messfall `website-e3-herstellermodell`. Messung im Dev-Team-CHANGELOG 3.81.1.
 

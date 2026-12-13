@@ -10,7 +10,8 @@
 //   });
 // Hochkant (Handy) nimmt die Handy-Folge, quer die Laptop-Folge. Reduzierte Bewegung oder „Daten sparen“: nur das
 // Standbild. Geladen wird grob nach fein (erst Anfang und Ende, dann jedes 16., 8., … Bild), gezeichnet wird das
-// nächste schon geladene Bild – die Fahrt ist sofort bedienbar und wird beim Laden nur feiner.
+// nächste schon geladene Bild – die Fahrt ist sofort bedienbar und wird beim Laden nur feiner. Zwischen zwei
+// geladenen Nachbarbildern blendet sie weich über (3.81.2): 45 Bilder wirken beim Scrollen wie 90.
 (function () {
   "use strict";
   function ruhig() { return matchMedia("(prefers-reduced-motion: reduce)").matches; }
@@ -50,14 +51,22 @@
           }
           return -1;
         }
-        function zeichnen() {
-          geplant = false;
-          var i = naechstes(ziel);
-          if (i < 0 || i === gezeichnet) return;
-          var b = bilder[i], s = Math.max(W / b.naturalWidth, H / b.naturalHeight);   // wie object-fit: cover
+        function malen(b, alpha) {
+          var s = Math.max(W / b.naturalWidth, H / b.naturalHeight);   // wie object-fit: cover
           var w = b.naturalWidth * s, h = b.naturalHeight * s;
+          ctx.globalAlpha = alpha;
           ctx.drawImage(b, (W - w) / 2, (H - h) / 2, w, h);
-          gezeichnet = i;
+          ctx.globalAlpha = 1;
+        }
+        function zeichnen() {   // zwischen zwei geladenen Nachbarbildern weich überblenden: wenige Bilder wirken flüssig
+          geplant = false;
+          var a = Math.floor(ziel), t = ziel - a, b = a + 1;
+          var weich = t > 0.02 && bilder[a] && bilder[a].fertig && bilder[b] && bilder[b].fertig;
+          var i = weich ? a : naechstes(Math.round(ziel)), schluessel = weich ? a + Math.round(t * 32) / 32 : i;
+          if (i < 0 || schluessel === gezeichnet) return;
+          malen(bilder[i], 1);
+          if (weich) malen(bilder[b], t);
+          gezeichnet = schluessel;
         }
         function planen() { if (!geplant) { geplant = true; requestAnimationFrame(zeichnen); } }
         function hole(i, danach) {
@@ -87,7 +96,7 @@
         addEventListener("resize", messen);
         return {
           info: info,
-          zeige: function (p) { ziel = Math.round(Math.min(1, Math.max(0, p)) * (info.bilder - 1)); planen(); }
+          zeige: function (p) { ziel = Math.min(1, Math.max(0, p)) * (info.bilder - 1); planen(); }
         };
       }).catch(nurStandbild);
     }

@@ -15,6 +15,14 @@ Spiegelung wirkt fotoreal und läuft im Browser ohne WebGL flüssig (AirPods 52 
       Zu kleine Bilder (Laptop unter 1080 px, Handy unter 540 px breit) sind ein Fehler: sie wirken unscharf.
   bildfolge.py pruefen <site>
       Findet jede fahrt.json in der Seite und prüft Vollständigkeit und Budget. Exit 1 bei Fehler.
+  bildfolge.py rendern <szene.py> --ziel arbeit/render/bilder [--bilder 90] [--minuten 40] [--res 1080] [--samples 24]
+      Rendert die Fahrt mit Blender in Durchgängen grob nach fein (jedes 8. Bild, dann die Mitten) und hält das
+      Zeitbudget: Reicht die Zeit für den nächsten Durchgang nicht, hört es mit einer vollständigen, gleichmäßig
+      verteilten Fahrt auf (90 → 45 → 23 Bilder) statt mittendrin. Nach Durchgang 1 steht die Hochrechnung für die
+      ganze Fahrt in rendern.json und auf dem Bildschirm. Absprache mit szene.py: Aufruf `-- von bis schritt`,
+      Umgebung RES, SAMPLES, OUT; jedes Bild als OUT/f_0000.png. Im Hintergrund starten (nohup … &).
+      Anlass (13.12.2026): Ein Lauf schätzte aus dem ersten, leichten Bild 10 s; die Bilder im Glas brauchten 110 s,
+      die Fahrt 78 min und der Lauf stieß an seine Zeitgrenze.
 Abspielen: bibliothek/_kern/bildfolge.js. Verändert keine Eingabedatei.
 """
 import argparse
@@ -147,9 +155,79 @@ def pruefen(a):
     return 1 if fehler else 0
 
 
+def durchgaenge(n):
+    """Reihenfolge grob nach fein: jedes 8., dann die Mitten dazwischen (4er, 2er, 1er Abstand).
+    Nach jedem fertigen Durchgang liegt eine gleichmäßig verteilte, vollständige Fahrt vor."""
+    return [(0, 8), (4, 8), (2, 4), (1, 2)] if n > 1 else [(0, 1)]
+
+
+def _fertig(ziel, f):
+    return os.path.exists(os.path.join(ziel, "f_%04d.png" % f))
+
+
+def rendern(a, lauf=None, uhr=None):
+    import subprocess
+    import time
+    uhr = uhr or time.monotonic
+    blender = a.blender or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "video", "scripts", "blender.sh")
+    lauf = lauf or (lambda von, bis, schritt, env: subprocess.run(
+        ["bash", blender, os.path.abspath(a.szene), "--", str(von), str(bis), str(schritt)], env=env,
+        stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT).returncode)
+    os.makedirs(a.ziel, exist_ok=True)
+    env = dict(os.environ, RES=str(a.res), SAMPLES=str(a.samples), OUT=os.path.abspath(a.ziel))
+    start, budget = uhr(), a.minuten * 60
+    stand_pfad = os.path.join(a.ziel, "rendern.json")
+    stand = {"bilder": a.bilder, "budget_min": a.minuten, "durchgaenge_fertig": 0, "s_je_bild": None}
+
+    def melden(text):
+        stand["text"] = text
+        with open(stand_pfad, "w", encoding="utf-8") as f:
+            json.dump(stand, f, ensure_ascii=False, indent=1)
+        print(text, flush=True)
+
+    je_bild = None
+    for nr, (anfang, abstand) in enumerate(durchgaenge(a.bilder), 1):
+        bilder = list(range(anfang, a.bilder, abstand))
+        if all(_fertig(a.ziel, f) for f in bilder):
+            stand["durchgaenge_fertig"] = nr
+            continue
+        rest = budget - (uhr() - start)
+        if je_bild is not None and je_bild * len(bilder) > rest:
+            melden("Zeitbudget reicht nicht für Durchgang %d (%d Bilder, ca. %d min, übrig %d min) – Stopp mit %d Bildern. "
+                   "Packen: bildfolge.py packen %s --ziel site/fahrt --handy-aus-mitte"
+                   % (nr, len(bilder), je_bild * len(bilder) / 60, max(rest, 0) / 60, _anzahl(a.ziel), a.ziel))
+            return 0
+        t0 = uhr()
+        if lauf(anfang, a.bilder - 1, abstand, env) != 0:
+            melden("FEHLER: Blender brach in Durchgang %d ab – Szene einzeln prüfen: bash blender.sh %s -- %d %d 1"
+                   % (nr, a.szene, bilder[0], bilder[0]))
+            return 1
+        je_bild = (uhr() - t0) / len(bilder)
+        stand.update(durchgaenge_fertig=nr, s_je_bild=round(je_bild, 1))
+        gesamt = je_bild * a.bilder / 60
+        melden("Durchgang %d fertig: %d Bilder, %.0f s je Bild, ganze Fahrt ca. %.0f min (Budget %d min)%s"
+               % (nr, _anzahl(a.ziel), je_bild, gesamt, a.minuten,
+                  " – zu lang für alle Bilder: es endet mit weniger Bildern (Seite blendet über); für alle Bilder --samples 8 oder mehr --minuten (Abpraller nicht kürzen, 3d-leistung.md)"
+                  if nr == 1 and gesamt > a.minuten else ""))
+    melden("Fertig: alle %d Bilder in %.0f min" % (_anzahl(a.ziel), (uhr() - start) / 60))
+    return 0
+
+
+def _anzahl(ziel):
+    return len([p for p in os.listdir(ziel) if p.startswith("f_") and p.endswith(".png")])
+
+
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     u = a.add_subparsers(dest="befehl", required=True)
+    r = u.add_parser("rendern")
+    r.add_argument("szene")
+    r.add_argument("--bilder", type=int, default=90)
+    r.add_argument("--minuten", type=float, default=40)
+    r.add_argument("--ziel", required=True)
+    r.add_argument("--res", type=int, default=1080)
+    r.add_argument("--samples", type=int, default=24)
+    r.add_argument("--blender")
     p = u.add_parser("packen")
     p.add_argument("bilder")
     p.add_argument("--ziel", required=True)
@@ -163,7 +241,7 @@ def main(argv=None):
     q = u.add_parser("pruefen")
     q.add_argument("site")
     args = a.parse_args(argv)
-    return packen(args) if args.befehl == "packen" else pruefen(args)
+    return {"packen": packen, "pruefen": pruefen, "rendern": rendern}[args.befehl](args)
 
 
 if __name__ == "__main__":
