@@ -3,7 +3,7 @@
 ## 3.81.2 – Website: Rendern schneller und sicher in der Zeit
 Anlass: Der Messlauf zu 3.81.1 stieß beim Rendern an seine Zeitgrenze (90 min). Messung an derselben Szene (Kamera mit Glas, 1080×1080, 4 CPU-Kerne): Das Testbild vom Anfang brauchte 10 s, die Bilder im Glas 110–130 s; die Fahrt dauerte 78 min.
 - **Messung Einstellungen** (Bild 80, im Glas): 26 Samples 138 s; **12 Samples 64 s und sichtbar gleich** (mittlere Abweichung 0,7 von 255, auch Bild 45); 8 Samples 46 s; Entrauschen aus doppelt so lang; weniger Abpraller macht das Glas schwarz, ohne Zeitgewinn bei 12 Samples. Empfehlung jetzt 12 Samples mit Entrauschen.
-- Neu `bildfolge.py rendern`: rendert grob nach fein (jedes 8. Bild, dann die Mitten), rechnet nach dem ersten Durchgang die Gesamtzeit hoch (`rendern.json`) und hält das Zeitbudget, indem es mit einer gleichmäßigen Fahrt aus 45 oder 23 Bildern aufhört statt mittendrin. 4 neue Tests.
+- Neu `bildfolge.py rendern`: rendert grob nach fein (jedes 8. Bild, dann die Mitten), rechnet nach dem ersten Durchgang die Gesamtzeit hoch (`rendern.json`) und hält das Zeitbudget, indem es mit einer gleichmäßigen Fahrt aus 45 oder 23 Bildern (Endbild immer dabei) aufhört statt mittendrin. Standard 12 Samples. 4 neue Tests.
 - `bildfolge.js` blendet zwischen zwei geladenen Nachbarbildern weich über (im Browser geprüft: Mittelbild weicht 0,16 von der Mischung ab), 45 Bilder wirken beim Scrollen flüssig.
 - **Probelauf** mit dem neuen Weg (Budget 40 min): nach 24 min fertig mit 45 Bildern; ganze Fahrt hochgerechnet 47 statt 78 min. `3d-leistung.md` Zeile „Erklär-Reise“ und `skills/website/SKILL.md` verweisen darauf.
 

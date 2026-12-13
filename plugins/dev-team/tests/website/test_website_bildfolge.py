@@ -125,7 +125,7 @@ class Rendern(unittest.TestCase):
         rc = self.m.rendern(self._args(), self._lauf(20, uhr, aufrufe), lambda: uhr[0])
         self.assertEqual(rc, 0)
         self.assertEqual(len(os.listdir(self.ziel)) - 1, 90)          # plus rendern.json
-        self.assertEqual([a[:3] for a in aufrufe], [(0, 89, 8), (4, 89, 8), (2, 89, 4), (1, 89, 2)])
+        self.assertEqual([a[:3] for a in aufrufe], [(0, 89, 8), (89, 89, 1), (4, 89, 8), (2, 89, 4), (1, 89, 2)])
         self.assertEqual(aufrufe[0][3:], ("24", "1080"))
 
     def test_zu_langsam_hoert_mit_gleichmaessiger_fahrt_auf(self):
@@ -134,7 +134,7 @@ class Rendern(unittest.TestCase):
         self.assertEqual(rc, 0)
         bilder = sorted(p for p in os.listdir(self.ziel) if p.endswith(".png"))
         nummern = [int(p[2:6]) for p in bilder]
-        self.assertEqual(nummern, list(range(0, 90, 4)))              # 23 Bilder, gleichmäßig, ganze Fahrt
+        self.assertEqual(nummern, list(range(0, 90, 4)) + [89])       # 24 Bilder, gleichmäßig, bis zum Endbild
         self.assertLessEqual(uhr[0], 40 * 60)                          # Budget gehalten
         stand = json.load(open(os.path.join(self.ziel, "rendern.json")))
         self.assertIn("Zeitbudget reicht nicht", stand["text"])

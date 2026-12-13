@@ -15,12 +15,13 @@ Spiegelung wirkt fotoreal und läuft im Browser ohne WebGL flüssig (AirPods 52 
       Zu kleine Bilder (Laptop unter 1080 px, Handy unter 540 px breit) sind ein Fehler: sie wirken unscharf.
   bildfolge.py pruefen <site>
       Findet jede fahrt.json in der Seite und prüft Vollständigkeit und Budget. Exit 1 bei Fehler.
-  bildfolge.py rendern <szene.py> --ziel arbeit/render/bilder [--bilder 90] [--minuten 40] [--res 1080] [--samples 24]
+  bildfolge.py rendern <szene.py> --ziel arbeit/render/bilder [--bilder 90] [--minuten 40] [--res 1080] [--samples 12]
       Rendert die Fahrt mit Blender in Durchgängen grob nach fein (jedes 8. Bild, dann die Mitten) und hält das
       Zeitbudget: Reicht die Zeit für den nächsten Durchgang nicht, hört es mit einer vollständigen, gleichmäßig
       verteilten Fahrt auf (90 → 45 → 23 Bilder) statt mittendrin. Nach Durchgang 1 steht die Hochrechnung für die
       ganze Fahrt in rendern.json und auf dem Bildschirm. Absprache mit szene.py: Aufruf `-- von bis schritt`,
-      Umgebung RES, SAMPLES, OUT; jedes Bild als OUT/f_0000.png. Im Hintergrund starten (nohup … &).
+      Umgebung RES, SAMPLES, OUT; jedes Bild als OUT/f_0000.png. Im Hintergrund starten (nohup … &). Das Endbild
+      kommt schon im ersten Durchgang. Neustart überspringt fertige Durchgänge, ein halber wird neu gerendert.
       Anlass (13.12.2026): Ein Lauf schätzte aus dem ersten, leichten Bild 10 s; die Bilder im Glas brauchten 110 s,
       die Fahrt 78 min und der Lauf stieß an seine Zeitgrenze.
 Abspielen: bibliothek/_kern/bildfolge.js. Verändert keine Eingabedatei.
@@ -188,6 +189,9 @@ def rendern(a, lauf=None, uhr=None):
     je_bild = None
     for nr, (anfang, abstand) in enumerate(durchgaenge(a.bilder), 1):
         bilder = list(range(anfang, a.bilder, abstand))
+        aufrufe = [(anfang, a.bilder - 1, abstand)]
+        if nr == 1 and a.bilder - 1 not in bilder:   # Endbild gleich im ersten Durchgang: jede Fahrt endet am Ziel
+            bilder.append(a.bilder - 1); aufrufe.append((a.bilder - 1, a.bilder - 1, 1))
         if all(_fertig(a.ziel, f) for f in bilder):
             stand["durchgaenge_fertig"] = nr
             continue
@@ -198,7 +202,7 @@ def rendern(a, lauf=None, uhr=None):
                    % (nr, len(bilder), je_bild * len(bilder) / 60, max(rest, 0) / 60, _anzahl(a.ziel), a.ziel))
             return 0
         t0 = uhr()
-        if lauf(anfang, a.bilder - 1, abstand, env) != 0:
+        if any(lauf(von, bis, schritt, env) != 0 for von, bis, schritt in aufrufe):
             melden("FEHLER: Blender brach in Durchgang %d ab – Szene einzeln prüfen: bash blender.sh %s -- %d %d 1"
                    % (nr, a.szene, bilder[0], bilder[0]))
             return 1
@@ -226,7 +230,7 @@ def main(argv=None):
     r.add_argument("--minuten", type=float, default=40)
     r.add_argument("--ziel", required=True)
     r.add_argument("--res", type=int, default=1080)
-    r.add_argument("--samples", type=int, default=24)
+    r.add_argument("--samples", type=int, default=12)
     r.add_argument("--blender")
     p = u.add_parser("packen")
     p.add_argument("bilder")
