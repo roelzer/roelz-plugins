@@ -38,6 +38,8 @@ Bei „mach einfach“ oder „ohne Rückfragen“ entfällt an Stopp 1 und 1b d
 
 **Fehlerfrei ist die Pflicht, der Moment ist die Kür.** In der Probearbeit (20.11.2026) bestanden alle Seiten jede Prüfung und sahen trotzdem gleich aus: große Überschrift, zwei Knöpfe, ein Bild daneben. Simon: „haut mich jetz alles nicht so um“. Jede neue Seite bekommt deshalb **eine Hauptidee**, also einen Moment, den man sich merkt (`handwerk.md` Abschnitt 1b). Wie viel Bewegung dazukommt, richtet sich nach dem Zweck (2d): Eine normale Website hat ein bis zwei starke Momente und scrollt sonst ruhig, nur bei Erlebnisseiten zieht sich das Wow bis zum Schluss durch (Abschnitt 1c).
 
+**Rendergüte ist der Unterschied zum Vorbild** (Simon, 13.12.2026, nach Läufen mit 1,00 gegen 0,60–0,71 ohne Skill: „haut mich jetzt alles nicht so um“; Messung: Idee und Erzählung trafen, aber die Körper aus three.js-Grundformen wirkten wie Spielzeug). Ein 3D-Moment (Produkt, Anlage, Erklär-Reise, Haus) wird deshalb **in Blender vorab gerendert und beim Scrollen als Bildfolge abgespielt** wie auf den Apple-Produktseiten, nicht aus Grundformen in Echtzeit: Bauweise, Rechenzeit und Werkzeuge in `3d-leistung.md`, Zeile „Erklär-Reise“. Ob er trägt, entscheidet am Ende ein **Blindvergleich** gegen das stärkste Vorbild (Abschnitt 5). Der größte Hebel darüber hinaus ist echtes Material: Frag bei Produkten nach dem 3D- oder CAD-Modell des Herstellers.
+
 ## 0. Einrichten
 - Arbeitsordner `website/<kurzer-name>/` im Projekt mit `site/` (nur die Lieferung) und `arbeit/` (Vorbilder, Rohfassungen, Prüfungen, Quellen zum Bauen).
 - Playwright prüfen: `node -e "require('playwright')"` im Projekt. Fehlt es: `npm i -D playwright` und `npx playwright install chromium` (kostenlos). Unter Windows gleiche Befehle in PowerShell.
@@ -194,6 +196,7 @@ Simon, 24.11.2026: „Vorschläge für Bausteine liefern, ich wähl aus und dann
 - **Leistung im Handy-Profil** nach jeder größeren Änderung: `node ${CLAUDE_PLUGIN_ROOT}/fach/website/scripts/leistung.mjs website/<name>/site` (Lighthouse, Ziel mindestens 90, schreibt `arbeit/pruefung/leistung.json`). Die Abschluss-Sperre verlangt die Messung.
 - **Scroll-Abläufe** (feststehende Bühne, 3D, Übergänge) prüfst du nach jeder sichtbaren Änderung mit `node ${CLAUDE_PLUGIN_ROOT}/fach/website/scripts/ablauf.mjs website/<name>/site website/<name>/arbeit/ablauf --abschnitt "<css>" --stellen 0,0.3,0.6,0.9`. Es fotografiert dieselben Stellen auf drei Laptop-Größen und am Handy, hochkant und quer. Mit `--ohne-js` zusätzlich ohne JavaScript. Im SFH-Test fand es die meisten Fehler, schneller als das Prüfskript.
 - Eine **bewusst dunkle Szene** (Nacht in 3D) markierst du mit `data-pruefen="dunkel"` am umgebenden Element und begründest es im Code. Sonst meldet das Prüfskript eine leere schwarze Fläche (W8).
+- **Blindvergleich gegen das stärkste Vorbild** (Pflicht bei neuen Seiten, die Abschluss-Sperre prüft es): `python3 ${CLAUDE_PLUGIN_ROOT}/fach/video/scripts/massstab.py blatt --kandidat <3–4 Bilder des Moments aus ablauf.mjs> --massstab website/<name>/arbeit/vorbilder/<stärkstes Vorbild> --ziel website/<name>/arbeit/massstab`. Stärkstes Vorbild heißt: die fotografierte Spitzenseite, die dem Moment am nächsten kommt (bei Produkten und Erklär-Reisen eine Apple-Produktseite oder ein Awwwards-Sieger mit 3D-Produkt), nicht das schwächste. Der Kritiker bekommt **zuerst nur `blatt.jpg`** und urteilt, bevor er die Seite sieht; mit seinen Wahlen trägst du `massstab.py urteil --ziel … --besser … --detail … --kontur … --material … --licht …` ein. Nicht erreicht: am Moment arbeiten (Rendergüte, Licht, Material), neu vergleichen; nach 3 Runden `arbeit/ehrlich.md` und Simon das Blatt zeigen.
 - Agent `website-kritiker` rufen. Er bekommt die Pfade:
   - `site/`
   - `arbeit/pruefung/pruefung.json` und die Bildschirmfotos
@@ -203,6 +206,7 @@ Simon, 24.11.2026: „Vorschläge für Bausteine liefern, ich wähl aus und dann
   - bei Verbesserungen zusätzlich `arbeit/inhaltsliste.md`
 
   - bei Scroll-Momenten die Bildserie aus `ablauf.mjs`
+  - zuerst und getrennt: `arbeit/massstab/blatt.jpg` (nie `schluessel.json`)
 
   Er bekommt **nicht** deine Begründungen und **nicht** `hauptidee.md`. Er soll selbst sagen, ob er einen Moment sieht.
 - Der Kritiker schreibt als erste Zeile ein **Merk-Urteil**: „merkt man sich“ oder „langweilig“. Bei „langweilig“ arbeitest du in der nächsten Runde am Moment, nicht an Details. Die Abschluss-Sperre verlangt das Merk-Urteil bei jeder neuen Seite.
