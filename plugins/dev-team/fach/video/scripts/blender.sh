@@ -29,5 +29,6 @@ case "$SKRIPT" in -*) echo "blender.sh nimmt nur ein Szenen-Skript (.py), keine 
 [ -f "$SKRIPT" ] && [ "${SKRIPT##*.}" = "py" ] || { echo "Szenen-Skript nicht gefunden: $SKRIPT" >&2; exit 2; }
 ECHT="$(realpath "$SKRIPT")"
 # Seit 3.81 auch für den Website-Skill (vorab gerenderte Erklär-Reise unter website/<name>/arbeit/).
+# Die Pfadprüfung schützt nur vor Versehen, sie ist keine Sicherheitsgrenze: das Szenen-Skript ist Python.
 case "$ECHT" in */video/*|*/website/*) ;; *) echo "Szenen-Skripte liegen unter video/<name>/ oder website/<name>/ (gefunden: $ECHT)." >&2; exit 2;; esac
 exec "$UMGEBUNG/bin/python" "$ECHT" "$@"

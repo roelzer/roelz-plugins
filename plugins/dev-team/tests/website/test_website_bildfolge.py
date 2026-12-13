@@ -16,7 +16,7 @@ def lauf(*args):
     return subprocess.run([sys.executable, SKRIPT] + list(args), capture_output=True, text=True)
 
 
-def bilder(ordner, n=6, groesse=(1280, 1280)):
+def bilder(ordner, n=6, groesse=(1080, 1080)):
     os.makedirs(ordner, exist_ok=True)
     for i in range(n):
         img = Image.new("RGB", groesse, (20 * i, 80, 160))
@@ -36,7 +36,7 @@ class Bildfolge(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         info = json.load(open(os.path.join(self.ziel, "fahrt.json")))
         self.assertEqual(info["bilder"], 6)
-        self.assertEqual((info["breite"], info["hoehe"]), (1280, 1280))
+        self.assertEqual((info["breite"], info["hoehe"]), (1080, 1080))
         self.assertLess(info["handy_breite"] / info["handy_hoehe"], 0.6)   # hochkant 9:16
         for i in range(1, 7):
             self.assertTrue(os.path.exists(os.path.join(self.ziel, "d", "%04d.webp" % i)))
@@ -72,8 +72,15 @@ class Bildfolge(unittest.TestCase):
         bilder(self.roh, 4, (960, 540))
         r = lauf("packen", self.roh, "--ziel", self.ziel, "--handy-aus-mitte")
         self.assertEqual(r.returncode, 1)
-        self.assertIn("mindestens 1200 px", r.stdout)
+        self.assertIn("mindestens 1080 px", r.stdout)
         self.assertIn("mindestens 540 px", r.stdout)
+
+    def test_pruefen_meldet_kaputte_fahrt(self):
+        os.makedirs(self.ziel)
+        open(os.path.join(self.ziel, "fahrt.json"), "w").write("{}")
+        r = lauf("pruefen", os.path.join(self.d, "site"))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("unvollständig", r.stdout)
 
     def test_abspieler_syntax(self):
         self.assertEqual(subprocess.run(["node", "--check", JS]).returncode, 0)

@@ -12,7 +12,7 @@ Spiegelung wirkt fotoreal und läuft im Browser ohne WebGL flüssig (AirPods 52 
       Bewegung und langsame Verbindung) und fahrt.json an. Bricht mit Exit 1 ab, wenn das Datenbudget überschritten ist.
       --handy-aus-mitte schneidet das Handy-Bild hochkant (9:16) aus der Bildmitte – dafür quadratisch oder 4:5
       rendern und das Motiv mittig halten.
-      Zu kleine Bilder (Laptop unter 1200 px, Handy unter 540 px breit) sind ein Fehler: sie wirken unscharf.
+      Zu kleine Bilder (Laptop unter 1080 px, Handy unter 540 px breit) sind ein Fehler: sie wirken unscharf.
   bildfolge.py pruefen <site>
       Findet jede fahrt.json in der Seite und prüft Vollständigkeit und Budget. Exit 1 bei Fehler.
 Abspielen: bibliothek/_kern/bildfolge.js. Verändert keine Eingabedatei.
@@ -109,10 +109,10 @@ def _budget(info):
 
 def _groesse(info):
     fehler = []
-    if info["breite"] < 1200:
-        fehler.append("Laptop-Bilder nur %d px breit – mindestens 1200 px (1280×720 rendern), sonst wirkt die Fahrt unscharf" % info["breite"])
+    if info["breite"] < 1080:
+        fehler.append("Laptop-Bilder nur %d px breit – mindestens 1080 px (quadratisch 1080×1080 rendern), sonst wirkt die Fahrt unscharf" % info["breite"])
     if "handy_breite" in info and info["handy_breite"] < 540:
-        fehler.append("Handy-Bilder nur %d px breit – mindestens 540 px: quadratisch rendern (--handy-aus-mitte) oder eine eigene Hochkant-Folge" % info["handy_breite"])
+        fehler.append("Handy-Bilder nur %d px breit – mindestens 540 px: quadratisch 1080×1080 rendern (--handy-aus-mitte) oder eine eigene Hochkant-Folge" % info["handy_breite"])
     return fehler
 
 
@@ -124,7 +124,12 @@ def pruefen(a):
     fehler = []
     for j in fahrten:
         ordner = os.path.dirname(j)
-        info = json.load(open(j, encoding="utf-8"))
+        try:
+            info = json.load(open(j, encoding="utf-8"))
+            int(info["bilder"]), info["desktop"], info["breite"]
+        except (ValueError, KeyError, TypeError) as e:
+            fehler.append("%s: unlesbar oder unvollständig (%s) – neu packen" % (j, e))
+            continue
         for art in ("desktop", "handy"):
             if art in info:
                 fehlt = [i for i in range(1, info["bilder"] + 1) if not os.path.exists(os.path.join(ordner, info[art] % i))]

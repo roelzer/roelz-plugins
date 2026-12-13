@@ -218,7 +218,8 @@ class Abschluss(unittest.TestCase):
         with open(os.path.join(arbeit, "runden", "1", "kritik.md"), "w") as d:
             d.write(kritik)
         if hauptidee:
-            open(os.path.join(arbeit, "hauptidee.md"), "w").close()
+            with open(os.path.join(arbeit, "hauptidee.md"), "w") as d:
+                d.write(hauptidee if isinstance(hauptidee, str) else "Kamerafahrt in 3D, in Blender vorab gerendert.\n")
         if entwurf:
             os.makedirs(os.path.join(arbeit, "entwurf")); open(os.path.join(arbeit, "entwurf", "moment_desktop_00.jpg"), "w").close()
         if leistung is not None:
@@ -244,7 +245,14 @@ class Abschluss(unittest.TestCase):
         arbeit = self._fast_fertig(blind=False)
         massstab(arbeit, erreicht=False)
         self.assertIn("NICHT erreicht", hook("abschluss.mjs", {"cwd": self.ws})["reason"])
-        open(os.path.join(arbeit, "ehrlich.md"), "w").close()
+        open(os.path.join(arbeit, "ehrlich.md"), "w").close()   # leer zählt nicht
+        self.assertIn("NICHT erreicht", hook("abschluss.mjs", {"cwd": self.ws})["reason"])
+        with open(os.path.join(arbeit, "ehrlich.md"), "w") as d:
+            d.write("Modell aus Grundkörpern, ohne CAD-Daten des Herstellers nicht auf Vorbild-Niveau.\n")
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
+
+    def test_ruhige_seite_ohne_3d_braucht_keinen_blindvergleich(self):
+        self._fast_fertig(blind=False, hauptidee="Beim Scrollen geht das Flutlicht am eigenen Platz an (SVG).\n")
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
 
     def test_umbau_braucht_keinen_blindvergleich(self):

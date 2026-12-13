@@ -26,7 +26,17 @@
     laden: function (canvas, url) {
       url = url || canvas.dataset.bildfolge;
       var basis = url.replace(/[^/]*$/, ""), ctx = canvas.getContext("2d");
-      return fetch(url).then(function (r) { return r.json(); }).then(function (info) {
+      function nurStandbild() {   // fahrt.json fehlt oder ist kaputt: wenigstens das Standbild zeigen
+        var p = new Image(), r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+        p.onload = function () {
+          canvas.width = Math.round(r.width * d); canvas.height = Math.round(r.height * d);
+          var s = Math.max(canvas.width / p.naturalWidth, canvas.height / p.naturalHeight);
+          ctx.drawImage(p, (canvas.width - p.naturalWidth * s) / 2, (canvas.height - p.naturalHeight * s) / 2, p.naturalWidth * s, p.naturalHeight * s);
+        };
+        p.src = basis + "poster.jpg";
+        return { zeige: function () {}, info: null, standbild: true };
+      }
+      return fetch(url).then(function (r) { if (!r.ok) throw new Error("fahrt.json " + r.status); return r.json(); }).then(function (info) {
         var hoch = innerHeight > innerWidth && info.handy, muster = hoch ? info.handy : info.desktop;
         var bilder = new Array(info.bilder), ziel = 0, gezeichnet = -1, geplant = false, W = 0, H = 0;
         function messen() {
@@ -79,7 +89,7 @@
           info: info,
           zeige: function (p) { ziel = Math.round(Math.min(1, Math.max(0, p)) * (info.bilder - 1)); planen(); }
         };
-      });
+      }).catch(nurStandbild);
     }
   };
 })();

@@ -89,7 +89,10 @@ export function pruefe(eingabe, jetzt = Date.now()) {
       // Blindvergleich gegen ein Spitzen-Vorbild (3.81, Simon 13.12.2026: „haut mich alles nicht so um“): Der Kritiker sieht
       // nur ein A/B-Blatt (fach/video/scripts/massstab.py), ohne zu wissen, welche Seite unsere ist. Nur ein Urteil, das
       // zum Blatt passt (schluessel.json), zählt. Nicht erreicht → nicht „fertig“, sondern ehrlich mit dem Blatt melden.
-      if (neueSeite && vorbilder >= 3) {
+      // Nur bei einem 3D-Moment: vorab gerenderte Fahrt in site/ oder 3D/Kamerafahrt/Reise in hauptidee.md (Review 3.81).
+      let idee = ""; try { idee = readFileSync(hauptidee, "utf8"); } catch {}
+      const dreiD = finde(site, (n) => n === "fahrt.json").length > 0 || /\b3D\b|Blender|Kamerafahrt|Erklär-Reise|three\.js|WebGL/i.test(idee);
+      if (neueSeite && vorbilder >= 3 && dreiD) {
         const mo = join(arbeit, "massstab");
         let erg = null;
         try {
@@ -98,7 +101,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
           if (createHash("sha256").update(`${s.salz}:kandidat=${erg.kandidat_seite}`).digest("hex") !== s.pruefsumme) erg = null;
         } catch { erg = null; }
         if (!erg) offen.push(`${relative(cwd, site)} (kein Blindvergleich in arbeit/massstab/ – massstab.py blatt mit den Bildern des Moments gegen das stärkste Vorbild, website-kritiker urteilt nur über blatt.jpg, dann massstab.py urteil; SKILL.md Abschnitt 5)`);
-        else if (erg.erreicht !== true && !existsSync(join(arbeit, "ehrlich.md"))) offen.push(`${relative(cwd, site)} (Blindvergleich: Vorbild-Niveau NICHT erreicht – Moment verbessern (Rendergüte, Licht, Material) und neu vergleichen, oder in arbeit/ehrlich.md begründen und Simon „Entwurf, Vorbild-Niveau nicht erreicht“ mit blatt.jpg melden)`);
+        else if (erg.erreicht !== true && !(existsSync(join(arbeit, "ehrlich.md")) && readFileSync(join(arbeit, "ehrlich.md"), "utf8").trim().length > 40)) offen.push(`${relative(cwd, site)} (Blindvergleich: Vorbild-Niveau NICHT erreicht – Moment verbessern (Rendergüte, Licht, Material) und neu vergleichen, oder in arbeit/ehrlich.md begründen und Simon „Entwurf, Vorbild-Niveau nicht erreicht“ mit blatt.jpg melden)`);
       }
       if (!existsSync(join(arbeit, "hauptidee.md"))) offen.push(`${relative(cwd, site)} (keine arbeit/hauptidee.md – den einen Moment festlegen, den man sich merkt, handwerk.md Abschnitt 1b)`);
       if (kritik) {
