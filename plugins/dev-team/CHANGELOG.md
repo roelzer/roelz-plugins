@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.81.4 – Website: zweiter Testbau (Taschenuhr), Messläufer räumt auf
+Anlass: Simon, 13.12.2026, nach dem schnelleren Rendern: „kannst du mir nochmal einen test machen“.
+- Neuer Messfall `website-e4-uhrwerk`: Uhrmacher-Werkstatt mit freiem Außenmodell einer Taschenuhr (Poly Haven, CC0), das kein Uhrwerk enthält.
+- **Messung** (1 Lauf, blinder Kritiker über fünf Zeilen, Rendergüte/Wow): Uhr **6/6, Platz 3** hinter Apple 9/6 und der Kamera aus 3.81.1 8/9. Außen „glaubwürdiges Roségold“, innen „Zahnräder klobig wie Spielzeug“: Das selbst gebaute Uhrwerk fällt gegen das echte Gehäuse ab. Rendern war kein Engpass mehr (96 Bilder in 16–22 min); der Lauf brauchte die 90 min für zwei Kritik-Runden.
+- `tests/website/werkzeug/probearbeit.py`: startet jeden Lauf in eigener Prozessgruppe und beendet sie am Ende, damit im Hintergrund gestartete Renderer nicht weiterlaufen.
+
 ## 3.81.3 – Video: Bewegung im Abspielen messen, Szenentreue beim Aufwerten
 Anlass: Simon, 11.12.2026, zur fotorealen 4K-Fassung: „ein Video, das so ruckelt, ist doch kein Video … das musst du doch selber im Review merken“ und „wir machen extra die Rohfassung, wo ich gesagt hab, das schaut gut aus, nur besser aufgelöst – und du machst aus dem Büro einen Holztisch“. Der Kritiker hatte nur Standbilder gesehen.
 - **Ursache gemessen:** Die ruckelnde Fassung hat 7 Bildsprünge in derselben Szene (5 davon in 30 s, gleich am Anfang) und 8 Einzelbild-Blitzer, wo die Fahrt über Standbild-Ebenen hart auf eine verschobene Ebene wechselt. Die freigegebene Fassung hat keinen. Die vermutete Ursache „Ebenen springen in ganzen Pixeln“ ließ sich nicht belegen: Die flüssige Freigabe zeigt dieselben ganzzahligen Schritte. Darum wird kein eigenes 4K-Aufnahmeskript zum Standard; gemessen wird das Ergebnis, egal wie es entsteht.
