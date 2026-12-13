@@ -1,5 +1,8 @@
 # Änderungsprotokoll Website-Bauer
 
+## Dev-Team 3.81.1 – Erst ein echtes Modell holen (13.12.2026)
+- `SKILL.md` oben, `wissen/3d-leistung.md` Zeile „Erklär-Reise“, Messfall `website-e3-herstellermodell`. Messung im Dev-Team-CHANGELOG 3.81.1.
+
 ## Dev-Team 3.81.0 – 3D-Moment in Blender vorab gerendert, Blindvergleich (13.12.2026)
 - `scripts/bildfolge.py`, `bibliothek/_kern/bildfolge.js`, `wissen/3d-leistung.md` Zeile „Erklär-Reise“, Abschluss-Sperre mit Blindvergleich, Kritiker urteilt zuerst blind. Messung im Dev-Team-CHANGELOG 3.81.0.
 

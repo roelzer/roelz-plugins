@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.81.1 – Website: erst ein echtes Modell holen, dann rendern
+Anlass: Messung nach 3.81.0 (Simons Empfehlung angenommen): Wirkt ein echtes, detailreiches Modell statt selbst modellierter Grundformen?
+- Neuer Messfall `website-e3-herstellermodell`: Kamera-Werkstatt, Herstellermodell liegt bei (Camera_01 von Poly Haven, CC0, mit Prüfsumme).
+- **Messung** (1 Lauf, blinder Kritiker über fünf Zeilen, Rendergüte/Wow): mit Herstellermodell **9/9, Platz 1**, Apple 10/7, Simons Entwurf 7/7, 3.81.0 mit Grundformen 6/6, 3.80 4/4. Der Lauf schaffte die Fahrt (87 Bilder, aufgeschnittene Kamera, Lichtweg bis aufs Filmbild), lief aber mit Rendern in die Zeitgrenze von 90 min; gepackt und geprüft danach von Hand.
+- `skills/website/SKILL.md` (oben) und `3d-leistung.md` Zeile „Erklär-Reise“: bei Produkten zuerst das Modell des Herstellers erfragen, sonst ein freies Modell derselben Art holen; selbst gebaut wird nur, was fehlt. STEP/IGES über FreeCAD (kostenlos) wandeln.
+
 ## 3.81.0 – Website: 3D-Moment in Blender vorab rendern, Blindvergleich gegen das stärkste Vorbild
 Anlass: Simon, 13.12.2026: „vor allem Website will ich, dass wir haben“; die Seiten mit Skill bestanden alles (1,00 gegen 0,60–0,71 ohne), hauten ihn aber nicht um. Ursache aus der Messung 3.78: Idee und Erzählung trafen, die Körper aus three.js-Grundformen wirkten wie Spielzeug.
 - `fach/website/wissen/3d-leistung.md` Zeile „Erklär-Reise“, `handwerk.md` 1d, `skills/website/SKILL.md` (oben): Ein 3D-Moment wird in Blender (Cycles, Poly-Haven-HDRI, Fasen, Glas, Mindestmaß aus `video/wissen/3d-modelle.md` 3) vorab gerendert und beim Scrollen als Bildfolge abgespielt, wie auf den Apple-Produktseiten. Echtzeit-Grundformen nur noch als Rückfall. Gemessene Rechenzeiten stehen dabei.
