@@ -1,5 +1,8 @@
 # Änderungsprotokoll Website-Bauer
 
+## Dev-Team 3.81.5 – Fahrt rastet je Kapitel ein, Vorschau in der App mit 3D (14.12.2026)
+- `wissen/handwerk.md` 1d Punkt 8, `bibliothek/_kern/bildfolge.js` (haltepunkte, kapitel), `scripts/bildfolge.py pruefen` und `pruefen.mjs`, `scripts/vorschau.mjs`. Messung im Dev-Team-CHANGELOG 3.81.5.
+
 ## Dev-Team 3.81.2 – Rendern schneller und sicher in der Zeit (13.12.2026)
 - `scripts/bildfolge.py rendern`, Überblenden in `bibliothek/_kern/bildfolge.js`, `wissen/3d-leistung.md` Zeile „Erklär-Reise“ (12 Samples). Messung im Dev-Team-CHANGELOG 3.81.2.
 

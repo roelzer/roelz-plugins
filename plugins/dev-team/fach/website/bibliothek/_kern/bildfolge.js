@@ -5,9 +5,18 @@
 //   <canvas class="fahrt" data-bildfolge="fahrt/fahrt.json"></canvas>     (in der sticky .buehne)
 //   <noscript><img src="fahrt/poster.jpg" alt="…"></noscript>
 //   <script src="js/bildfolge.js"></script>
+//   Erklär-Reise (handwerk.md 1d Punkt 8): ein Wisch fährt zum nächsten Kapitel-Standbild und rastet dort ein.
+//   <section data-buehne data-schritte="0.25,0.5,0.75" data-tempi="1800,2200,2000,1800">   (Bild 24, 48, 71 von 96:
+//     <div class="strecke"><div class="buehne"> canvas + Kapiteltexte </div></div></section>  Bildfolge.haltepunkte)
+//   var halt = [0, 0.25, 0.5, 0.75, 1];
 //   Bildfolge.laden(document.querySelector(".fahrt")).then(function (f) {
-//     Schritte.start({ fortschritt: function (s, p) { f.zeige(p); } });   // oder scroll.js: fortschritt(el, f.zeige)
+//     Schritte.start({ fortschritt: function (s, p) {
+//       f.zeige(p);
+//       var k = Bildfolge.kapitel(p, halt);   // Nummer des Kapitels, wenn das Bild steht, sonst -1
+//       if (k >= 0) zeigeText(k);
+//     } });
 //   });
+//   Freies Mitlaufen mit der Bildlaufleiste (scroll.js) nur für kleine Folgen ohne Kapitel.
 // Hochkant (Handy) nimmt die Handy-Folge, quer die Laptop-Folge. Reduzierte Bewegung oder „Daten sparen“: nur das
 // Standbild. Geladen wird grob nach fein (erst Anfang und Ende, dann jedes 16., 8., … Bild), gezeichnet wird das
 // nächste schon geladene Bild – die Fahrt ist sofort bedienbar und wird beim Laden nur feiner. Zwischen zwei
@@ -24,6 +33,15 @@
   }
 
   window.Bildfolge = {
+    // Kapitel-Standbilder (Bildnummern ab 0) als data-schritte: Bildfolge.haltepunkte(96, [24, 48, 71]) → "0.2526,…"
+    haltepunkte: function (bilder, nummern) {
+      return nummern.map(function (i) { return +(i / (bilder - 1)).toFixed(4); }).join(",");
+    },
+    // Kapitel, auf dem die Fahrt gerade steht (p liegt auf einem Haltepunkt), sonst -1
+    kapitel: function (p, halt) {
+      for (var i = 0; i < halt.length; i++) if (Math.abs(p - halt[i]) < 0.004) return i;
+      return -1;
+    },
     laden: function (canvas, url) {
       url = url || canvas.dataset.bildfolge;
       var basis = url.replace(/[^/]*$/, ""), ctx = canvas.getContext("2d");

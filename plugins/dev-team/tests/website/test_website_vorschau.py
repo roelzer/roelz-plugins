@@ -37,6 +37,23 @@ class Vorschau(unittest.TestCase):
         self.assertIn("<h2>Impressum</h2>", html)
 
 
+    def test_daten_ohne_fetch_auf_data_adressen(self):
+        """Die App-Vorschau sperrt fetch() auf data:-Adressen (CSP connect-src); Simon sah am 14.12.2026 die Uhr ohne 3D."""
+        d = tempfile.mkdtemp()
+        site = os.path.join(d, "site")
+        os.makedirs(os.path.join(site, "fahrt"))
+        os.makedirs(os.path.join(site, "js"))
+        open(os.path.join(site, "fahrt", "fahrt.json"), "w").write('{"bilder": 1}')
+        open(os.path.join(site, "js", "s.js"), "w").write('fetch("fahrt/fahrt.json").then(r=>r.json());')
+        open(os.path.join(site, "index.html"), "w").write('<!doctype html><html><body><a href="impressum.html">Impressum</a>'
+                                                          '<script src="js/s.js"></script></body></html>')
+        ziel = os.path.join(d, "v.html")
+        r = subprocess.run(["node", os.path.join(PLUGIN, "scripts", "vorschau.mjs"), site, ziel], capture_output=True, text=True, cwd=d)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        html = open(ziel).read()
+        self.assertIn("new Response(", html)          # data: wird im Speicher beantwortet, nicht über das Netz
+        self.assertIn("createObjectURL", html)        # XHR bekommt eine blob:-Adresse (erlaubt)
+
     def test_bild_nur_einmal_und_ohne_arbeitsordner(self):
         # Honig-Katalog 24.11.2026: 4 Fotos 13-mal eingebettet, Fotos-Ordner mitgepackt (165 MB), Absturz am iPhone.
         import re
