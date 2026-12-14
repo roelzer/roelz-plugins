@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.81.5 – Website: Erklär-Fahrt rastet je Kapitel ein, Vorschau zeigt das 3D auch in der App
+Anlass: Simon, 14.12.2026, zur Uhr-Seite: „wenn man scrollt, sollte es mit einem Scroller zum nächsten Standbild passend zum Text“ und „da war das 3D-Objekt nicht drin“ (Vorschau in der App).
+- `handwerk.md` 1d Punkt 8: Ein Wisch spielt die Fahrt bis zum nächsten Kapitel-Standbild, dort erscheint der passende Satz; gebaut mit `schritte.js` (Haltepunkte in `data-schritte`). `bildfolge.js` hat dafür `Bildfolge.haltepunkte` und `Bildfolge.kapitel`. `bildfolge.py pruefen` meldet eine Fahrt ohne Haltepunkte, `pruefen.mjs` ruft es auf (P0). Kritiker 5g2 prüft acht statt sieben Punkte. Regel in `wissen/regeln.json`.
+- `vorschau.mjs`: Die App-Vorschau sperrt `fetch()` auf eingebettete data:-Adressen (Content-Security-Policy); die Weiche beantwortet sie jetzt im Speicher (Response, blob:). Im echten App-Viewer geprüft: vorher Fehler und kein 3D, jetzt ohne Fehler mit 3D.
+- **Messung** (Messfall `website-e4-uhrwerk` mit neuem Prüfer `einrasten`): vorher 0/1 (Uhr-Seite 3.81.4 lief frei mit der Bildlaufleiste), nachher **1,00** (alle Prüfer, P0 0, 76 min). Blind beurteilt mit acht Mausrad-Klicks je Seite: neu „Bild und Text passen“ 8, „Fortschritt je Wisch“ 9, „Wow beim Scrollen“ 7; alt 4, 2 und 3. 2 neue Tests.
+
 ## 3.81.4 – Website: zweiter Testbau (Taschenuhr), Messläufer räumt auf
 Anlass: Simon, 13.12.2026, nach dem schnelleren Rendern: „kannst du mir nochmal einen test machen“.
 - Neuer Messfall `website-e4-uhrwerk`: Uhrmacher-Werkstatt mit freiem Außenmodell einer Taschenuhr (Poly Haven, CC0), das kein Uhrwerk enthält.

@@ -14,7 +14,8 @@ Spiegelung wirkt fotoreal und läuft im Browser ohne WebGL flüssig (AirPods 52 
       rendern und das Motiv mittig halten.
       Zu kleine Bilder (Laptop unter 1080 px, Handy unter 540 px breit) sind ein Fehler: sie wirken unscharf.
   bildfolge.py pruefen <site>
-      Findet jede fahrt.json in der Seite und prüft Vollständigkeit und Budget. Exit 1 bei Fehler.
+      Findet jede fahrt.json in der Seite und prüft Vollständigkeit und Budget, dazu dass jede Seite mit Fahrt
+      je Kapitel einrastet (data-schritte und schritte.js, handwerk.md 1d Punkt 8). Exit 1 bei Fehler.
   bildfolge.py rendern <szene.py> --ziel arbeit/render/bilder [--bilder 90] [--minuten 40] [--res 1080] [--samples 12]
       Rendert die Fahrt mit Blender in Durchgängen grob nach fein (jedes 8. Bild, dann die Mitten) und hält das
       Zeitbudget: Reicht die Zeit für den nächsten Durchgang nicht, hört es mit einer vollständigen, gleichmäßig
@@ -30,6 +31,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 
 try:
@@ -125,6 +127,19 @@ def _groesse(info):
     return fehler
 
 
+def _einrasten(site):
+    """Eine Seite mit Fahrt rastet je Kapitel ein (handwerk.md 1d Punkt 8): Bühne mit Haltepunkten und schritte.js."""
+    fehler = []
+    for h in glob.glob(os.path.join(site, "**", "*.html"), recursive=True):
+        text = open(h, encoding="utf-8", errors="replace").read()
+        if "data-bildfolge" not in text and "fahrt.json" not in text:
+            continue
+        if not re.search(r"data-schritte\s*=\s*[\"']\s*[01]?\.?\d", text) or "schritte.js" not in text:
+            fehler.append("%s: Die Fahrt rastet nicht je Kapitel ein – Bühne mit data-buehne, Kapitel-Standbilder in "
+                          "data-schritte und _kern/schritte.js einbinden (handwerk.md 1d Punkt 8)" % h)
+    return fehler
+
+
 def pruefen(a):
     fahrten = glob.glob(os.path.join(a.site, "**", "fahrt.json"), recursive=True)
     if not fahrten:
@@ -149,6 +164,7 @@ def pruefen(a):
         if "handy" not in info:
             fehler.append("%s: keine Handy-Folge (hochkant) – am Handy ist die Fahrt hochkant gedacht (handwerk.md 1d)" % j)
         fehler += ["%s: %s" % (j, f) for f in _budget(info) + _groesse(info)]
+    fehler += _einrasten(a.site)
     for f in fehler:
         print("FEHLER " + f)
     if not fehler:

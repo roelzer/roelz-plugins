@@ -82,6 +82,31 @@ class Bildfolge(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("unvollständig", r.stdout)
 
+    def test_fahrt_ohne_einrasten_ist_fehler(self):
+        """Simon 14.12.2026: ein Wisch fährt zum nächsten Kapitel-Standbild (handwerk.md 1d Punkt 8)."""
+        bilder(self.roh)
+        site = os.path.join(self.d, "site")
+        self.assertEqual(lauf("packen", self.roh, "--ziel", self.ziel, "--handy-aus-mitte").returncode, 0)
+        seite = os.path.join(site, "index.html")
+        open(seite, "w").write('<canvas data-bildfolge="fahrt/fahrt.json"></canvas><script src="js/seite.js"></script>')
+        r = lauf("pruefen", site)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("rastet nicht", r.stdout)
+        open(seite, "w").write('<section data-buehne data-schritte="0.25,0.5"><div class="strecke"><div class="buehne">'
+                               '<canvas data-bildfolge="fahrt/fahrt.json"></canvas></div></div></section>'
+                               '<script src="js/schritte.js"></script>')
+        r = lauf("pruefen", site)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        open(seite, "w").write('<section data-buehne data-schritte="0, 0.25"><canvas data-bildfolge="fahrt/fahrt.json">'
+                               '</canvas></section><script src="js/schritte.js"></script>')
+        self.assertEqual(lauf("pruefen", site).returncode, 0)   # Haltepunkt 0 am Anfang ist kein Fehler
+
+    def test_haltepunkte_helfer(self):
+        r = subprocess.run(["node", "-e", "global.window={};global.matchMedia=()=>({matches:false});require(%r);"
+                            "console.log(window.Bildfolge.haltepunkte(96,[24,48,71]),window.Bildfolge.kapitel(0.5053,[0,0.2526,0.5053,1]),"
+                            "window.Bildfolge.kapitel(0.4,[0,0.5,1]))" % os.path.abspath(JS)], capture_output=True, text=True)
+        self.assertEqual(r.stdout.split(), ["0.2526,0.5053,0.7474", "2", "-1"], r.stderr)
+
     def test_abspieler_syntax(self):
         self.assertEqual(subprocess.run(["node", "--check", JS]).returncode, 0)
 

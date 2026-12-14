@@ -321,6 +321,17 @@
      "fall": "video-kritiker-treue-ruckeln"
     }
    ]
+  },
+  {
+   "id": "website-fahrt-einrasten",
+   "regel": "Website: Eine vorab gerenderte Erklär-Fahrt rastet je Kapitel ein – ein Wisch spielt bis zum nächsten Kapitel-Standbild, dort steht der passende Satz (schritte.js mit data-schritte); freies Mitlaufen mit der Bildlaufleiste ist ein Fehler",
+   "quelle": "fach/website/wissen/handwerk.md 1d Punkt 8; agents/website-kritiker.md 5g2; Simon 14.12.2026",
+   "nachweise": [
+    {
+     "art": "messfall",
+     "fall": "website-e4-uhrwerk"
+    }
+   ]
   }
  ]
 }
