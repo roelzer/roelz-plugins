@@ -163,6 +163,7 @@ if (dateien.some((f) => path.basename(f) === "fahrt.json")) {
   const { spawnSync } = await import("node:child_process");
   const r = spawnSync("python3", [path.join(path.dirname(new URL(import.meta.url).pathname), "bildfolge.py"), "pruefen", site], { encoding: "utf8" });
   for (const z of (r.stdout || "").split("\n")) if (z.startsWith("FEHLER ")) befund("P0", "Bildfolge", z.slice(7).replace(site + path.sep, ""));
+  if (r.error || (r.status !== 0 && !/^FEHLER /m.test(r.stdout || ""))) befund("P0", "Bildfolge", `Prüfung der Fahrt lief nicht (bildfolge.py pruefen: ${r.error ? r.error.message : (r.stderr || "").trim().split("\n").pop()})`);
 }
 
 // ---------- Zugang und Bewegung im eigenen Code (ohne Browser) ----------

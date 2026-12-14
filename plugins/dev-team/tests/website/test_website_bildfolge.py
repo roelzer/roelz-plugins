@@ -97,6 +97,9 @@ class Bildfolge(unittest.TestCase):
                                '<script src="js/schritte.js"></script>')
         r = lauf("pruefen", site)
         self.assertEqual(r.returncode, 0, r.stdout)
+        open(seite, "w").write('<section data-buehne data-schritte="0, 0.25"><canvas data-bildfolge="fahrt/fahrt.json">'
+                               '</canvas></section><script src="js/schritte.js"></script>')
+        self.assertEqual(lauf("pruefen", site).returncode, 0)   # Haltepunkt 0 am Anfang ist kein Fehler
 
     def test_haltepunkte_helfer(self):
         r = subprocess.run(["node", "-e", "global.window={};global.matchMedia=()=>({matches:false});require(%r);"

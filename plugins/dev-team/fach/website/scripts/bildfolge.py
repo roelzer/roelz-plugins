@@ -134,7 +134,7 @@ def _einrasten(site):
         text = open(h, encoding="utf-8", errors="replace").read()
         if "data-bildfolge" not in text and "fahrt.json" not in text:
             continue
-        if not re.search(r"data-schritte\s*=\s*[\"']\s*0?\.\d", text) or "schritte.js" not in text:
+        if not re.search(r"data-schritte\s*=\s*[\"']\s*[01]?\.?\d", text) or "schritte.js" not in text:
             fehler.append("%s: Die Fahrt rastet nicht je Kapitel ein – Bühne mit data-buehne, Kapitel-Standbilder in "
                           "data-schritte und _kern/schritte.js einbinden (handwerk.md 1d Punkt 8)" % h)
     return fehler
