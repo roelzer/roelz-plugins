@@ -150,11 +150,21 @@ def ein_lauf(fall, arm, nr, ziel):
         env.pop(k, None)
     start = time.time()
     try:
-        p = subprocess.run(befehl, cwd=ws, env=env, capture_output=True, text=True,
-                           timeout=int(wert(f.get("timeout_seconds")) or 1800))
-        roh, fehler = p.stdout, None
-    except subprocess.TimeoutExpired as e:
-        roh, fehler = (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or ""), "Zeitüberschreitung"
+        # eigene Prozessgruppe: bei Zeitüberschreitung auch die im Hintergrund gestarteten Renderer beenden
+        # (Lauf 13.12.2026: ein verwaister Blender-Lauf schrieb nach dem Ende weiter in die Bilder)
+        p = subprocess.Popen(befehl, cwd=ws, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                             start_new_session=True)
+        try:
+            roh, _ = p.communicate(timeout=int(wert(f.get("timeout_seconds")) or 1800))
+            fehler = None
+        finally:
+            try:
+                os.killpg(p.pid, 9)
+            except ProcessLookupError:
+                pass
+    except subprocess.TimeoutExpired:
+        roh, _ = p.communicate()
+        fehler = "Zeitüberschreitung"
     with open(os.path.join(lauf, "protokoll.jsonl"), "w", encoding="utf-8") as d:
         d.write(roh)
     protokoll = []
