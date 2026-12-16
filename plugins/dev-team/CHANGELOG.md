@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.81.6 – Neue Repos ohne Klick anlegen, auch aus der Cloud
+Anlass: Simon, 16.12.2026: „ich wollte doch aber, dass das geht“ – eine Cloud-Sitzung durfte kein Repo anlegen und bat ihn um einen Klick.
+- Die Cloud-Umgebung sperrt `gh api user/repos` (nur angehängte Repos). Die Sperre bleibt; erlaubt ist, im Plugin-Repo einen Workflow zu starten. Neuer Workflow `.github/workflows/repo-anlegen.yml` legt mit Simons fein begrenztem Token (nur „Administration: write“) ein **privates** Repo unter roelzer an. Nur anlegen, nie ändern oder löschen; Eingaben nur über Umgebungsvariablen.
+- Der Token liegt in der GitHub-Umgebung `repo-anlegen`, die nur Läufe von `main` bekommen: ein auf einem Zweig veränderter Workflow sieht ihn nie.
+- Neues Skript `scripts/repo_anlegen.py`: startet den Workflow, wartet auf den Lauf, ordnet Fehler ein (Schlüssel fehlt, gibt es schon, Name ungültig). Danach hängt die Sitzung das Repo mit `add_repo` an.
+- `wissen/repo-anlegen.md`: Ablauf, Grenzen und die einmalige Einrichtung für Simon mit vorausgefülltem Token-Link. Verweise in Grundgesetz-Kern (Kurz-Planung „Eigenes Repo anlegen?“), `neues-projekt` und Jacks Grenzen.
+- Keine Verhaltensregel geändert, nur ein Werkzeug für eine schon bestehende Frage; Kern-Messung ohne Rückschritt. 7 neue Tests.
+
 ## 3.81.5 – Website: Erklär-Fahrt rastet je Kapitel ein, Vorschau zeigt das 3D auch in der App
 Anlass: Simon, 14.12.2026, zur Uhr-Seite: „wenn man scrollt, sollte es mit einem Scroller zum nächsten Standbild passend zum Text“ und „da war das 3D-Objekt nicht drin“ (Vorschau in der App).
 - `handwerk.md` 1d Punkt 8: Ein Wisch spielt die Fahrt bis zum nächsten Kapitel-Standbild, dort erscheint der passende Satz; gebaut mit `schritte.js` (Haltepunkte in `data-schritte`). `bildfolge.js` hat dafür `Bildfolge.haltepunkte` und `Bildfolge.kapitel`. `bildfolge.py pruefen` meldet eine Fahrt ohne Haltepunkte, `pruefen.mjs` ruft es auf (P0). Kritiker 5g2 prüft acht statt sieben Punkte. Regel in `wissen/regeln.json`.

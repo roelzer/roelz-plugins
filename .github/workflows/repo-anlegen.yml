@@ -1,0 +1,69 @@
+# Legt ein neues, privates Repo unter roelzer an – für Cloud-Sitzungen, die selbst keine Repos anlegen dürfen.
+# Auslöser: plugins/dev-team/scripts/repo_anlegen.py (workflow_dispatch; nur wer Schreibrecht auf dieses Repo hat).
+# Schlüssel: Umgebungs-Geheimnis REPO_ANLEGEN_TOKEN in der Umgebung „repo-anlegen“ (nur Zweig main),
+# fein begrenzter Token von Simon, nur „Administration: write“.
+# Grenzen: nur anlegen, immer privat, nie ein vorhandenes Repo ändern, umbenennen oder löschen.
+name: Repo anlegen
+run-name: "Repo anlegen: ${{ inputs.name }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Name des neuen Repos (Buchstaben, Ziffern, Punkt, Bindestrich, Unterstrich)"
+        required: true
+        type: string
+      beschreibung:
+        description: "Kurzbeschreibung (optional)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-anlegen
+  cancel-in-progress: false
+
+jobs:
+  anlegen:
+    name: Anlegen
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Geheimnis liegt in der Umgebung „repo-anlegen“, die nur Läufe vom Zweig main bekommen:
+    # ein veränderter Workflow auf einem anderen Zweig sieht den Schlüssel nie.
+    environment: repo-anlegen
+    steps:
+      - name: Repo anlegen
+        env:
+          GH_TOKEN: ${{ secrets.REPO_ANLEGEN_TOKEN }}
+          NAME: ${{ inputs.name }}
+          BESCHREIBUNG: ${{ inputs.beschreibung }}
+          BESITZER: roelzer
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "::error::Geheimnis REPO_ANLEGEN_TOKEN fehlt – Simon muss es einmal eintragen (siehe plugins/dev-team/wissen/repo-anlegen.md)."
+            exit 3
+          fi
+          if ! printf '%s' "$NAME" | grep -Eq '^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$'; then
+            echo "::error::Ungültiger Name: nur Buchstaben, Ziffern, Punkt, Bindestrich, Unterstrich (höchstens 100 Zeichen)."
+            exit 2
+          fi
+          if [ "${#BESCHREIBUNG}" -gt 350 ]; then
+            echo "::error::Beschreibung zu lang (höchstens 350 Zeichen)."
+            exit 2
+          fi
+          if gh api "repos/${BESITZER}/${NAME}" --silent 2>/dev/null; then
+            echo "::error::Repo ${BESITZER}/${NAME} gibt es schon – nichts geändert."
+            exit 4
+          fi
+          gh api -X POST user/repos \
+            -f name="$NAME" \
+            -f description="$BESCHREIBUNG" \
+            -F private=true \
+            -F auto_init=true \
+            -F has_wiki=false \
+            --jq '"Angelegt: \(.full_name) (privat: \(.private))"'
+          echo "### Angelegt: ${BESITZER}/${NAME} (privat)" >> "$GITHUB_STEP_SUMMARY"
