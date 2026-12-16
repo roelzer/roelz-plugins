@@ -1,5 +1,8 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.82.1 – Sparregel im Wochen-Messlauf
+- Regel `pruefen-sparsam` mit Messfall `pruefwelle-sparsam` in `wissen/regeln.json`: Der wöchentliche Messlauf (`messen.py --regeln`) prüft jetzt mit, ob das Team an Zwischen-Meilensteinen wieder zu viel prüft. Keine Verhaltensänderung.
+
 ## 3.82.0 – Weniger Prüfkosten je Auftrag, gleiche Sicherheit
 Anlass: Simon, 16.12.2026: Ein Auftrag mit 3.81 verbrauchte trotz Sparregel viel – Reviewer und Sicherheitsprüfung vor jedem Merge, volle Suite mit über 7.800 Tests, Produktabnahme zweimal mit Bildschirmfotos am Laptop und Handy. „ist das nötig oder … kann man da noch was kürzen“.
 - **Volle Suite lokal einmal je Auftrag:** In der Fertigstellung nach Fix-Commits nur Schnellprüfung und betroffene Tests (vorher volle Schranke nach jedem Commit). Zwischen-Merges eines Meilensteins mit GitHub-Prüflauf: lokal `--rolle projektleiter --ohne-lauf`, die volle Suite läuft im Prüflauf auf GitHub (kostet kein Kontingent, die Merge-Sperre wartet auf ihn). Letzter Merge und Auslieferung: volle Schranke lokal. Der Tester führt an Meilensteinen nur die verdeckten und die betroffenen Tests aus.
