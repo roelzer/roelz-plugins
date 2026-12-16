@@ -485,9 +485,9 @@ class TestSchranke(unittest.TestCase):
         from datetime import datetime as _dt
         self.konfig({"testbefehl": "x", "kundendaten": True})
         self.schreibe("docs/ABNAHME_PRUEFSUMMEN.txt", "x\n")
-        self.schreibe(".dev-team/plugin-version", "3.82.0\n")
+        self.schreibe(".dev-team/durchlauf", "an\n")
         jetzt = time.time()
-        os.utime(os.path.join(self.p, ".dev-team", "plugin-version"), (jetzt - 120, jetzt - 120))
+        os.utime(os.path.join(self.p, ".dev-team", "durchlauf"), (jetzt - 120, jetzt - 120))
         frueh = _dt.fromtimestamp(jetzt - 60).strftime("%Y%m%d-%H%M%S")
         self.schreibe("docs/pruefberichte/%s-sicherheitspruefer-alt1.md" % frueh, "# Bericht\n🟢\n")
         git(self.p, "add", "-A")
@@ -497,10 +497,25 @@ class TestSchranke(unittest.TestCase):
         git(self.p, "add", "-A")
         git(self.p, "commit", "-qm", "oberflaeche")
         self._auftrag_laeuft()
-        os.utime(os.path.join(self.p, ".dev-team", "plugin-version"), (jetzt - 120, jetzt - 120))
         aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")[1]
         self.assertNotIn("`sicherheitspruefer` ist seit Auftragsbeginn nicht gelaufen", aus)
         self.assertIn("Sicherheitsprüfung lief schon in diesem Auftrag", aus)
+        # Mit Kurzwort `kunde` bleibt es streng: Prüfung je Meilenstein.
+        self.konfig({"testbefehl": "x", "kundendaten": True, "besetzung": "kunde"})
+        code, aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")
+        self.assertNotIn("Sicherheitsprüfung lief schon in diesem Auftrag", aus)
+        self.konfig({"testbefehl": "x", "kundendaten": True})
+        # Eine gelöschte Rechteprüfung zählt wie eine neue.
+        self.schreibe("src/zugriff.py", "def darf(nutzer):\n    return nutzer.is_admin\n")
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "zugriff")
+        self.basis = git(self.p, "rev-parse", "HEAD").strip()
+        self.schreibe("src/zugriff.py", "def darf(nutzer):\n    return True\n")
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "zugriff weg")
+        code, aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")
+        self.assertNotIn("Sicherheitsprüfung lief schon in diesem Auftrag", aus)
+        self.basis = git(self.p, "rev-parse", "HEAD").strip()
         self.schreibe("src/export.py", "import csv\ndef schreibe(z, d):\n    csv.writer(d).writerows(z)\n")
         git(self.p, "add", "-A")
         git(self.p, "commit", "-qm", "csv-export")
@@ -523,9 +538,21 @@ class TestSchranke(unittest.TestCase):
         git(self.p, "add", "-A")
         git(self.p, "commit", "-qm", "oberflaeche")
         self._auftrag_laeuft()
+        self.schreibe(".dev-team/durchlauf", "an\n")   # Durchlauf jetzt begonnen, der alte Bericht liegt davor
         code, aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")
         self.assertEqual(code, 1, aus)
         self.assertIn("`sicherheitspruefer` ist seit Auftragsbeginn nicht gelaufen", aus)
+
+    def test_datenweg_muster_erkennt_typische_stellen(self):
+        sys.path.insert(0, os.path.join(PLUGIN, "scripts"))
+        from schranke.teamplan import DATENWEG_MUSTER
+        for zeile in ("@app.route('/x')", "router.post('/p', h)", "x = req.body.name", "request.form['n']", "$_POST['a']",
+                      "el.innerHTML = s", "fs.writeFile(p, d)", "p.write_text(s)", "df.to_csv(p)", "cur.executemany(q, r)",
+                      "prisma.user.findMany()", "Projekt.objects.filter(k=1)", "fetch('/api')", "if not nutzer.is_admin:",
+                      "localStorage.setItem('k', v)", "subprocess.run(b)"):
+            self.assertTrue(DATENWEG_MUSTER.search(zeile), zeile)
+        for zeile in ("main{display:grid;gap:1rem}", "<h1>Projekte</h1>", "return a + b"):
+            self.assertFalse(DATENWEG_MUSTER.search(zeile), zeile)
 
     def test_kunde_braucht_architekt_kritiker_designer(self):
         # Messung V1/V2 (05.12.2026): bei `kunde` liefen Architekt, Kritiker und Designer nie. Ab 300 Code-Zeilen
