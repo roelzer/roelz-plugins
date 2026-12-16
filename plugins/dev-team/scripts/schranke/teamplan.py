@@ -10,6 +10,21 @@ from .grundlagen import git, sh
 RISIKO_MUSTER = re.compile(r"(passw(or)?t|password|\blogin\b|oauth|\bjwt\b|bcrypt|argon2|api[_-]?key|secret|stripe|paypal|"
                            r"payment|zahlung|\biban\b|session[_-]?(id|token)|set-cookie|access[_-]?token)", re.IGNORECASE)
 
+# Datenwege (3.82): Bei Kundendaten verlangt ein Meilenstein, der Daten herein- oder hinausbringt, speichert, anzeigt
+# oder Zugriffe regelt, eine frische Sicherheitsprüfung. Geprüft werden hinzugefügte UND gelöschte Zeilen (eine
+# gelöschte Rechteprüfung ist genauso riskant). Ohne Treffer reicht der Lauf von früher im selben Auftrag.
+# Lieber ein Treffer zu viel (dann läuft die Prüfung) als einer zu wenig.
+DATENWEG_MUSTER = re.compile(
+    r"(upload|multipart|form-?data|type=[\"']?file|\bcsv\b|to_csv|xlsx|openpyxl|\bsql|\bselect\s|insert\s+into|"
+    r"update\s+\w+\s+set|delete\s+from|execute(many)?\(|\.query\(|\.raw\(|prisma|\.objects\.|sequelize|knex|"
+    r"mongoose|\bfetch\(|axios|xmlhttprequest|requests\.|urllib|httpx|websocket|localstorage|sessionstorage|indexeddb|"
+    r"cookie|\bopen\(|write_?(text|bytes|file)|writefile|createwritestream|\bfs\.|shutil|os\.remove|unlink|"
+    r"@app\.|@router|router\.|app\.(get|post|put|patch|delete|use)\(|express|flask|fastapi|django|"
+    r"req\.(body|query|params|files)|request\.(form|args|files|json|get_json|body)|\$_(get|post|files|request)|"
+    r"innerhtml|outerhtml|dangerouslysetinnerhtml|v-html|\beval\(|new function|"
+    r"permission|berechtig|\brolle|\brole|is_?admin|auth|token|csrf|cors|"
+    r"subprocess|child_process|exec\(|spawn\()", re.IGNORECASE)
+
 
 def _berichte_seit(hauptordner, seit_ts):
     """Agenten, die seit dem Zeitpunkt einen Bericht in docs/pruefberichte/ hinterlegt haben (Dateiname
@@ -27,6 +42,16 @@ def _berichte_seit(hauptordner, seit_ts):
         rolle = next((r for r in sorted(ROLLEN, key=len, reverse=True) if mitte.startswith(r + "-")), None)
         gelaufen.add(rolle or m.group(2).split("-")[0])
     return gelaufen
+
+
+def _auftragsbeginn(hauptordner):
+    """Beginn des laufenden Durchlaufs: Änderungszeit der Durchlauf-Marke .dev-team/durchlauf (bei der Startfreigabe
+    angelegt, bei jedem festen Stopp gelöscht). Ohne Marke keine Lockerung; neu angelegt zählt nur, was danach lief –
+    strenger, nie lockerer."""
+    try:
+        return os.path.getmtime(os.path.join(hauptordner, ".dev-team", "durchlauf"))
+    except OSError:
+        return None
 
 
 ROLLEN = {"reviewer", "kritiker", "architekt", "tester", "designer", "fachpruefer", "sicherheitspruefer", "angreifer", "gastgeber",
@@ -118,6 +143,17 @@ def teamplan_pruefen(e, wurzel, hauptordner, basis, konfig, fg):
         if any(d.lower().endswith(OBERFLAECHE_ENDUNGEN) for d in dateien):
             pflicht["designer"] = grund + "Designer bei Oberfläche"
     treffer = RISIKO_MUSTER.search(neu)
+    geaendert = "\n".join(z for z in diff.splitlines() if z.startswith(("+", "-")) and not z.startswith(("+++", "---")))
+    if (kunde and besetzung not in ("kunde", "voll") and "sicherheitspruefer" not in gelaufen
+            and not RISIKO_MUSTER.search(geaendert) and not DATENWEG_MUSTER.search(geaendert)):
+        # Sparregel 3.82: Bei `kundendaten` mit Besetzung `bedarf` reicht ein Lauf je Auftrag, solange der Diff
+        # (hinzugefügte und gelöschte Zeilen) keine Risiko-Auslöser oder Datenwege berührt. `kunde`/`voll` bleiben
+        # streng (Prüfung je Meilenstein, abschnitte/kunde-voll.md).
+        frueher = _auftragsbeginn(hauptordner)
+        if frueher is not None and "sicherheitspruefer" in _berichte_seit(hauptordner, frueher):
+            gelaufen = gelaufen | {"sicherheitspruefer"}
+            e.o("Kundendaten: Sicherheitsprüfung lief schon in diesem Auftrag; der Diff berührt keine Risiko-Auslöser "
+                "oder Datenwege, kein neuer Lauf nötig.")
     if treffer:
         pflicht.setdefault("sicherheitspruefer", "Risiko-Auslöser im Code (z. B. '%s')" % treffer.group(0))
     elif code_zeilen < 300 and len(pflicht) == 1 and not leicht:

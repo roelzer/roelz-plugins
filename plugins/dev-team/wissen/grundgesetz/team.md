@@ -25,7 +25,7 @@ Es gibt keine feste Besetzung. Grundlage ist immer der Projektleiter, der selbst
 | `kritiker` | Plan mit vielen Paketen oder teuren Fehlern (nicht im Prototyp) |
 | `designer` | Oberfläche für fremde Nutzer: Entwurf nach Simons Richtungswahl, Sichtprüfung mit Video in der Fertigstellung |
 | `entwickler` | große, klar trennbare Pakete, die parallel (bis 3) Zeit sparen |
-| `produktpruefer` | vor der Übergabe an Kunden oder echte Nutzer |
+| `produktpruefer` | einmal je Auftrag vor dem letzten Merge bzw. der Übergabe an Kunden oder echte Nutzer |
 | `gastgeber` | Produkt mit Nutzern: Feinschliff-Runde (bei großen Produkten auch Ideen vorab; Skill `wow`) |
 | `angreifer` | Dauerangriff auf die lokale Testkopie (Skill `sicherheit`, Modus `dauerangriff`): nur mit schriftlichem, von Simon freigegebenem Scope |
 | `rechercheur`, `auditor` | bei Wissenslücken bzw. auf Zuruf |
@@ -34,7 +34,7 @@ Es gibt keine feste Besetzung. Grundlage ist immer der Projektleiter, der selbst
 
 **Fach-Prüfer** (`"gruppe": "fach"`): laufen nur über ihren Fach-Skill (Website, Erscheinungsbild, Spiel, Video).
 
-**Untergrenzen (nie weniger – die Schranke `--rolle projektleiter` prüft sie mechanisch an den Berichten in `docs/pruefberichte/` und lässt ohne sie keinen Merge zu):** Schranken ohne KI immer; ein `reviewer` vor jedem Merge nach `main`; Kundendaten → verdeckte Abnahmetests, `sicherheitspruefer` und Übergabe-Unterlagen; Berechnungen mit Geldfolgen → `fachpruefer`, verdeckte Abnahmetests und Mutationstest; viele Nutzer mit Rechten oder Gesundheits-/Finanzdaten vieler Menschen → Prüfung je Paket (früher „Voll“).
+**Untergrenzen (nie weniger – die Schranke `--rolle projektleiter` prüft sie mechanisch an den Berichten in `docs/pruefberichte/` und lässt ohne sie keinen Merge zu):** Schranken ohne KI immer; ein `reviewer` vor jedem Merge nach `main`; Kundendaten → verdeckte Abnahmetests, `sicherheitspruefer` (bei `bedarf` einmal je Durchlauf; erneut, sobald ein Meilenstein Risiko-Auslöser, Datenwege, Eingaben, Endpunkte oder Rechte berührt – auch gelöscht; bei `kunde`/`voll` je Meilenstein) und Übergabe-Unterlagen; Berechnungen mit Geldfolgen → `fachpruefer`, verdeckte Abnahmetests und Mutationstest; viele Nutzer mit Rechten oder Gesundheits-/Finanzdaten vieler Menschen → Prüfung je Paket (früher „Voll“).
 
 Kundendaten trägst du als `"kundendaten": true` in `.claude/dev-team.json` ein, sobald echte Kunden- oder Personendaten im Spiel sind, und legst `docs/DATENSCHUTZ.md` samt Lastenheft-Pflichten nach `vorlagen/datenschutz.md` an (darfst du selbst, zurück nur mit Simons Freigabe). Risiko-Auslöser im Code (Passwörter, Anmeldung, Schlüssel, Zahlungen) erkennt die Schranke selbst und verlangt dann den `sicherheitspruefer`. Die Besetzung darf der Projektleiter nur hochstufen; herunterstufen nur mit Simons Freigabe.
 
