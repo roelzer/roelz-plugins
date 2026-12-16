@@ -10,6 +10,12 @@ from .grundlagen import git, sh
 RISIKO_MUSTER = re.compile(r"(passw(or)?t|password|\blogin\b|oauth|\bjwt\b|bcrypt|argon2|api[_-]?key|secret|stripe|paypal|"
                            r"payment|zahlung|\biban\b|session[_-]?(id|token)|set-cookie|access[_-]?token)", re.IGNORECASE)
 
+# Datenwege (3.82): Bei Kundendaten verlangt ein Meilenstein, der Daten herein- oder hinausbringt oder speichert,
+# eine frische Sicherheitsprüfung. Ohne solche Stellen reicht der Lauf von früher im selben Auftrag.
+DATENWEG_MUSTER = re.compile(r"(upload|multipart|form-?data|type=[\"']file|\bcsv\b|xlsx|\bsql\b|\bselect\s|insert\s+into|"
+                             r"delete\s+from|\.execute\(|\bfetch\(|axios|xmlhttprequest|requests\.(get|post|put)|urllib|"
+                             r"httpx|websocket|localstorage|indexeddb|\bopen\([^)]*['\"][wa])", re.IGNORECASE)
+
 
 def _berichte_seit(hauptordner, seit_ts):
     """Agenten, die seit dem Zeitpunkt einen Bericht in docs/pruefberichte/ hinterlegt haben (Dateiname
@@ -27,6 +33,15 @@ def _berichte_seit(hauptordner, seit_ts):
         rolle = next((r for r in sorted(ROLLEN, key=len, reverse=True) if mitte.startswith(r + "-")), None)
         gelaufen.add(rolle or m.group(2).split("-")[0])
     return gelaufen
+
+
+def _auftragsbeginn(hauptordner):
+    """Zeitpunkt, an dem der laufende Auftrag begann: Änderungszeit von .dev-team/plugin-version (beim Auftragsstart
+    angelegt, bei einem Versionswechsel neu geschrieben – dann zählt nur, was danach lief: strenger, nie lockerer)."""
+    try:
+        return os.path.getmtime(os.path.join(hauptordner, ".dev-team", "plugin-version"))
+    except OSError:
+        return None
 
 
 ROLLEN = {"reviewer", "kritiker", "architekt", "tester", "designer", "fachpruefer", "sicherheitspruefer", "angreifer", "gastgeber",
@@ -118,6 +133,13 @@ def teamplan_pruefen(e, wurzel, hauptordner, basis, konfig, fg):
         if any(d.lower().endswith(OBERFLAECHE_ENDUNGEN) for d in dateien):
             pflicht["designer"] = grund + "Designer bei Oberfläche"
     treffer = RISIKO_MUSTER.search(neu)
+    if kunde and not treffer and not DATENWEG_MUSTER.search(neu) and "sicherheitspruefer" not in gelaufen:
+        # Sparregel 3.82: einmal je Auftrag reicht, solange der Diff keine Risiko-Auslöser oder Datenwege berührt.
+        frueher = _auftragsbeginn(hauptordner)
+        if frueher is not None and "sicherheitspruefer" in _berichte_seit(hauptordner, frueher):
+            gelaufen = gelaufen | {"sicherheitspruefer"}
+            e.o("Kundendaten: Sicherheitsprüfung lief schon in diesem Auftrag; der Diff berührt keine Risiko-Auslöser "
+                "oder Datenwege, kein neuer Lauf nötig.")
     if treffer:
         pflicht.setdefault("sicherheitspruefer", "Risiko-Auslöser im Code (z. B. '%s')" % treffer.group(0))
     elif code_zeilen < 300 and len(pflicht) == 1 and not leicht:

@@ -25,7 +25,8 @@ Nach „Eigenständig bauen“ (`${CLAUDE_PLUGIN_ROOT}/wissen/grundgesetz/ablauf
    - `tester`: Standard `sonnet` (Ausführen, Aufdecken, Härten); `model: "opus"` nur für verdeckte Abnahmetests bei Geld- oder Fachwerten.
    - **Testläufe sparsam** (Testbremse, Hook): während der Arbeit nur die betroffenen Tests (Datei, Name, Muster), die volle Suite einmal am Ende über die Schranke; Ausgabe kurz (`-q`, `| tail -n 40`). Denselben Stand zweimal voll testen sperrt der Hook. Agenten bekommen diesen Satz im Auftrag mit.
    - `berater`, `rechercheur`, `produktpruefer`: Standard `sonnet` (`berater` Blick `langfrist` immer `opus`); `opus` bei Stufe Groß oder Fachsoftware mit Berechnungen.
-   - Architekt, Kritiker, Reviewer, Sicherheitsprüfer, Fachprüfer, Auditor: immer `opus`, keine Abweichung.
+   - `reviewer` Modus `nachpruefung` (nur „behoben / nicht behoben“ je Befund): `sonnet`.
+   - Architekt, Kritiker, Reviewer (Modus `paket` und `gesamt`), Sicherheitsprüfer, Fachprüfer, Auditor: immer `opus`, keine Abweichung.
    Das gewählte Modell steht automatisch im Agenten-Log.
 3. **Status des Entwicklers auswerten:**
    - **FERTIG:** Branch, vollständiger Commit-Hash, Worktree-Pfad und Schranken-Zeile müssen da sein; im Log darf keine Zeile „Fertigmeldung NICHT belegt“ stehen. Sonst wie BLOCKIERT behandeln.

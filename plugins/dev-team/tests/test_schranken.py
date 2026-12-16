@@ -478,6 +478,55 @@ class TestSchranke(unittest.TestCase):
         self.assertIn("verdeckte Abnahmetests fehlen", aus)
         self.assertIn("`sicherheitspruefer` ist seit Auftragsbeginn nicht gelaufen", aus)
 
+    def test_kundendaten_sicherheit_einmal_je_auftrag(self):
+        # Sparregel 3.82: Bei Kundendaten reicht eine Sicherheitsprüfung von früher im selben Auftrag, solange der
+        # Meilenstein keine Risiko-Auslöser oder Datenwege berührt. Mit Datenweg (CSV, Upload …) wieder Pflicht.
+        import time
+        from datetime import datetime as _dt
+        self.konfig({"testbefehl": "x", "kundendaten": True})
+        self.schreibe("docs/ABNAHME_PRUEFSUMMEN.txt", "x\n")
+        self.schreibe(".dev-team/plugin-version", "3.82.0\n")
+        jetzt = time.time()
+        os.utime(os.path.join(self.p, ".dev-team", "plugin-version"), (jetzt - 120, jetzt - 120))
+        frueh = _dt.fromtimestamp(jetzt - 60).strftime("%Y%m%d-%H%M%S")
+        self.schreibe("docs/pruefberichte/%s-sicherheitspruefer-alt1.md" % frueh, "# Bericht\n🟢\n")
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "meilenstein 1")
+        self.basis = git(self.p, "rev-parse", "HEAD").strip()
+        self.schreibe("src/ansicht.py", "def titel():\n    return 'Projekte'\n")
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "oberflaeche")
+        self._auftrag_laeuft()
+        os.utime(os.path.join(self.p, ".dev-team", "plugin-version"), (jetzt - 120, jetzt - 120))
+        aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")[1]
+        self.assertNotIn("`sicherheitspruefer` ist seit Auftragsbeginn nicht gelaufen", aus)
+        self.assertIn("Sicherheitsprüfung lief schon in diesem Auftrag", aus)
+        self.schreibe("src/export.py", "import csv\ndef schreibe(z, d):\n    csv.writer(d).writerows(z)\n")
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "csv-export")
+        code, aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")
+        self.assertEqual(code, 1, aus)
+        self.assertIn("`sicherheitspruefer` ist seit Auftragsbeginn nicht gelaufen", aus)
+
+    def test_kundendaten_sicherheit_nicht_aus_frueherem_auftrag(self):
+        # Ein Bericht von vor dem Auftragsbeginn zählt nie.
+        import time
+        from datetime import datetime as _dt
+        self.konfig({"testbefehl": "x", "kundendaten": True})
+        self.schreibe("docs/ABNAHME_PRUEFSUMMEN.txt", "x\n")
+        alt = _dt.fromtimestamp(time.time() - 600).strftime("%Y%m%d-%H%M%S")
+        self.schreibe("docs/pruefberichte/%s-sicherheitspruefer-alt2.md" % alt, "# Bericht\n🟢\n")
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "basis")
+        self.basis = git(self.p, "rev-parse", "HEAD").strip()
+        self.schreibe("src/ansicht.py", "def titel():\n    return 'Projekte'\n")
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "oberflaeche")
+        self._auftrag_laeuft()
+        code, aus = self.lauf("--rolle", "projektleiter", "--ohne-lauf")
+        self.assertEqual(code, 1, aus)
+        self.assertIn("`sicherheitspruefer` ist seit Auftragsbeginn nicht gelaufen", aus)
+
     def test_kunde_braucht_architekt_kritiker_designer(self):
         # Messung V1/V2 (05.12.2026): bei `kunde` liefen Architekt, Kritiker und Designer nie. Ab 300 Code-Zeilen
         # sind sie Untergrenze (abschnitte/kunde-voll.md), Designer nur, wenn Oberflächen-Dateien dabei sind.
