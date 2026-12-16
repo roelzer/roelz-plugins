@@ -9,10 +9,10 @@ Cloud-Sitzungen dürfen nur mit Repos arbeiten, die schon an der Sitzung hängen
 1. Ist `roelzer/roelz-plugins` nicht in der Sitzung: `add_repo` (owner roelzer, repo roelz-plugins, access push).
 2. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/repo_anlegen.py" <name> --beschreibung "<ein Satz>"` – startet den Workflow, wartet auf den Lauf (meist unter 30 s) und meldet das Ergebnis. Name: Kleinbuchstaben mit Bindestrichen.
 3. Angelegt (Exit 0): `add_repo` (owner roelzer, repo `<name>`, access push), klonen, weiter mit `neues-projekt`. Hat die Claude-GitHub-App Zugriff auf alle Repos von roelzer, ist ein neues Repo sofort anhängbar; meldet `add_repo` fehlenden Zugriff, kommt der Link aus der Meldung auf die „Nur Simon“-Liste. Soll es dauerhaft ins Claude-Projekt: `add_repo` mit `save_to_project: true` – das zeigt Simon eine Karte zum Bestätigen, nur dieser eine Klick bleibt.
-4. Exit 3 (Schlüssel fehlt oder abgelaufen): auf die „Nur Simon“-Liste mit der Einrichtung unten, weiter ohne Halt. Exit 4 (gibt es schon): einfach anhängen. Exit 5: Plugin-Repo anhängen, erneut.
+4. Exit 3 (Schlüssel fehlt oder abgelaufen): auf die „Nur Simon“-Liste mit der Einrichtung unten, weiter ohne Halt. Exit 4 (gibt es schon): einfach anhängen. Exit 5: Plugin-Repo anhängen, erneut. Exit 2: Namen korrigieren. Exit 1 nach Zeitablauf: nicht neu starten, nach ein paar Minuten `add_repo` versuchen; sonst Grund aus der Ausgabe.
 
 ## Grenzen
-Nur anlegen, immer **privat**, nur unter `roelzer`. Nie löschen, umbenennen, Einstellungen ändern – weder im Workflow noch im Skript. Der Schlüssel liegt nur als Geheimnis in der GitHub-Umgebung `repo-anlegen`, die nur Läufe vom Zweig `main` bekommen. Ein auf einem Zweig veränderter Workflow sieht ihn nie. `main` ändert sich nur über Pull Request mit grünem Prüflauf.
+Nur anlegen, immer **privat**, nur unter `roelzer`. Nie löschen, umbenennen, Einstellungen ändern – weder im Workflow noch im Skript. Der Schlüssel liegt nur als Geheimnis in der GitHub-Umgebung `repo-anlegen`, die nur Läufe vom Zweig `main` bekommen. Ein auf einem Zweig veränderter Workflow sieht ihn nie. `main` ändert sich nur über Pull Request mit grünem Prüflauf. Restrisiko: Der Token darf auch Repos löschen oder öffentlich stellen (GitHub kennt kein engeres Recht zum Anlegen). Darum ändert keine Sitzung `.github/workflows/repo-anlegen.yml` ohne Simons ausdrücklichen Auftrag; jede Änderung daran braucht einen `sicherheitspruefer`.
 
 ## Einrichtung (einmal, nur Simon, ca. 2 Minuten)
 1. **Token anlegen** – Link mit allen Werten vorausgefüllt:

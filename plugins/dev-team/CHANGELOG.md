@@ -6,7 +6,8 @@ Anlass: Simon, 16.12.2026: „ich wollte doch aber, dass das geht“ – eine Cl
 - Der Token liegt in der GitHub-Umgebung `repo-anlegen`, die nur Läufe von `main` bekommen: ein auf einem Zweig veränderter Workflow sieht ihn nie.
 - Neues Skript `scripts/repo_anlegen.py`: startet den Workflow, wartet auf den Lauf, ordnet Fehler ein (Schlüssel fehlt, gibt es schon, Name ungültig). Danach hängt die Sitzung das Repo mit `add_repo` an.
 - `wissen/repo-anlegen.md`: Ablauf, Grenzen und die einmalige Einrichtung für Simon mit vorausgefülltem Token-Link. Verweise in Grundgesetz-Kern (Kurz-Planung „Eigenes Repo anlegen?“), `neues-projekt` und Jacks Grenzen.
-- Keine Verhaltensregel geändert, nur ein Werkzeug für eine schon bestehende Frage; Kern-Messung ohne Rückschritt. 7 neue Tests.
+- Prüfung durch `reviewer` und `sicherheitspruefer`: Namensprüfung lässt keine Zeilenumbrüche mehr durch, alte gleichnamige Läufe zählen nicht, zusätzliche Sperre `if: main`, Restrisiko des Tokens (darf auch löschen) in der Anleitung festgehalten.
+- Keine Verhaltensregel geändert, nur ein Werkzeug für eine schon bestehende Frage. 9 neue Tests.
 
 ## 3.81.5 – Website: Erklär-Fahrt rastet je Kapitel ein, Vorschau zeigt das 3D auch in der App
 Anlass: Simon, 14.12.2026, zur Uhr-Seite: „wenn man scrollt, sollte es mit einem Scroller zum nächsten Standbild passend zum Text“ und „da war das 3D-Objekt nicht drin“ (Vorschau in der App).

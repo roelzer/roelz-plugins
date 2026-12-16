@@ -32,7 +32,7 @@ ANLEITUNG = "plugins/dev-team/wissen/repo-anlegen.md"
 
 
 def name_gueltig(name):
-    return bool(NAME_MUSTER.match(name or "")) and not name.lower().endswith(".git")
+    return bool(NAME_MUSTER.fullmatch(name or "")) and not name.lower().endswith(".git")
 
 
 def gh(*args, eingabe=None):
@@ -53,10 +53,11 @@ def gh(*args, eingabe=None):
         return text, ""
 
 
-def lauf_finden(laeufe, name, seit):
-    """Neuester Lauf für diesen Namen, der nach `seit` (ISO-Zeit) gestartet wurde."""
+def lauf_finden(laeufe, name, seit, alte_ids=()):
+    """Neuester Lauf für diesen Namen, nach `seit` (ISO-Zeit) gestartet und nicht schon vor dem Start da."""
     titel = f"Repo anlegen: {name}"
-    passend = [l for l in laeufe if l.get("display_title") == titel and (l.get("created_at") or "") >= seit]
+    passend = [l for l in laeufe if l.get("display_title") == titel and (l.get("created_at") or "") >= seit
+               and l.get("id") not in alte_ids]
     passend.sort(key=lambda l: l.get("created_at") or "", reverse=True)
     return passend[0] if passend else None
 
@@ -70,7 +71,7 @@ def grund_einordnen(meldungen):
         return 4, "Das Repo gibt es schon – nichts geändert. Einfach mit add_repo anhängen."
     if "Ungültiger Name" in text:
         return 2, "Name ungültig."
-    if "Bad credentials" in text or "401" in text:
+    if "Bad credentials" in text or "HTTP 401" in text:
         return 3, "Schlüssel abgelaufen oder falsch: Simon muss REPO_ANLEGEN_TOKEN erneuern (" + ANLEITUNG + ")."
     return 1, "Lauf gescheitert: " + (text[:300] or "ohne Meldung – Lauf auf GitHub ansehen.")
 
@@ -105,6 +106,13 @@ def main(argv=None):
 
     # 30 s Spielraum für Uhrabweichung zwischen Sitzung und GitHub
     seit = datetime.fromtimestamp(time.time() - 30, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    laeufe_url = f"repos/{PLUGIN_REPO}/actions/workflows/{WORKFLOW}/runs?event=workflow_dispatch&per_page=20"
+
+    def laeufe():
+        daten, _ = gh("api", laeufe_url)
+        return (daten or {}).get("workflow_runs", []) if isinstance(daten, dict) else []
+
+    alte_ids = {l.get("id") for l in laeufe()}
     _, fehler = gh("api", "-X", "POST", f"repos/{PLUGIN_REPO}/actions/workflows/{WORKFLOW}/dispatches",
                    "-f", "ref=main", "-f", f"inputs[name]={a.name}", "-f", f"inputs[beschreibung]={a.beschreibung}")
     if fehler:
@@ -116,12 +124,12 @@ def main(argv=None):
     lauf = None
     while time.time() < ende:
         time.sleep(5)
-        daten, _ = gh("api", f"repos/{PLUGIN_REPO}/actions/workflows/{WORKFLOW}/runs?event=workflow_dispatch&per_page=20")
-        lauf = lauf_finden((daten or {}).get("workflow_runs", []) if isinstance(daten, dict) else [], a.name, seit)
+        lauf = lauf_finden(laeufe(), a.name, seit, alte_ids)
         if lauf and lauf.get("status") == "completed":
             break
     if not lauf or lauf.get("status") != "completed":
-        print(f"Lauf nach {a.warten} s nicht fertig – später unter https://github.com/{PLUGIN_REPO}/actions nachsehen.")
+        print(f"Lauf nach {a.warten} s nicht fertig – das Repo kann trotzdem noch entstehen. Später add_repo versuchen "
+              f"oder unter https://github.com/{PLUGIN_REPO}/actions nachsehen; nicht erneut starten.")
         return 1
     if lauf.get("conclusion") == "success":
         print(f"Angelegt: {BESITZER}/{a.name} (privat). Jetzt mit add_repo (owner {BESITZER}, repo {a.name}, access push) anhängen.")

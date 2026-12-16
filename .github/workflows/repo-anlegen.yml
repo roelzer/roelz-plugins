@@ -22,10 +22,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: repo-anlegen
-  cancel-in-progress: false
-
 jobs:
   anlegen:
     name: Anlegen
@@ -34,6 +30,7 @@ jobs:
     # Geheimnis liegt in der Umgebung „repo-anlegen“, die nur Läufe vom Zweig main bekommen:
     # ein veränderter Workflow auf einem anderen Zweig sieht den Schlüssel nie.
     environment: repo-anlegen
+    if: github.ref == 'refs/heads/main'
     steps:
       - name: Repo anlegen
         env:
@@ -47,7 +44,7 @@ jobs:
             echo "::error::Geheimnis REPO_ANLEGEN_TOKEN fehlt – Simon muss es einmal eintragen (siehe plugins/dev-team/wissen/repo-anlegen.md)."
             exit 3
           fi
-          if ! printf '%s' "$NAME" | grep -Eq '^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$'; then
+          if ! [[ "$NAME" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$ ]] || [[ "${NAME,,}" == *.git ]]; then
             echo "::error::Ungültiger Name: nur Buchstaben, Ziffern, Punkt, Bindestrich, Unterstrich (höchstens 100 Zeichen)."
             exit 2
           fi
