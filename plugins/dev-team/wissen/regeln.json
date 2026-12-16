@@ -332,6 +332,17 @@
      "fall": "website-e4-uhrwerk"
     }
    ]
+  },
+  {
+   "id": "pruefen-sparsam",
+   "regel": "Sparsam prüfen: volle Suite lokal einmal je Auftrag (Zwischen-Merges prüft der GitHub-Prüflauf), sicherheitspruefer nur bei Risiko-Auslöser oder Datenweg im Diff (bei kunde/voll je Meilenstein), produktpruefer einmal je Auftrag mit höchstens 8 kleinen Bildern",
+   "quelle": "skills/auftrag/abschnitte/pruefen-bericht.md; scripts/schranke/teamplan.py (Test tests/test_schranken.py); Simon 16.12.2026",
+   "nachweise": [
+    {
+     "art": "messfall",
+     "fall": "pruefwelle-sparsam"
+    }
+   ]
   }
  ]
 }
