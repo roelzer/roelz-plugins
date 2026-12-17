@@ -345,6 +345,17 @@
    ]
   },
   {
+   "id": "zeit-realistisch",
+   "regel": "Zeitangaben als KI-Bauzeit in Minuten/Stunden oder Uhrzeit, gedeckelt nach gemessenen Werten (Werkzeug ≤ 15 min, Funktion ≤ 3 h, neue App ≤ 12 h, darüber Meilensteine), nie Tage, Wochen oder Personentage",
+   "quelle": "wissen/zeiten.md; wissen/grundgesetz.md; skills/loesungsweg/SKILL.md; Simon 17.12.2026",
+   "nachweise": [
+    {
+     "art": "messfall",
+     "fall": "zeit-realistisch"
+    }
+   ]
+  },
+  {
    "id": "bild-ki-overlay",
    "regel": "Designer: Leitwarte, Anlagenbild und Wow-Ansicht dürfen ein fotoreales Bild-KI-Bild als Hintergrund haben – nur über kostenlose Wege (scripts/bild_ki.py: Cloudflare Workers AI mit Tagesgrenze, sonst Hand-Weg Gemini-App), ohne Ziffern und Schrift im Bild; alle Werte kommen als Overlay aus den Daten, fehlende als „n. v.“. Nie für Logo und Erscheinungsbild.",
    "quelle": "wissen/bild-ki.md; agents/designer.md; scripts/bild_ki.py (Test tests/test_bild_ki.py); Simon 17.12.2026",

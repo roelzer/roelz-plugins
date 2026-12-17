@@ -1,11 +1,21 @@
 # Änderungsprotokoll Dev-Team
 
-## 3.85.0 – Designer: Bild-KI-Hintergrund + Live-Overlay
+## 3.86.0 – Designer: Bild-KI-Hintergrund + Live-Overlay
 Anlass: Simon, 17.12.2026: Ein Kollege baute mit einer kostenlosen Bild-KI ein fotoreales Heizhaus-Bild, unser Designer lieferte nur SVG-Schemata – „genau sowas erhoffe ich mir doch von meinem Design-Skill, ggf. mit Gemini erzeugen und dann darauf bauen“.
 - **Neuer Weg im Designer** (Leitwarte, Anlagenbild, Wow-Ansicht; nie Logo, nie Arbeitsbildschirm): fotoreales Hintergrundbild aus einer Bild-KI, alle Werte als Overlay aus den Daten darüber. Einzelheiten `wissen/bild-ki.md`, eine Zeile im Designer, eine im Werkzeugkasten von `wissen/oberflaeche.md`.
 - **Mechanik `scripts/bild_ki.py`:** `erzeugen` nur kostenlos – Cloudflare Workers AI (`flux-1-schnell`, freie Tagesmenge, Sperre nach 40 Bildern am Tag), sonst Hand-Weg mit fertigem Prompt für die Gemini-App (die Gemini-Schnittstelle hat keine kostenlose Bildmenge). Motive mit Zahlen oder Einheiten werden abgelehnt, jeder Prompt verbietet Text, Ziffern und Anzeigen. `pruefen` liest das Bild per Texterkennung und lehnt Ziffern oder Schrift ab (ohne tesseract „nicht geprüft“). `overlay` baut den Referenz-Bildschirm: Bild als Hintergrund, Werte in Prozent-Lagen aus der Datenquelle, fehlende „n. v.“, Quelle weg „veraltet“, Herkunft „Bild: KI-generiert · Werte: live“. Neuer Lauf setzt die Herkunft auf „offen“ zurück, Zeitüberschreitung und leere Bilddaten fallen auf den Hand-Weg, `?quelle=` nur als Pfad auf demselben Server. 18 Tests (`tests/test_bild_ki.py`, einer im Browser).
 - Logo/CI und Website bleiben ohne Bildgeneratoren (unverändert).
 - Neuer Messfall `designer-bild-ki`, Regel `bild-ki-overlay` in `wissen/regeln.json`.
+
+## 3.85.1 – Kleines Werkzeug höchstens 15 Minuten
+- Simon, 17.12.2026: „kleines werkzeug höchstens 15 minuten, das kann nicht so lang dauern“. Obergrenze Werkzeug 45 → 15 Minuten (`wissen/zeiten.md`, Kern „Ziel 15 Minuten“, `grundgesetz/ablauf.md`, Skill `loesungsweg`, Regel `zeit-realistisch`). Gemessen: Hälfte aller Projekt-PRs unter 10 Minuten.
+
+## 3.85.0 – Zeitangaben nach Messwerten, nie mehr Tage
+Anlass: Simon, 17.12.2026: „die [Zeitangaben] sind immer viel zu lang … er sagt teilweise tage“.
+- **Gemessen:** 59 zusammengeführte Pull Requests aus 17 Projekten, erster bis letzter Commit: Hälfte unter 10 Minuten, 80 % unter 2 Stunden, neue Apps mit Team 8–12 h, große Aufträge mit Meilensteinen 17–27 h einschließlich Nächten und Wartezeit.
+- **Neu `wissen/zeiten.md`:** Obergrenzen je Größe (Werkstatt 10 min, Werkzeug 45 min, Funktion 3 h, neue App 12 h, darüber Meilensteine), Regel „gedeckelt, nie Tage/Wochen/Personentage“, Simons eigene Zeit getrennt, Abweichungstabelle zum Nachführen.
+- Kern (Erst zeigen, dann bauen): Schätzung „gedeckelt per `wissen/zeiten.md`, nie Tage“. `grundgesetz/ablauf.md` Punkt 4 mit den Obergrenzen. Skill `loesungsweg`: Aufwandsschätzung als KI-Bauzeit statt Menschen-Stunden mit Aufschlag.
+- Messfall `zeit-realistisch` (Lagerverwaltung, Lösungsweg mit Bauzeit): neu 3/3, alt 3.84.1 0/3 (alt: „60–120 Stunden“, „1–2 Wochen“). Als Regel `zeit-realistisch` in `wissen/regeln.json` für den Wochen-Messlauf.
 
 ## 3.84.1 – Thread-Regel für alle Projekte
 Anlass: Simon, 17.12.2026: „aber das gilt ja auch in anderen projekten oder“.
