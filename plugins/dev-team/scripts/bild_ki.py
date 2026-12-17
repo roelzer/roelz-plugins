@@ -67,10 +67,10 @@ def stamm(ziel):
     return os.path.splitext(ziel)[0]
 
 
-def herkunft_schreiben(ziel, **felder):
+def herkunft_schreiben(ziel, neu=False, **felder):
     pfad = stamm(ziel) + ".herkunft.json"
     alt = {}
-    if os.path.exists(pfad):
+    if os.path.exists(pfad) and not neu:
         with open(pfad, encoding="utf-8") as f:
             alt = json.load(f)
     alt.update(felder)
@@ -88,7 +88,7 @@ def cloudflare(prompt, ziel, schritte):
     with urllib.request.urlopen(anfrage, timeout=120) as r:
         antwort = json.loads(r.read())
     bild = (antwort.get("result") or {}).get("image")
-    if not bild:
+    if not bild or len(base64.b64decode(bild)) < 100:
         raise RuntimeError(f"keine Bilddaten: {antwort.get('errors')}")
     with open(ziel, "wb") as f:
         f.write(base64.b64decode(bild))
@@ -124,7 +124,8 @@ def erzeugen(a):
         print(f"ABGELEHNT: {e}")
         return 2
     os.makedirs(os.path.dirname(os.path.abspath(a.ziel)), exist_ok=True)
-    herkunft_schreiben(a.ziel, prompt=prompt, datum=heute())
+    # Neuer Lauf = neue Herkunft: nie ein altes „ok“ für ein Bild, das es so noch nicht gibt.
+    herkunft_schreiben(a.ziel, neu=True, prompt=prompt, datum=heute(), ergebnis="offen", ziffern_geprueft=False)
     if not (os.environ.get("CLOUDFLARE_ACCOUNT_ID") and os.environ.get("CLOUDFLARE_API_TOKEN")):
         pfad = hand_weg(prompt, a.ziel)
         herkunft_schreiben(a.ziel, quelle="hand-weg (Gemini-App oder Cloudflare-Playground)", ergebnis="offen")
@@ -135,8 +136,9 @@ def erzeugen(a):
         return 4
     try:
         cloudflare(prompt, a.ziel, a.schritte)
-    except (urllib.error.URLError, RuntimeError, ValueError) as e:
+    except (urllib.error.URLError, OSError, RuntimeError, ValueError) as e:
         pfad = hand_weg(prompt, a.ziel)
+        herkunft_schreiben(a.ziel, quelle="hand-weg (Cloudflare nicht erreichbar)", ergebnis="offen")
         print(f"Cloudflare nicht erreichbar ({type(e).__name__}). HAND-WEG: {pfad}")
         return 3
     zaehler_erhoehen()
@@ -169,12 +171,17 @@ def pruefen_bild(bild):
         herkunft_schreiben(bild, ziffern_geprueft=False, ergebnis="nicht geprüft")
         print("NICHT GEPRÜFT: tesseract fehlt (apt-get install -y tesseract-ocr, Windows: winget install UB-Mannheim.TesseractOCR).")
         return 5
-    funde = ocr_funde(bild)
+    try:
+        funde = ocr_funde(bild)
+    except subprocess.CalledProcessError:
+        herkunft_schreiben(bild, ziffern_geprueft=False, ergebnis="nicht geprüft")
+        print(f"NICHT GEPRÜFT: tesseract kann {bild} nicht lesen (Bild kaputt oder leer). Neu erzeugen.")
+        return 5
     if funde:
         herkunft_schreiben(bild, ziffern_geprueft=True, ergebnis="abgelehnt", funde=funde)
         print(f"ABGELEHNT: Bild zeigt Ziffern oder Schrift ({', '.join(funde[:5])}). Neu erzeugen oder Stelle abdecken.")
         return 2
-    herkunft_schreiben(bild, ziffern_geprueft=True, ergebnis="ok")
+    herkunft_schreiben(bild, ziffern_geprueft=True, ergebnis="ok", funde=[])
     print(f"OK: {bild} ohne erkennbare Ziffern und Schrift.")
     return 0
 
@@ -213,6 +220,7 @@ body {{ margin:0; background:#0C0A09; color:var(--text); font-family:"IBM Plex S
 .titel {{ display:block; font-size:12px; color:var(--gedaempft); }}
 .zahl {{ font:600 22px/1.2 "IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums; }}
 .veraltet .zahl {{ color:var(--veraltet); }}
+.veraltet .titel::after {{ content:" · veraltet"; }}
 .herkunft {{ position:absolute; right:8px; bottom:6px; font-size:11px; color:var(--gedaempft); }}
 @media (prefers-reduced-motion: no-preference) {{ .zahl {{ transition:color .25s ease-out; }} }}
 </style></head>
@@ -224,7 +232,9 @@ body {{ margin:0; background:#0C0A09; color:var(--text); font-family:"IBM Plex S
 </div>
 <script>
 // Werte kommen nur aus der Datenquelle. Fehlt einer oder ist die Quelle weg: „n. v.“ bzw. „veraltet“.
-const QUELLE = new URLSearchParams(location.search).get("quelle") || "{quelle}";
+// ?quelle= nur als Pfad auf demselben Server, nie eine fremde Adresse.
+const WUNSCH = new URLSearchParams(location.search).get("quelle");
+const QUELLE = WUNSCH && /^\\/(?!\\/)/.test(WUNSCH) ? WUNSCH : "{quelle}";
 const holen = (d, pfad) => pfad.split(".").reduce((o, k) => (o == null ? undefined : o[k]), d);
 const fmt = (v, e) => (typeof v === "number" ? v.toLocaleString("de-DE", {{maximumFractionDigits: 1}}) + (e ? " " + e : "")
   : (typeof v === "string" && v ? v : "n. v."));

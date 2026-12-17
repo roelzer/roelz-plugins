@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
 from unittest import mock
 
 PLUGIN = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -68,9 +69,11 @@ class HandWeg(Umgebung):
 
 
 class Cloudflare(Umgebung):
+    BILD = b"\xff\xd8" + b"J" * 300
+
     def antwort(self):
         r = mock.MagicMock()
-        r.__enter__.return_value = io.BytesIO(json.dumps({"result": {"image": base64.b64encode(b"JPEGDATEN").decode()}}).encode())
+        r.__enter__.return_value = io.BytesIO(json.dumps({"result": {"image": base64.b64encode(self.BILD).decode()}}).encode())
         return r
 
     def test_kostenloses_modell_bild_gespeichert_und_gezaehlt(self):
@@ -81,7 +84,7 @@ class Cloudflare(Umgebung):
         self.assertEqual(rc, 0)
         anfrage = netz.call_args[0][0]
         self.assertIn("/ai/run/@cf/black-forest-labs/flux-1-schnell", anfrage.full_url)
-        self.assertEqual(open(self.ziel, "rb").read(), b"JPEGDATEN")
+        self.assertEqual(open(self.ziel, "rb").read(), self.BILD)
         self.assertEqual(bild_ki.zaehler_lesen()["anzahl"], 1)
 
     def test_tagesgrenze_sperrt_ohne_netz(self):
@@ -94,12 +97,37 @@ class Cloudflare(Umgebung):
         netz.assert_not_called()
 
     def test_netzfehler_faellt_auf_hand_weg(self):
-        import urllib.error
         self.umgebung(CLOUDFLARE_ACCOUNT_ID="konto", CLOUDFLARE_API_TOKEN="testwert")
         with mock.patch("urllib.request.urlopen", side_effect=urllib.error.URLError("weg")):
             rc = bild_ki.main(["erzeugen", "--motiv", "Heizhaus", "--ziel", self.ziel])
         self.assertEqual(rc, 3)
         self.assertTrue(os.path.exists(self.ziel[:-4] + ".auftrag.md"))
+
+    def test_zeitueberschreitung_faellt_auf_hand_weg(self):
+        self.umgebung(CLOUDFLARE_ACCOUNT_ID="konto", CLOUDFLARE_API_TOKEN="testwert")
+        with mock.patch("urllib.request.urlopen", side_effect=TimeoutError("zu langsam")):
+            self.assertEqual(bild_ki.main(["erzeugen", "--motiv", "Heizhaus", "--ziel", self.ziel]), 3)
+
+    def test_leere_bilddaten_nicht_gespeichert_nicht_gezaehlt(self):
+        self.umgebung(CLOUDFLARE_ACCOUNT_ID="konto", CLOUDFLARE_API_TOKEN="testwert")
+        r = mock.MagicMock()
+        r.__enter__.return_value = io.BytesIO(json.dumps({"result": {"image": ""}}).encode())
+        with mock.patch("urllib.request.urlopen", return_value=r):
+            self.assertEqual(bild_ki.main(["erzeugen", "--motiv", "Heizhaus", "--ziel", self.ziel]), 3)
+        self.assertFalse(os.path.exists(self.ziel))
+        self.assertEqual(bild_ki.zaehler_lesen()["anzahl"], 0)
+
+    def test_neuer_lauf_setzt_altes_ok_zurueck(self):
+        os.makedirs(os.path.dirname(self.ziel))
+        json.dump({"ergebnis": "ok", "ziffern_geprueft": True, "quelle": "alt", "funde": ["12"]},
+                  open(self.ziel[:-4] + ".herkunft.json", "w"))
+        self.umgebung(CLOUDFLARE_ACCOUNT_ID="konto", CLOUDFLARE_API_TOKEN="testwert")
+        with mock.patch("urllib.request.urlopen", side_effect=urllib.error.URLError("weg")):
+            bild_ki.main(["erzeugen", "--motiv", "Heizhaus", "--ziel", self.ziel])
+        h = json.load(open(self.ziel[:-4] + ".herkunft.json"))
+        self.assertEqual((h["ergebnis"], h["ziffern_geprueft"]), ("offen", False))
+        self.assertNotIn("funde", h)
+        self.assertIn("hand-weg", h["quelle"])
 
     def test_schluessel_nie_ausgegeben(self):
         self.umgebung(CLOUDFLARE_ACCOUNT_ID="konto", CLOUDFLARE_API_TOKEN="geheim-testwert")
@@ -147,6 +175,14 @@ class Pruefen(Umgebung):
 
 
 class OhneTesseract(Umgebung):
+    def test_kaputtes_bild_nicht_geprueft_statt_absturz(self):
+        pfad = os.path.join(self.d, "kaputt.jpg")
+        open(pfad, "wb").write(b"x")
+        fehler = subprocess.CalledProcessError(1, "tesseract")
+        with mock.patch("shutil.which", return_value="/usr/bin/tesseract"), \
+                mock.patch.object(bild_ki, "ocr_funde", side_effect=fehler):
+            self.assertEqual(bild_ki.main(["pruefen", pfad]), 5)
+
     def test_ehrlich_nicht_geprueft(self):
         pfad = os.path.join(self.d, "b.jpg")
         open(pfad, "wb").write(b"x")
@@ -210,6 +246,9 @@ const {{chromium}} = require('playwright');
 (async () => {{
   const b = await chromium.launch(); const p = await b.newPage();
   await p.goto('http://127.0.0.1:{port}/design/referenz/index.html');
+  await p.waitForFunction(() => document.querySelector('.zahl').textContent !== 'n. v.');
+  const vorher = await p.$$eval('.zahl', e => e.map(x => x.textContent));
+  await p.goto('http://127.0.0.1:{port}/design/referenz/index.html?quelle=https://fremd.example/x.json');
   await p.waitForFunction(() => document.querySelector('.zahl').textContent !== 'n. v.');
   console.log(JSON.stringify(await p.$$eval('.zahl', e => e.map(x => x.textContent))));
   await b.close();
