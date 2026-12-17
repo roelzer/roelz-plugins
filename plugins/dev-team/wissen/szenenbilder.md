@@ -41,7 +41,12 @@ und Symbole darin sind unscharf, falsch und nicht bedienbar.
    dunkler Verlauf an den Rändern oder Glas-Flächen mit Unschärfe hinter Kacheln; Kontrast WCAG AA auf dem Bild messen.
 3. Anzeigen gehören an echte Stellen im Bild: Werte eines Kessels am Kessel, Vorlauf und Rücklauf an der Leitung.
    Wenige, ruhige Kacheln statt einer Wand aus Kästen; eine Akzentfarbe, Signalfarben nur für Zustände.
-4. Handy: Bild als Kopfbild oben, Werte darunter als Liste, nicht als Kacheln über dem Bild.
+4. **Bild nie strecken, nie aus einem Ausschnitt hochziehen:** in Zielformat und voller Größe erzeugen. Alles, was
+   eine Anzeige braucht (Leitung für Vorlauf und Rücklauf, Lager, Förderband), muss im Bild vorkommen: in die
+   Beschreibung schreiben. Werte für den Blick aus zwei, drei Metern groß genug (Kennzahlen ab 28 px).
+   Messung 17.12.2026 (blind, 1–10 gesamt): gezeichnete Anlage 3, eigene Oberfläche über gestrecktem Foto-Ausschnitt 5,
+   Kollegen-Bild mit vollem Foto 7 – das unscharfe, gestreckte Foto und Schilder ohne Leitung im Bild kosteten am meisten.
+5. Handy: Bild als Kopfbild oben, Werte darunter als Liste, nicht als Kacheln über dem Bild.
 
 ## Herkunft
 Jedes Bild bekommt eine Zeile in `QUELLEN.md` im Bildordner (macht `szenenbild.py` selbst; bei Weg 2 von Hand):

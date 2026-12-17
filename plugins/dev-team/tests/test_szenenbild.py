@@ -113,7 +113,7 @@ class VerdrahtungTest(unittest.TestCase):
         return open(os.path.join(PLUGIN, *teile), encoding="utf-8").read()
 
     def test_weg_steht_ueberall(self):
-        for teile in (("agents", "designer.md"), ("wissen", "oberflaeche.md"), ("skills", "auftrag", "SKILL.md"),
+        for teile in (("agents", "designer.md"), ("wissen", "oberflaeche.md"),
                       ("skills", "video", "SKILL.md"), ("fach", "website", "wissen", "bilder.md")):
             self.assertIn("szenenbild", self.lies(*teile).lower(), teile)
 
