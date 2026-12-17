@@ -94,7 +94,7 @@ def erzeugen(text, modelle, format_, vorlage=None, oeffnen=urllib.request.urlope
             if e.code == 400:
                 raise FalscherAufruf(f"{letzter} – Beschreibung, Format oder Vorlage prüfen")
             raise KeinBild(letzter)
-        except (urllib.error.URLError, TimeoutError, ValueError) as e:
+        except (urllib.error.URLError, OSError, ValueError, KeyError) as e:  # OSError: Verbindung abgebrochen
             letzter = f"{modell}: {e}"
             continue
     if gesperrt and gesperrt == len(modelle):
@@ -124,6 +124,8 @@ def main(argv=None, oeffnen=urllib.request.urlopen):
     try:
         args = p.parse_args(argv)
     except SystemExit as e:
+        if e.code == 0:  # --help
+            return 0
         print(f"Aufruf kaputt: {e}", file=sys.stderr)
         return 2
     if not 1 <= args.anzahl <= 4 or not args.text.strip():
@@ -135,6 +137,7 @@ def main(argv=None, oeffnen=urllib.request.urlopen):
     modelle = [args.modell] if args.modell else MODELLE
     ordner = os.path.dirname(os.path.abspath(args.ausgabe))
     os.makedirs(ordner, exist_ok=True)
+    fertig = []
     for i in range(1, args.anzahl + 1):
         try:
             bild, modell = erzeugen(args.text, modelle, args.format, args.vorlage, oeffnen)
@@ -142,13 +145,15 @@ def main(argv=None, oeffnen=urllib.request.urlopen):
             print(f"Aufruf kaputt: {e}", file=sys.stderr)
             return 2
         except KeinBild as e:
-            print(f"KEIN SZENENBILD ({e}) – Weg 2: Gemini-App im eingebauten Browser (wissen/szenenbilder.md). "
+            schon = f" Schon erzeugt: {', '.join(fertig)}." if fertig else ""
+            print(f"KEIN SZENENBILD ({e}){schon} – Weg 2: Gemini-App im eingebauten Browser (wissen/szenenbilder.md). "
                   "Bezahlte Stufe nie ohne Simons Wort.", file=sys.stderr)
             return 3
         ziel = f"{args.ausgabe}-{i}.png"
         with open(ziel, "wb") as f:
             f.write(bild)
         quelle_eintragen(ordner, os.path.basename(ziel), modell, args.text)
+        fertig.append(os.path.basename(ziel))
         print(f"{ziel}  ({modell})")
     return 0
 

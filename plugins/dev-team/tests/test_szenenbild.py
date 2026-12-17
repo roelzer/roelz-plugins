@@ -103,6 +103,20 @@ class SzenenbildTest(unittest.TestCase):
         teile = json.loads(att.anfragen[0].data)["contents"][0]["parts"]
         self.assertEqual(teile[1]["inlineData"]["mimeType"], "image/jpeg")
 
+    def test_netzfehler_und_leere_antwort_melden_exit_3(self):
+        leer = Antwort(json.dumps({"candidates": [{"content": {"parts": [{"text": "nein"}]}}]}).encode())
+        att = Attrappe(ConnectionResetError("weg"), urllib.error.URLError("dns"), leer)
+        self.assertEqual(lauf(["--text", "Halle", "--ausgabe", self.ziel, "--anzahl", "1"], att)[0], 3)
+
+    def test_teilergebnis_wird_genannt(self):
+        att = Attrappe(bild(), *[fehler(503) for _ in sb.MODELLE])
+        code, _, err = lauf(["--text", "Halle", "--ausgabe", self.ziel, "--anzahl", "2"], att)
+        self.assertEqual(code, 3)
+        self.assertIn("Schon erzeugt: szene-1.png", err)
+
+    def test_hilfe_ist_kein_fehler(self):
+        self.assertEqual(lauf(["--help"], Attrappe())[0], 0)
+
     def test_kein_schluessel_im_code(self):
         text = open(os.path.join(PLUGIN, "scripts", "szenenbild.py"), encoding="utf-8").read()
         self.assertNotRegex(text, r"AIza[0-9A-Za-z_-]{20,}")
