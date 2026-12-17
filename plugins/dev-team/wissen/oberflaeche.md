@@ -11,7 +11,6 @@ Simons Vorgabe: Oberflächen sollen immer topmodern aussehen und einen echten **
 - Neue Pakete wie immer über die Abhängigkeits-Schranke; Auswahl aus dem Werkzeugkasten unten.
 
 ## Gestaltungsregeln
-- **Echte Sache im Bild:** Zeigt ein Bildschirm eine Anlage, einen Ort oder eine Maschine (Leitstand, Startseite), kommt der Hintergrund als fotorealistisches Szenenbild von Gemini, die Anzeigen baut das Team selbst darüber (`wissen/szenenbilder.md`, Simon 17.12.2026). Keine selbst gezeichneten Anlagen-Schemata als Ersatz.
 - **Ruhe:** viel Weißraum, Abstände nur aus einer Skala (4/8/12/16/24/32 px), klare Raster, höchstens zwei Schriftgrößen je Kartenbereich.
 - **Farbe:** neutrale Grundfarben (Grau-Skala) plus **eine** Akzentfarbe (bei Kunden deren Markenfarbe); Signalfarben nur für Bedeutung (Erfolg, Warnung, Fehler). Hell- und Dunkelmodus von Anfang an über Tokens.
 - **Typografie:** eine Schriftfamilie, klare Hierarchie (Titel, Abschnitt, Text, Beschriftung), Zahlen in Tabellen und Kennzahlen mit gleich breiten Ziffern (`tabular-nums`).
@@ -44,6 +43,7 @@ Erst hier auswählen, statt selbst zu basteln. Alles quelloffen bzw. kostenlos a
 | Interaktive Figuren | **Rive** (Laufzeit MIT) | bewegte Maskottchen, Knöpfe mit Zuständen, Spielfiguren |
 | Freudemomente | **canvas-confetti** (ISC) | Konfetti/Glanz beim Erfolgsmoment |
 | Spiel und Grafik | **PixiJS**, **Phaser**, **Three.js** / React Three Fiber (alle MIT) | 2D-Spiele, Partikel, 3D |
+| Fotoreale Hintergründe | `scripts/bild_ki.py` (Cloudflare Workers AI kostenlos, sonst Hand-Weg Gemini-App), Blender | Leitwarte, Anlagenbild, Wow-Ansicht; Werte nur als Overlay (`wissen/bild-ki.md`) |
 | Symbole | **Lucide** (ISC), **Phosphor** (MIT) | ein Stil je Projekt, nie mischen |
 | Schriften | **Fontsource** (selbst gehostet) | Inter, Geist u. a. ohne Abruf bei Google |
 | Prüfen | **Playwright** (Fotos, Videos, Ende-zu-Ende), **Lighthouse** (Tempo), **axe-core** (`@axe-core/playwright`, Barrierefreiheit) | Belege statt Eindruck |

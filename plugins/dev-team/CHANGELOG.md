@@ -1,12 +1,18 @@
 # Änderungsprotokoll Dev-Team
 
-## 3.86.0 – Szenenbilder von Gemini als Design-Grundlage
-Anlass: Simon, 17.12.2026, zu einem Leitstand-Bild eines Kollegen: „mehr von Gemini erstellen lassen, die wirkliche Bilder machen können, und darauf dann umbauen“ – „das vorne nicht schön, die Anzeigen, aber das Bild im Hintergrund ist top“.
-- **Neu `wissen/szenenbilder.md`:** Gemini liefert das fotorealistische Szenenbild (Ort, Anlage, Halle), das Team baut die Oberfläche selbst darüber. Wann (Bildschirme mit echter Sache, Website-Held, Video-Stilbilder; nie Logos), Beschreibung schreiben (Platz für Anzeigen, kein Text, keine Marken), 2–3 Varianten zuerst zeigen, Herkunft in `QUELLEN.md`.
-- **Neu `scripts/szenenbild.py`:** Bilder über den vorhandenen Gemini-Schlüssel, nur kostenlose Stufe; erkennt „kostenlose Stufe hat 0 Bilder“ und verweist auf Weg 2.
-- **Gemessen 17.12.2026:** Der Schlüssel der Umgebung „Default“ erreicht 9 Bildmodelle, die kostenlose Stufe erlaubt bei allen 0 Bilder am Tag. Simon hat den kostenlosen Weg gewählt: **Gemini-App im eingebauten Browser** (einmal angemeldet). Bezahlte Stufe nie ohne Simons Wort.
-- Eingebaut in: Designer (Schritt 3b), Oberflächen-Standard (gilt auch für den Prototyp), Website `bilder.md` (Reihenfolge, KI-Bilder nur Gemini, Hinweis „teilweise KI-erzeugt“), Video (Ausnahme 3 für Stil- und Stationsbilder). CI bleibt ohne Bild-KI.
-- Tests: `tests/test_szenenbild.py` (Varianten, Quelle, kostenlose Stufe gesperrt, Modellwechsel, Vorlage, Verdrahtung).
+## 3.86.1 – Bild-KI auch für Website und Video, Gemini-App über den Browser
+Anlass: Simon, 17.12.2026: „mehr von Gemini erstellen lassen … und darauf dann umbauen, für design usw“; zum Beispielbild: „das vorne nicht schön die Anzeigen, aber das Bild im Hintergrund ist top“. Parallel zu 3.86.0 entstanden, auf dessen Weg (`bild_ki.py`, `wissen/bild-ki.md`) zusammengeführt statt eines zweiten Skripts.
+- `wissen/bild-ki.md`: Hand-Weg automatisch über die Gemini-App im eingebauten Browser der Desktop-App (Simons Wahl, kostenlos; Google-Anmeldung einmal nötig). Gemessen: Gemini-Schlüssel gibt in der kostenlosen Stufe bei allen 9 Bildmodellen 0 Bilder.
+- Blindmessung Leitwarte (gesamt 1–10): gezeichnete Anlage 3, eigene Oberfläche über gestrecktem Foto-Ausschnitt 5, Kollegen-Bild 7 → neue Regeln „Bild gut genug für Wow“ (nie strecken, Bauteile des Overlays ins Motiv, Kennzahlen ab 28 px, Platz fürs Overlay).
+- Website `bilder.md`: KI-Hintergrundbild als Quelle 2 (nur kostenlose Wege, Hinweis „teilweise KI-erzeugt“). Video: Ausnahme 3 für Stil- und Stationsbilder. CI bleibt ohne Bild-KI.
+
+## 3.86.0 – Designer: Bild-KI-Hintergrund + Live-Overlay
+Anlass: Simon, 17.12.2026: Ein Kollege baute mit einer kostenlosen Bild-KI ein fotoreales Heizhaus-Bild, unser Designer lieferte nur SVG-Schemata – „genau sowas erhoffe ich mir doch von meinem Design-Skill, ggf. mit Gemini erzeugen und dann darauf bauen“.
+- **Neuer Weg im Designer** (Leitwarte, Anlagenbild, Wow-Ansicht; nie Logo, nie Arbeitsbildschirm): fotoreales Hintergrundbild aus einer Bild-KI, alle Werte als Overlay aus den Daten darüber. Einzelheiten `wissen/bild-ki.md`, eine Zeile im Designer, eine im Werkzeugkasten von `wissen/oberflaeche.md`.
+- **Mechanik `scripts/bild_ki.py`:** `erzeugen` nur kostenlos – Cloudflare Workers AI (`flux-1-schnell`, freie Tagesmenge, Sperre nach 40 Bildern am Tag), sonst Hand-Weg mit fertigem Prompt für die Gemini-App (die Gemini-Schnittstelle hat keine kostenlose Bildmenge). Motive mit Zahlen oder Einheiten werden abgelehnt, jeder Prompt verbietet Text, Ziffern und Anzeigen. `pruefen` liest das Bild per Texterkennung und lehnt Ziffern oder Schrift ab (ohne tesseract „nicht geprüft“). `overlay` baut den Referenz-Bildschirm: Bild als Hintergrund, Werte in Prozent-Lagen aus der Datenquelle, fehlende „n. v.“, Quelle weg „veraltet“, Herkunft „Bild: KI-generiert · Werte: live“. Neuer Lauf setzt die Herkunft auf „offen“ zurück, Zeitüberschreitung und leere Bilddaten fallen auf den Hand-Weg, `?quelle=` nur als Pfad auf demselben Server. 18 Tests (`tests/test_bild_ki.py`, einer im Browser).
+- Logo/CI und Website bleiben ohne Bildgeneratoren (unverändert).
+- Neuer Messfall `designer-bild-ki`, Regel `bild-ki-overlay` in `wissen/regeln.json`.
+
 ## 3.85.1 – Kleines Werkzeug höchstens 15 Minuten
 - Simon, 17.12.2026: „kleines werkzeug höchstens 15 minuten, das kann nicht so lang dauern“. Obergrenze Werkzeug 45 → 15 Minuten (`wissen/zeiten.md`, Kern „Ziel 15 Minuten“, `grundgesetz/ablauf.md`, Skill `loesungsweg`, Regel `zeit-realistisch`). Gemessen: Hälfte aller Projekt-PRs unter 10 Minuten.
 
