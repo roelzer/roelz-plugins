@@ -234,7 +234,7 @@ body {{ margin:0; background:#0C0A09; color:var(--text); font-family:"IBM Plex S
 // Werte kommen nur aus der Datenquelle. Fehlt einer oder ist die Quelle weg: „n. v.“ bzw. „veraltet“.
 // ?quelle= nur als Pfad auf demselben Server, nie eine fremde Adresse.
 const WUNSCH = new URLSearchParams(location.search).get("quelle");
-const QUELLE = WUNSCH && /^\\/(?!\\/)/.test(WUNSCH) ? WUNSCH : "{quelle}";
+const QUELLE = WUNSCH && /^\\/(?![\\/\\\\])/.test(WUNSCH) ? WUNSCH : "{quelle}";
 const holen = (d, pfad) => pfad.split(".").reduce((o, k) => (o == null ? undefined : o[k]), d);
 const fmt = (v, e) => (typeof v === "number" ? v.toLocaleString("de-DE", {{maximumFractionDigits: 1}}) + (e ? " " + e : "")
   : (typeof v === "string" && v ? v : "n. v."));
