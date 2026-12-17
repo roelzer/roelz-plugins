@@ -112,6 +112,7 @@ class TestKontext(unittest.TestCase):
         self.protokoll = os.path.join(self.p, "sitzung.jsonl")
         self.env = dict(os.environ, CLAUDE_PROJECT_DIR=self.p)
         self.env.pop("DEV_TEAM_KONTEXT_GRENZE", None)
+        self.env.pop("CLAUDE_CODE_AUTO_COMPACT_WINDOW", None)
 
     def tearDown(self):
         shutil.rmtree(self.p, ignore_errors=True)
@@ -136,9 +137,9 @@ class TestKontext(unittest.TestCase):
     def test_stufen_projektleiter(self):
         self.schreibe(usage_zeile(50000))
         self.assertEqual(self.lauf("stufe"), "0")
-        self.schreibe(usage_zeile(300000))          # ab 70 % von 400000
+        self.schreibe(usage_zeile(150000))          # ab 70 % von 200000 (Standard seit 3.84)
         self.assertEqual(self.lauf("stufe"), "1")
-        self.schreibe(usage_zeile(350000))          # ab 85 %: Übergabe vor dem Zusammenfassen
+        self.schreibe(usage_zeile(175000))          # ab 85 %: Übergabe vor dem Zusammenfassen
         self.assertEqual(self.lauf("stufe"), "2")
 
     def test_grenze_aus_einstellungen_und_projekt(self):
@@ -151,10 +152,18 @@ class TestKontext(unittest.TestCase):
             json.dump({"kontext_grenze": 600000}, f)
         self.assertEqual(self.lauf("stufe"), "0")
 
+    def test_grenze_aus_umgebungsvariable(self):
+        # Cloud-Umgebung setzt CLAUDE_CODE_AUTO_COMPACT_WINDOW; der Wächter rechnet mit demselben Fenster
+        self.schreibe(usage_zeile(260000))
+        self.env["CLAUDE_CODE_AUTO_COMPACT_WINDOW"] = "300000"
+        self.assertEqual(self.lauf("stufe"), "2")
+        self.env["CLAUDE_CODE_AUTO_COMPACT_WINDOW"] = "600000"
+        self.assertEqual(self.lauf("stufe"), "0")
+
     def test_modell_mit_200k_fenster(self):
         self.schreibe(usage_zeile(165000, modell="claude-sonnet-4-5-20250929"))
         self.assertEqual(self.lauf("stufe"), "2")       # 85 % von 190000, vor dem Zusammenfassen bei rund 190000
-        self.schreibe(usage_zeile(165000, modell="claude-opus-5-5"))
+        self.schreibe(usage_zeile(100000, modell="claude-opus-5-5"))
         self.assertEqual(self.lauf("stufe"), "0")
 
     def test_werkzeugergebnis_mit_fremder_abrechnung_zaehlt_nicht(self):
@@ -167,10 +176,10 @@ class TestKontext(unittest.TestCase):
         self.assertEqual(self.lauf("stufe"), "0")
 
     def test_hinweis_einmal_je_stufe_und_zuruecksetzen(self):
-        self.schreibe(usage_zeile(300000))
+        self.schreibe(usage_zeile(150000))
         self.assertIn("STATUS.md", self.hinweis())
         self.assertIsNone(self.hinweis())
-        self.schreibe(usage_zeile(350000))
+        self.schreibe(usage_zeile(175000))
         text = self.hinweis()
         self.assertIn("SITZUNGSUEBERGABE.md", text)
         self.assertIn("vorlagen/sitzungsuebergabe.md", text)
@@ -178,11 +187,11 @@ class TestKontext(unittest.TestCase):
         self.assertIsNone(self.hinweis())
         self.schreibe(usage_zeile(30000))      # nach dem Zusammenfassen
         self.assertIsNone(self.hinweis())
-        self.schreibe(usage_zeile(300000))
+        self.schreibe(usage_zeile(150000))
         self.assertIsNotNone(self.hinweis())
 
     def test_nachricht_von_simon(self):
-        self.schreibe(usage_zeile(350000))
+        self.schreibe(usage_zeile(175000))
         aus = json.loads(self.lauf("hinweis", hook_event_name="UserPromptSubmit", tool_name=""))
         self.assertEqual(aus["hookSpecificOutput"]["hookEventName"], "UserPromptSubmit")
 

@@ -35,6 +35,10 @@ VERALTET_ENV = {"CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS", "CLAUDE_CODE_DISABLE_
                 "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS"}
 
 
+# Frühere Dev-Team-Standards fürs vorgezogene Zusammenfassen: werden auf den neuen Standard gehoben,
+# ein eigener Wert des Projekts bleibt. 3.84 (Simon, 17.12.2026: 95 % der Tokens sind Cache-Lesen): 400000 → 200000.
+FRUEHERE_FENSTER = (400000,)
+
 def ist_dev_team_hook(eintrag):
     return any(MARKE in (h.get("command") or "") for h in eintrag.get("hooks", []))
 
@@ -54,7 +58,7 @@ def zusammenfuehren(alt, vorlage):
         (neu.get("env") or {}).pop(k, None)
     if "worktree" in vorlage:
         neu.setdefault("worktree", {}).update(vorlage["worktree"])
-    if "autoCompactWindow" in vorlage and "autoCompactWindow" not in neu:
+    if "autoCompactWindow" in vorlage and neu.get("autoCompactWindow") in (None,) + FRUEHERE_FENSTER:
         neu["autoCompactWindow"] = vorlage["autoCompactWindow"]   # eigener Wert des Projekts bleibt
     if vorlage.get("env"):
         neu.setdefault("env", {}).update(vorlage["env"])
