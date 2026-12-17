@@ -1,12 +1,21 @@
 # Änderungsprotokoll Dev-Team
 
-## 3.85.0 – Szenenbilder von Gemini als Design-Grundlage
+## 3.86.0 – Szenenbilder von Gemini als Design-Grundlage
 Anlass: Simon, 17.12.2026, zu einem Leitstand-Bild eines Kollegen: „mehr von Gemini erstellen lassen, die wirkliche Bilder machen können, und darauf dann umbauen“ – „das vorne nicht schön, die Anzeigen, aber das Bild im Hintergrund ist top“.
 - **Neu `wissen/szenenbilder.md`:** Gemini liefert das fotorealistische Szenenbild (Ort, Anlage, Halle), das Team baut die Oberfläche selbst darüber. Wann (Bildschirme mit echter Sache, Website-Held, Video-Stilbilder; nie Logos), Beschreibung schreiben (Platz für Anzeigen, kein Text, keine Marken), 2–3 Varianten zuerst zeigen, Herkunft in `QUELLEN.md`.
 - **Neu `scripts/szenenbild.py`:** Bilder über den vorhandenen Gemini-Schlüssel, nur kostenlose Stufe; erkennt „kostenlose Stufe hat 0 Bilder“ und verweist auf Weg 2.
 - **Gemessen 17.12.2026:** Der Schlüssel der Umgebung „Default“ erreicht 9 Bildmodelle, die kostenlose Stufe erlaubt bei allen 0 Bilder am Tag. Simon hat den kostenlosen Weg gewählt: **Gemini-App im eingebauten Browser** (einmal angemeldet). Bezahlte Stufe nie ohne Simons Wort.
 - Eingebaut in: Designer (Schritt 3b), Oberflächen-Standard (gilt auch für den Prototyp), Website `bilder.md` (Reihenfolge, KI-Bilder nur Gemini, Hinweis „teilweise KI-erzeugt“), Video (Ausnahme 3 für Stil- und Stationsbilder). CI bleibt ohne Bild-KI.
 - Tests: `tests/test_szenenbild.py` (Varianten, Quelle, kostenlose Stufe gesperrt, Modellwechsel, Vorlage, Verdrahtung).
+## 3.85.1 – Kleines Werkzeug höchstens 15 Minuten
+- Simon, 17.12.2026: „kleines werkzeug höchstens 15 minuten, das kann nicht so lang dauern“. Obergrenze Werkzeug 45 → 15 Minuten (`wissen/zeiten.md`, Kern „Ziel 15 Minuten“, `grundgesetz/ablauf.md`, Skill `loesungsweg`, Regel `zeit-realistisch`). Gemessen: Hälfte aller Projekt-PRs unter 10 Minuten.
+
+## 3.85.0 – Zeitangaben nach Messwerten, nie mehr Tage
+Anlass: Simon, 17.12.2026: „die [Zeitangaben] sind immer viel zu lang … er sagt teilweise tage“.
+- **Gemessen:** 59 zusammengeführte Pull Requests aus 17 Projekten, erster bis letzter Commit: Hälfte unter 10 Minuten, 80 % unter 2 Stunden, neue Apps mit Team 8–12 h, große Aufträge mit Meilensteinen 17–27 h einschließlich Nächten und Wartezeit.
+- **Neu `wissen/zeiten.md`:** Obergrenzen je Größe (Werkstatt 10 min, Werkzeug 45 min, Funktion 3 h, neue App 12 h, darüber Meilensteine), Regel „gedeckelt, nie Tage/Wochen/Personentage“, Simons eigene Zeit getrennt, Abweichungstabelle zum Nachführen.
+- Kern (Erst zeigen, dann bauen): Schätzung „gedeckelt per `wissen/zeiten.md`, nie Tage“. `grundgesetz/ablauf.md` Punkt 4 mit den Obergrenzen. Skill `loesungsweg`: Aufwandsschätzung als KI-Bauzeit statt Menschen-Stunden mit Aufschlag.
+- Messfall `zeit-realistisch` (Lagerverwaltung, Lösungsweg mit Bauzeit): neu 3/3, alt 3.84.1 0/3 (alt: „60–120 Stunden“, „1–2 Wochen“). Als Regel `zeit-realistisch` in `wissen/regeln.json` für den Wochen-Messlauf.
 
 ## 3.84.1 – Thread-Regel für alle Projekte
 Anlass: Simon, 17.12.2026: „aber das gilt ja auch in anderen projekten oder“.
