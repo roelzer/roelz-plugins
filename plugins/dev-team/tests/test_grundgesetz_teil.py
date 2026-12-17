@@ -79,6 +79,19 @@ class TestGrundgesetzTeil(unittest.TestCase):
                                  env=env, capture_output=True, text=True)
             self.assertTrue(re.match(r"# Dev-Team-Grundgesetz, Teil 1 von \d+", aus.stdout))
 
+    def test_bei_fortsetzung_nicht_doppelt(self):
+        # 3.83: Bei "resume" steht das Grundgesetz schon im Verlauf; nach "compact" muss es wieder kommen.
+        import tempfile
+        with tempfile.TemporaryDirectory() as heim:
+            env = dict(os.environ, HOME=heim, CLAUDE_PLUGIN_ROOT=PLUGIN)
+            skript = os.path.join(PLUGIN, "scripts", "grundgesetz-teil.sh")
+            aus = subprocess.run(["bash", skript, "1"], env=env, input='{"source": "resume"}', capture_output=True, text=True)
+            self.assertEqual(aus.stdout, "")
+            for quelle in ("startup", "compact", "clear"):
+                aus = subprocess.run(["bash", skript, "1"], env=env, input='{"source": "%s"}' % quelle,
+                                     capture_output=True, text=True)
+                self.assertTrue(aus.stdout.startswith("# Dev-Team-Grundgesetz, Teil 1"), quelle)
+
     def test_projektleiter_bekommt_nur_seine_lektionen(self):
         # 3.70: Werkzeug- und Test-Lektionen lesen die Agenten selbst in der Lessons-Datei.
         alles = "".join(self.teile())

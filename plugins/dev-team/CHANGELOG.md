@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.83.0 – Opus plant, Sonnet baut; Grundgesetz bei Fortsetzung nicht doppelt
+Anlass: Simon, 17.12.2026: „ich will dass opus plant und sonnet baut“ und „dass wir keine token aus dem fenster werfen“.
+- **Opus plant, Sonnet baut:** `entwickler` läuft jetzt standardmäßig mit `sonnet` (vorher `opus`, Sonnet nur bei Bauplan „einfach“). `opus` nur noch bei Bauplan „schwer“, ab Fix-Runde 2 und nach BLOCKIERT wegen Unklarheit. Planer und Prüfer bleiben `opus` (architekt, kritiker, vorsitz, reviewer Paket/Gesamt, sicherheitspruefer, fachpruefer, designer, auditor); Routine bleibt `sonnet` (tester, produktpruefer, rechercheur, berater außer Blick langfrist, reviewer-Nachprüfung). Der Projektleiter baut kleine Dinge selbst mit dem Modell der Sitzung.
+- **Kein doppeltes Grundgesetz bei Fortsetzung:** Wird eine Sitzung fortgesetzt (`resume`, z. B. jeder neue Weckruf eines Projekt-Threads nach einer Pause), gab der Sitzungsstart den Grundgesetz-Kern erneut aus, obwohl er schon im Verlauf stand – rund 7.000 Tokens doppelt je Fortsetzung, die bei jedem weiteren Zug mitgelesen werden. Jetzt nur noch bei Start, `/clear` und nach dem Zusammenfassen (`compact`). 1 neuer Test.
+- Messung: Kern-Messung ohne Rückschritt (11 gleich, naechste-schritte besser; entwurf-zuerst wackelt wie seit 3.70, gleichzeitig gegen main 1/3 zu 0/3, siehe evals/README.md). Ein eigener Messfall für das Entwickler-Modell ist in `claude plugin eval` nicht möglich (keine Worktrees, Modell der Agent-Datei greift dort nicht); Grundlage ist der Pilot 3.12 (Sonnet 1–2, Opus 0–1 Nachbesserungsrunden je Paket), darum der frühe Wechsel auf Opus ab Fix-Runde 2.
+
 ## 3.82.1 – Sparregel im Wochen-Messlauf
 - Regel `pruefen-sparsam` mit Messfall `pruefwelle-sparsam` in `wissen/regeln.json`: Der wöchentliche Messlauf (`messen.py --regeln`) prüft jetzt mit, ob das Team an Zwischen-Meilensteinen wieder zu viel prüft. Keine Verhaltensänderung.
 
