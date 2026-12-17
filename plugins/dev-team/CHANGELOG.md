@@ -5,7 +5,7 @@ Anlass: Simon, 17.12.2026: „immernoch projekte fressen 95% an token nur für c
 - **Gemessen** (Protokoll eines Projekt-Threads, 367 Modellaufrufe): 97,5 % aller Tokens waren Cache-Lesen. Ursache ist nicht der Start-Ballast (Thread-Start ≈ 104.000 Tokens, davon Dev-Team ≈ 10.000), sondern **Zahl der Schritte × Kontextgröße**: Claude Code fasst erst bei rund 400.000 zusammen; 61 % des Cache-Lesens fiel in Schritten mit über 200.000 Tokens Kontext. Ein Viertel der Tokens kam aus Weckrufen beobachteter Projekt-PRs (17 PRs einzeln beobachtet).
 - **Früher zusammenfassen:** Standard `autoCompactWindow` 400.000 → 200.000 (`vorlagen/projekt-settings.json`); `settings_zusammenfuehren.py` hebt den alten Standard 400.000 beim nächsten Projekt-Update an, ein eigener Wert des Projekts bleibt. Der Kontext-Wächter (`kontext.sh`) liest jetzt auch die Umgebungsvariable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (Cloud-Umgebungen) und rechnet ohne Angabe mit 200.000. Erwartung: rund ein Drittel weniger Cache-Lesen in langen Threads.
 - **`projekte-aktualisieren`:** Checks aller Projekt-PRs gebündelt in einem Befehl abfragen, PRs nicht einzeln beobachten.
-- Tests: Wächter-Stufen auf 200.000, neuer Test Umgebungsvariable, Einstellungs-Test hebt 400.000 an.
+- Tests: Wächter-Stufen auf 200.000, neuer Test Umgebungsvariable, Einstellungs-Test hebt 400.000 an. Kern-Messung ohne Rückschritt.
 
 ## 3.83.0 – Opus plant, Sonnet baut; Grundgesetz bei Fortsetzung nicht doppelt
 Anlass: Simon, 17.12.2026: „ich will dass opus plant und sonnet baut“ und „dass wir keine token aus dem fenster werfen“.
