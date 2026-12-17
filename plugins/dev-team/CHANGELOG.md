@@ -1,5 +1,9 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.84.1 – Thread-Regel für alle Projekte
+Anlass: Simon, 17.12.2026: „aber das gilt ja auch in anderen projekten oder“.
+- Kern (Sparsam-Zeile): **Threads** – Folgeauftrag zum selben Thema im selben Thread, neues Thema oder langer Verlauf in einen neuen; entscheidet der Koordinator. Einzelheiten in `grundgesetz/kontext.md`. Gilt in jedem Projekt, weil das Plugin mit Simons Konto in jede Sitzung kommt (kein Projekt-Update nötig). Kern dafür an zwei Stellen gekürzt (Recherche-, Widersprich-Zeile), Länge 12.000.
+
 ## 3.84.0 – Früher zusammenfassen, Projekt-PRs gebündelt prüfen
 Anlass: Simon, 17.12.2026: „immernoch projekte fressen 95% an token nur für chace lesen“.
 - **Gemessen** (Protokoll eines Projekt-Threads, 367 Modellaufrufe): 97,5 % aller Tokens waren Cache-Lesen. Ursache ist nicht der Start-Ballast (Thread-Start ≈ 104.000 Tokens, davon Dev-Team ≈ 10.000), sondern **Zahl der Schritte × Kontextgröße**: Claude Code fasst erst bei rund 400.000 zusammen; 61 % des Cache-Lesens fiel in Schritten mit über 200.000 Tokens Kontext. Ein Viertel der Tokens kam aus Weckrufen beobachteter Projekt-PRs (17 PRs einzeln beobachtet).
