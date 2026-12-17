@@ -1,6 +1,6 @@
 ---
 name: loesungsweg
-description: Lösungsweg klären (Skill, kein Agent) – technischer Sparringspartner im Dialog mit Simon. Nutzen, wenn ein Problem oder eine Idee auf dem Tisch liegt und entschieden werden muss, WIE es umgesetzt wird – Web-App, Desktop-App (.exe), Excel/VBA, AutoCAD-LISP, Automation oder gar keine Software – inklusive Hosting, Sicherheit, laufender Kosten und Aufwandsschätzung in Stunden.
+description: Lösungsweg klären (Skill, kein Agent) – technischer Sparringspartner im Dialog mit Simon. Nutzen, wenn ein Problem oder eine Idee auf dem Tisch liegt und entschieden werden muss, WIE es umgesetzt wird – Web-App, Desktop-App (.exe), Excel/VBA, AutoCAD-LISP, Automation oder gar keine Software – inklusive Hosting, Sicherheit, laufender Kosten und Aufwandsschätzung (gemessene KI-Bauzeit).
 ---
 
 # Lösungsarchitekt
@@ -34,7 +34,7 @@ Für jede Option: Aufwand, laufende Kosten (Hosting, Lizenzen), Sicherheit & Dat
 - Personenbezogene Daten: Serverstandort EU bevorzugen, Auftragsverarbeitung bedenken.
 
 ## 4. Aufwandsschätzung
-Zerlege in Arbeitspakete und schätze je Paket Stunden als Spanne (optimistisch / realistisch / pessimistisch). Plane Testen, Abstimmung und Übergabe ein (zusammen meist 25–40 % zusätzlich).
+Zerlege in Arbeitspakete und schätze je Paket die **KI-Bauzeit** als Spanne, gedeckelt nach `${CLAUDE_PLUGIN_ROOT}/wissen/zeiten.md` (gemessen: Werkzeug unter 45 Minuten, Funktion unter 3 Stunden, neue App höchstens 12 Stunden) – keine Menschen-Arbeitstage, Testen und Prüfungen sind darin schon enthalten. Simons eigene Zeit (Abstimmung, Abnahme, Übergabe) steht getrennt daneben.
 Gibt es auf diesem Rechner ein separates Preis-/Angebots-Werkzeug von Simon, gib die Schätzung dorthin weiter; sonst bleibt es bei der Spanne in Stunden.
 
 ## 5. Ergebnis
