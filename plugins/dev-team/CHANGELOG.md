@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.85.0 – Zeitangaben nach Messwerten, nie mehr Tage
+Anlass: Simon, 17.12.2026: „die [Zeitangaben] sind immer viel zu lang … er sagt teilweise tage“.
+- **Gemessen:** 59 zusammengeführte Pull Requests aus 17 Projekten, erster bis letzter Commit: Hälfte unter 10 Minuten, 80 % unter 2 Stunden, neue Apps mit Team 8–12 h, große Aufträge mit Meilensteinen 17–27 h einschließlich Nächten und Wartezeit.
+- **Neu `wissen/zeiten.md`:** Obergrenzen je Größe (Werkstatt 10 min, Werkzeug 45 min, Funktion 3 h, neue App 12 h, darüber Meilensteine), Regel „gedeckelt, nie Tage/Wochen/Personentage“, Simons eigene Zeit getrennt, Abweichungstabelle zum Nachführen.
+- Kern (Erst zeigen, dann bauen): Schätzung „gedeckelt per `wissen/zeiten.md`, nie Tage“. `grundgesetz/ablauf.md` Punkt 4 mit den Obergrenzen. Skill `loesungsweg`: Aufwandsschätzung als KI-Bauzeit statt Menschen-Stunden mit Aufschlag.
+- Messfall `zeit-realistisch` (Lagerverwaltung, Lösungsweg mit Bauzeit): neu 3/3, alt 3.84.1 0/3 (alt: „60–120 Stunden“, „1–2 Wochen“). Als Regel `zeit-realistisch` in `wissen/regeln.json` für den Wochen-Messlauf.
+
 ## 3.84.1 – Thread-Regel für alle Projekte
 Anlass: Simon, 17.12.2026: „aber das gilt ja auch in anderen projekten oder“.
 - Kern (Sparsam-Zeile): **Threads** – Folgeauftrag zum selben Thema im selben Thread, neues Thema oder langer Verlauf in einen neuen; entscheidet der Koordinator. Einzelheiten in `grundgesetz/kontext.md`. Gilt in jedem Projekt, weil das Plugin mit Simons Konto in jede Sitzung kommt (kein Projekt-Update nötig). Kern dafür an zwei Stellen gekürzt (Recherche-, Widersprich-Zeile), Länge 12.000.
