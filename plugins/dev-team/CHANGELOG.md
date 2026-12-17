@@ -1,5 +1,8 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.85.1 – Kleines Werkzeug höchstens 15 Minuten
+- Simon, 17.12.2026: „kleines werkzeug höchstens 15 minuten, das kann nicht so lang dauern“. Obergrenze Werkzeug 45 → 15 Minuten (`wissen/zeiten.md`, Kern „Ziel 15 Minuten“, `grundgesetz/ablauf.md`, Skill `loesungsweg`, Regel `zeit-realistisch`). Gemessen: Hälfte aller Projekt-PRs unter 10 Minuten.
+
 ## 3.85.0 – Zeitangaben nach Messwerten, nie mehr Tage
 Anlass: Simon, 17.12.2026: „die [Zeitangaben] sind immer viel zu lang … er sagt teilweise tage“.
 - **Gemessen:** 59 zusammengeführte Pull Requests aus 17 Projekten, erster bis letzter Commit: Hälfte unter 10 Minuten, 80 % unter 2 Stunden, neue Apps mit Team 8–12 h, große Aufträge mit Meilensteinen 17–27 h einschließlich Nächten und Wartezeit.

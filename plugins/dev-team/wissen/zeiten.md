@@ -6,7 +6,7 @@ Das Team schätzt **KI-Arbeitszeit**, keine Menschen-Arbeitstage. Grundlage: 59 
 | Größe | Beispiele aus den Projekten | gemessen | Schätzung höchstens |
 |---|---|---|---|
 | Werkstatt (Text, Farbe, kleine Korrektur) | Logo-Farbe, Hinweistext, Einstellung | 1–10 min | 10 Minuten |
-| Kleines Werkzeug, einzelne Änderung | Startskript, neue Datenquelle, Ladebildschirm | 5–30 min (Hälfte aller PRs unter 10 min) | 45 Minuten |
+| Kleines Werkzeug, einzelne Änderung | Startskript, neue Datenquelle, Ladebildschirm | 5–30 min (Hälfte aller PRs unter 10 min) | 15 Minuten (Simon, 17.12.2026: „kann nicht so lang dauern“) |
 | Funktion oder Bildschirm in bestehender App | Projektliste als Raster, Netzaufbau-Kennzahlen, Updates über CRM | 30 min–2,5 h (80 % aller PRs unter 2 h) | 3 Stunden |
 | Neue App mit Team, mehrere Phasen | Verteiler-Konfigurator Phasen 1–4, Lieferung 3 mit 42 Commits | 8–12 h | 12 Stunden (als Uhrzeit: heute Abend oder morgen früh) |
 | Großer Auftrag mit Meilensteinen | Cockpit M2–M6, 3D-Haus mit Umgebung | 17–27 h inkl. Nacht | in Meilensteine teilen, je Meilenstein eine Uhrzeit |
