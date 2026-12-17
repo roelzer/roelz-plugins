@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.85.0 – Szenenbilder von Gemini als Design-Grundlage
+Anlass: Simon, 17.12.2026, zu einem Leitstand-Bild eines Kollegen: „mehr von Gemini erstellen lassen, die wirkliche Bilder machen können, und darauf dann umbauen“ – „das vorne nicht schön, die Anzeigen, aber das Bild im Hintergrund ist top“.
+- **Neu `wissen/szenenbilder.md`:** Gemini liefert das fotorealistische Szenenbild (Ort, Anlage, Halle), das Team baut die Oberfläche selbst darüber. Wann (Bildschirme mit echter Sache, Website-Held, Video-Stilbilder; nie Logos), Beschreibung schreiben (Platz für Anzeigen, kein Text, keine Marken), 2–3 Varianten zuerst zeigen, Herkunft in `QUELLEN.md`.
+- **Neu `scripts/szenenbild.py`:** Bilder über den vorhandenen Gemini-Schlüssel, nur kostenlose Stufe; erkennt „kostenlose Stufe hat 0 Bilder“ und verweist auf Weg 2.
+- **Gemessen 17.12.2026:** Der Schlüssel der Umgebung „Default“ erreicht 9 Bildmodelle, die kostenlose Stufe erlaubt bei allen 0 Bilder am Tag. Simon hat den kostenlosen Weg gewählt: **Gemini-App im eingebauten Browser** (einmal angemeldet). Bezahlte Stufe nie ohne Simons Wort.
+- Eingebaut in: Designer (Schritt 3b), Oberflächen-Standard, Auftrag Schritt 0 (Prototyp), Website `bilder.md` (Reihenfolge, KI-Bilder nur Gemini, Hinweis „teilweise KI-erzeugt“), Video (Ausnahme 3 für Stil- und Stationsbilder). CI bleibt ohne Bild-KI.
+- Tests: `tests/test_szenenbild.py` (Varianten, Quelle, kostenlose Stufe gesperrt, Modellwechsel, Vorlage, Verdrahtung).
+
 ## 3.84.1 – Thread-Regel für alle Projekte
 Anlass: Simon, 17.12.2026: „aber das gilt ja auch in anderen projekten oder“.
 - Kern (Sparsam-Zeile): **Threads** – Folgeauftrag zum selben Thema im selben Thread, neues Thema oder langer Verlauf in einen neuen; entscheidet der Koordinator. Einzelheiten in `grundgesetz/kontext.md`. Gilt in jedem Projekt, weil das Plugin mit Simons Konto in jede Sitzung kommt (kein Projekt-Update nötig). Kern dafür an zwei Stellen gekürzt (Recherche-, Widersprich-Zeile), Länge 12.000.

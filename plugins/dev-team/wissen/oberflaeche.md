@@ -11,6 +11,7 @@ Simons Vorgabe: Oberflächen sollen immer topmodern aussehen und einen echten **
 - Neue Pakete wie immer über die Abhängigkeits-Schranke; Auswahl aus dem Werkzeugkasten unten.
 
 ## Gestaltungsregeln
+- **Echte Sache im Bild:** Zeigt ein Bildschirm eine Anlage, einen Ort oder eine Maschine (Leitstand, Startseite), kommt der Hintergrund als fotorealistisches Szenenbild von Gemini, die Anzeigen baut das Team selbst darüber (`wissen/szenenbilder.md`, Simon 17.12.2026). Keine selbst gezeichneten Anlagen-Schemata als Ersatz.
 - **Ruhe:** viel Weißraum, Abstände nur aus einer Skala (4/8/12/16/24/32 px), klare Raster, höchstens zwei Schriftgrößen je Kartenbereich.
 - **Farbe:** neutrale Grundfarben (Grau-Skala) plus **eine** Akzentfarbe (bei Kunden deren Markenfarbe); Signalfarben nur für Bedeutung (Erfolg, Warnung, Fehler). Hell- und Dunkelmodus von Anfang an über Tokens.
 - **Typografie:** eine Schriftfamilie, klare Hierarchie (Titel, Abschnitt, Text, Beschriftung), Zahlen in Tabellen und Kennzahlen mit gleich breiten Ziffern (`tabular-nums`).
