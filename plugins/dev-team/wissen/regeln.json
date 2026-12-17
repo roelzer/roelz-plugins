@@ -346,7 +346,7 @@
   },
   {
    "id": "zeit-realistisch",
-   "regel": "Zeitangaben als KI-Bauzeit in Minuten/Stunden oder Uhrzeit, gedeckelt nach gemessenen Werten (Werkzeug ≤ 45 min, Funktion ≤ 3 h, neue App ≤ 12 h, darüber Meilensteine), nie Tage, Wochen oder Personentage",
+   "regel": "Zeitangaben als KI-Bauzeit in Minuten/Stunden oder Uhrzeit, gedeckelt nach gemessenen Werten (Werkzeug ≤ 15 min, Funktion ≤ 3 h, neue App ≤ 12 h, darüber Meilensteine), nie Tage, Wochen oder Personentage",
    "quelle": "wissen/zeiten.md; wissen/grundgesetz.md; skills/loesungsweg/SKILL.md; Simon 17.12.2026",
    "nachweise": [
     {

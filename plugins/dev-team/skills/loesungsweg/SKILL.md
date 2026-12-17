@@ -34,7 +34,7 @@ Für jede Option: Aufwand, laufende Kosten (Hosting, Lizenzen), Sicherheit & Dat
 - Personenbezogene Daten: Serverstandort EU bevorzugen, Auftragsverarbeitung bedenken.
 
 ## 4. Aufwandsschätzung
-Zerlege in Arbeitspakete und schätze je Paket die **KI-Bauzeit** als Spanne, gedeckelt nach `${CLAUDE_PLUGIN_ROOT}/wissen/zeiten.md` (gemessen: Werkzeug unter 45 Minuten, Funktion unter 3 Stunden, neue App höchstens 12 Stunden) – keine Menschen-Arbeitstage, Testen und Prüfungen sind darin schon enthalten. Simons eigene Zeit (Abstimmung, Abnahme, Übergabe) steht getrennt daneben.
+Zerlege in Arbeitspakete und schätze je Paket die **KI-Bauzeit** als Spanne, gedeckelt nach `${CLAUDE_PLUGIN_ROOT}/wissen/zeiten.md` (gemessen: Werkzeug höchstens 15 Minuten, Funktion unter 3 Stunden, neue App höchstens 12 Stunden) – keine Menschen-Arbeitstage, Testen und Prüfungen sind darin schon enthalten. Simons eigene Zeit (Abstimmung, Abnahme, Übergabe) steht getrennt daneben.
 Gibt es auf diesem Rechner ein separates Preis-/Angebots-Werkzeug von Simon, gib die Schätzung dorthin weiter; sonst bleibt es bei der Spanne in Stunden.
 
 ## 5. Ergebnis
