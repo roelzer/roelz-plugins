@@ -4,8 +4,9 @@ Stand 18.11.2026. Alles wird **heruntergeladen und in `site/` gelegt**. Nichts w
 
 ## Reihenfolge
 1. **Von Simon bzw. dem Auftraggeber** (eigene Fotos, Handy-Scans von Objekten, Logos, Wappen). Frag im Briefing danach, das ist der größte Hebel.
-2. **Freie Quellen** (unten).
-3. **Selbst gerendert** (Blender über `fach/video/scripts/blender.sh`, ohne Einzelabfrage freigegeben seit 11.12.2026) aus freien Modellen.
+2. **KI-Hintergrundbild** (nur die kostenlosen Wege aus `${CLAUDE_PLUGIN_ROOT}/wissen/bild-ki.md`), wenn eine bestimmte Szene gebraucht wird, die kein Foto des Auftraggebers zeigt: Hintergrund und Stimmung, nie als „unsere Anlage“ ausgegeben, Zeile in `QUELLEN.md` und Hinweis „Bilder teilweise KI-erzeugt“ bei den Bildnachweisen.
+3. **Freie Quellen** (unten).
+4. **Selbst gerendert** (Blender über `fach/video/scripts/blender.sh`, ohne Einzelabfrage freigegeben seit 11.12.2026) aus freien Modellen.
 
 ## Suchen ohne Schlüssel
 - **Openverse** (CC0- und gemeinfreie Fotos aus vielen Archiven):
@@ -19,7 +20,7 @@ Stand 18.11.2026. Alles wird **heruntergeladen und in `site/` gelegt**. Nichts w
 - **Unsplash und Pexels:** kommerziell frei, ohne Pflicht zur Namensnennung (Pexels: keine erkennbaren Personen in schlechtem Licht, nicht als Marke). Die Unsplash-API verlangt Hotlinking, deshalb nicht über die API, sondern Bilder manuell bzw. über eine bekannte Bild-Adresse herunterladen. Nicht über inoffizielle Schnittstellen suchen.
 
 ## Nicht verwenden
-Sketchfab (Konto, gemischte Lizenzen mit NC/ND), BlenderKit (Konto, Bezahlplan), Spline-Exporte (Free mit Wasserzeichen, glTF erst ab 25 $/Monat), Lizenzen mit „NC“ oder „ND“, KI-Bilddienste, Bilder von Vorbild-Seiten, Stockfotos mit Wasserzeichen.
+Sketchfab (Konto, gemischte Lizenzen mit NC/ND), BlenderKit (Konto, Bezahlplan), Spline-Exporte (Free mit Wasserzeichen, glTF erst ab 25 $/Monat), Lizenzen mit „NC“ oder „ND“, bezahlte KI-Bilddienste (kostenlose Wege: Punkt 2), Bilder von Vorbild-Seiten, Stockfotos mit Wasserzeichen.
 
 ## Schriften
 - Selbst gehostete WOFF2 mit Lizenzdatei in `site/fonts/`.

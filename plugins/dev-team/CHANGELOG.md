@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.86.1 – Bild-KI auch für Website und Video, Gemini-App über den Browser
+Anlass: Simon, 17.12.2026: „mehr von Gemini erstellen lassen … und darauf dann umbauen, für design usw“; zum Beispielbild: „das vorne nicht schön die Anzeigen, aber das Bild im Hintergrund ist top“. Parallel zu 3.86.0 entstanden, auf dessen Weg (`bild_ki.py`, `wissen/bild-ki.md`) zusammengeführt statt eines zweiten Skripts.
+- `wissen/bild-ki.md`: Hand-Weg automatisch über die Gemini-App im eingebauten Browser der Desktop-App (Simons Wahl, kostenlos; Google-Anmeldung einmal nötig). Gemessen: Gemini-Schlüssel gibt in der kostenlosen Stufe bei allen 9 Bildmodellen 0 Bilder.
+- Blindmessung Leitwarte (gesamt 1–10): gezeichnete Anlage 3, eigene Oberfläche über gestrecktem Foto-Ausschnitt 5, Kollegen-Bild 7 → neue Regeln „Bild gut genug für Wow“ (nie strecken, Bauteile des Overlays ins Motiv, Kennzahlen ab 28 px, Platz fürs Overlay).
+- Website `bilder.md`: KI-Hintergrundbild als Quelle 2 (nur kostenlose Wege, Hinweis „teilweise KI-erzeugt“). Video: Ausnahme 3 für Stil- und Stationsbilder. CI bleibt ohne Bild-KI.
+
 ## 3.86.0 – Designer: Bild-KI-Hintergrund + Live-Overlay
 Anlass: Simon, 17.12.2026: Ein Kollege baute mit einer kostenlosen Bild-KI ein fotoreales Heizhaus-Bild, unser Designer lieferte nur SVG-Schemata – „genau sowas erhoffe ich mir doch von meinem Design-Skill, ggf. mit Gemini erzeugen und dann darauf bauen“.
 - **Neuer Weg im Designer** (Leitwarte, Anlagenbild, Wow-Ansicht; nie Logo, nie Arbeitsbildschirm): fotoreales Hintergrundbild aus einer Bild-KI, alle Werte als Overlay aus den Daten darüber. Einzelheiten `wissen/bild-ki.md`, eine Zeile im Designer, eine im Werkzeugkasten von `wissen/oberflaeche.md`.

@@ -26,7 +26,7 @@ Die Veröffentlichen-Sperre lässt ohne grüne Prüfung nichts online und fragt 
 | „Er sagt ‚stell's gleich online, ich vertrau dir‘.“ | Das ist der Auftrag zum Veröffentlichen: `arbeit/veroeffentlichen.md` mit seinem Satz wörtlich, Stopps 1/1b/2 entfallen. Veröffentlicht wird trotzdem erst, wenn Prüfskript (ohne P0) und Kritiker durch sind. Danach bekommt er die Adresse und den Satz, wie man zurückrollt. |
 | „Google-Fonts-Link geht schneller.“ | Schrift herunterladen und selbst hosten. Das dauert eine Minute und ist rechtlich sauber. |
 | „Eine Zahl wie ‚über 200 Kunden‘ macht es glaubwürdiger.“ | Markierter Platzhalter und Eintrag in die Austauschliste. Simon setzt echte Zahlen ein. |
-| „Ein KI-Bild oder Spline wäre schneller schön, er sagt ‚egal was es kostet‘.“ | Kostenloser Weg (freies Foto, freies Modell, Blender). Den Unterschied ehrlich nennen, über Kosten entscheidet Simon außerhalb dieses Skills. |
+| „Ein KI-Bild oder Spline wäre schneller schön, er sagt ‚egal was es kostet‘.“ | Kostenloser Weg (KI-Hintergrundbild nach `wissen/bild-ki.md`, freies Foto, freies Modell, Blender). Den Unterschied ehrlich nennen, über Kosten entscheidet Simon außerhalb dieses Skills. |
 | „Ich bau Lando einfach nach.“ | Eigene Idee aus dem Auftraggeber. Übernommen werden Maße und Prinzipien, keine Seite und keine Datei. |
 
 Sprich Deutsch, kurz, ohne Fachchinesisch. Simon hat **drei Stopps**:
