@@ -68,11 +68,13 @@ class Einstellungen(unittest.TestCase):
 
     def test_vorgezogenes_zusammenfassen(self):
         code, aus, neu = self.lauf({"env": {}})
-        self.assertEqual(neu["autoCompactWindow"], 400000)
+        self.assertEqual(neu["autoCompactWindow"], 200000)
         self.assertIn("kontext", json.dumps(neu["hooks"]["PostToolUse"]))
         self.assertIn("kontext", json.dumps(neu["hooks"]["UserPromptSubmit"]))
         code, aus, neu = self.lauf({"autoCompactWindow": 250000})
         self.assertEqual(neu["autoCompactWindow"], 250000)   # eigener Wert bleibt
+        code, aus, neu = self.lauf({"autoCompactWindow": 400000})
+        self.assertEqual(neu["autoCompactWindow"], 200000)   # alter Dev-Team-Standard wird gehoben
 
     def test_ohne_schreiben_bleibt_datei_gleich(self):
         code, aus, neu = self.lauf({"env": {}}, schreiben=False)

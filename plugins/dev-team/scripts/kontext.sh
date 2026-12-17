@@ -2,8 +2,8 @@
 # Kontext-Wächter: sorgt dafür, dass ein voller Kontext nie Wissen kostet – vollautomatisch, ohne neue Sitzung.
 #
 # Hintergrund: Claude Code fasst das Gespräch automatisch zusammen, wenn das Kontextfenster voll ist. Das
-# Dev-Team zieht diesen Zeitpunkt vor (Einstellung "autoCompactWindow" in .claude/settings.json, Standard
-# 400000 Tokens statt rund 967000 bei 1-Mio-Modellen): lange Kontexte kosten bei jedem Schritt mehr und die
+# Dev-Team zieht diesen Zeitpunkt vor (Einstellung "autoCompactWindow" in .claude/settings.json bzw.
+# Umgebungsvariable CLAUDE_CODE_AUTO_COMPACT_WINDOW, Standard seit 3.84 200000 Tokens statt rund 400000): lange Kontexte kosten bei jedem Schritt mehr und die
 # Qualität sinkt. Dieser Wächter sorgt dafür, dass vor dem Zusammenfassen alles in Dateien steht
 # (docs/SITZUNGSUEBERGABE.md, docs/STATUS.md); nach dem Zusammenfassen lädt der Sitzungsstart (SessionStart,
 # Quelle "compact") Grundgesetz und Übergabe wieder. Der Lauf geht ohne Simon weiter.
@@ -97,8 +97,9 @@ if [ -n "$agent_typ" ]; then
   stufe1=$(( grenze * 8 / 10 )); stufe2=$grenze
 else
   grenze="${DEV_TEAM_KONTEXT_GRENZE:-$(zahl_aus "$cfg" kontext_grenze)}"
-  [ -n "$grenze" ] || grenze="$(zahl_aus "$(lies "$projekt/.claude/settings.json")" autoCompactWindow)"
-  [[ "$grenze" =~ ^[0-9]+$ ]] && (( grenze >= 50000 )) || grenze=400000
+  [ -n "$grenze" ] || grenze="${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}"
+  [[ "$grenze" =~ ^[0-9]+$ ]] || grenze="$(zahl_aus "$(lies "$projekt/.claude/settings.json")" autoCompactWindow)"
+  [[ "$grenze" =~ ^[0-9]+$ ]] && (( grenze >= 50000 )) || grenze=200000
   (( grenze > fenster * 95 / 100 )) && grenze=$(( fenster * 95 / 100 ))   # Claude Code fasst kurz vor dem Rand zusammen
   stufe1=$(( grenze * 7 / 10 )); stufe2=$(( grenze * 85 / 100 ))
 fi
