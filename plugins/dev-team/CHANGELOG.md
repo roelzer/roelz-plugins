@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.85.0 – Designer: Bild-KI-Hintergrund + Live-Overlay
+Anlass: Simon, 17.12.2026: Ein Kollege baute mit einer kostenlosen Bild-KI ein fotoreales Heizhaus-Bild, unser Designer lieferte nur SVG-Schemata – „genau sowas erhoffe ich mir doch von meinem Design-Skill, ggf. mit Gemini erzeugen und dann darauf bauen“.
+- **Neuer Weg im Designer** (Leitwarte, Anlagenbild, Wow-Ansicht; nie Logo, nie Arbeitsbildschirm): fotoreales Hintergrundbild aus einer Bild-KI, alle Werte als Overlay aus den Daten darüber. Einzelheiten `wissen/bild-ki.md`, eine Zeile im Designer, eine im Werkzeugkasten von `wissen/oberflaeche.md`.
+- **Mechanik `scripts/bild_ki.py`:** `erzeugen` nur kostenlos – Cloudflare Workers AI (`flux-1-schnell`, freie Tagesmenge, Sperre nach 40 Bildern am Tag), sonst Hand-Weg mit fertigem Prompt für die Gemini-App (die Gemini-Schnittstelle hat keine kostenlose Bildmenge). Motive mit Zahlen oder Einheiten werden abgelehnt, jeder Prompt verbietet Text, Ziffern und Anzeigen. `pruefen` liest das Bild per Texterkennung und lehnt Ziffern oder Schrift ab (ohne tesseract „nicht geprüft“). `overlay` baut den Referenz-Bildschirm: Bild als Hintergrund, Werte in Prozent-Lagen aus der Datenquelle, fehlende „n. v.“, Quelle weg „veraltet“, Herkunft „Bild: KI-generiert · Werte: live“. 14 Tests (`tests/test_bild_ki.py`, einer im Browser).
+- Logo/CI und Website bleiben ohne Bildgeneratoren (unverändert).
+- Neuer Messfall `designer-bild-ki`, Regel `bild-ki-overlay` in `wissen/regeln.json`.
+
 ## 3.84.1 – Thread-Regel für alle Projekte
 Anlass: Simon, 17.12.2026: „aber das gilt ja auch in anderen projekten oder“.
 - Kern (Sparsam-Zeile): **Threads** – Folgeauftrag zum selben Thema im selben Thread, neues Thema oder langer Verlauf in einen neuen; entscheidet der Koordinator. Einzelheiten in `grundgesetz/kontext.md`. Gilt in jedem Projekt, weil das Plugin mit Simons Konto in jede Sitzung kommt (kein Projekt-Update nötig). Kern dafür an zwei Stellen gekürzt (Recherche-, Widersprich-Zeile), Länge 12.000.

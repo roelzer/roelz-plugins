@@ -43,6 +43,7 @@ Erst hier auswählen, statt selbst zu basteln. Alles quelloffen bzw. kostenlos a
 | Interaktive Figuren | **Rive** (Laufzeit MIT) | bewegte Maskottchen, Knöpfe mit Zuständen, Spielfiguren |
 | Freudemomente | **canvas-confetti** (ISC) | Konfetti/Glanz beim Erfolgsmoment |
 | Spiel und Grafik | **PixiJS**, **Phaser**, **Three.js** / React Three Fiber (alle MIT) | 2D-Spiele, Partikel, 3D |
+| Fotoreale Hintergründe | `scripts/bild_ki.py` (Cloudflare Workers AI kostenlos, sonst Hand-Weg Gemini-App), Blender | Leitwarte, Anlagenbild, Wow-Ansicht; Werte nur als Overlay (`wissen/bild-ki.md`) |
 | Symbole | **Lucide** (ISC), **Phosphor** (MIT) | ein Stil je Projekt, nie mischen |
 | Schriften | **Fontsource** (selbst gehostet) | Inter, Geist u. a. ohne Abruf bei Google |
 | Prüfen | **Playwright** (Fotos, Videos, Ende-zu-Ende), **Lighthouse** (Tempo), **axe-core** (`@axe-core/playwright`, Barrierefreiheit) | Belege statt Eindruck |
