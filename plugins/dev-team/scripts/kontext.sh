@@ -23,6 +23,13 @@
 # sonst 200000 – höchstens 80 % des Fensters (Modelle mit 200.000er Fenster: aus "model" im Protokoll). Umgebung:
 # DEV_TEAM_KONTEXT_GRENZE / DEV_TEAM_KONTEXT_GRENZE_AGENT. Projektleiter: Stufe 1 ab 70 %, Stufe 2 ab 85 %
 # (vor dem automatischen Zusammenfassen). Agenten: Stufe 1 ab 80 %, Stufe 2 ab 100 %.
+#
+# Projekt-Threads (claude.ai-Projekte, erkennbar am Projektordner /mnt/project-files, Umgebung
+# DEV_TEAM_PROJEKTORDNER): Dort setzt die Plattform das Zusammenfassen fest auf rund 384000 Tokens,
+# "autoCompactWindow" wirkt nicht (gemessen 21.12.2026, alle Threads "source env", Schwelle 384000). Der
+# Wächter läuft dort auch ohne docs/ (Threads starten im Ordner über dem Repo) und rät ab "kontext_grenze"
+# bzw. 200000 Tokens zum Thread-Wechsel: Übergabe in den Projektordner, neuer Thread über den Koordinator.
+# Stufe 1 ab 85 %, Stufe 2 ab 100 %.
 # Nur Bash-Bordmittel plus tail/grep; sperrt nie (immer Exit 0).
 
 modus="${1:-hinweis}"
@@ -30,8 +37,10 @@ IFS= read -r -d '' eingabe || true
 projekt="${CLAUDE_PROJECT_DIR:-$PWD}"
 
 ende() { [ "$modus" = "stufe" ] && echo 0; exit 0; }
-# Nur in Dev-Team-Projekten (erkennbar am Ordner docs/).
-[ -d "$projekt/docs" ] || ende
+thread=0
+[ -d "${DEV_TEAM_PROJEKTORDNER:-/mnt/project-files}" ] && thread=1
+# Nur in Dev-Team-Projekten (erkennbar am Ordner docs/) und in Projekt-Threads.
+[ -d "$projekt/docs" ] || (( thread )) || ende
 
 feld() {
   if [[ "$eingabe" =~ \"$1\"[[:space:]]*:[[:space:]]*\"([^\"]*)\" ]]; then printf '%s' "${BASH_REMATCH[1]}"; fi
@@ -48,6 +57,7 @@ wer="${agent_id:-$sitzung}"
 wer="${wer//[^A-Za-z0-9_-]/}"
 [ -n "$wer" ] || wer="unbekannt"
 marken="$projekt/.dev-team/kontext"
+[ -d "$projekt/docs" ] || marken="${TMPDIR:-/tmp}/dev-team-kontext"
 
 # Messen kostet ein paar Millisekunden: bei jeder Nachricht von Simon, nach jedem Agenten-Aufruf und bei
 # etwa jedem vierten anderen Werkzeugaufruf. Ab Stufe 1 bei jedem Aufruf, damit das Fenster bis zur
@@ -95,6 +105,12 @@ if [ -n "$agent_typ" ]; then
   [[ "$grenze" =~ ^[0-9]+$ ]] && (( grenze >= 50000 )) || grenze=200000
   (( grenze > fenster * 8 / 10 )) && grenze=$(( fenster * 8 / 10 ))   # vor dem eigenen Zusammenfassen
   stufe1=$(( grenze * 8 / 10 )); stufe2=$grenze
+elif (( thread )); then
+  # Projekt-Thread: Zusammenfassen erst bei ~384000 (Plattform), darum Thread-Wechsel statt Warten.
+  grenze="${DEV_TEAM_KONTEXT_GRENZE:-$(zahl_aus "$cfg" kontext_grenze)}"
+  [[ "$grenze" =~ ^[0-9]+$ ]] && (( grenze >= 50000 )) || grenze=200000
+  (( grenze > fenster * 95 / 100 )) && grenze=$(( fenster * 95 / 100 ))
+  stufe1=$(( grenze * 85 / 100 )); stufe2=$grenze
 else
   grenze="${DEV_TEAM_KONTEXT_GRENZE:-$(zahl_aus "$cfg" kontext_grenze)}"
   [ -n "$grenze" ] || grenze="${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}"
@@ -127,6 +143,12 @@ if [ -n "$agent_typ" ]; then
     text="Kontext-Wächter: Dein Kontext ist mit rund ${k} Tausend Tokens voll (Grenze für Agenten ${g} Tausend). Schließe jetzt sauber ab, statt weiterzumachen: Angefangenes in einen lauffähigen Zustand bringen oder verwerfen, Zwischenstand committen (wenn deine Rolle committet), dann Bericht mit Status BLOCKIERT, Grund „Kontext voll“: was fertig ist (mit Commit), was fehlt, der genaue nächste Schritt und welche Dateien dafür wichtig sind. Prüfende Rollen: was geprüft ist, was ungeprüft blieb. Ein frischer Agent macht dort weiter."
   else
     text="Kontext-Wächter: Dein Kontext liegt bei rund ${k} Tausend Tokens (Abschluss ab ${g} Tausend). Lies nur noch, was du wirklich brauchst (gezielt suchen statt ganze Dateien, lange Ausgaben kürzen), und arbeite auf einen baldigen Abschluss hin."
+  fi
+elif (( thread )); then
+  if (( stufe == 2 )); then
+    text="Kontext-Wächter: Dieser Projekt-Thread hat rund ${k} Tausend Tokens Kontext. Claude Code fasst hier erst bei rund 384 Tausend zusammen, und jeder weitere Schritt liest den ganzen Verlauf neu – das ist der größte Posten beim Cache-Lesen. Ist der Auftrag in etwa 10 Schritten fertig, bring ihn zu Ende. Sonst jetzt Thread-Wechsel: Angefangenes sicher ablegen (committen, pushen, Entwurfs-PR), Übergabe nach /mnt/project-files/uebergaben/<thema>.md schreiben (Ziel, erledigt, Zweig/PR, nächster Schritt, wichtige Pfade; Vorlage ${plugin}/vorlagen/sitzungsuebergabe.md), mit message_coordinator um einen neuen Thread mit genau dieser Übergabe bitten (die Nachricht des Nutzers anhängen), Simon in einem Satz Bescheid sagen und den Zug beenden. Simon nicht fragen."
+  else
+    text="Kontext-Wächter: Dieser Projekt-Thread hat rund ${k} Tausend Tokens Kontext (Thread-Wechsel ab ${g} Tausend). Halte den Stand ab jetzt in Dateien (STATUS, Übergabe), bündle Werkzeugaufrufe, lies nur gezielt und gib Bilder, lange Logs und große Dateien an einen Agenten mit kurzer Antwort."
   fi
 else
   if (( stufe == 2 )); then
