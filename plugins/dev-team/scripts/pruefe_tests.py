@@ -47,7 +47,8 @@ from schranke.testinhalt import (  # noqa: F401,E402
     TEST_FUNKTION, _ist_konstant_wahr, _ist_pruefung, _wurzelname, leere_python_tests, testkonfig_teile,
     testwerkzeug_eingriffe)
 from schranke.freigabe import (  # noqa: F401,E402
-    Freigabe, pruefe_freigabe)
+    _DATUM, _WORTLAUT, _zu_breit, FACHLICH, FREIGABEN_PFAD, PR_BEREICHE, PRUEFSUMMEN, Freigabe, PrFreigabe, im_github_lauf, pr_freigaben,
+    pruefe_freigabe, sichtbar)
 from schranke.teamkonfig import (  # noqa: F401,E402
     FREI_EINSTELLBAR, NUR_STRENGER, VERSCHAERFBAR, _budget, _mutation_echt, _rang, nur_verschaerft)
 from schranke.diff import (  # noqa: F401,E402
@@ -115,7 +116,10 @@ def main():
     if konfig is None:
         e.f("Keine .claude/dev-team.json gefunden (Projekt nicht im Dev-Team aufgenommen).")
 
-    liste = pruefe_diff(e, wurzel, basis, arg.rolle, team, fg, hauptordner)
+    # Freigaben im Pull Request nur im GitHub-Lauf: lokal gibt es Vorarbeit und --freigabe, dort bleibt
+    # .claude/freigaben.md für die Merge-Rolle gesperrt (Gegenprobe F4).
+    pr_fg = pr_freigaben(e, wurzel, basis, team) if arg.rolle == "merge" and im_github_lauf() else None
+    liste = pruefe_diff(e, wurzel, basis, arg.rolle, team, fg, hauptordner, pr_fg)
     if any(MANIFESTE.search(bereiche.norm(p)) for _, p in liste or []):
         abh = sh([sys.executable, "-X", "utf8", os.path.join(PLUGIN, "scripts", "pruefe_abhaengigkeiten.py"),
                   "--basis", basis], wurzel)
@@ -144,7 +148,8 @@ def main():
         if len(eltern) < 3:
             e.f("HEAD ist kein Merge-Commit. Zusammenführen nur mit 'git merge --no-ff', sonst prüft --basis HEAD^1 "
                 "nur den letzten Commit des Pakets.")
-    for zeile in pruefsummen_pruefen(e, hauptordner, wurzel, fg, arg.rolle) or []:
+    for zeile in pruefsummen_pruefen(e, hauptordner, wurzel, fg.dazu(pr_fg) if pr_fg is not None else fg,
+                                     arg.rolle) or []:
         freigabe = (freigabe + " ; " if freigabe else "") + zeile
     if arg.rolle == "projektleiter":
         abdeckung_pruefen(e, wurzel, hauptordner, konfig, fg)

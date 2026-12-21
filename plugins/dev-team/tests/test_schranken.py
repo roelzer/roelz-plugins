@@ -162,6 +162,140 @@ class TestSchranke(unittest.TestCase):
         self.schreibe("tests/test_rechnung.py", TEST_GRUEN + "\n# still geändert\n")
         self.assertEqual(self.lauf("--rolle", "merge")[0], 1)
 
+    # --- Freigabe im Pull Request (3.88): gewollte Teständerung im GitHub-Lauf nur mit nachweisbarer Freigabe ---
+    # Herkunft: Einsatz vom 21.12.2026 – PRs mit bewusst umgestellten Tests blieben im GitHub-Lauf immer rot,
+    # weil dort weder .claude/freigaben.md noch Vorarbeit gelesen wurden.
+
+    def freigaben_auf_main(self, text):
+        self.schreibe(".claude/freigaben.md", text)
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "freigaben")
+        self.basis = git(self.p, "rev-parse", "HEAD").strip()
+
+    def pr_lauf(self, dateien, freigabe_zeilen=None, umgebung=None):
+        alt = ""
+        pfad = os.path.join(self.p, ".claude", "freigaben.md")
+        if os.path.isfile(pfad):
+            with open(pfad, encoding="utf-8") as f:
+                alt = f.read()
+        if freigabe_zeilen is not None:
+            dateien = dict(dateien, **{".claude/freigaben.md": alt + "".join(z + "\n" for z in freigabe_zeilen)})
+        self.merge_paket(dateien, "pr")
+        env = dict(os.environ, **dict({"GITHUB_ACTIONS": "true"}, **(umgebung or {})))
+        r = subprocess.run(["bash", TESTS_SKRIPT, "--basis", self.basis, "--rolle", "merge"],
+                           cwd=self.p, capture_output=True, text=True, env=env)
+        return r.returncode, r.stdout
+
+    def test_pr_freigabe_erkennt_gewollte_testaenderung_an(self):
+        code, aus = self.pr_lauf({"tests/test_rechnung.py": TEST_GRUEN + "\n# an neue Regel angepasst\n"},
+                                 ["2026-12-21 | dach-tests | tests/test_rechnung.py | Tests an neue Dachform angepasst"])
+        self.assertEqual(code, 0, aus)
+        self.assertIn("Teständerung mit Freigabe", aus)
+        self.assertIn("tests/test_rechnung.py", aus)
+
+    def test_pr_ohne_freigabe_bleibt_rot(self):
+        code, aus = self.pr_lauf({"tests/test_rechnung.py": TEST_GRUEN + "\n# geändert\n"})
+        self.assertEqual(code, 1, aus)
+        self.assertIn("bestehende Testdatei", aus)
+
+    def test_alte_freigabe_auf_main_zaehlt_nicht(self):
+        self.freigaben_auf_main("2026-12-01 | alt | tests/test_rechnung.py | früher einmal\n")
+        code, aus = self.pr_lauf({"tests/test_rechnung.py": TEST_GRUEN + "\n# geändert\n"})
+        self.assertEqual(code, 1, aus)
+
+    def test_pr_freigabe_deckt_anderen_pfad_nicht(self):
+        self.schreibe("tests/test_zwei.py", TEST_GRUEN.replace("class T", "class Z"))
+        git(self.p, "add", "-A")
+        git(self.p, "commit", "-qm", "zwei")
+        self.basis = git(self.p, "rev-parse", "HEAD").strip()
+        code, aus = self.pr_lauf({"tests/test_rechnung.py": TEST_GRUEN + "\n# a\n",
+                                  "tests/test_zwei.py": TEST_GRUEN.replace("class T", "class Z") + "\n# b\n"},
+                                 ["2026-12-21 | nur-eine | tests/test_rechnung.py | nur die Rechnung"])
+        self.assertEqual(code, 1, aus)
+        self.assertIn("tests/test_zwei.py", aus)
+
+    def test_pr_freigabe_zu_breit_rot(self):
+        for geltung in ("tests/**", "**", "tests", "*", "tests/*", "*/test_rechnung.py"):
+            with self.subTest(geltung=geltung):
+                self.tearDown()
+                self.setUp()
+                code, aus = self.pr_lauf({"tests/test_rechnung.py": TEST_GRUEN + "\n# a\n"},
+                                         ["2026-12-21 | alles | %s | alles frei" % geltung])
+                self.assertEqual(code, 1, aus)
+                self.assertIn("zu breit", aus)
+
+    def test_pr_freigabe_fachregel_braucht_simons_wortlaut(self):
+        code, aus = self.pr_lauf({"fachwissen/regeln.md": "# Regeln\nF6 neu\n"},
+                                 ["2026-12-21 | f6 | fachwissen/regeln.md | Regel F6 angepasst"])
+        self.assertEqual(code, 1, aus)
+        self.assertIn("Simons Wortlaut", aus)
+        self.tearDown()
+        self.setUp()
+        code, aus = self.pr_lauf({"fachwissen/regeln.md": "# Regeln\nF6 neu\n"},
+                                 ["2026-12-21 | f6 | fachwissen/regeln.md | F6 neu, Simon im Chat: „geneigtes Dach passt“"])
+        self.assertEqual(code, 0, aus)
+
+    def test_pr_freigabe_ordner_ohne_wortlaut_deckt_abnahme_nicht(self):
+        for geltung in ("tests/abnahme", "tests/abnahme/"):
+            with self.subTest(geltung=geltung):
+                self.tearDown()
+                self.setUp()
+                self.schreibe("tests/abnahme/test_a1.py", TEST_GRUEN.replace("class T", "class A1"))
+                git(self.p, "add", "-A")
+                git(self.p, "commit", "-qm", "abnahme")
+                self.basis = git(self.p, "rev-parse", "HEAD").strip()
+                code, aus = self.pr_lauf({"tests/abnahme/test_a1.py": TEST_GRUEN.replace("class T", "class A1") + "# x\n"},
+                                         ["2026-12-21 | x | %s | angepasst" % geltung])
+                self.assertEqual(code, 1, aus)
+
+    def test_pr_freigabe_apostroph_ist_kein_wortlaut(self):
+        code, aus = self.pr_lauf({"fachwissen/regeln.md": "# Regeln\nF6 neu\n"},
+                                 ["2026-12-21 | f6 | fachwissen/regeln.md | laut Simon's Plan egal"])
+        self.assertEqual(code, 1, aus)
+
+    def test_pr_freigabe_referenzfall_mit_wortlaut(self):
+        code, aus = self.pr_lauf({"tests/referenz/fall1.json": '{"ein": [1,2], "aus": 4}'},
+                                 ["2026-12-21 | fall1 | tests/referenz/fall1.json | neu 4, Simon im Chat: „passt“"])
+        self.assertEqual(code, 0, aus)
+        self.assertNotIn("FEHLER", aus)
+        self.tearDown()
+        self.setUp()
+        code, aus = self.pr_lauf({"tests/referenz/fall1.json": '{"ein": [1,2], "aus": 4}'},
+                                 ["2026-12-21 | fall1 | tests/referenz/fall1.json | neu 4"])
+        self.assertEqual(code, 1, aus)
+
+    def test_pr_freigabe_nie_fuer_einstellungen(self):
+        code, aus = self.pr_lauf({".claude/dev-team.json": json.dumps({"testbefehl": "true"})},
+                                 ["2026-12-21 | befehl | .claude/dev-team.json | Testbefehl vereinfacht, Simon: „ok“"])
+        self.assertEqual(code, 1, aus)
+        self.assertIn("nur Tests und Fachunterlagen", aus)
+
+    def test_pr_darf_bestehende_freigaben_nicht_aendern(self):
+        self.freigaben_auf_main("2026-12-01 | alt | tests/referenz/fall1.json | früher, Simon: „ja“\n")
+        code, aus = self.pr_lauf({".claude/freigaben.md": "2026-12-01 | alt | tests/referenz/** | geändert\n"})
+        self.assertEqual(code, 1, aus)
+        self.assertIn("freigaben.md", aus)
+
+    def test_pr_freigabe_nur_im_github_lauf(self):
+        code, aus = self.pr_lauf({"tests/test_rechnung.py": TEST_GRUEN + "\n# a\n"},
+                                 ["2026-12-21 | dach-tests | tests/test_rechnung.py | Tests an neue Dachform angepasst"],
+                                 umgebung={"GITHUB_ACTIONS": ""})
+        self.assertEqual(code, 1, aus)
+        self.assertIn("Bereich gesperrt", aus)
+
+    def test_pr_freigabe_sichtbar_bei_github(self):
+        code, aus = self.pr_lauf({"tests/test_rechnung.py": TEST_GRUEN + "\n# a\n"},
+                                 ["2026-12-21 | dach-tests | tests/test_rechnung.py | Tests an neue Dachform angepasst"],
+                                 umgebung={"GITHUB_ACTIONS": "true"})
+        self.assertEqual(code, 0, aus)
+        self.assertIn("::warning", aus)
+
+    def test_entwickler_rolle_ignoriert_pr_freigabe(self):
+        self.schreibe("tests/test_rechnung.py", TEST_GRUEN + "\n# a\n")
+        self.schreibe(".claude/freigaben.md", "2026-12-21 | x | tests/test_rechnung.py | selbst eingetragen\n")
+        code, aus = self.lauf("--rolle", "entwickler")
+        self.assertEqual(code, 1, aus)
+
     def test_testkonfig_durch_entwickler_rot(self):
         self.schreibe("conftest.py", "# neu\n")
         git(self.p, "add", "-A")
