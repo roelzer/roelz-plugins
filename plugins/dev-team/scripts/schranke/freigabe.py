@@ -59,3 +59,104 @@ def pruefe_freigabe(e, hauptordner, stichwort):
     e.f("Freigabe '%s' steht nicht in .claude/freigaben.md. Technische Freigaben trägt der Projektleiter mit Grund ein (Reviewer prüft sie mit), fachliche nach Simons Ja im Chat "
         "(Datum | Stichwort | Geltung | Grund, Grund mit Simons Antwort wörtlich). Simon tippt keine Zeilen." % stichwort)
     return Freigabe()
+
+
+# --- Freigaben im Pull Request (3.88) ---------------------------------------------------------------------------
+# Der GitHub-Lauf (--rolle merge) sieht weder .dev-team/vorarbeit/ noch ein --freigabe. Eine gewollte Änderung an
+# bestehenden Tests oder Fachunterlagen erkennt er nur an, wenn derselbe Pull Request eine Zeile an
+# .claude/freigaben.md ANHÄNGT, die genau diese Pfade nennt. Alte Zeilen auf main zählen nicht (kein Freibrief auf
+# Dauer), bestehende Zeilen dürfen nicht geändert werden, Fachunterlagen brauchen Simons Wortlaut, und jede
+# anerkannte Änderung erscheint im Bericht und bei GitHub als sichtbare Warnung (nie still). Idee: CODEOWNERS-artige
+# Pfadfreigabe, aber im Diff nachweisbar.
+
+import re as _re
+
+FREIGABEN_PFAD = ".claude/freigaben.md"
+PR_BEREICHE = ("tests", "abnahme", "referenz", "regeln", "lastenheft", "architektur")
+FACHLICH = ("abnahme", "referenz", "regeln", "lastenheft")
+PRUEFSUMMEN = "docs/ABNAHME_PRUEFSUMMEN.txt"
+_DATUM = _re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_WORTLAUT = _re.compile(r"Simon[^|]*?[„\"“»'‚][^|]{3,}")
+
+
+class PrFreigabe(Freigabe):
+    """Freigaben aus Zeilen, die der Pull Request an .claude/freigaben.md angehängt hat."""
+
+    def __init__(self, zeile="", geltung=(), nur_angehaengt=False):
+        super().__init__(zeile, geltung)
+        self.nur_angehaengt = nur_angehaengt
+        self.zeilen = {}
+
+    def zeile_fuer(self, ziel):
+        for z, geltung in self.zeilen.items():
+            if Freigabe(z, geltung).deckt(ziel):
+                return z
+        return ""
+
+
+def _zu_breit(g):
+    teile = [t for t in g.strip("/").split("/") if t]
+    if not teile or "**" in g:
+        return True
+    if len(teile) < 2 or (len(teile) == 2 and any(c in teile[1] for c in "*?[")):
+        return True
+    return any(c in t for t in teile[:-1] for c in "*?[") or any(c in teile[0] for c in "*?[")
+
+
+def sichtbar(e, text):
+    """Anerkannte Änderung: Warnung im Bericht und als GitHub-Anmerkung am Pull Request."""
+    e.w(text)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print("::warning title=Teständerung mit Freigabe::%s" % text.replace("\n", " "))
+
+
+def pr_freigaben(e, wurzel, basis, team):
+    from .grundlagen import datei_text, git_datei_text
+    vorher = (git_datei_text(wurzel, basis, FREIGABEN_PFAD) or "").lstrip("\ufeff")
+    jetzt = datei_text(wurzel, FREIGABEN_PFAD)
+    if jetzt is None:
+        return PrFreigabe()
+    jetzt = jetzt.lstrip("\ufeff")
+    alt = vorher.rstrip("\n").splitlines() if vorher.strip() else []
+    neu = jetzt.splitlines()
+    if neu[:len(alt)] != alt:
+        e.f("%s: bestehende Freigaben geändert oder gelöscht. Ein Pull Request darf Freigaben nur unten anhängen."
+            % FREIGABEN_PFAD)
+        return PrFreigabe()
+    pf = PrFreigabe(nur_angehaengt=True)
+    for z in neu[len(alt):]:
+        z = z.strip()
+        if not z or z.startswith("#"):
+            continue
+        teile = [t.strip() for t in z.strip("|").split("|")]
+        if len(teile) < 4 or not _DATUM.match(teile[0]) or not teile[1] or not teile[2] or not teile[3]:
+            e.f("Freigabe im Pull Request ungültig (Datum JJJJ-MM-TT | Stichwort | Pfade | Grund): %s" % z[:120])
+            continue
+        geltung = [g.strip() for g in teile[2].split(",") if g.strip()]
+        gut = True
+        fachlich = False
+        for g in geltung:
+            gn = bereiche.norm(g)
+            if _zu_breit(gn):
+                e.f("Freigabe '%s' ist zu breit (%s): nur einzelne Dateien oder ein Unterordner, nie ganze "
+                    "Testordner." % (teile[1], g))
+                gut = False
+                continue
+            b = bereiche.bereich_von(gn, team)
+            if gn == PRUEFSUMMEN:
+                fachlich = True
+            elif b not in PR_BEREICHE:
+                e.f("Freigabe '%s' nennt %s (Bereich %s): Freigaben im Pull Request gelten nur Tests und "
+                    "Fachunterlagen, nie Einstellungen, Prüfregeln oder Code." % (teile[1], g, b))
+                gut = False
+            elif b in FACHLICH:
+                fachlich = True
+        if fachlich and not _WORTLAUT.search(teile[3]):
+            e.f("Freigabe '%s' ändert Abnahmetests, Referenzfälle, Fachregeln oder Lastenheft – dafür muss im Grund "
+                "Simons Wortlaut stehen (Simon: „…“)." % teile[1])
+            gut = False
+        if gut:
+            pf.zeilen[z] = geltung
+            pf.geltung += [bereiche.norm(g) for g in geltung]
+            pf.zeile = (pf.zeile + " ; " if pf.zeile else "") + z
+    return pf

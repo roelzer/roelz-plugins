@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.88.0 – GitHub-Lauf erkennt gewollte Teständerungen mit nachweisbarer Freigabe an
+Anlass: 21.12.2026, in einem Projekt blieben Pull Requests im GitHub-Lauf immer rot, obwohl Tests und Build grün waren: Sie stellten bestehende Tests bewusst auf eine geänderte Anforderung um. Der Lauf (`--rolle merge`) liest weder `.dev-team/vorarbeit/` (nicht im Repo) noch ein `--freigabe` – eine gewollte Teständerung konnte dort nie grün werden.
+- `scripts/schranke/freigabe.py` (`pr_freigaben`): Im Merge-Lauf zählen nur Zeilen, die derselbe Pull Request an `.claude/freigaben.md` anhängt. Ältere Zeilen auf `main` zählen nicht (kein Dauer-Freibrief), Ändern oder Löschen bestehender Zeilen ist rot, zu breite Geltung (`tests/**`, `tests/*`, `**`) ist rot, Einstellungen, Prüfregeln und Code deckt sie nie, Abnahmetests, Referenzfälle, Fachregeln, Lastenheft und Prüfsummen nur mit Simons Wortlaut im Grund.
+- `scripts/schranke/diff.py`: gedeckte Änderungen an bestehenden Tests, Fachregeln und Lastenheft sind Warnung statt Fehler und erscheinen im GitHub-Lauf als Anmerkung am Pull Request (`::warning`), nie still. Entwickler-Rolle unverändert.
+- 10 neue Tests in `tests/test_schranken.py` (vorher 8 rot), `grundgesetz/pruefen.md` eine Zeile.
+
 ## 3.87.0 – Kontext-Wächter in Projekt-Threads, Thread-Wechsel ab 200.000
 Anlass: Simon, 21.12.2026: „immer noch genau wie letztes Mal, ich verbrauch meine Tokens fast nur für Lesen“ (571,5 von 584,9 Mio. Tokens Cache-Lesen).
 - **Gemessen** (Sitzungsdaten aller 9 Projekt-Threads und 3 Koordinatoren seit 10.12.): 461 Mio. Tokens Cache-Lesen in Threads, 7 Mio. in Koordinatoren (Weckrufe kein Treiber mehr). Größte Threads: Video 128 Mio., Website 100 Mio., Prüfkosten 73 Mio., Design 58 Mio. Alle Threads fassen erst bei 384.000 Tokens zusammen („source env“) – die 3.84-Einstellung `autoCompactWindow: 200000` wirkt nur in Desktop-Sitzungen (dort 165.600). Außerdem war der Kontext-Wächter in Threads stumm: Threads starten im Ordner über dem Repo, ohne `docs/`.

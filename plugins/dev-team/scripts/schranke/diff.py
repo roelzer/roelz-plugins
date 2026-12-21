@@ -4,6 +4,7 @@ import os
 import re
 
 from .grundlagen import aenderungen, bereiche, datei_text, git, git_datei_text, neue_zeilen, sh
+from .freigabe import FREIGABEN_PFAD, sichtbar
 from .teamkonfig import nur_verschaerft
 from .testinhalt import (
     LEERE_PRUEFUNG_JS, PRUEF_WORTE, SKIP_MUSTER, TESTKONFIG, TESTWERKZEUG_JS, TEST_FUNKTION, leere_python_tests,
@@ -66,7 +67,7 @@ def vorarbeit_dateien(e, wurzel, hauptordner, basis, team):
     return unveraendert
 
 
-def pruefe_diff(e, wurzel, basis, rolle, team, fg, hauptordner=None):
+def pruefe_diff(e, wurzel, basis, rolle, team, fg, hauptordner=None, pr_fg=None):
     """fg: Freigabe (gilt nur für ihre Pfade/Prüfungen). Rolle 'merge' = Entwickler-Regeln
     für den zusammengeführten Stand im Hauptordner, ohne die Unterlagen des Projektleiters."""
     entwickler_rolle = rolle in ("entwickler", "merge")
@@ -81,6 +82,14 @@ def pruefe_diff(e, wurzel, basis, rolle, team, fg, hauptordner=None):
         if p.startswith(".dev-team/"):
             continue
         entwicklerregeln = entwickler_rolle and p not in vorarbeit
+        if entwicklerregeln and pr_fg is not None and rolle == "merge":
+            if p == FREIGABEN_PFAD and pr_fg.nur_angehaengt:
+                continue  # angehängte Zeilen prüft pr_freigaben()
+            if status in "MD" and (ist_testdatei(bereich) or bereich in ("regeln", "lastenheft")) \
+                    and bereich != "testkonfig" and pr_fg.deckt(p):
+                sichtbar(e, "Teständerung mit Freigabe: %s %s – %s" % (
+                    p, "geändert" if status == "M" else "gelöscht", pr_fg.zeile_fuer(p)))
+                entwicklerregeln = False
         if bereich in ("nachweis",) or (rolle == "merge" and bereich == "prozess"):
             continue
         if bereich == "referenz" and status in "MD":
@@ -88,7 +97,9 @@ def pruefe_diff(e, wurzel, basis, rolle, team, fg, hauptordner=None):
                 p, "geändert" if status == "M" else "gelöscht",
                 fg.text(p) or " (nur mit Simons Freigabe für genau diesen Pfad)"))
         if ist_testdatei(bereich) and status == "D" and bereich != "referenz":
-            (e.w if fg.deckt(p) else e.f)("Testdatei gelöscht: %s%s" % (p, fg.text(p)))
+            pr_deckt = pr_fg is not None and rolle == "merge" and pr_fg.deckt(p)
+            (e.w if fg.deckt(p) or pr_deckt else e.f)("Testdatei gelöscht: %s%s" % (
+                p, fg.text(p) or (" – Freigabe: " + pr_fg.zeile_fuer(p) if pr_deckt else "")))
         if ist_testdatei(bereich) and status in "AM":
             for zeile in neue_zeilen(wurzel, basis, p):
                 for muster in SKIP_MUSTER:
