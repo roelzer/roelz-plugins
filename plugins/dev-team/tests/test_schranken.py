@@ -181,7 +181,7 @@ class TestSchranke(unittest.TestCase):
         if freigabe_zeilen is not None:
             dateien = dict(dateien, **{".claude/freigaben.md": alt + "".join(z + "\n" for z in freigabe_zeilen)})
         self.merge_paket(dateien, "pr")
-        env = dict(os.environ, **(umgebung or {}))
+        env = dict(os.environ, **dict({"GITHUB_ACTIONS": "true"}, **(umgebung or {})))
         r = subprocess.run(["bash", TESTS_SKRIPT, "--basis", self.basis, "--rolle", "merge"],
                            cwd=self.p, capture_output=True, text=True, env=env)
         return r.returncode, r.stdout
@@ -275,6 +275,13 @@ class TestSchranke(unittest.TestCase):
         code, aus = self.pr_lauf({".claude/freigaben.md": "2026-12-01 | alt | tests/referenz/** | geändert\n"})
         self.assertEqual(code, 1, aus)
         self.assertIn("freigaben.md", aus)
+
+    def test_pr_freigabe_nur_im_github_lauf(self):
+        code, aus = self.pr_lauf({"tests/test_rechnung.py": TEST_GRUEN + "\n# a\n"},
+                                 ["2026-12-21 | dach-tests | tests/test_rechnung.py | Tests an neue Dachform angepasst"],
+                                 umgebung={"GITHUB_ACTIONS": ""})
+        self.assertEqual(code, 1, aus)
+        self.assertIn("Bereich gesperrt", aus)
 
     def test_pr_freigabe_sichtbar_bei_github(self):
         code, aus = self.pr_lauf({"tests/test_rechnung.py": TEST_GRUEN + "\n# a\n"},

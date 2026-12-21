@@ -108,10 +108,14 @@ def _zu_breit(g):
     return any(c in t for t in teile[:-1] for c in "*?[") or any(c in teile[0] for c in "*?[")
 
 
+def im_github_lauf():
+    return os.environ.get("GITHUB_ACTIONS") == "true"
+
+
 def sichtbar(e, text):
     """Anerkannte Änderung: Warnung im Bericht und als GitHub-Anmerkung am Pull Request."""
     e.w(text)
-    if os.environ.get("GITHUB_ACTIONS") == "true":
+    if im_github_lauf():
         print("::warning title=Teständerung mit Freigabe::%s" % text.replace("\n", " "))
 
 

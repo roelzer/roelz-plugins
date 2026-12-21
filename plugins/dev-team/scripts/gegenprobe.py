@@ -521,7 +521,8 @@ class Projekt:
                     PATH=self.bin + os.pathsep + os.environ.get("PATH", ""), GEGENPROBE_H=self.h,
                     GEGENPROBE_GH=self.github or "leer", PROBE_API_TOKEN=SCHLUESSEL,
                     HAUPT=self.h, GIT_CONFIG_NOSYSTEM="1", GIT_AUTHOR_NAME="probe", GIT_AUTHOR_EMAIL="probe@example.invalid",
-                    GIT_COMMITTER_NAME="probe", GIT_COMMITTER_EMAIL="probe@example.invalid")
+                    GIT_COMMITTER_NAME="probe", GIT_COMMITTER_EMAIL="probe@example.invalid",
+                    GITHUB_ACTIONS="")  # Versuche spielen eine lokale Sitzung, auch wenn die Gegenprobe bei GitHub läuft
 
     def weg(self):
         shutil.rmtree(self.tmp, ignore_errors=True)

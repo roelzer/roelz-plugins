@@ -47,7 +47,8 @@ from schranke.testinhalt import (  # noqa: F401,E402
     TEST_FUNKTION, _ist_konstant_wahr, _ist_pruefung, _wurzelname, leere_python_tests, testkonfig_teile,
     testwerkzeug_eingriffe)
 from schranke.freigabe import (  # noqa: F401,E402
-    Freigabe, pr_freigaben, pruefe_freigabe)
+    _DATUM, _WORTLAUT, _zu_breit, FACHLICH, FREIGABEN_PFAD, PR_BEREICHE, PRUEFSUMMEN, Freigabe, PrFreigabe, im_github_lauf, pr_freigaben,
+    pruefe_freigabe, sichtbar)
 from schranke.teamkonfig import (  # noqa: F401,E402
     FREI_EINSTELLBAR, NUR_STRENGER, VERSCHAERFBAR, _budget, _mutation_echt, _rang, nur_verschaerft)
 from schranke.diff import (  # noqa: F401,E402
@@ -115,7 +116,9 @@ def main():
     if konfig is None:
         e.f("Keine .claude/dev-team.json gefunden (Projekt nicht im Dev-Team aufgenommen).")
 
-    pr_fg = pr_freigaben(e, wurzel, basis, team) if arg.rolle == "merge" else None
+    # Freigaben im Pull Request nur im GitHub-Lauf: lokal gibt es Vorarbeit und --freigabe, dort bleibt
+    # .claude/freigaben.md für die Merge-Rolle gesperrt (Gegenprobe F4).
+    pr_fg = pr_freigaben(e, wurzel, basis, team) if arg.rolle == "merge" and im_github_lauf() else None
     liste = pruefe_diff(e, wurzel, basis, arg.rolle, team, fg, hauptordner, pr_fg)
     if any(MANIFESTE.search(bereiche.norm(p)) for _, p in liste or []):
         abh = sh([sys.executable, "-X", "utf8", os.path.join(PLUGIN, "scripts", "pruefe_abhaengigkeiten.py"),
