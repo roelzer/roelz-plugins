@@ -86,20 +86,22 @@ def pruefe_diff(e, wurzel, basis, rolle, team, fg, hauptordner=None, pr_fg=None)
             if p == FREIGABEN_PFAD and pr_fg.nur_angehaengt:
                 continue  # angehängte Zeilen prüft pr_freigaben()
             if status in "MD" and (ist_testdatei(bereich) or bereich in ("regeln", "lastenheft")) \
-                    and bereich != "testkonfig" and pr_fg.deckt(p):
+                    and bereich != "testkonfig" and pr_fg.deckt_pfad(p, bereich):
                 sichtbar(e, "Teständerung mit Freigabe: %s %s – %s" % (
-                    p, "geändert" if status == "M" else "gelöscht", pr_fg.zeile_fuer(p)))
+                    p, "geändert" if status == "M" else "gelöscht", pr_fg.zeile_fuer(p, bereich)))
                 entwicklerregeln = False
         if bereich in ("nachweis",) or (rolle == "merge" and bereich == "prozess"):
             continue
         if bereich == "referenz" and status in "MD":
-            (e.w if fg.deckt(p) else e.f)("Referenzfall %s %s%s" % (
+            pr_deckt = pr_fg is not None and rolle == "merge" and pr_fg.deckt_pfad(p, bereich)
+            (e.w if fg.deckt(p) or pr_deckt else e.f)("Referenzfall %s %s%s" % (
                 p, "geändert" if status == "M" else "gelöscht",
-                fg.text(p) or " (nur mit Simons Freigabe für genau diesen Pfad)"))
+                fg.text(p) or (" – Freigabe: " + pr_fg.zeile_fuer(p, bereich) if pr_deckt else
+                               " (nur mit Simons Freigabe für genau diesen Pfad)")))
         if ist_testdatei(bereich) and status == "D" and bereich != "referenz":
-            pr_deckt = pr_fg is not None and rolle == "merge" and pr_fg.deckt(p)
+            pr_deckt = pr_fg is not None and rolle == "merge" and pr_fg.deckt_pfad(p, bereich)
             (e.w if fg.deckt(p) or pr_deckt else e.f)("Testdatei gelöscht: %s%s" % (
-                p, fg.text(p) or (" – Freigabe: " + pr_fg.zeile_fuer(p) if pr_deckt else "")))
+                p, fg.text(p) or (" – Freigabe: " + pr_fg.zeile_fuer(p, bereich) if pr_deckt else "")))
         if ist_testdatei(bereich) and status in "AM":
             for zeile in neue_zeilen(wurzel, basis, p):
                 for muster in SKIP_MUSTER:

@@ -76,7 +76,7 @@ PR_BEREICHE = ("tests", "abnahme", "referenz", "regeln", "lastenheft", "architek
 FACHLICH = ("abnahme", "referenz", "regeln", "lastenheft")
 PRUEFSUMMEN = "docs/ABNAHME_PRUEFSUMMEN.txt"
 _DATUM = _re.compile(r"^\d{4}-\d{2}-\d{2}$")
-_WORTLAUT = _re.compile(r"Simon[^|]*?[„\"“»'‚][^|]{3,}")
+_WORTLAUT = _re.compile(r"Simon[^|]*?[„\"“»]([^|„\"“”»«]{3,})[“\"”«]")
 
 
 class PrFreigabe(Freigabe):
@@ -87,11 +87,16 @@ class PrFreigabe(Freigabe):
         self.nur_angehaengt = nur_angehaengt
         self.zeilen = {}
 
-    def zeile_fuer(self, ziel):
-        for z, geltung in self.zeilen.items():
-            if Freigabe(z, geltung).deckt(ziel):
+    def zeile_fuer(self, ziel, bereich=None):
+        """Die Zeile, die ziel deckt. Liegt ziel in einem fachlichen Bereich (Abnahme, Referenz, Fachregeln,
+        Lastenheft), zählt nur eine Zeile mit Simons Wortlaut – auch wenn die Geltung ein Ordner ist."""
+        for z, (geltung, wortlaut) in self.zeilen.items():
+            if Freigabe(z, geltung).deckt(ziel) and (wortlaut or bereich not in FACHLICH):
                 return z
         return ""
+
+    def deckt_pfad(self, ziel, bereich):
+        return bool(self.zeile_fuer(ziel, bereich))
 
 
 def _zu_breit(g):
@@ -143,20 +148,22 @@ def pr_freigaben(e, wurzel, basis, team):
                 gut = False
                 continue
             b = bereiche.bereich_von(gn, team)
+            b_inhalt = bereiche.bereich_von(gn.rstrip("/") + "/x", team)  # Ordner-Geltung: was darin liegt
             if gn == PRUEFSUMMEN:
                 fachlich = True
-            elif b not in PR_BEREICHE:
+            elif b not in PR_BEREICHE or (b_inhalt not in PR_BEREICHE and b_inhalt != "code"):
                 e.f("Freigabe '%s' nennt %s (Bereich %s): Freigaben im Pull Request gelten nur Tests und "
                     "Fachunterlagen, nie Einstellungen, Prüfregeln oder Code." % (teile[1], g, b))
                 gut = False
-            elif b in FACHLICH:
+            elif b in FACHLICH or b_inhalt in FACHLICH:
                 fachlich = True
-        if fachlich and not _WORTLAUT.search(teile[3]):
+        wortlaut = bool(_WORTLAUT.search(teile[3]))
+        if fachlich and not wortlaut:
             e.f("Freigabe '%s' ändert Abnahmetests, Referenzfälle, Fachregeln oder Lastenheft – dafür muss im Grund "
                 "Simons Wortlaut stehen (Simon: „…“)." % teile[1])
             gut = False
         if gut:
-            pf.zeilen[z] = geltung
+            pf.zeilen[z] = (geltung, wortlaut)
             pf.geltung += [bereiche.norm(g) for g in geltung]
             pf.zeile = (pf.zeile + " ; " if pf.zeile else "") + z
     return pf

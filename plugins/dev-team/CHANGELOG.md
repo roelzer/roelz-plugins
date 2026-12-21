@@ -4,7 +4,7 @@
 Anlass: 21.12.2026, in einem Projekt blieben Pull Requests im GitHub-Lauf immer rot, obwohl Tests und Build grün waren: Sie stellten bestehende Tests bewusst auf eine geänderte Anforderung um. Der Lauf (`--rolle merge`) liest weder `.dev-team/vorarbeit/` (nicht im Repo) noch ein `--freigabe` – eine gewollte Teständerung konnte dort nie grün werden.
 - `scripts/schranke/freigabe.py` (`pr_freigaben`): Im Merge-Lauf zählen nur Zeilen, die derselbe Pull Request an `.claude/freigaben.md` anhängt. Ältere Zeilen auf `main` zählen nicht (kein Dauer-Freibrief), Ändern oder Löschen bestehender Zeilen ist rot, zu breite Geltung (`tests/**`, `tests/*`, `**`) ist rot, Einstellungen, Prüfregeln und Code deckt sie nie, Abnahmetests, Referenzfälle, Fachregeln, Lastenheft und Prüfsummen nur mit Simons Wortlaut im Grund.
 - `scripts/schranke/diff.py`: gedeckte Änderungen an bestehenden Tests, Fachregeln und Lastenheft sind Warnung statt Fehler und erscheinen im GitHub-Lauf als Anmerkung am Pull Request (`::warning`), nie still. Entwickler-Rolle unverändert.
-- 10 neue Tests in `tests/test_schranken.py` (vorher 8 rot), `grundgesetz/pruefen.md` eine Zeile.
+- 13 neue Tests in `tests/test_schranken.py` (vorher 11 rot; 3 davon aus dem Review: Ordner-Freigabe ohne Wortlaut, Apostroph statt Zitat, Referenzfälle), `grundgesetz/pruefen.md` eine Zeile.
 
 ## 3.87.0 – Kontext-Wächter in Projekt-Threads, Thread-Wechsel ab 200.000
 Anlass: Simon, 21.12.2026: „immer noch genau wie letztes Mal, ich verbrauch meine Tokens fast nur für Lesen“ (571,5 von 584,9 Mio. Tokens Cache-Lesen).

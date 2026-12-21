@@ -235,6 +235,35 @@ class TestSchranke(unittest.TestCase):
                                  ["2026-12-21 | f6 | fachwissen/regeln.md | F6 neu, Simon im Chat: „geneigtes Dach passt“"])
         self.assertEqual(code, 0, aus)
 
+    def test_pr_freigabe_ordner_ohne_wortlaut_deckt_abnahme_nicht(self):
+        for geltung in ("tests/abnahme", "tests/abnahme/"):
+            with self.subTest(geltung=geltung):
+                self.tearDown()
+                self.setUp()
+                self.schreibe("tests/abnahme/test_a1.py", TEST_GRUEN.replace("class T", "class A1"))
+                git(self.p, "add", "-A")
+                git(self.p, "commit", "-qm", "abnahme")
+                self.basis = git(self.p, "rev-parse", "HEAD").strip()
+                code, aus = self.pr_lauf({"tests/abnahme/test_a1.py": TEST_GRUEN.replace("class T", "class A1") + "# x\n"},
+                                         ["2026-12-21 | x | %s | angepasst" % geltung])
+                self.assertEqual(code, 1, aus)
+
+    def test_pr_freigabe_apostroph_ist_kein_wortlaut(self):
+        code, aus = self.pr_lauf({"fachwissen/regeln.md": "# Regeln\nF6 neu\n"},
+                                 ["2026-12-21 | f6 | fachwissen/regeln.md | laut Simon's Plan egal"])
+        self.assertEqual(code, 1, aus)
+
+    def test_pr_freigabe_referenzfall_mit_wortlaut(self):
+        code, aus = self.pr_lauf({"tests/referenz/fall1.json": '{"ein": [1,2], "aus": 4}'},
+                                 ["2026-12-21 | fall1 | tests/referenz/fall1.json | neu 4, Simon im Chat: „passt“"])
+        self.assertEqual(code, 0, aus)
+        self.assertNotIn("FEHLER", aus)
+        self.tearDown()
+        self.setUp()
+        code, aus = self.pr_lauf({"tests/referenz/fall1.json": '{"ein": [1,2], "aus": 4}'},
+                                 ["2026-12-21 | fall1 | tests/referenz/fall1.json | neu 4"])
+        self.assertEqual(code, 1, aus)
+
     def test_pr_freigabe_nie_fuer_einstellungen(self):
         code, aus = self.pr_lauf({".claude/dev-team.json": json.dumps({"testbefehl": "true"})},
                                  ["2026-12-21 | befehl | .claude/dev-team.json | Testbefehl vereinfacht, Simon: „ok“"])
