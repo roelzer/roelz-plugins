@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.87.0 – Kontext-Wächter in Projekt-Threads, Thread-Wechsel ab 200.000
+Anlass: Simon, 21.12.2026: „immer noch genau wie letztes Mal, ich verbrauch meine Tokens fast nur für Lesen“ (571,5 von 584,9 Mio. Tokens Cache-Lesen).
+- **Gemessen** (Sitzungsdaten aller 9 Projekt-Threads und 3 Koordinatoren seit 10.12.): 461 Mio. Tokens Cache-Lesen in Threads, 7 Mio. in Koordinatoren (Weckrufe kein Treiber mehr). Größte Threads: Video 128 Mio., Website 100 Mio., Prüfkosten 73 Mio., Design 58 Mio. Alle Threads fassen erst bei 384.000 Tokens zusammen („source env“) – die 3.84-Einstellung `autoCompactWindow: 200000` wirkt nur in Desktop-Sitzungen (dort 165.600). Außerdem war der Kontext-Wächter in Threads stumm: Threads starten im Ordner über dem Repo, ohne `docs/`.
+- `scripts/kontext.sh`: erkennt Projekt-Threads am Projektordner (`/mnt/project-files`, `DEV_TEAM_PROJEKTORDNER`), misst dort auch ohne `docs/` und rät ab 200.000 Tokens (`kontext_grenze`) zum Thread-Wechsel (Übergabe in den Projektordner, neuer Thread über den Koordinator); Hinweis ab 85 %. Desktop- und CLI-Sitzungen unverändert. 3 neue Tests.
+- `grundgesetz/kontext.md`: Befund, Thread-Wechsel, weniger Schritte durch Bündeln, Bilder und lange Logs an Agenten.
+
 ## 3.86.1 – Bild-KI auch für Website und Video, Gemini-App über den Browser
 Anlass: Simon, 17.12.2026: „mehr von Gemini erstellen lassen … und darauf dann umbauen, für design usw“; zum Beispielbild: „das vorne nicht schön die Anzeigen, aber das Bild im Hintergrund ist top“. Parallel zu 3.86.0 entstanden, auf dessen Weg (`bild_ki.py`, `wissen/bild-ki.md`) zusammengeführt statt eines zweiten Skripts.
 - `wissen/bild-ki.md`: Hand-Weg automatisch über die Gemini-App im eingebauten Browser der Desktop-App (Simons Wahl, kostenlos; Google-Anmeldung einmal nötig). Gemessen: Gemini-Schlüssel gibt in der kostenlosen Stufe bei allen 9 Bildmodellen 0 Bilder.

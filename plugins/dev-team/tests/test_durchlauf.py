@@ -113,6 +113,8 @@ class TestKontext(unittest.TestCase):
         self.env = dict(os.environ, CLAUDE_PROJECT_DIR=self.p)
         self.env.pop("DEV_TEAM_KONTEXT_GRENZE", None)
         self.env.pop("CLAUDE_CODE_AUTO_COMPACT_WINDOW", None)
+        self.env["DEV_TEAM_PROJEKTORDNER"] = os.path.join(self.p, "kein-projektordner")
+        self.env["TMPDIR"] = self.p
 
     def tearDown(self):
         shutil.rmtree(self.p, ignore_errors=True)
@@ -207,6 +209,41 @@ class TestKontext(unittest.TestCase):
         self.assertIn("BLOCKIERT", text)
         self.assertIn("Kontext voll", text)
         self.assertIsNone(self.hinweis())     # Projektleiter selbst ist frei
+
+    def als_thread(self, mit_docs=False):
+        os.makedirs(os.path.join(self.p, "kein-projektordner"))
+        if not mit_docs:
+            shutil.rmtree(os.path.join(self.p, "docs"))
+
+    def test_thread_ohne_docs_misst_trotzdem(self):
+        # Projekt-Threads starten im Ordner über dem Repo (kein docs/): Wächter muss trotzdem messen
+        self.als_thread()
+        self.schreibe(usage_zeile(120000))
+        self.assertEqual(self.lauf("stufe"), "0")
+        self.schreibe(usage_zeile(175000))          # ab 85 % von 200000
+        self.assertEqual(self.lauf("stufe"), "1")
+        self.schreibe(usage_zeile(205000))          # ab 200000: Thread-Wechsel
+        self.assertEqual(self.lauf("stufe"), "2")
+
+    def test_thread_ignoriert_autocompact_einstellung(self):
+        # In Threads setzt die Plattform das Zusammenfassen fest (~384000); autoCompactWindow wirkt dort nicht
+        self.als_thread(mit_docs=True)
+        self.env["CLAUDE_CODE_AUTO_COMPACT_WINDOW"] = "600000"
+        self.schreibe(usage_zeile(205000))
+        self.assertEqual(self.lauf("stufe"), "2")
+        self.env["DEV_TEAM_KONTEXT_GRENZE"] = "300000"
+        self.assertEqual(self.lauf("stufe"), "0")
+
+    def test_thread_hinweis_nennt_wechsel(self):
+        self.als_thread()
+        self.schreibe(usage_zeile(175000))
+        self.assertIn("Thread-Wechsel ab 200", self.hinweis())
+        self.schreibe(usage_zeile(210000))
+        text = self.hinweis()
+        self.assertIn("message_coordinator", text)
+        self.assertIn("/mnt/project-files/uebergaben/", text)
+        self.assertIn("Simon nicht fragen", text)
+        self.assertIsNone(self.hinweis())
 
     def test_ohne_dev_team_projekt_still(self):
         shutil.rmtree(os.path.join(self.p, "docs"))
