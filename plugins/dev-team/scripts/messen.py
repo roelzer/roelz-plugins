@@ -75,6 +75,13 @@ def bewerten(stand, neu):
     return zeilen, rueckschritt
 
 
+def abgebrochen(fall_daten):
+    """True, wenn ein Lauf mit Fehler endete, ohne dass Claude einen Zug machte (Sandbox fehlt, Limit, Anmeldung).
+    Solche Läufe meldet `claude plugin eval` als „nicht bestanden“ (22.12.2026: 0 % in 5 Sekunden)."""
+    laeufe = [r for arm in (fall_daten.get("arms") or {}).values() for r in arm]
+    return any(r.get("error") and not r.get("turns") for r in laeufe)
+
+
 def laufen(plugin, fall, runs):
     """Ein Messlauf; liefert (Bestehensquote, Sekunden, Dollar) oder None bei Fehler."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -86,6 +93,8 @@ def laufen(plugin, fall, runs):
         try:
             daten = json.load(open(ziel, encoding="utf-8"))
             fall_daten = daten["cases"][0]
+            if abgebrochen(fall_daten):
+                return None  # Lauf kam nie zustande: kein Ergebnis, nicht „0 %“
             agg = fall_daten["aggregates"]
             dauer = daten.get("durationSeconds")
             kosten = daten.get("costUsd")
@@ -117,12 +126,13 @@ def main():
     if not (shutil.which("bwrap") and shutil.which("socat")):
         print("Messung nicht möglich: bubblewrap und socat fehlen (apt-get install -y bubblewrap socat).")
         return 2
-    neu, tempo = {}, {}
+    neu, tempo, ausfall = {}, {}, []
     for fall in liste:
         runs = a.regel_runs if fall in nur_regel else a.runs
         r = laufen(a.plugin, fall, runs)
         if r is None:
             print("Messung von %s fehlgeschlagen (Limit, Fehler im Fall?)" % fall)
+            ausfall.append(fall)
             continue
         q, dauer, kosten = r
         neu[fall] = [q]
@@ -140,7 +150,8 @@ def main():
                                     "–" if kosten is None else "%.2f $" % float(kosten)))
     print("ERGEBNIS: %s" % ("RÜCKSCHRITT – nicht zusammenführen" if rueckschritt else "kein Rückschritt"))
     if a.json:
-        json.dump({f: q[-1] for f, q in neu.items()}, open(a.json, "w", encoding="utf-8"), indent=2, sort_keys=True)
+        # null = Messung fehlgeschlagen; der Wächter zeigt dann nicht den alten Wert als grün
+        json.dump({**{f: q[-1] for f, q in neu.items()}, **{f: None for f in ausfall}}, open(a.json, "w", encoding="utf-8"), indent=2, sort_keys=True)
     if a.speichern and not rueckschritt:
         stand.update({f: q[-1] for f, q in neu.items()})
         json.dump(stand, open(standdatei, "w", encoding="utf-8"), indent=2, ensure_ascii=False, sort_keys=True)

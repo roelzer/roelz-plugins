@@ -71,6 +71,18 @@ class Wächter(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("🟡 nie gemessen", out)
 
+    def test_fehlgeschlagene_messung_ist_nicht_gruen(self):
+        # Messlauf 20.12.2026: website-e4-uhrwerk brach ab, der Wächter zeigte den alten Wert 100 %
+        schreibe(os.path.join(self.p, "e.json"), json.dumps({"gut": None}))
+        _, out = self.lauf([self.regel({"art": "messfall", "fall": "gut"})], "--ergebnis", os.path.join(self.p, "e.json"))
+        self.assertIn("🟡 Messung fehlgeschlagen", out)
+
+    def test_abgebrochener_lauf_ist_kein_ergebnis(self):
+        # 22.12.2026: Sandbox fehlte, jeder Lauf endete nach 3 s mit 0 Zügen und zählte als „0 %“
+        self.assertTrue(messen.abgebrochen({"arms": {"with": [{"error": "exit 1: sandbox", "turns": 0}]}}))
+        self.assertFalse(messen.abgebrochen({"arms": {"with": [{"passed": False, "turns": 9}]}}))
+        self.assertFalse(messen.abgebrochen({"arms": {"with": [{"error": "timeout", "turns": 9}]}}))
+
     def test_letzter_messlauf_ueberschreibt_den_stand(self):
         ergebnis = os.path.join(self.p, "e.json")
         schreibe(ergebnis, json.dumps({"gut": 0.33}))

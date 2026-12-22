@@ -243,12 +243,24 @@
   },
   {
    "id": "designer-vorbilder",
-   "regel": "Designer sucht vor dem Entwurf Vorbilder im Netz und zeigt sie",
-   "quelle": "agents/designer.md; Simon 10.12.2026",
+   "regel": "Erst Vorbilder ansehen, dann drei Richtungen als Bilder, KI-Look raus: Entwurf ohne das gilt nicht als fertig",
+   "quelle": "skills/design/SKILL.md; agents/designer.md; Simon 10.12. und 22.12.2026",
+   "nachweise": [
+    {
+     "art": "hook",
+     "skript": "fach/stopp.mjs",
+     "test": "tests/test_design_skill.py"
+    }
+   ]
+  },
+  {
+   "id": "design-ausloesen",
+   "regel": "„Schaut langweilig aus, mach es schöner“ läuft über den Design-Skill",
+   "quelle": "skills/design/SKILL.md; Simon 22.12.2026",
    "nachweise": [
     {
      "art": "messfall",
-     "fall": "designer-vorbilder"
+     "fall": "design-ausloesen"
     }
    ]
   },
