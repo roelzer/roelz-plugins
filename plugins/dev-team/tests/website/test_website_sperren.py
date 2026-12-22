@@ -363,7 +363,15 @@ class Abschluss(unittest.TestCase):
         arbeit = self._fast_fertig(leistung='{"ok": false}', kritik="", hauptidee=False, entwurf=False, blind=False)
         with open(os.path.join(arbeit, "umfang.md"), "w") as f:
             f.write("umfang: schnell\n")
-        self.assertIn("Leistung", hook("abschluss.mjs", {"cwd": self.ws})["reason"])
+        grund = hook("abschluss.mjs", {"cwd": self.ws})["reason"]
+        self.assertIn("Leistung", grund)
+        self.assertNotIn("website-kritiker rufen", grund)  # sonst kommt die Wartezeit durch die Hintertür zurück
+
+    def test_gruendlich_schlaegt_schnell(self):
+        arbeit = self._fast_fertig(kritik="", hauptidee=False, entwurf=False, blind=False)
+        with open(os.path.join(arbeit, "umfang.md"), "w", encoding="utf-8") as f:
+            f.write("umfang: schnell\numfang: gründlich\n")
+        self.assertIsNotNone(hook("abschluss.mjs", {"cwd": self.ws}))
 
     def test_nur_einmal_je_stopp(self):
         open(os.path.join(self.ws, "website", "x", "site", "index.html"), "w").close()

@@ -354,6 +354,10 @@ class KleinerAuftrag(unittest.TestCase):
             self.lege("blindtest/antworten-1.md", text)
             self.assertIn("Blindtest fehlt", self.stopp()["reason"], text)
 
+    def test_lesen_nicht_moeglich_ist_eine_antwort(self):
+        self.lege("blindtest/antworten-1.md", "Bild 2: Lesen nicht möglich, Bild 1: ein Rad")
+        self.assertIsNone(self.stopp())
+
     def test_briefpapier_ist_kein_kleiner_auftrag(self):
         self.lege("../marke/druck/briefbogen.pdf", "x")
         self.assertIn("Routen-Seite", self.stopp()["reason"])

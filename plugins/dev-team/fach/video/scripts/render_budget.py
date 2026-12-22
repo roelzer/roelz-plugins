@@ -36,15 +36,15 @@ def auftrag(pfad):
                 text += f.read() + "\n"
         except OSError:
             pass
-    umfang = (re.search(r"^\s*umfang:\s*(\w+)", text, re.M | re.I) or [None, ""])[1].lower()
-    voll = umfang in ("gründlich", "gruendlich", "voll") and bool(re.search(r"^\s*quelle:\s*\S.{3,}", text, re.M | re.I))
+    umfang = [u.lower() for u in re.findall(r"^\s*umfang:\s*(\w+)", text, re.M | re.I)]
+    voll = bool({"gründlich", "gruendlich", "voll"} & set(umfang)) and bool(re.search(r"^\s*quelle:\s*\S.{3,}", text, re.M | re.I))
     if m.group(2) == "video":
         return m.group(1), (60 if voll else 15), (90 if voll else 60), voll
-    kurz = umfang in ("schnell", "klein")
+    kurz = not voll and bool({"schnell", "klein"} & set(umfang))
     return m.group(1), (3 if kurz else 10), (30 if kurz else 60), voll
 
 
-def buchen(datei, sekunden, bilder=0):
+def buchen(datei, sekunden, bilder=0, start=False):
     """Addiert Sekunden zum Stand und gibt die Summe zurück (gesperrt, weil Läufe parallel sein können)."""
     os.makedirs(os.path.dirname(datei), exist_ok=True)
     with open(datei, "a+", encoding="utf-8") as f:
@@ -54,10 +54,10 @@ def buchen(datei, sekunden, bilder=0):
             stand = json.load(f)
         except ValueError:
             stand = {}
-        if time.time() - stand.get("zuletzt", 0) > PAUSE_S:
-            stand = {}
+        if start and time.time() - stand.get("zuletzt", 0) > PAUSE_S:  # nur beim Start, nie mitten in einem langen Bild
+            stand = {"zuletzt": 0}
         summe = max(0, stand.get("sekunden", 0) + sekunden)
-        if sekunden or bilder:
+        if sekunden or bilder or start:
             f.seek(0)
             f.truncate()
             json.dump({"sekunden": round(summe, 1), "bilder": stand.get("bilder", 0) + bilder, "zuletzt": int(time.time())}, f)
@@ -97,7 +97,7 @@ def main():
               % minuten, file=sys.stderr, flush=True)
         os._exit(4)
 
-    if buchen(datei, 0) >= grenze:
+    if buchen(datei, 0, start=True) >= grenze:
         schluss()
 
     import bpy

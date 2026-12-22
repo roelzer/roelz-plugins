@@ -23,17 +23,17 @@ Auftrag: `$ARGUMENTS`
 | Software vorführen · Szenen einer Website · Ton | `wissen/software.md` · `wissen/aus-website.md` · `wissen/ton.md` |
 
 ## Schnell oder gründlich
-**Schnell ist der Standard: ein fertiger Film in 25 bis 30 Minuten, das erste Bild nach etwa 8** (Simon, 22.12.2026, zur Dauer: „unfassbar wie viel länger“; gemessen: 45 von 60 Minuten waren Rendern, und danach gab es noch keinen Film). Es ist Stufe 2 von unten in Endauflösung; den vollen 3D-Aufbau (Stufe 3) bekommt Simon, wenn er zur schnellen Fassung „passt, bau es voll“ sagt. **Gründlich** sofort nur, wenn er es verlangt („gründlich“, „hau mich vom Hocker“, 4K, Frist, volle Rechenleistung): dann `arbeit/umfang.md` mit `umfang: gründlich` und `quelle: <sein Satz>`. „Hochwertig“ heißt schnell, aber gut.
+**Schnell ist der Standard: ein fertiger Film in 25 bis 30 Minuten, das erste Bild nach etwa 8** (Simon, 22.12.2026, zur Dauer: „unfassbar wie viel länger“; gemessen: 45 von 60 Minuten waren Rendern, und danach gab es noch keinen Film). Es ist Stufe 2 von unten in Endauflösung; den vollen 3D-Aufbau (Stufe 3) bekommt Simon, wenn er zur schnellen Fassung „passt, bau es voll“ sagt. **Gründlich** sofort nur, wenn er es verlangt („gründlich“, „hau mich vom Hocker“, 4K, Frist, volle Rechenleistung): dann in `arbeit/umfang.md` die Zeile durch `umfang: gründlich` ersetzen, dazu `quelle: <sein Satz>`. „Hochwertig“ heißt schnell, aber gut.
 
 ### Der schnelle Weg
 Als Erstes `video/<name>/arbeit/umfang.md` mit `umfang: schnell`. Rendern hat zusammen 15 Minuten, dann stoppt `blender.sh`. Keine Agenten, keine Wartebefehle: Während gerendert wird, schreibst du Schnitt, Texte und Ton.
-1. **Idee und Ablauf (3 Minuten):** vier bis fünf Stationen mit Sekunden, was man passieren sieht, ein Satz Text je Station. Nach `SPEC.md`.
+1. **Idee und Ablauf (3 Minuten):** vier bis fünf Stationen mit Sekunden, was man passieren sieht, ein Satz Text je Station. Nach `SPEC.md`. Mit Sprecher: gleich `scripts/stimme.py` (Gemini) im Hintergrund. Fremde Modelle, Töne und Schriften laufend in `LIZENZEN.md`.
 2. **Eine Szene für alles:** ein dichter Ort mit freien Modellen und echten Texturen, Kameras für jede Station. Grob rendern (640 px, wenige Sekunden je Bild), alles auf einem Blatt ansehen, einmal deutlich nachbessern. Das beste Bild geht als Stilbild (`stilproben/`) und Zwischenstand an Simon, du baust weiter.
 3. **Schnittfassung sofort:** Aus den groben Bildern steht der ganze Film mit Texten, Ton und Bewegung, bevor ein feines Bild gerendert ist. Von da an gibt es immer einen fertigen Film.
 4. **Fein rendern, einmal, im Hintergrund:** je Station **ein** Bild in Endauflösung (höchstens zwei bei Vorher/Nachher) nach `probe/stationen/`, wo nötig der Vordergrund als eigene Ebene. **Keine Bildfolgen.** Bewegung entsteht im Schnitt: langsame Fahrt über Ebenen, Wasser, Regen, Pegel, Zahlen und Licht als Ebenen darüber, weiche Überblendung zwischen Vorher und Nachher. Die groben Bilder werden durch die feinen ersetzt.
 5. **Einmal prüfen:** `messen.py` und `boegen.py` (Schritt 5 unten, Punkt 1 und 2), `P0` beheben, Bilder ansehen, die schwächste Stelle ändern, `ausgabe/`, fertig. Sag Simon, dass es die schnelle Fassung ist und was die gründliche zusätzlich brächte (gerenderte Bewegung, Vergleich mit dem Maßstab, etwa zwei Stunden).
 
-Reiner Schnitt von Material (Pausen raus, Untertitel, Format) ist immer schnell: Schritt 1 und 5 unten, ohne Stationen.
+Reiner Schnitt von Material (Pausen raus, Untertitel, Format) ist immer schnell: Schritt 1 und 5 unten (nur Punkt 1 und 2, ohne Kritiker), ohne Stationen.
 
 ## Einzelheiten und der gründliche Weg
 

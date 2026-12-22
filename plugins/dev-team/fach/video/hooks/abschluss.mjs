@@ -46,7 +46,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
   const namen = ungemessen.slice(0, 3).map((d) => relative(cwd, d.p)).join(", ");
   return `Video-Abschluss: ${namen} ist noch nicht gemessen. Vor „fertig“ gilt für jedes Video, auch für reine Schnitte: ` +
     "python3 <Plugin>/fach/video/scripts/messen.py <video> … --json video/<name>/pruefung/messung.json, P0 beheben, " +
-    "Prüfbilder mit boegen.py erzeugen und den Agenten video-kritiker rufen. Kann etwas davon nicht laufen, sag ehrlich, was und warum." +
+    "Prüfbilder mit boegen.py erzeugen und ansehen, nur bei „umfang: gründlich“ auch den Agenten video-kritiker rufen. Kann etwas davon nicht laufen, sag ehrlich, was und warum." +
     (ms ? " " + ms : "");
 }
 
@@ -69,7 +69,10 @@ function hat3d(liste) {
 // „umfang: schnell“. Abgegeben wird der Film aus Stationsbildern (Stufe 2) in Endauflösung, ohne vollen 3D-Aufbau.
 // Dafür entfallen Maßstab-Blatt und Freigabe; Stationsbilder, Messung und Treue zu Freigegebenem gelten weiter.
 function istSchnell(ordner) {
-  try { return /^\s*umfang:\s*schnell\b/im.test(readFileSync(join(ordner, "arbeit", "umfang.md"), "utf8")); } catch { return false; }
+  try {
+    const t = readFileSync(join(ordner, "arbeit", "umfang.md"), "utf8");
+    return /^\s*umfang:\s*schnell/im.test(t) && !/^\s*umfang:\s*(gr(ü|ue)ndlich|voll)/im.test(t);  // steht beides da, gilt gründlich
+  } catch { return false; }
 }
 
 export function massstabFehlt(cwd, alle, frisch = alle) {

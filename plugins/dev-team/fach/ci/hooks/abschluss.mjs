@@ -74,11 +74,11 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     // älter als das Logo sein: Danach wird nachgebessert, ohne neue Runde. Brandbook, Briefpapier oder
     // Tokens im Paket heißen: doch ein ganzes Erscheinungsbild, dann gilt „klein“ nicht.
     let klein = false;
-    try { klein = /^\s*umfang:\s*klein\b/im.test(readFileSync(join(arbeit, "umfang.md"), "utf8")); } catch {}
-    if (klein && !dateien(marke, (n) => /brandbook|brief(bogen|papier|kopf)|tokens\./i.test(n)).length) {
+    try { klein = /^\s*umfang:\s*(klein|schnell)\b/im.test(readFileSync(join(arbeit, "umfang.md"), "utf8")); } catch {}
+    if (klein && !dateien(marke, (n, p) => /brandbook|brief(bogen|papier|kopf)|tokens\./i.test(p.slice(marke.length))).length) {
       if (!logos.length) offen.push(`kein Logo in ${rel(join(arbeit, "routen", "a", "logo"))}/ – dort ablegen und mit logo_pruefen.py prüfen`);
       if (!dateien(join(arbeit, "richtungen"), (n) => /\.(png|jpe?g|webp)$/i.test(n)).length) offen.push(`keine drei Zeichen als Bild (${rel(join(arbeit, "richtungen", "blatt.jpg"))})`);
-      const echteAntwort = (ordner, test) => dateien(join(arbeit, ordner), test).some((k) => !/ausstehend|selbstpr(ü|ue)fung|nicht (gemacht|gelaufen|m(ö|oe)glich)/i.test(readFileSync(k.p, "utf8").slice(0, 400)));
+      const echteAntwort = (ordner, test) => dateien(join(arbeit, ordner), test).some((k) => !/ausstehend|selbstpr(ü|ue)fung|blindtest\s+(war\s+)?nicht\s+(gemacht|gelaufen|m(ö|oe)glich)/i.test(readFileSync(k.p, "utf8").slice(0, 400)));
       if (!echteAntwort("blindtest", (n) => /^antworten.*\.md$/i.test(n))) offen.push("Blindtest fehlt – Agent ci-blindtest mit arbeit/blindtest/bilder/ rufen, Antwort nach arbeit/blindtest/antworten-1.md");
       continue;
     }

@@ -45,19 +45,29 @@ function finde(ordner, test, tiefe = 0, liste = []) {
   return liste;
 }
 
+function istSchnell(ordner) {
+  try {
+    const t = readFileSync(join(ordner, "arbeit", "umfang.md"), "utf8");
+    return /^\s*umfang:\s*schnell/im.test(t) && !/^\s*umfang:\s*(gr(ü|ue)ndlich|voll)/im.test(t);  // steht beides da, gilt gründlich
+  } catch { return false; }
+}
+
 export function pruefe(eingabe, jetzt = Date.now()) {
   if (eingabe.stop_hook_active) return null;
   const cwd = eingabe.cwd || process.cwd();
   const wurzel = join(cwd, "website");
   if (!existsSync(wurzel)) return null;
   const offen = [];
+  let nurSchnell = true;
   for (const name of readdirSync(wurzel)) {
     const site = join(wurzel, name, "site");
     if (!existsSync(site)) continue;
     const geaendert = neueste(site);
     if (!geaendert || jetzt - geaendert > 6 * 3600 * 1000) continue;
     const letzte = Math.max(0, ...pruefungen(join(wurzel, name, "arbeit")));
-    if (geaendert > letzte + 1000) { offen.push(`${relative(cwd, site)} (ungeprüft)`); continue; }
+    if (geaendert > letzte + 1000) {
+      if (!istSchnell(join(wurzel, name))) nurSchnell = false;
+      offen.push(`${relative(cwd, site)} (ungeprüft)`); continue; }
     // Rechtsseiten vollständig (recht.md 3; Vergleich 05.12.2026: alle Dev-Team-Seiten ohne Beschwerderecht)
     for (const l of rechtLuecken(site, { streng: false })) offen.push(`${relative(cwd, site)} (${l} – recht.md Abschnitt 3, Prüfung: node <Plugin>/fach/website/scripts/recht.mjs ${relative(cwd, site)})`);
     // Pflichtschritte, die im Probelauf übersprungen wurden: Vorbilder wirklich angesehen, Kritiker gerufen
@@ -66,8 +76,8 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     if (vorbilder < 3) offen.push(`${relative(cwd, site)} (weniger als 3 Vorbild-Bildschirmfotos in arbeit/vorbilder – node <Plugin>/fach/website/scripts/foto.mjs <adresse> <ziel> --folge)`);
     // Schneller Weg (3.90, Simon 22.12.2026: „die zeit, des is ja unfassbar“): kein Kritiker, keine drei Richtungen, kein
     // Blindvergleich. Prüfung, Recht, Vorbilder, Leistung und Wünsche beim Umbau gelten weiter.
-    let schnell = false;
-    try { schnell = /^\s*umfang:\s*schnell\b/im.test(readFileSync(join(wurzel, name, "arbeit", "umfang.md"), "utf8")); } catch {}
+    const schnell = istSchnell(join(wurzel, name));
+    if (!schnell) nurSchnell = false;
     const runden = join(wurzel, name, "arbeit", "runden");
     const kritik = existsSync(runden) && readdirSync(runden).some((r) => existsSync(join(runden, r, "kritik.md")));
     if (!kritik && !schnell) offen.push(`${relative(cwd, site)} (keine Kritik in arbeit/runden/<n>/kritik.md – website-kritiker nicht gerufen?)`);
@@ -121,6 +131,8 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     if (muell.length) offen.push(`${relative(cwd, join(wurzel, name))} (Müll im Projekt: ${muell.slice(0, 2).map((m) => relative(cwd, m)).join(", ")} – löschen und in .gitignore aufnehmen)`);
   }
   if (!offen.length) return null;
+  if (nurSchnell) return `Website-Abschluss: ${offen.slice(0, 4).join("; ")}. Vor „fertig“ im schnellen Weg: pruefen.mjs (P0 beheben), leistung.mjs, recht.mjs ` +
+    "nach der letzten Änderung, 3 Vorbilder. Kein Kritiker, keine neue Runde. Kann etwas davon nicht laufen, sag ehrlich, was und warum.";
   return `Website-Abschluss: ${offen.slice(0, 4).join("; ")}. Vor „fertig“: ` +
     "mindestens 3 Vorbilder fotografieren, node <Plugin>/fach/website/scripts/pruefen.mjs website/<name>/site, P0 beheben, Bildschirmfotos ansehen, node <Plugin>/fach/website/scripts/leistung.mjs (Handy ≥ 90), bei neuen Seiten arbeit/hauptidee.md schreiben, den Agenten website-kritiker rufen und seine Antwort (mit Merk-Urteil) als arbeit/runden/<n>/kritik.md sichern, Unterlagen (QUELLEN.md, Design-Notizen) mit anpassen. " +
     "Kann etwas davon nicht laufen, sag ehrlich, was und warum.";
