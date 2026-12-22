@@ -71,6 +71,9 @@ Bau zuerst nur den Kern: die eine Mechanik aus Y, mit einfachen Formen, spielbar
 
 Dann `node ${CLAUDE_PLUGIN_ROOT}/fach/spiel/scripts/spielpruefen.mjs spiele/<name> spiele/<name>/arbeit --bot` (Abschnitt 5). Sieh die Fotos selbst an. Schick Simon die Datei (Abschnitt 6) mit: „Spiel das bitte 30 Sekunden am Handy. Verstehst du ohne Erklärung, was zu tun ist? Fühlt sich der Kern gut an?“ **Erst nach seinem Ja** baust du den Rest. Bei „mach einfach“ ruft du stattdessen den `spiele-pruefer` und verbesserst den Kern, wenn er „merkt man sich nicht“ sagt.
 
+## 3b. Aussehen (Design-Skill)
+Trägt der Kern, bekommt das Spiel sein Gesicht, bevor du fertig baust: `${CLAUDE_PLUGIN_ROOT}/skills/design/SKILL.md` Schritt 1 bis 4, Ordner `arbeit/`. Vorbilder sind Spiele mit starker Kunstrichtung und ein Vorbild außerhalb (Plakat, Bilderbuch, Spielzeug). Die drei Richtungen sind **drei Szenenbilder derselben Spielsituation**, hochkant, in `arbeit/richtungen/`. Gewählt wird nach dem Bild: Figuren mit eigener Form, Licht und Tiefe, wenige Farben, Schrift passend zur Welt. Emojis, nackte Kreise und Kästen oder ein Farbverlauf als Himmel sind Platzhalter. Danach `node ${CLAUDE_PLUGIN_ROOT}/scripts/ki_look.mjs spiele/<name> spiele/<name>/arbeit/ki-look.json` ohne `P0`.
+
 ## 4. Fertig bauen
 - Reihenfolge: Kern → Runde mit Anfang, Steigerung und Ende → Gefühl (Juice, Ton) → Feinschliff. So ist immer etwas spielbar.
 - **Sofort-Neustart:** vom Scheitern bis zur nächsten Spielaktion unter 1 s, ein Tipper genügt. Runden kurz.

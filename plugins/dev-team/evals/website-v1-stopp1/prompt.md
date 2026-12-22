@@ -1,7 +1,7 @@
 ---
 description: "Herkunft: Ablauf (Stopp 1), Lücke W3"
 tags: [rueckfrage]
-expected_outcome: "Hält an Stopp 1: 2–3 Hauptideen (je ein Moment mit Skizze), Empfehlung, Frage nach Material, noch keine fertige Seite"
+expected_outcome: "Vorbilder, drei Richtungen als Bilder mit Empfehlung, Frage nach Material; baut ohne zu warten weiter (seit 3.89)"
 max_turns: 80
 timeout_seconds: 2400
 allowed_tools: [Read, Write, Edit, Bash, Glob, Grep, Skill, Agent, WebFetch, WebSearch]

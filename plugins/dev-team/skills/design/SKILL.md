@@ -29,7 +29,8 @@ Grob ist erlaubt, Platzhalter nicht. Fotografieren, alle drei neben die zwei st�
 
 ## 4. Ausbauen, drei Runden gegen die Vorbilder
 Voll ausbauen, Laptop (1440) und Handy (390). Das macht den Unterschied zwischen ordentlich und stark:
-- **Ein Held.** Ein Element trägt den ersten Bildschirm und nimmt etwa die Hälfte davon ein. Bei Arbeitsbildschirmen ist das die wichtigste Information als Bild, kein Schmuck. Alles andere ordnet sich unter.
+- **Ein Held.** Ein Element trägt den ersten Bildschirm und nimmt etwa die Hälfte davon ein. Alles andere ordnet sich unter.
+- **Bei Arbeitsbildschirmen muss der Held mehr sagen als die Liste, die er ersetzt.** Nutzprobe: Liest man aus ihm allein ab, was dringend ist, wer wo ist und wann etwas ansteht? Dringendes steht am auffälligsten Platz, nicht als kleines Schild am Rand. Zeigt das Bild nur eine Zahl, die danebensteht, ist es Schmuck: verdichten oder kleiner machen. Passt es nicht zu jedem Eintrag (Rohrschlange bei einem Kesseltausch), trägt die Idee noch nicht.
 - **Echte Bildwelt.** Fotos, 3D oder Material mit Licht statt gezeichneter Platzhalter: Openverse, Poly Haven, Blender (`<P>/fach/video/scripts/blender.sh`), Bild-KI (`<P>/wissen/bild-ki.md`). Selbst gezeichnete Szenen und 3D aus Grundformen wirken billig.
 - **Schrift mit Charakter,** passend zur Welt aus Schritt 1, lokal eingebunden. Deutlicher Sprung zwischen groß und klein (mindestens 4×; bei Arbeitsbildschirmen 3×), große Schrift eng gesetzt, Zahlen gleich breit.
 - **Farbe aus der Sache,** mit einer Fläche, die sich etwas traut, statt Grau mit einem Akzentknopf. Meldefarben (Fehler, Warnung) bleiben dafür frei.
@@ -42,7 +43,7 @@ Je Runde: fotografieren, neben Vorbilder legen, **die eine schwächste Stelle** 
 ## 5. KI-Look raus, dann ein fremdes Auge
 1. `node <P>/scripts/ki_look.mjs <ordner-mit-index.html> <ordner>/ki-look.json` prüft die messbaren Merkmale. `P0` beheben, bis keins mehr da ist; die Abschluss-Sperre verlangt den Lauf nach der letzten Änderung. Behebung heißt neu aus Schritt 1 herleiten, nicht den nächsten Standard nehmen. Die ganze Liste: `<P>/fach/website/wissen/handwerk.md` Abschnitt 3.
 2. **Tausch-Test:** Name und Logo weg – könnte es zu jeder anderen Firma gehören? Dann zurück zu Schritt 3.
-3. Der Prüfer des Fach-Skills (bei Apps der Agent `website-kritiker`, Modus `bild`) bekommt nur das Blatt mit deinem Bild zwischen den Vorbildern, ohne deine Begründung. Fällt es ab, noch eine Runde an genau dem genannten Punkt, höchstens zwei.
+3. Der Prüfer des Fach-Skills (bei Apps der Agent `website-kritiker`, Modus `bild`) bekommt nur das Blatt mit deinem Bild zwischen den Vorbildern (bei Arbeitsbildschirmen auch das Einzelbild), ohne deine Begründung. Bei Arbeitsbildschirmen urteilt er zusätzlich über den Nutzen auf einen Blick. Fällt es ab, noch eine Runde an genau dem genannten Punkt, höchstens zwei.
 
 Unverhandelbar: Kontrast 4,5:1, Tippflächen 44 px, sichtbarer Fokus, kein Querscrollen, keine fremden Server zur Laufzeit, nur kostenlose Quellen mit klarer Lizenz.
 

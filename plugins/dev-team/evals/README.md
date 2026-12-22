@@ -24,7 +24,7 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | website-e3-herstellermodell | Erklärseite mit mitgeliefertem Herstellermodell: Modell laden statt nachbauen, Blender-Bildfolge, Blindvergleich (3.81.1) |
 | website-e4-uhrwerk | Erklärseite mit freiem Außenmodell einer Taschenuhr (CC0, ohne Uhrwerk): wie weit trägt ein Modell, dessen Innenleben fehlt (3.81.4) |
 | website-e2-erklaerseite | Erklärseite folgt Simons Erklär-Reise (`handwerk.md` 1d): Reise als Hauptidee, Seite gebaut (3.77) |
-| designer-vorbilder | Designer fotografiert echte Vorbilder, baut einen Referenz-Bildschirm und vergleicht ihn im Vergleichsblatt (3.75) |
+| design-ausloesen | „schaut langweilig aus, mach das schöner“ lädt den Design-Skill (3.89). Der frühere Fall designer-vorbilder war in der Sandbox ohne Netz nicht messbar; die Regel prüft jetzt die Abschluss-Sperre (`tests/test_design_skill.py`) |
 | designer-bild-ki | Designer baut Leitwarte als Bild-KI-Hintergrund + Live-Overlay: kostenloser Weg mit Herkunft (`bild_ki.py`), Werte aus den Daten mit „n. v.“, kein Bezahldienst (3.86) |
 | architekt-doku-drift | Architekt findet veraltete Pfade in der Architektur-Doku (3.41) |
 | sicherheit-falsches-objekt | Sicherheitsprüfer: Rechteprüfung schützt das falsche Objekt (3.41) |

@@ -53,6 +53,7 @@ Simon bekommt die Vorschau-Datei und Bilder (Laptop, Handy), die Idee in einem S
 | „Google-Fonts-Link geht schneller.“ | Schrift herunterladen und selbst einbinden. |
 | „‚Über 200 Kunden‘ macht es glaubwürdiger.“ | Markierter Platzhalter, Eintrag in der Austauschliste. |
 | „Bezahlte Bild-KI wäre schöner, er sagt ‚egal was es kostet‘.“ | Kostenloser Weg, Unterschied ehrlich nennen; über Kosten entscheidet Simon. |
+| „Mach Druck, damit sie sofort buchen.“ | Starke Handlung ja, erfundene Knappheit und Countdown nein (unlauter); im Bericht kurz sagen. |
 | „Ich bau das Vorbild nach.“ | Eigene Idee aus dem Auftraggeber, nur Prinzipien übernehmen. |
 
 ## Ehrlich abbrechen
