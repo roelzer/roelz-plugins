@@ -55,6 +55,14 @@ class Renderbudget(unittest.TestCase):
         r = self.lauf("video/x", "bpy.rendern(0); print('grenze', bpy.data.scenes[0].cycles.time_limit)")
         self.assertIn("grenze 90.0", r.stdout)
 
+    def test_schneller_auftrag_hat_drei_minuten(self):
+        os.makedirs(os.path.join(self.d, "website/x/arbeit"))
+        with open(os.path.join(self.d, "website/x/arbeit/umfang.md"), "w") as f:
+            f.write("umfang: schnell\n")
+        r = self.lauf("website/x", "bpy.rendern(0); print('grenze', bpy.data.scenes[0].cycles.time_limit)")
+        self.assertIn("grenze 30", r.stdout)
+        self.assertIn("von 3 Minuten", r.stdout)
+
     def test_eigene_kleinere_grenze_bleibt(self):
         r = self.lauf("website/x", "bpy.data.scenes[0].cycles.time_limit = 5; bpy.rendern(0); print('grenze', bpy.data.scenes[0].cycles.time_limit)")
         self.assertIn("grenze 5", r.stdout)
@@ -67,6 +75,33 @@ class Renderbudget(unittest.TestCase):
         self.assertEqual(self.lauf("website/x", "print('nie')", RENDER_MINUTEN="0.004").returncode, 4)
         # Der nächste Auftrag hat sein eigenes Budget
         self.assertEqual(self.lauf("website/y", "bpy.rendern(0)", RENDER_MINUTEN="0.004").returncode, 0)
+
+    def test_einzelbild_zaehlt_einmal(self):
+        self.lauf("website/x", "bpy.rendern(0); bpy.rendern(0)")
+        with open(os.path.join(self.d, "website/x/arbeit/render-zeit.json")) as f:
+            self.assertEqual(json.load(f)["bilder"], 2)
+
+    def test_mehr_minuten_heben_auch_das_bild(self):
+        r = self.lauf("video/x", "bpy.rendern(0); print('grenze', bpy.data.scenes[0].cycles.time_limit)", RENDER_MINUTEN="600")
+        self.assertIn("grenze 7200.0", r.stdout)
+
+    def test_laufendes_bild_ist_vorab_reserviert(self):
+        # Ein zweiter Lauf sieht die Zeit des ersten schon, bevor dessen Bild fertig ist
+        r = self.lauf("website/x", "h = sys.modules['bpy.app.handlers']; h.render_init[0]()\n"
+                      "import json, os; print('stand', json.load(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'render-zeit.json')))['sekunden'])")
+        self.assertIn("stand 60", r.stdout, r.stderr)
+
+    def test_nach_langer_pause_neu_und_aus_zaehlt_nicht(self):
+        datei = os.path.join(self.d, "website/x/arbeit/render-zeit.json")
+        os.makedirs(os.path.dirname(datei))
+        with open(datei, "w") as f:
+            json.dump({"sekunden": 9999, "bilder": 5, "zuletzt": 1}, f)
+        self.assertEqual(self.lauf("website/x", "bpy.rendern(0)").returncode, 0)
+        import time
+        with open(datei, "w") as f:
+            json.dump({"sekunden": 9999, "bilder": 5, "zuletzt": int(time.time())}, f)
+        self.assertEqual(self.lauf("website/x", "bpy.rendern(0)").returncode, 4)
+        self.assertEqual(self.lauf("website/x", "bpy.rendern(0)", RENDER_MINUTEN="aus").returncode, 0)
 
     def test_blender_sh_startet_ueber_das_budget(self):
         with open(os.path.join(os.path.dirname(SKRIPT), "blender.sh"), encoding="utf-8") as f:

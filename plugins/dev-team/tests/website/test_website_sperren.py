@@ -351,6 +351,20 @@ class Abschluss(unittest.TestCase):
         os.utime(os.path.join(self.ws, "website", "x", "arbeit", "pruefung", "leistung.json"), (time.time() + 5, time.time() + 5))
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
 
+    def test_schneller_weg_ohne_kritiker_und_richtungen(self):
+        # 3.90 (Simon, 22.12.2026: „die zeit, des is ja unfassbar“): „umfang: schnell“ braucht keine Agenten
+        arbeit = self._fast_fertig(kritik="", hauptidee=False, entwurf=False, blind=False)
+        self.assertIsNotNone(hook("abschluss.mjs", {"cwd": self.ws}))
+        with open(os.path.join(arbeit, "umfang.md"), "w") as f:
+            f.write("umfang: schnell\n")
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
+
+    def test_schneller_weg_behaelt_leistung_und_recht(self):
+        arbeit = self._fast_fertig(leistung='{"ok": false}', kritik="", hauptidee=False, entwurf=False, blind=False)
+        with open(os.path.join(arbeit, "umfang.md"), "w") as f:
+            f.write("umfang: schnell\n")
+        self.assertIn("Leistung", hook("abschluss.mjs", {"cwd": self.ws})["reason"])
+
     def test_nur_einmal_je_stopp(self):
         open(os.path.join(self.ws, "website", "x", "site", "index.html"), "w").close()
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws, "stop_hook_active": True}))

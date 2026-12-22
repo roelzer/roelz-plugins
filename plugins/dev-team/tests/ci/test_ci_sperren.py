@@ -325,7 +325,6 @@ class KleinerAuftrag(unittest.TestCase):
         self.lege("pruefung/logo-a.json", json.dumps({"dateien": [{"datei": self.logo, "ok": True}]}))
         self.lege("richtungen/blatt.jpg", "x")
         self.lege("blindtest/antworten-1.md", "Was ist das: ein Rad")
-        self.lege("kritik/1.md", "Urteil: zeigen")
         self.lege("../marke/logo/logo.svg", "<svg/>")
 
     def lege(self, pfad, inhalt):
@@ -342,7 +341,7 @@ class KleinerAuftrag(unittest.TestCase):
         self.assertIsNone(self.stopp())
 
     def test_jedes_stueck_wird_verlangt(self):
-        for pfad, wort in [("richtungen/blatt.jpg", "drei Zeichen"), ("blindtest/antworten-1.md", "Blindtest"), ("kritik/1.md", "Kritik"),
+        for pfad, wort in [("richtungen/blatt.jpg", "drei Zeichen"), ("blindtest/antworten-1.md", "Blindtest"),
                            ("pruefung/logo-a.json", "ungeprüft")]:
             p = os.path.join(self.a, pfad)
             inhalt = open(p).read()
@@ -350,9 +349,14 @@ class KleinerAuftrag(unittest.TestCase):
             self.assertIn(wort, self.stopp()["reason"], pfad)
             self.lege(pfad, inhalt)
 
-    def test_ausstehend_zaehlt_nicht(self):
-        self.lege("kritik/1.md", "Kritik ausstehend – Selbstprüfung")
-        self.assertIn("Kritik fehlt", self.stopp()["reason"])
+    def test_ausstehend_und_nicht_gemacht_zaehlen_nicht(self):
+        for text in ("Blindtest ausstehend – Unteragent", "Blindtest nicht gemacht, keine Zeit"):
+            self.lege("blindtest/antworten-1.md", text)
+            self.assertIn("Blindtest fehlt", self.stopp()["reason"], text)
+
+    def test_briefpapier_ist_kein_kleiner_auftrag(self):
+        self.lege("../marke/druck/briefbogen.pdf", "x")
+        self.assertIn("Routen-Seite", self.stopp()["reason"])
 
     def test_ohne_umfang_oder_mit_brandbook_gilt_das_volle_paket(self):
         self.lege("../marke/brandbook.html", "x")

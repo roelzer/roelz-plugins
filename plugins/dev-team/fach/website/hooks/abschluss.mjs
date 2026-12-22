@@ -64,9 +64,13 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     // foto.mjs --folge legt kleine JPEGs ab, auch in Unterordnern je Vorbild (Café/Praxis-Training 30.11.2026)
     const vorbilder = finde(join(wurzel, name, "arbeit", "vorbilder"), (f) => /\.(png|jpe?g|webp)$/i.test(f)).length;
     if (vorbilder < 3) offen.push(`${relative(cwd, site)} (weniger als 3 Vorbild-Bildschirmfotos in arbeit/vorbilder – node <Plugin>/fach/website/scripts/foto.mjs <adresse> <ziel> --folge)`);
+    // Schneller Weg (3.90, Simon 22.12.2026: „die zeit, des is ja unfassbar“): kein Kritiker, keine drei Richtungen, kein
+    // Blindvergleich. Prüfung, Recht, Vorbilder, Leistung und Wünsche beim Umbau gelten weiter.
+    let schnell = false;
+    try { schnell = /^\s*umfang:\s*schnell\b/im.test(readFileSync(join(wurzel, name, "arbeit", "umfang.md"), "utf8")); } catch {}
     const runden = join(wurzel, name, "arbeit", "runden");
     const kritik = existsSync(runden) && readdirSync(runden).some((r) => existsSync(join(runden, r, "kritik.md")));
-    if (!kritik) offen.push(`${relative(cwd, site)} (keine Kritik in arbeit/runden/<n>/kritik.md – website-kritiker nicht gerufen?)`);
+    if (!kritik && !schnell) offen.push(`${relative(cwd, site)} (keine Kritik in arbeit/runden/<n>/kritik.md – website-kritiker nicht gerufen?)`);
     // SFH-Test 19.11.2026: Handy-Leistung fiel unbemerkt von 98 auf 62 → Lighthouse-Messung ist Pflicht, Ziel ≥ 90
     const leistung = finde(join(wurzel, name, "arbeit"), (n) => n === "leistung.json").map((p) => ({ p, t: statSync(p).mtimeMs })).sort((a, b) => b.t - a.t)[0];
     let leistungOk = false;
@@ -79,7 +83,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     // Gilt auch für ruhige Websites (Skill 2d): ein starker Moment, der Rest normal scrollend. Wie viel Bewegung passt,
     // prüft W20 im Prüfskript nach dem Zweck im Drehbuch – die Sperre verlangt keine lauten Drittel.
     // Neue Seiten brauchen eine Hauptidee und ein Merk-Urteil des Kritikers; bleibt es in allen Runden „langweilig“, ehrlich sagen.
-    if (!umbau) {
+    if (!umbau && !schnell) {
       const arbeit = join(wurzel, name, "arbeit");
       // Erst Entwurf, dann bauen – auch bei „mach einfach“ (Simon, 10.12.2026): Bildserie des Durchstichs in arbeit/entwurf/
       // Ältere Seiten (Hauptidee älter als 6 Stunden) brauchen für eine Korrektur keinen neuen Entwurf (Review 3.75).

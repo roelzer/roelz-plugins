@@ -192,7 +192,7 @@ def rendern(a, lauf=None, uhr=None):
         stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT).returncode)
     os.makedirs(a.ziel, exist_ok=True)
     env = dict(os.environ, RES=str(a.res), SAMPLES=str(a.samples), OUT=os.path.abspath(a.ziel),
-               RENDER_MINUTEN=str(max(a.minuten * 2, 60)))  # eigenes Budget hier, blender.sh soll nicht dazwischengehen
+               RENDER_MINUTEN="aus")  # eigenes Zeitbudget hier (--minuten), render_budget.py zählt nicht mit
     start, budget = uhr(), a.minuten * 60
     stand_pfad = os.path.join(a.ziel, "rendern.json")
     stand = {"bilder": a.bilder, "budget_min": a.minuten, "durchgaenge_fertig": 0, "s_je_bild": None}

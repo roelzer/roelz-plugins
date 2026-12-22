@@ -70,15 +70,16 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     if (ungeprueft.length) offen.push(`${ungeprueft.length} Logo(s) ungeprüft, z. B. ${rel(ungeprueft[0].p)} – python3 <Plugin>/fach/ci/scripts/logo_pruefen.py <ordner>`);
     if (rot.length) offen.push(`${rot.length} Logo(s) mit P0, z. B. ${rel(rot[0].p)} – beheben oder Route verwerfen`);
     // Kleiner Auftrag (3.90, Messung 22.12.2026: 28 min und 9 Prüfer-Aufrufe für ein Logo, die Idee ging dabei verloren):
-    // arbeit/umfang.md mit „umfang: klein“ verlangt nur Richtungen als Bild, einen Blindtest und eine Kritik.
+    // arbeit/umfang.md mit „umfang: klein“ verlangt nur Richtungen als Bild, geprüfte Logos und einen Blindtest. Er darf
+    // älter als das Logo sein: Danach wird nachgebessert, ohne neue Runde. Brandbook, Briefpapier oder
+    // Tokens im Paket heißen: doch ein ganzes Erscheinungsbild, dann gilt „klein“ nicht.
     let klein = false;
     try { klein = /^\s*umfang:\s*klein\b/im.test(readFileSync(join(arbeit, "umfang.md"), "utf8")); } catch {}
-    if (klein && !existsSync(join(marke, "brandbook.html"))) {
+    if (klein && !dateien(marke, (n) => /brandbook|brief(bogen|papier|kopf)|tokens\./i.test(n)).length) {
       if (!logos.length) offen.push(`kein Logo in ${rel(join(arbeit, "routen", "a", "logo"))}/ – dort ablegen und mit logo_pruefen.py prüfen`);
       if (!dateien(join(arbeit, "richtungen"), (n) => /\.(png|jpe?g|webp)$/i.test(n)).length) offen.push(`keine drei Zeichen als Bild (${rel(join(arbeit, "richtungen", "blatt.jpg"))})`);
-      const echteAntwort = (ordner, test) => dateien(join(arbeit, ordner), test).some((k) => !/ausstehend/i.test(readFileSync(k.p, "utf8").slice(0, 400)));
+      const echteAntwort = (ordner, test) => dateien(join(arbeit, ordner), test).some((k) => !/ausstehend|selbstpr(ü|ue)fung|nicht (gemacht|gelaufen|m(ö|oe)glich)/i.test(readFileSync(k.p, "utf8").slice(0, 400)));
       if (!echteAntwort("blindtest", (n) => /^antworten.*\.md$/i.test(n))) offen.push("Blindtest fehlt – Agent ci-blindtest mit arbeit/blindtest/bilder/ rufen, Antwort nach arbeit/blindtest/antworten-1.md");
-      if (!echteAntwort("kritik", (n) => /\.md$/i.test(n))) offen.push("Kritik fehlt – Agent ci-kritiker einmal rufen, Antwort nach arbeit/kritik/1.md");
       continue;
     }
     // 2. Routen-Seite (Stopp 1)

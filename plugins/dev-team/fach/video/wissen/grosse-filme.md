@@ -1,6 +1,6 @@
 # Große Filme: der lange Weg
 
-Nur die Abschnitte lesen, auf die der Skill `video` verweist (Qualitätsauftrag, Frist, Aufwerten, Drehbuch-Einzelheiten). Steht hier etwas anders als im Skill, gilt der Skill; Simons Vorgaben (drei Stufen, Maßstab, Treue) gelten immer. `<P>` ist der Plugin-Ordner.
+Nur die Abschnitte lesen, auf die der Skill `video` verweist (Qualitätsauftrag, Frist, Aufwerten, Drehbuch-Einzelheiten). Steht hier etwas anders als im Skill, gilt der Skill; Simons Vorgaben (drei Stufen, Maßstab, Treue) gelten immer. **Bei einer Frist mit Qualitätsauftrag gilt der Absatz „Frist“ hier, nicht die zwei Prüfrunden des Skills.** Vor dem ersten Rendern `RENDER_MINUTEN` auf die Zeit bis zur Frist setzen. `<P>` ist der Plugin-Ordner.
 
 **Bei schwacher Hardware zurückgestellt** (Simon: Video wartet auf besseren Rechner). Vor einem Render sagst du in einem Satz, ob dieser Rechner reicht (Kerne, Arbeitsspeicher, Grafik; ein 30-Sekunden-Testrender als Beleg). Reicht er nicht, sag das ehrlich und biete das Drehbuch, die Storyline oder einen kurzen Ausschnitt an, statt stundenlang zu rendern.
 

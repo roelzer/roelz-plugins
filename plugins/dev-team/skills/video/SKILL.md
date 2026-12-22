@@ -26,7 +26,7 @@ Auftrag: `$ARGUMENTS`
 - `node <P>/fach/video/scripts/hf.mjs pruefen` (Node 22, ffmpeg). Ordner `video/<name>/` mit `arbeit/`, `ausgabe/`, `pruefung/`. Simons Dateien stehen in `ORIGINALE.txt`, gearbeitet wird nur mit Kopien.
 - Annahmen statt Fragen: Ziel, Kernaussage, Ort. Format: Reel, TikTok, Shorts 9:16 (15 bis 25 s, `reel`) · LinkedIn 1:1 oder 4:5 (15 bis 30 s, `linkedin`) · Website, YouTube 16:9 Full HD (`website`, `youtube`) · Qualitätsauftrag 4K. H.264, 30 fps, −16 bis −14 LUFS; in Feeds eingebrannte Untertitel.
 - **Fragen nur, wenn sonst nichts Sinnvolles entsteht** (kein Material, kein Thema, Material gibt das Format nicht her).
-- **Bauweise nach Rechenzeit wählen,** nicht nach Wunsch. Bei 3D ein Testbild in Full HD messen: Sekunden je Bild × Bilder. Ein Film bis 30 s soll in etwa 60 Minuten fertig sein, davon höchstens 30 Minuten Rendern. `blender.sh` zählt mit und stoppt; mehr Zeit gibst du nur bei Qualitätsauftrag oder Frist (`RENDER_MINUTEN=…`).
+- **Bauweise nach Rechenzeit wählen,** nicht nach Wunsch. Bei 3D ein Testbild in Full HD messen: Sekunden je Bild × Bilder. Ein Film bis 30 s soll in etwa 60 Minuten fertig sein, davon höchstens 30 Minuten Rendern. `blender.sh` zählt mit und stoppt; mehr Zeit gibst du nur bei Qualitätsauftrag oder Frist (`RENDER_MINUTEN=600` hebt auch die Grenze je Bild; ohne das wird ein 4K-Bild nach 90 Sekunden abgebrochen und gröber).
   - **Standbild mit Leben** (der Normalfall ohne Grafikkarte): eine 3D-Szene, je Station ein hochwertiges Kamerabild, Vorder- und Hintergrund als eigene Ebene (transparentes PNG). Wasser, Regen, Pegel, drehende Teile, Licht und Zahlen bewegen sich als Ebenen darüber, dazu eine langsame Fahrt.
   - **Gerenderte Fahrt** nur für ein bis zwei kurze Momente (2 bis 3 s), in denen sich wirklich etwas im Raum bewegt.
   - Reicht auch das nicht, sag es und biete einen kürzeren Film an.
@@ -49,7 +49,7 @@ Bei drei Vierteln der Zeit liegt eine abgabefähige Fassung in `ausgabe/`, auch 
 2. `python3 <P>/fach/video/scripts/boegen.py <video> video/<name>/pruefung/bilder`, Bilder selbst ansehen.
 3. Zweiter Blick `scripts/ansehen.py` (Gemini, kostenlos, Google darf die Daten nutzen): bei Vertraulichem nur mit Simons Ja.
 4. Bei 3D einmal `scripts/massstab.py blatt` gegen `video/MASSSTAB/` (fehlt er: drei echte Vorbilder), Urteil mit `massstab.py urteil`.
-5. `video-kritiker` im Vordergrund mit SPEC, Bildern, Messwerten und Vergleichsblatt, ohne deine Begründung. Eine Runde, die `P0` beheben, neu messen. Höchstens eine zweite. Ist der Maßstab nicht erreicht, geht der Film als „Entwurf, Maßstab nicht erreicht“ mit dem Blatt an Simon, statt weiter zu rendern.
+5. `video-kritiker` im Vordergrund mit SPEC, Bildern, Messwerten und Vergleichsblatt, ohne deine Begründung. Eine Runde, die `P0` beheben, neu messen. Höchstens eine zweite (bei Frist mit Qualitätsauftrag: weiter bis kurz vor die Frist). Ist der Maßstab nicht erreicht, geht der Film als „Entwurf, Maßstab nicht erreicht“ mit dem Blatt an Simon, statt weiter zu rendern.
 
 ## 6. Zeigen
 Simon hat drei Stopps: Stil, Probe, Vorschau. Bei „mach einfach“ **entfällt nur das Warten, nie das Zeigen**: Er bekommt die Bilder als Zwischenstand, du baust weiter. Am Ende die Datei, ein Satz zum Inhalt, Dauer und Format, was der Kritiker noch bemängelt, „Den Ton hat niemand von uns gehört“ (oder „nur Gemini“), `LIZENZEN.md`.
