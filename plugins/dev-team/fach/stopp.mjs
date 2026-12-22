@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Stop: die Abschluss-Sperren der Fächer (Website, CI, Spiel, Video) in einem Node-Aufruf – kein „fertig“, solange
+// Stop: die Abschluss-Sperren der Fächer (Design, Website, CI, Spiel, Video) in einem Node-Aufruf – kein „fertig“, solange
 // eine Seite, ein Logo-Paket, ein Spiel oder ein Video ungeprüft ist. Jede gilt nur, wenn ihr Arbeitsordner im
 // Projekt liegt, und nur einmal je Stopp (stop_hook_active). Fehler lassen durch.
 import { existsSync } from "node:fs";
@@ -17,7 +17,7 @@ export const BERICHT = "Danach schreibst du den ganzen Abschlussbericht noch ein
 
 export async function pruefeAlle(eingabe) {
   const gruende = [];
-  for (const fach of ["website", "ci", "spiel", "video"]) {
+  for (const fach of ["design", "website", "ci", "spiel", "video"]) {
     const datei = join(HIER, fach, "hooks", "abschluss.mjs");
     if (!existsSync(datei)) continue;
     try { const g = (await import(pathToFileURL(datei).href)).pruefe(eingabe); if (g) gruende.push(g); } catch {}

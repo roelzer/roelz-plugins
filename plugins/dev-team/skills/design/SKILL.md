@@ -1,0 +1,50 @@
+---
+name: design
+description: Design-Skill des Dev-Teams – macht das Aussehen von Apps, Werkzeugen, Leitwarten, Websites, Spielen, Logos und Videos richtig gut: echte Vorbilder ansehen, drei Richtungen als Bilder, eine wählen, ohne KI-Look. Nutzen bei „mach das schöner“, „schaut langweilig aus“, „entwirf mir den Bildschirm“, „Design für …“; Website-, Spiele-, CI-Bauer und Designer arbeiten nach ihm. Nicht für reine Bedienungs- oder Codefragen.
+argument-hint: "[Was soll gestaltet werden, für wen?]"
+---
+
+# Design: so gut, dass man stehen bleibt
+
+Auftrag: `$ARGUMENTS`
+
+Es geht um **Optik**. Bedienung bleibt gewohnt (Knöpfe, Formulare, Navigation wie üblich), das Aussehen nicht. „Sauber und aufgeräumt“ ist das Mindeste und noch kein Ergebnis: Das kann jedes Modell ohne diesen Skill. Du bist erst fertig, wenn das Bild neben den Vorbildern bestehen bleibt. Entscheide selbst, frag nicht; zeig Zwischenstände, ohne zu warten. `<P>` ist `${CLAUDE_PLUGIN_ROOT}`.
+
+Arbeitsordner: App oder Werkzeug `design/`, sonst der Ordner `arbeit/` des Fach-Skills. Fünf Schritte, in dieser Reihenfolge.
+
+## 1. Verstehen (zwei Sätze)
+Wer schaut wann und wo darauf, und was muss diese Person in zwei Sekunden sehen? Dazu fünf **Dinge aus ihrer Welt**, die man anfassen oder sehen kann (Material, Werkzeug, Ort, Plan, Licht), und die Farben, die dort wirklich vorkommen. Daraus kommt die Gestaltung, nicht aus dem Wort „modern“.
+
+## 2. Vorbilder ansehen – vor jeder eigenen Idee
+Liste je Art: `<P>/wissen/design/vorbilder.md`. Nimm **5 bis 6**: drei aus der passenden Art, zwei aus einer fremden (von dort kommt das Unerwartete), dazu Simons eigene, wo sie passen. Fotografieren und auf **einem** Blatt ansehen:
+`node <P>/fach/website/scripts/foto.mjs <adresse> <ordner>/vorbilder/<kurz>/v --scroll 2`, dann `node <P>/scripts/vergleichsblatt.mjs <ordner>/vorbilder/blatt.jpg <bilder …>`. Sammlungen mit „nur ansehen“ in der Liste öffnest du, notierst und speicherst nichts.
+Je Vorbild eine Zeile in `vorbilder.md`: **was genau macht es stark** – Aufteilung (was ist riesig, was winzig), Schrift, Farbe, Bild und Licht. „Clean“ zählt nicht. Nicht erreichbar heißt „nicht gesehen“; nichts aus dem Gedächtnis. Übernommen werden Prinzipien, nie Bilder, Logos oder Texte.
+
+## 3. Drei Richtungen als Bilder, dann wählen
+Bau **drei echte erste Bildschirme** (`richtungen/a.html`, `b.html`, `c.html`, bei Logos drei Zeichen, bei Spielen drei Szenenbilder), jeder mit denselben echten Inhalten. Beschreiben reicht nicht, man wählt nur, was man sieht. Sie unterscheiden sich in **Aufteilung, Bildsprache und Schrift**, nicht bloß in der Farbe:
+- **a** – die stärkste Form, in der sich der Inhalt selbst zeigt (Zeitachse, Karte, Schnitt, Plan, Objekt statt Liste),
+- **b** – vom Material oder Ort her gedacht, mit echtem Foto, 3D-Bild oder echter Oberfläche,
+- **c** – die mutige: etwas, das in dieser Branche noch niemand so gemacht hat.
+Grob ist erlaubt, Platzhalter nicht. Fotografieren, alle drei neben die zwei stärksten Vorbilder auf ein Blatt (`richtungen/blatt.jpg`) und ansehen. Wähl nach dem Bild: Welches erkennt man morgen wieder? Ein Raster gleicher Karten scheidet immer aus. Gute Teile der anderen darfst du übernehmen. Wahl und Grund in zwei Sätzen nach `richtungen/wahl.md`.
+
+## 4. Ausbauen, drei Runden gegen die Vorbilder
+Voll ausbauen, Laptop (1440) und Handy (390). Das macht den Unterschied zwischen ordentlich und stark:
+- **Ein Held.** Ein Element trägt den ersten Bildschirm und nimmt etwa die Hälfte davon ein. Bei Arbeitsbildschirmen ist das die wichtigste Information als Bild, kein Schmuck. Alles andere ordnet sich unter.
+- **Echte Bildwelt.** Fotos, 3D oder Material mit Licht statt gezeichneter Platzhalter: Openverse, Poly Haven, Blender (`<P>/fach/video/scripts/blender.sh`), Bild-KI (`<P>/wissen/bild-ki.md`). Selbst gezeichnete Szenen und 3D aus Grundformen wirken billig.
+- **Schrift mit Charakter,** passend zur Welt aus Schritt 1, lokal eingebunden. Deutlicher Sprung zwischen groß und klein (mindestens 4×; bei Arbeitsbildschirmen 3×), große Schrift eng gesetzt, Zahlen gleich breit.
+- **Farbe aus der Sache,** mit einer Fläche, die sich etwas traut, statt Grau mit einem Akzentknopf. Meldefarben (Fehler, Warnung) bleiben dafür frei.
+- **Tiefe und Rhythmus:** dichte und leere Bereiche wechseln, etwas überlappt oder läuft über den Rand, Licht hat eine Richtung.
+- **Details, die nur jemand vom Fach einbaut:** richtige Begriffe, echte Größenordnungen, die eine Angabe, die sonst fehlt. Beispielwerte kennzeichnen, nichts Echtes erfinden.
+- **Bewegung** nur, wo sie etwas zeigt.
+
+Je Runde: fotografieren, neben Vorbilder legen, **die eine schwächste Stelle** benennen und deutlich ändern, nicht um 2 Pixel. Eine Zeile je Runde nach `runden.md`. Nach der ersten Runde einmal alles streichen, was nichts erzählt.
+
+## 5. KI-Look raus, dann ein fremdes Auge
+1. `node <P>/scripts/ki_look.mjs <ordner-mit-index.html> <ordner>/ki-look.json` prüft die messbaren Merkmale. `P0` beheben, bis keins mehr da ist; die Abschluss-Sperre verlangt den Lauf nach der letzten Änderung. Behebung heißt neu aus Schritt 1 herleiten, nicht den nächsten Standard nehmen. Die ganze Liste: `<P>/fach/website/wissen/handwerk.md` Abschnitt 3.
+2. **Tausch-Test:** Name und Logo weg – könnte es zu jeder anderen Firma gehören? Dann zurück zu Schritt 3.
+3. Der Prüfer des Fach-Skills (bei Apps der Agent `website-kritiker`, Modus `bild`) bekommt nur das Blatt mit deinem Bild zwischen den Vorbildern, ohne deine Begründung. Fällt es ab, noch eine Runde an genau dem genannten Punkt, höchstens zwei.
+
+Unverhandelbar: Kontrast 4,5:1, Tippflächen 44 px, sichtbarer Fokus, kein Querscrollen, keine fremden Server zur Laufzeit, nur kostenlose Quellen mit klarer Lizenz.
+
+## Zeigen
+Antwort an Simon: zuerst die Bilder (Laptop, Handy) und der Ort der Datei, dann die Idee in einem Satz, dann was angenommen wurde. Die beiden anderen Richtungen als Bild dazu, damit er umschwenken kann. Kein Bericht über den Ablauf.
