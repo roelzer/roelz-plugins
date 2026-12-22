@@ -50,8 +50,7 @@ class KiLook(Basis):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_kaputter_bildverweis_bricht_nicht_ab(self):
-        schreibe(self.pfad("x", "index.html"), '<h1 style="font-family:Georgia">Hallo</h1><img src="100%.png">')
-        r = subprocess.run(["node", LOOK, self.pfad("x"), self.pfad("x.json")], capture_output=True, text=True, cwd=P, timeout=90)
+        r = self.look('<h1 style="font-family:Georgia">Hallo</h1><img src="100%.png">')
         self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_fremde_adresse_wird_nicht_geoeffnet(self):
