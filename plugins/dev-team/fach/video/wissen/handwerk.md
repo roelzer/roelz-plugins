@@ -17,7 +17,7 @@ Die **HyperFrames-Skills** (Ordner: `node <Plugin>/fach/video/scripts/hf.mjs ski
 
 ## Lesbarkeit (F3)
 - Eingeblendeter Text: höchstens **20 Zeichen pro Sekunde**, mindestens **0,8 s** Standzeit, höchstens **2 Zeilen à 42 Zeichen** (Netflix/BBC). Haltezeit ungefähr Zeichen ÷ 20 + 0,5 s.
-- Kleinste Schrift für eingeblendeten Text: **7 % der Bildhöhe bei 16:9** (≈ 76 px bei 1080p), **3,9 % bei 9:16** (≈ 75 px bei 1920 px Höhe). Zu viel Text heißt Wörter streichen, nie die Schrift verkleinern.
+- Kleinste Schrift für eingeblendeten Text: **7 % der Bildhöhe bei 16:9** (≈ 76 px bei 1080p), **3,9 % bei 9:16** (≈ 75 px bei 1920 px Höhe). Einzige Ausnahme ist die Unterzeile im Erklärfilm (Skill, „Erklären“): ab 4,5 %, wenn die Überschrift allein genügt. Zu viel Text heißt Wörter streichen, nie die Schrift verkleinern.
 - Text im Material (App-Oberfläche, Film) zählt nicht. Muss er gelesen werden, wird herangefahren oder er wird als eingeblendeter Text wiederholt.
 
 ## Haken (F4)
