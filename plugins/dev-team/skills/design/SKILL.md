@@ -35,7 +35,7 @@ Voll ausbauen, Laptop (1440) und Handy (390). Das macht den Unterschied zwischen
   - Das Bild sagt **eine** Sache. Je Eintrag höchstens drei Angaben, der Rest einen Klick tiefer. Dringendes zuerst und am größten, alles andere wird leiser.
   - Das Hochwertige steckt in **wenigen, großen, ruhigen Motiven** (ein gestochen scharfes Foto oder 3D-Objekt je Eintrag, Material, Licht), nicht in einem Schaubild aus vielen Teilen. Das Motiv steht neben oder hinter der Information, nie davor.
   - Zum Schluss ein Viertel der Elemente weglassen und prüfen, ob etwas fehlt.
-- **Echte Bildwelt.** Fotos, 3D oder Material mit Licht statt gezeichneter Platzhalter: Openverse, Poly Haven, Blender (`<P>/fach/video/scripts/blender.sh`), Bild-KI (`<P>/wissen/bild-ki.md`). Selbst gezeichnete Szenen und 3D aus Grundformen wirken billig.
+- **Echte Bildwelt.** Fotos, 3D oder Material mit Licht statt gezeichneter Platzhalter: Openverse, Poly Haven, Blender (`<P>/fach/video/scripts/blender.sh`), Bild-KI (`<P>/wissen/bild-ki.md`; bei Leitwarte und Anlagenbild der erste Weg, Werte als Overlay). Selbst gezeichnete Szenen und 3D aus Grundformen wirken billig.
 - **Schrift mit Charakter,** passend zur Welt aus Schritt 1, lokal eingebunden. Deutlicher Sprung zwischen groß und klein (mindestens 4×; bei Arbeitsbildschirmen 3×), große Schrift eng gesetzt, Zahlen gleich breit.
 - **Farbe aus der Sache,** mit einer Fläche, die sich etwas traut, statt Grau mit einem Akzentknopf. Meldefarben (Fehler, Warnung) bleiben dafür frei.
 - **Tiefe und Rhythmus:** dichte und leere Bereiche wechseln, etwas überlappt oder läuft über den Rand, Licht hat eine Richtung.
