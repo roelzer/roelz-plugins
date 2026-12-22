@@ -30,5 +30,6 @@ case "$SKRIPT" in -*) echo "blender.sh nimmt nur ein Szenen-Skript (.py), keine 
 ECHT="$(realpath "$SKRIPT")"
 # Seit 3.81 auch für den Website-Skill (vorab gerenderte Erklär-Reise unter website/<name>/arbeit/).
 # Die Pfadprüfung schützt nur vor Versehen, sie ist keine Sicherheitsgrenze: das Szenen-Skript ist Python.
-case "$ECHT" in */video/*|*/website/*) ;; *) echo "Szenen-Skripte liegen unter video/<name>/ oder website/<name>/ (gefunden: $ECHT)." >&2; exit 2;; esac
-exec "$UMGEBUNG/bin/python" "$ECHT" "$@"
+case "$ECHT" in */video/*|*/website/*|*/design/*) ;; *) echo "Szenen-Skripte liegen unter video/<name>/, website/<name>/ oder design/ (gefunden: $ECHT)." >&2; exit 2;; esac
+# Seit 3.90 zählt render_budget.py die Renderzeit je Auftrag mit (Website 10, Video 30 Minuten; RENDER_MINUTEN=…).
+exec "$UMGEBUNG/bin/python" "$(dirname "$(realpath "$0")")/render_budget.py" "$ECHT" "$@"

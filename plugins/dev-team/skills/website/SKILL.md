@@ -29,6 +29,8 @@ Arbeite `<P>/skills/design/SKILL.md` ganz ab, Arbeitsordner `website/<name>/arbe
 - **Ein Moment** trägt die Seite: etwas, das man bedienen, entdecken oder verfolgen kann und das nur zu diesem Auftraggeber passt. Alles andere scrollt normal und ruhig. Steht als erste Zeile in `arbeit/hauptidee.md` (drei Sätze reichen: was man sieht, was passiert, warum nur hier).
 - **Der Inhalt wird zur Gestaltung:** Angebot, Zeiten, Preise, Wegbeschreibung in der Bildwelt der Seite, nicht als Kartenreihe darunter. Jeder Abschnitt hat eine andere Aufteilung.
 
+**Zeit:** fertig in etwa 25 Minuten (große 3D-Reise ausgenommen). Bis Minute 10 steht die Wahl der Richtung, bis Minute 18 die ganze Seite mit groben Bildern, dann erst wird verfeinert. Unabhängiges in einem Zug: Vorbilder gleichzeitig fotografieren, Fotos und Schriften gleichzeitig laden.
+
 ## 2. Bauen
 - Statisch: HTML, CSS, JS. Alles lokal (Schriften, Bilder, Bibliotheken), keine Tracker, kein `style=` oder `onclick=` im HTML.
 - Nichts erfinden: keine Kunden, Zahlen, Bewertungen, Jahreszahlen, Versprechen. Platzhalter sichtbar markieren und in `arbeit/austauschliste.md`.
