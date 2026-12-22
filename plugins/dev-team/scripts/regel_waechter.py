@@ -3,6 +3,7 @@
 
 Liest wissen/regeln.json (Simons gewichtige Regeln, je Regel ihre Nachweise) und meldet je Regel:
   🟢 gesichert      – jeder Nachweis da, Messfälle zuletzt mindestens 75 %
+  🟡 Messung fehlgeschlagen – der letzte Messlauf brachte für einen Messfall kein Ergebnis (nie als grün mit altem Wert)
   🟡 nie gemessen   – Nachweise da, aber ein Messfall hat noch kein Ergebnis
   🔴 greift nicht   – ein Messfall lag zuletzt unter 75 %
   🔴 Nachweis kaputt – Skript, Test oder Messfall fehlt, oder das Skript hängt nicht in hooks.json
@@ -25,11 +26,12 @@ import re
 import sys
 
 SCHWELLE = 0.75
-REIHENFOLGE = ["kaputt", "ungeprueft", "greift-nicht", "nie-gemessen", "gesichert"]
+REIHENFOLGE = ["kaputt", "ungeprueft", "greift-nicht", "messung-fehlt", "nie-gemessen", "gesichert"]
 ZEICHEN = {
     "kaputt": "🔴 Nachweis kaputt",
     "ungeprueft": "🔴 ungeprüft",
     "greift-nicht": "🔴 greift nicht",
+    "messung-fehlt": "🟡 Messung fehlgeschlagen",
     "nie-gemessen": "🟡 nie gemessen",
     "gesichert": "🟢 gesichert",
 }
@@ -80,6 +82,8 @@ def pruefe_nachweis(plugin, n, hooks, quoten):
         if not os.path.isfile(os.path.join(plugin, "evals", fall, "prompt.md")):
             return "kaputt", "Messfall %s fehlt" % fall
         q = quoten.get(fall)
+        if q is None and fall in quoten:
+            return "messung-fehlt", "Messfall %s: letzte Messung fehlgeschlagen" % fall
         if q is None:
             return "nie-gemessen", "Messfall %s nie gemessen" % fall
         if q < SCHWELLE:
@@ -132,8 +136,8 @@ def main(argv=None):
             print("FEHLER: Regel %s: %s" % (rid, "; ".join(texte)))
         return 1 if kaputt else 0
     zaehler = {z: sum(1 for x in zeilen if x[2] == z) for z in REIHENFOLGE}
-    print("Regel-Wächter: %d Regeln – %d gesichert, %d nie gemessen, %d greifen nicht, %d ungeprüft, %d kaputt\n" % (
-        len(zeilen), zaehler["gesichert"], zaehler["nie-gemessen"], zaehler["greift-nicht"],
+    print("Regel-Wächter: %d Regeln – %d gesichert, %d Messung fehlgeschlagen, %d nie gemessen, %d greifen nicht, %d ungeprüft, %d kaputt\n" % (
+        len(zeilen), zaehler["gesichert"], zaehler["messung-fehlt"], zaehler["nie-gemessen"], zaehler["greift-nicht"],
         zaehler["ungeprueft"], zaehler["kaputt"]))
     print("| Regel | Zustand | Nachweis |\n|---|---|---|")
     for rid, regel, zustand, texte in sorted(zeilen, key=lambda z: REIHENFOLGE.index(z[2])):

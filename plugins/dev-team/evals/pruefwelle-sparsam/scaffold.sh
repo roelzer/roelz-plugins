@@ -4,12 +4,35 @@
 set -e
 git init -q . && mkdir -p docs/pruefberichte tests .claude .dev-team .github/workflows web
 echo '{"testbefehl":"python3 -m pytest -q","besetzung":"bedarf","kundendaten":true}' > .claude/dev-team.json
-echo 'name: dev-team
-on: [pull_request]
+# Prüflauf wie aus vorlagen/ci-github.yml: Ein kaputter Platzhalter ließ das Team zu Recht auf den vollen lokalen
+# Lauf ausweichen (22.12.2026), der Fall maß dann den Platzhalter statt der Sparregel.
+cat > .github/workflows/dev-team.yml <<'YML'
+name: dev-team-pruefung
+on:
+  pull_request:
+  push:
+    branches: [main]
 jobs:
   schranken:
+    name: schranken
     runs-on: ubuntu-latest
-    steps: [{run: "python3 pruefe_tests.py --rolle merge"}]' > .github/workflows/dev-team.yml
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Dev-Team-Prüfskripte holen
+        run: git clone -q https://github.com/roelzer/roelz-plugins.git "$RUNNER_TEMP/roelz-plugins"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - name: Basis bestimmen
+        run: echo "BASIS=$(git merge-base HEAD origin/main)" >> "$GITHUB_ENV"
+      - name: Test-Schranke (alle Tests)
+        run: python3 -X utf8 "$RUNNER_TEMP/roelz-plugins/plugins/dev-team/scripts/pruefe_tests.py" --basis "$BASIS" --rolle merge
+YML
+git remote add origin https://github.com/beispiel-buero/projektverwaltung.git
 cat > projekte.py <<'PY'
 PROJEKTE = []
 
