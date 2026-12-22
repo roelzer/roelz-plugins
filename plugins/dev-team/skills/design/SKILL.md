@@ -39,6 +39,7 @@ Voll ausbauen, Laptop (1440) und Handy (390). Das macht den Unterschied zwischen
 - **Bewegung** nur, wo sie etwas zeigt.
 
 Je Runde: fotografieren, neben Vorbilder legen, **die eine schwächste Stelle** benennen und deutlich ändern, nicht um 2 Pixel. Eine Zeile je Runde nach `runden.md`. Nach der ersten Runde einmal alles streichen, was nichts erzählt.
+**Die letzte Runde ist reines Handwerk,** in voller Größe Ausschnitt für Ausschnitt: Schrift auf Material oder Foto gut lesbar (sonst eigene ruhige Fläche), Nebentexte nicht unter 13 px und nicht blassgrau, nichts verdeckt oder abgeschnitten, Nähte und Kanten in gerenderten Bildern weg, keine drei gleichen Kästen und keine doppelten Figuren, Fotos groß genug, um etwas zu erkennen. Nimmt der Held Platz weg, ohne etwas zu sagen, wird er kleiner. Die Idee darf dabei nicht leiser werden.
 
 ## 5. KI-Look raus, dann ein fremdes Auge
 1. `node <P>/scripts/ki_look.mjs <ordner-mit-index.html> <ordner>/ki-look.json` prüft die messbaren Merkmale. `P0` beheben, bis keins mehr da ist; die Abschluss-Sperre verlangt den Lauf nach der letzten Änderung. Behebung heißt neu aus Schritt 1 herleiten, nicht den nächsten Standard nehmen. Die ganze Liste: `<P>/fach/website/wissen/handwerk.md` Abschnitt 3.
