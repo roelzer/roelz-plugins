@@ -49,8 +49,8 @@ FAECHER = (
 # Simon, 10.12.2026: „erst Entwürfe zeigen, dann bauen“ – auch bei Website und Logo, auch bei „mach einfach“
 # (dann ohne zu warten). Die Abschluss-Sperren der Fach-Skills prüfen, dass der Entwurf da ist.
 ENTWURF = {
-    "Website": " Erst der Entwurf, auch bei „mach einfach“: der eine Moment als Durchstich, Bildserie nach"
-               " `website/<name>/arbeit/entwurf/`, Simon zeigen, dann weiterbauen.",
+    "Website": " Erst der Entwurf, auch bei „mach einfach“: Vorbilder ansehen, drei erste Bildschirme als Bild nach"
+               " `website/<name>/arbeit/richtungen/`, Simon zeigen, dann weiterbauen.",
     "Erscheinungsbild": " Erst der Entwurf, auch bei „mach einfach“: die Routen-Seite mit drei Routen zeigen, dann das Paket.",
     "Spiel": " Erst der Entwurf, auch bei „mach einfach“: `spiele/<name>/arbeit/ideen.html` zeigen, dann bauen.",
     # Simon, 11.12.2026: schlichte selbstgebaute 3D-Modelle, Designregeln ignoriert.

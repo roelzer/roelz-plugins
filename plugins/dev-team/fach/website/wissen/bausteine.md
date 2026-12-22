@@ -5,7 +5,7 @@ Simon, 24.11.2026: „Vorschläge für Bausteine liefern, ich wähl aus und dann
 ## So wird ein Baustein für einen Auftraggeber
 Jeder Baustein unten ist eine **Bauform**. Für den Auftraggeber wird er erst mit seinem Motiv und seinem Gewerk-Zeichen gefüllt (`handwerk.md` 1c, Punkt 1 und 7). „Kartenstapel“ allein ist Stangenware. „Leistungen schieben sich als Fliesen übereinander, die Fuge dazwischen bleibt sichtbar“ ist ein Baustein.
 
-Lautstärke: **laut** = mindestens zwei Ebenen spielen zusammen, über mehr als eine Bildschirmhöhe Scrollweg, mit Bezug zum Motiv. **leise** = eine Bewegung, ein Element. **normal scrollend** = keine eigene Bewegung, nur gute Ordnung. Wie viele laute Bausteine eine Seite bekommt, entscheidet der Zweck (Skill 2d): normale Website höchstens zwei.
+Lautstärke: **laut** = mindestens zwei Ebenen spielen zusammen, über mehr als eine Bildschirmhöhe Scrollweg, mit Bezug zum Motiv. **leise** = eine Bewegung, ein Element. **normal scrollend** = keine eigene Bewegung, nur gute Ordnung. Wie viele laute Bausteine eine Seite bekommt, entscheidet der Zweck (`grosse-seiten.md` 2d): normale Website höchstens zwei.
 Risiko: gemessen auf einem Laptop ohne Grafikkarte.
 
 ## Einstieg (immer laut, das ist die Hauptidee)
@@ -58,7 +58,7 @@ Risiko: gemessen auf einem Laptop ohne Grafikkarte.
 ## Begleiter (die ganze Seite)
 | Bauform | Was man sieht | Technik | Aufwand | Risiko |
 |---|---|---|---|---|
-| B0 Ein Wisch = eine Animation (in Bühnen, Simon 25.11.2026) | Innerhalb einer Bühne fährt jeder Wisch, Rad-Schwung oder Pfeil genau eine Szene weiter, auch ein kräftiger Wisch. Über die ganze Seite nur bei `Zweck: erlebnis`; bei normalen Websites nur in der Bühne des starken Moments, der Rest scrollt normal (Skill 2d, Simon 30.11.2026: „für eine normale Website zu viel animiert“) | Haltepunkte = Anfang/Ende jeder Bühne; `touchmove` mit `preventDefault`, Rad summieren und Nachlauf schlucken, Fahrt per `scrollTo` mit Szenendauer; Vorlage: `bibliothek/_kern/schritte.js`. Für einen Einstieg, der nach einem Wisch ganz durchläuft: `data-durchlauf` (Zwischenschritte werden Zeitmarken, Fliesen 25.11.) | mittel | gering |
+| B0 Ein Wisch = eine Animation (in Bühnen, Simon 25.11.2026) | Innerhalb einer Bühne fährt jeder Wisch, Rad-Schwung oder Pfeil genau eine Szene weiter, auch ein kräftiger Wisch. Über die ganze Seite nur bei `Zweck: erlebnis`; bei normalen Websites nur in der Bühne des starken Moments, der Rest scrollt normal (`grosse-seiten.md` 2d, Simon 30.11.2026: „für eine normale Website zu viel animiert“) | Haltepunkte = Anfang/Ende jeder Bühne; `touchmove` mit `preventDefault`, Rad summieren und Nachlauf schlucken, Fahrt per `scrollTo` mit Szenendauer; Vorlage: `bibliothek/_kern/schritte.js`. Für einen Einstieg, der nach einem Wisch ganz durchläuft: `data-durchlauf` (Zwischenschritte werden Zeitmarken, Fliesen 25.11.) | mittel | gering |
 | B00 iPhone-Rahmen | Dunkle, durchgehende Kopfleiste bis in die Notch, kein Farbbalken beim Überscrollen | `viewport-fit=cover`, `theme-color`, Kopfleiste mit `padding-top: env(safe-area-inset-top)`, `html { background: <dunkel>; overscroll-behavior: none }` | gering | gering |
 | B1 Fortschritt als Werkzeug | Am Rand füllt sich ein Zollstock oder eine Fugenlehre mit dem Scrollen, Millimeter statt Prozent | SVG, transform | gering | gering |
 | B2 Zeichen des Gewerks | Ein kleines Zeichen (Fugenkreuz, Maßpfeil, Nagel) markiert Überschriften und Übergänge | SVG | gering | gering |

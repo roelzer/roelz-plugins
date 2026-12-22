@@ -41,7 +41,7 @@ Fehlerfrei heißt nicht gut. In der Probearbeit (20.11.2026) bestanden alle Seit
    - Die einzige Bewegung ist Einblenden, Parallaxe, ein Laufband oder hochzählende Zahlen.
    - Der Effekt hat keinen Bezug zum Auftraggeber (Kugel, Partikel, Verlauf).
    - Du müsstest den Moment erst suchen.
-4. Auch eine ruhige, normale Website (Skill 2d) braucht diesen einen Moment, aber nur einen. Dass der Rest normal scrollt, macht sie nicht langweilig.
+4. Auch eine ruhige, normale Website (`grosse-seiten.md` 2d) braucht diesen einen Moment, aber nur einen. Dass der Rest normal scrollt, macht sie nicht langweilig.
 5. Ob die Seite fehlerfrei ist, spielt für dieses Urteil keine Rolle. Sei hart: Im Zweifel „langweilig“. Simon merkt den Unterschied sofort.
 
 ## Vorgehen

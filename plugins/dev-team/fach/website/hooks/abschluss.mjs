@@ -85,7 +85,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
       // Ältere Seiten (Hauptidee älter als 6 Stunden) brauchen für eine Korrektur keinen neuen Entwurf (Review 3.75).
       const hauptidee = join(arbeit, "hauptidee.md");
       const neueSeite = !existsSync(hauptidee) || jetzt - statSync(hauptidee).mtimeMs < 6 * 3600 * 1000;
-      if (neueSeite && !finde(join(arbeit, "entwurf"), (f) => /\.(png|jpe?g|webp)$/i.test(f)).length) offen.push(`${relative(cwd, site)} (kein Entwurf in arbeit/entwurf/ – erst den Moment als Durchstich bauen, Bildserie mit ablauf.mjs dorthin und Simon zeigen, auch bei „mach einfach“)`);
+      if (neueSeite && ![join(arbeit, "entwurf"), join(arbeit, "richtungen")].some((o) => finde(o, (f) => /\.(png|jpe?g|webp)$/i.test(f)).length)) offen.push(`${relative(cwd, site)} (kein Entwurf in arbeit/richtungen/ oder arbeit/entwurf/ – drei erste Bildschirme nach dem Design-Skill bauen und fotografieren, bei 3D-Momenten den Durchstich, Bildserie mit ablauf.mjs dorthin und Simon zeigen, auch bei „mach einfach“)`);
       // Blindvergleich gegen ein Spitzen-Vorbild (3.81, Simon 13.12.2026: „haut mich alles nicht so um“): Der Kritiker sieht
       // nur ein A/B-Blatt (fach/video/scripts/massstab.py), ohne zu wissen, welche Seite unsere ist. Nur ein Urteil, das
       // zum Blatt passt (schluessel.json), zählt. Nicht erreicht → nicht „fertig“, sondern ehrlich mit dem Blatt melden.

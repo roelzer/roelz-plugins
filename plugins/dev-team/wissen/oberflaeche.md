@@ -1,6 +1,6 @@
 # Oberflächen-Standard: jede Oberfläche sieht topmodern aus
 
-Simons Vorgabe: Oberflächen sollen immer topmodern aussehen und einen echten **Wow-Effekt** haben – auf dem Niveau aktueller Produkte wie Linear, Vercel, Stripe oder Notion, nicht wie ein Bootstrap-Formular oder der typische „KI-Look“. Gilt in jeder Besetzung. Gut sieht nicht nur das Standbild aus, sondern auch die Bewegung: jede Aktion gibt Rückmeldung, nichts springt, Erfolge fühlen sich gut an. Der Designer legt das je Projekt fest (`docs/DESIGN.md`, `design/tokens.json`, den Referenz-Bildschirm `design/referenz/` neben fotografierten Vorbildern), wer baut, hält sich daran: Werte und Aufbau kommen aus der Referenz, nicht aus der Erinnerung.
+Simons Vorgabe: Oberflächen sollen immer topmodern aussehen und einen echten **Wow-Effekt** haben – nicht wie ein Bootstrap-Formular oder der typische „KI-Look“. **Wie das Aussehen entsteht, steht im Design-Skill (`skills/design/SKILL.md`): erst Vorbilder, dann drei Richtungen als Bilder.** Diese Datei regelt Technik, Zustände und Bewegung; wo sie nach „ruhig und grau“ klingt, gilt der Design-Skill. Gilt in jeder Besetzung. Gut sieht nicht nur das Standbild aus, sondern auch die Bewegung: jede Aktion gibt Rückmeldung, nichts springt, Erfolge fühlen sich gut an. Der Designer legt das je Projekt fest (`docs/DESIGN.md`, `design/tokens.json`, den Referenz-Bildschirm `design/referenz/` neben fotografierten Vorbildern), wer baut, hält sich daran: Werte und Aufbau kommen aus der Referenz, nicht aus der Erinnerung.
 
 ## Technische Grundlage (wenn das Projekt nichts anderes vorgibt)
 - **Web mit React/Next.js:** Tailwind CSS + shadcn/ui (Bausteine auf Radix-Basis, barrierefrei), Symbole `lucide-react`, Diagramme mit den shadcn-Charts (Recharts) bzw. Tremor für Dashboards, Schrift je Projekt aus der Gestaltungsrichtung begründet, nicht reflexartig Inter (selbst gehostet, kein Google-Fonts-Abruf bei Kundendaten).
@@ -11,10 +11,10 @@ Simons Vorgabe: Oberflächen sollen immer topmodern aussehen und einen echten **
 - Neue Pakete wie immer über die Abhängigkeits-Schranke; Auswahl aus dem Werkzeugkasten unten.
 
 ## Gestaltungsregeln
-- **Ruhe:** viel Weißraum, Abstände nur aus einer Skala (4/8/12/16/24/32 px), klare Raster, höchstens zwei Schriftgrößen je Kartenbereich.
-- **Farbe:** neutrale Grundfarben (Grau-Skala) plus **eine** Akzentfarbe (bei Kunden deren Markenfarbe); Signalfarben nur für Bedeutung (Erfolg, Warnung, Fehler). Hell- und Dunkelmodus von Anfang an über Tokens.
-- **Typografie:** eine Schriftfamilie, klare Hierarchie (Titel, Abschnitt, Text, Beschriftung), Zahlen in Tabellen und Kennzahlen mit gleich breiten Ziffern (`tabular-nums`).
-- **Form:** Radien 8–12 px einheitlich, feine Linien (1 px, gedämpft) statt dicker Rahmen, Schatten nur dezent für schwebende Elemente.
+- **Ordnung:** Abstände nur aus einer Skala (4/8/12/16/24/32/64 px), Kanten fluchten. Dichte und leere Bereiche wechseln; überall gleich viel Weißraum ist langweilig, nicht ruhig.
+- **Farbe:** aus der Sache hergeleitet (Material, Ort, Kundenfarbe), wenige Farben mit fester Rolle, mindestens eine Fläche mit Mut statt Grau mit Akzentknopf; Signalfarben nur für Bedeutung (Erfolg, Warnung, Fehler). Hell- und Dunkelmodus von Anfang an über Tokens.
+- **Typografie:** höchstens zwei Familien, eine davon mit Charakter, deutlicher Größensprung, Zahlen in Tabellen und Kennzahlen mit gleich breiten Ziffern (`tabular-nums`).
+- **Form:** Radien, Linien und Schatten folgen der gewählten Richtung und sind überall gleich; 8–12 px mit grauem Schatten ist der Baukasten-Look, kein Ziel.
 - **Zustände für jeden Bildschirm:** leer (mit Hinweis, was zu tun ist), lädt (Skeleton statt Drehkreisel bei Inhalten), Fehler (verständlich, mit Ausweg), viele Daten (Paging/Scrollen), sehr lange Texte.
 - **Bewegung:** siehe eigener Abschnitt unten – jede Animation hat einen Zweck, nie verspielt.
 - **Dashboards:** oben eine kompakte Zeile der wichtigsten Kennzahlen mit Vergleich und Mini-Verlauf, keine riesigen Zahlen-Helden (der Standard-Look von KI-Dashboards, siehe Designer). Darunter Verläufe; eine einheitliche Diagramm-Palette; Achsen und Raster dezent; Tooltips mit genauen Werten.
@@ -45,13 +45,13 @@ Erst hier auswählen, statt selbst zu basteln. Alles quelloffen bzw. kostenlos a
 | Spiel und Grafik | **PixiJS**, **Phaser**, **Three.js** / React Three Fiber (alle MIT) | 2D-Spiele, Partikel, 3D |
 | Fotoreale Hintergründe | `scripts/bild_ki.py` (Cloudflare Workers AI kostenlos, sonst Hand-Weg Gemini-App), Blender | Leitwarte, Anlagenbild, Wow-Ansicht; Werte nur als Overlay (`wissen/bild-ki.md`) |
 | Symbole | **Lucide** (ISC), **Phosphor** (MIT) | ein Stil je Projekt, nie mischen |
-| Schriften | **Fontsource** (selbst gehostet) | Inter, Geist u. a. ohne Abruf bei Google |
+| Schriften | **Fontsource** (selbst gehostet) | ohne Abruf bei Google; Inter, Geist, Roboto nur mit Grund (Kunden-CI), sie gelten als KI-Look |
 | Prüfen | **Playwright** (Fotos, Videos, Ende-zu-Ende), **Lighthouse** (Tempo), **axe-core** (`@axe-core/playwright`, Barrierefreiheit) | Belege statt Eindruck |
 
 **Regeln für alles aus dem Internet:** nur bekannte, gepflegte Projekte (letzte Veröffentlichung im letzten Jahr, nennenswerte Nutzung); Lizenz erlaubt Firmennutzung; über die Abhängigkeits-Schranke; nichts zur Laufzeit von fremden Servern nachladen (Schriften, Bilder, Animationen ins Projekt legen) – bei Kundendaten Pflicht; Bilder und Illustrationen nur mit klarer Lizenz (eigene, CC0 oder ausdrücklich frei), nie fremde Marken oder Produktbilder übernehmen. Vorbilder liefern Prinzipien, nicht Inhalte.
 
 ## Was nie vorkommt („KI-Look“)
-Lila-blaue Verläufe als Hintergrund, Emojis als Symbole, gleichförmige Kachelwände, Platzhaltertext („Lorem ipsum“, „Beispieltitel“), zentrierte Textblöcke, Standard-Browserformulare, gemischte Symbolstile, Schatten und Rahmen gleichzeitig überall, mehr als eine Akzentfarbe.
+Lila-blaue Verläufe als Hintergrund, Emojis als Symbole, gleichförmige Kachelwände, Platzhaltertext („Lorem ipsum“, „Beispieltitel“), zentrierte Textblöcke, Standard-Browserformulare, gemischte Symbolstile, Schatten und Rahmen gleichzeitig überall. Messbar mit `scripts/ki_look.mjs`; `P0` muss weg.
 
 ## Harte Prüfungen ohne KI (ab der Fertigstellung Pflicht)
 - **Keine Fehler in der Browser-Konsole:** Jeder Ende-zu-Ende-Test läuft mit dem Konsolen-Wächter – ein Konsolenfehler oder nicht abgefangener Fehler macht den Test rot. Playwright-Vorlage (`e2e/waechter.ts`, Tests importieren `test` von dort):

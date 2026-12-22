@@ -123,10 +123,10 @@ class FachWeiche(unittest.TestCase):
 
     def test_fach_hinweis_verlangt_entwurf(self):
         # Simon, 10.12.2026: erst Entwürfe zeigen, dann bauen – auch Website und Logo, auch bei „mach einfach“
-        self.assertIn("arbeit/entwurf/", ez.hinweis("Bau mir eine Website für den Tennisverein, mach einfach", self.tmp))
+        self.assertIn("arbeit/richtungen/", ez.hinweis("Bau mir eine Website für den Tennisverein, mach einfach", self.tmp))
         self.assertIn("Routen-Seite", ez.hinweis("Mach mir ein Logo für die Bäckerei", self.tmp))
         self.assertIn("ideen.html", ez.hinweis("Bau mir ein Spiel", self.tmp))
-        self.assertIn("arbeit/entwurf/", ez.hinweis("/dev-team:auftrag Bau eine Website für den Tennisverein", self.tmp))
+        self.assertIn("arbeit/richtungen/", ez.hinweis("/dev-team:auftrag Bau eine Website für den Tennisverein", self.tmp))
 
     def test_video_weiche_film_animation_und_tool(self):
         # Simon, 11.12.2026: Video-Skill griff „entweder nicht oder sehr schlecht“
