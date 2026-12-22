@@ -38,9 +38,7 @@ FAECHER = (
                          r"|\.(mp4|mov|m4v|mkv|webm)\b", re.I),
      "dev-team:video", "video-kritiker", " (Hinweis: bei schwacher Hardware zurückgestellt – vorher ehrlich sagen, ob der Rechner reicht)"),
     ("Spiel", re.compile(r"(?<!bei)spiel(e|chen)?\b|\bgames?\b", re.I), "dev-team:spiel", "spiele-pruefer",
-     " – bei einem neuen Spiel ist der erste Schritt ein Mini-Entwurf: `spiele/<name>/arbeit/ideen.html` mit den 2–3 Ideen"
-     " als anklickbarer Skizze der ersten Minute, im Chat nur Dateiname, die Wahl mit Empfehlung und höchstens 4 kurze"
-     " Fragen, keine Agenten"),
+     ""),
     ("Erscheinungsbild", re.compile(r"\blogos?\b|erscheinungsbild|corporate[ -]?(design|identity)|markenauftritt|brandbook"
                                     r"|visitenkarte|gesch[äa]ftsausstattung|ci-gestaltung", re.I), "dev-team:ci", "ci-kritiker", ""),
     ("Website", re.compile(r"\b(website|webseite|homepage|landing ?page|one-?pager|internetauftritt|internetseite"
@@ -51,8 +49,8 @@ FAECHER = (
 ENTWURF = {
     "Website": " Erst der Entwurf, auch bei „mach einfach“: Vorbilder ansehen, drei erste Bildschirme als Bild nach"
                " `website/<name>/arbeit/richtungen/`, Simon zeigen, dann weiterbauen.",
-    "Erscheinungsbild": " Erst der Entwurf, auch bei „mach einfach“: die Routen-Seite mit drei Routen zeigen, dann das Paket.",
-    "Spiel": " Erst der Entwurf, auch bei „mach einfach“: `spiele/<name>/arbeit/ideen.html` zeigen, dann bauen.",
+    "Erscheinungsbild": " Erst der Entwurf, auch bei „mach einfach“: drei Zeichen auf einem Blatt zeigen (volles Erscheinungsbild: Routen-Seite mit drei Routen), dann das Paket.",
+    "Spiel": " Thema genannt: Startprojekt mit `spiel.mjs neu`, nach etwa 5 Minuten die ersten Spielbilder zeigen, ohne Warten weiterbauen. Kein Thema genannt: zuerst 2–3 Ideen in `spiele/<name>/arbeit/ideen.html`.",
     # Simon, 11.12.2026: schlichte selbstgebaute 3D-Modelle, Designregeln ignoriert.
     "Video": " Erst Stilbilder nach `video/<name>/stilproben/` zeigen, dann bauen. Zeigt das Video etwas in 3D: zuerst"
              " `fach/video/wissen/3d-modelle.md` lesen – Maßstab (frühere abgenommene Produktvorstellung) suchen, keine"

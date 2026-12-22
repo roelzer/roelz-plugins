@@ -1,0 +1,27 @@
+/* Kern der Anzeige – nicht je Spiel neu schreiben, nur die Variablen in index.html setzen. */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--grund,#000);font-family:var(--schrift),system-ui,sans-serif;color:var(--tinte);-webkit-user-select:none;user-select:none}
+#buehne{position:relative;height:100dvh;overflow:hidden}
+#feld{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-tap-highlight-color:transparent;outline:none}
+#oben{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:flex-start;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+#oben .schild{background:var(--papier);border-radius:var(--rund,14px);padding:6px 14px;font-size:26px;line-height:32px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 2px 0 rgb(0 0 0/.18)}
+#oben .luecke{flex:1}
+#oben button{pointer-events:auto;width:44px;height:44px;border:0;border-radius:var(--rund,14px);background:var(--papier);color:var(--tinte);display:grid;place-items:center;box-shadow:0 2px 0 rgb(0 0 0/.18);cursor:pointer}
+#oben button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#oben button[aria-pressed=false] .an{display:none}
+#oben button[aria-pressed=true] .aus{display:none}
+button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+#hinweis{position:absolute;left:50%;bottom:calc(9% + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--papier);border-radius:var(--rund,14px);padding:10px 18px;font-size:20px;font-weight:700;text-align:center;width:max-content;max-width:86%;pointer-events:none;transition:opacity .25s;box-shadow:0 2px 0 rgb(0 0 0/.18)}
+#hinweis.weg{opacity:0}
+#ende{position:absolute;inset:0;display:none;place-items:center;padding:20px;background:rgb(0 0 0/.34)}
+#ende.da{display:grid}
+#ende .karte{background:var(--papier);border-radius:calc(var(--rund,14px)*1.6);padding:22px 24px 20px;width:min(340px,100%);text-align:center;animation:rein .28s cubic-bezier(.2,1.5,.4,1)}
+#ende .titel{font-size:24px;line-height:1.2;font-weight:700}
+#ende .zahl{font-size:76px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
+#ende .best{font-size:16px;margin-top:2px}
+#ende .klein{font-size:13px;opacity:.72;margin-top:10px}
+#ende button{margin-top:14px;min-height:54px;width:100%;border:0;border-radius:var(--rund,14px);background:var(--akzent);color:var(--akzenttinte,#fff);font:inherit;font-size:22px;font-weight:800;cursor:pointer}
+@keyframes rein{from{transform:translateY(24px) scale(.94);opacity:0}}
+@media (prefers-reduced-motion:reduce){#ende .karte{animation:none}}
+#tune{position:absolute;right:0;top:64px;max-height:70%;overflow:auto;background:rgb(255 255 255/.94);color:#111;padding:10px;font:14px system-ui;width:250px;z-index:9}
+#tune label{display:block;margin-bottom:8px}#tune input{width:100%}

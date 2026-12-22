@@ -17,7 +17,7 @@ Wer schaut wann und wo darauf, und was muss diese Person in zwei Sekunden sehen?
 
 ## 2. Vorbilder ansehen – vor jeder eigenen Idee
 Liste je Art: `<P>/wissen/design/vorbilder.md`. Nimm **5 bis 6**: drei aus der passenden Art, zwei aus einer fremden (von dort kommt das Unerwartete), dazu Simons eigene, wo sie passen. Fotografieren und auf **einem** Blatt ansehen:
-`node <P>/fach/website/scripts/foto.mjs <adresse> <ordner>/vorbilder/<kurz>/v --scroll 2`, dann `node <P>/scripts/vergleichsblatt.mjs <ordner>/vorbilder/blatt.jpg <bilder …>`. Sammlungen mit „nur ansehen“ in der Liste öffnest du, notierst und speicherst nichts.
+`node <P>/fach/website/scripts/foto.mjs <adresse> <ordner>/vorbilder/<kurz>/v --scroll 2`, dann `node <P>/scripts/vergleichsblatt.mjs <ordner>/vorbilder/blatt.jpg <bilder …>`. Schneller, wenn du auch Schriften, Fotos, Orte oder Materialien brauchst: alles in einem Befehl mit `python3 <P>/scripts/holen.py <ordner>/material --vorbild … --schrift … --foto … --ort … --material …`. Sammlungen mit „nur ansehen“ in der Liste öffnest du, notierst und speicherst nichts.
 Je Vorbild eine Zeile in `vorbilder.md`: **was genau macht es stark** – Aufteilung (was ist riesig, was winzig), Schrift, Farbe, Bild und Licht. „Clean“ zählt nicht. Nicht erreichbar heißt „nicht gesehen“; nichts aus dem Gedächtnis. Übernommen werden Prinzipien, nie Bilder, Logos oder Texte.
 
 ## 3. Drei Richtungen als Bilder, dann wählen

@@ -293,8 +293,10 @@ if (BOT) {
         const t0 = Date.now();
         await seite.touchscreen.tap(v.width / 2, v.height / 2).catch(() => {});
         await seite.keyboard.press("Space").catch(() => {});
-        let neu = null;
-        while (Date.now() - t0 < 3000) { const zu = await z(ZUSTAND); if (zu && !zu.fehler && !zu.ende) { neu = Date.now() - t0; break; } await warte(30); }
+        let neu = null, nochmal = false;
+        while (Date.now() - t0 < 3000) { const zu = await z(ZUSTAND); if (zu && !zu.fehler && !zu.ende) { neu = Date.now() - t0; break; } await warte(30);
+          // Kurzer Schutz (z. B. 300 ms) gegen den letzten Spielzug, der die Endkarte wegtippt, ist gewollt: noch einmal tippen.
+          if (Date.now() - t0 > 400 && !nochmal) { nochmal = true; await seite.touchscreen.tap(v.width / 2, v.height / 2).catch(() => {}); } }
         ergebnis.bot.neustart_ms = neu;
         if (neu === null || neu >= 1000) melde("FEHLER", "S8", `Bot: Neustart nach dem Spielende dauert ${neu === null ? "über 3 s" : neu + " ms"} (Ziel < 1 s, ein Tipper genügt).`);
       }

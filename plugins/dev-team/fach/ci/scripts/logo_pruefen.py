@@ -262,12 +262,12 @@ def pruefe_svg_text(pfad, text, wurzel, art, palette):
     # Haarlinien: Strichstärke in Zielpixeln
     if groesse:
         b, h = groesse
-        ziel = 16.0 / max(b, h) if art == "zeichen" else 24.0 / h
+        ziel = 16.0 / max(b, h) if art == "zeichen" else ziel_hoehe(art) / h
         for w in re.findall(r'stroke-width\s*[=:]\s*["\']?\s*([\d.]+)', text, re.I):
             px = float(w) * ziel
             if 0 < px < HAARLINIE:
                 out.append(befund("P4", "P0", "Haarlinie: Strich %.2f px bei %s (unter %.1f px)" % (
-                    px, "16 px" if art == "zeichen" else "24 px Höhe", HAARLINIE)))
+                    px, "16 px" if art == "zeichen" else "%d px Höhe" % ziel_hoehe(art), HAARLINIE)))
                 break
     farben = farben_im_svg(text)
     if palette:
@@ -281,6 +281,11 @@ def pruefe_svg_text(pfad, text, wurzel, art, palette):
     return out, farben, groesse
 
 
+def ziel_hoehe(art):
+    """Kleinste Höhe in Pixeln, in der die Fassung klar bleiben muss: Name unter dem Zeichen braucht die doppelte Höhe."""
+    return 48.0 if art == "gestapelt" else 24.0
+
+
 def pruefe_bild(svg_bytes, art, groesse, farben):
     """P1 und P2 per Rendern. Gibt (befunde, werte, bilder) zurück."""
     out, werte = [], {}
@@ -289,8 +294,8 @@ def pruefe_bild(svg_bytes, art, groesse, farben):
         s = RASTER * 16.0 / max(b, h)
         schwelle, ziel = P1_ZEICHEN, "16 px"
     else:
-        s = RASTER * 24.0 / h
-        schwelle, ziel = P1_WORT, "24 px Höhe"
+        s = RASTER * ziel_hoehe(art) / h
+        schwelle, ziel = P1_WORT, "%d px Höhe" % ziel_hoehe(art)
     W, H = max(1, int(round(b * s))), max(1, int(round(h * s)))
     if W * H > 40_000_000:
         f = (40_000_000 / (W * H)) ** 0.5
@@ -463,7 +468,7 @@ def pruefe_geometrie(text, groesse, art="zeichen"):
     Maßstab: beim Bildzeichen die Breite, beim Wortzeichen die Höhe (sonst wäre 1 % eines breiten Schriftzugs riesig)."""
     if not groesse:
         return []
-    breite = groesse[1] if art == "wort" else max(groesse)
+    breite = groesse[1] if art in ("wort", "gestapelt") else max(groesse)
     kurz_grenze, kurz_min = 0.01 * breite, 0.0005 * breite
     vers_hoch, vers_tief = min(1.0, 0.015 * breite), max(0.1, 0.0015 * breite)
     kerben, ecken = [], []
@@ -682,7 +687,7 @@ def pruefe_datei(pfad, art="auto", palette=None, beschreibung=None, name=None):
         return {"datei": pfad, "ok": False, "befunde": [befund("P4", "P0", "weder viewBox noch Breite/Höhe")], "werte": {}}, None
     ordner, datei = os.path.split(os.path.abspath(pfad))
     if art == "auto":
-        art = "zeichen" if datei == "logo-klein.svg" else art_raten(pfad, *groesse)
+        art = "zeichen" if datei == "logo-klein.svg" else "gestapelt" if "gestapelt" in datei else art_raten(pfad, *groesse)
     befunde, farben, _ = pruefe_svg_text(pfad, text, wurzel, art, palette)
     b2, werte, bilder = pruefe_bild(text.encode("utf-8"), art, groesse, farben_im_svg(text, verlauf=False))
     if datei == "logo-zeichen.svg" and os.path.exists(os.path.join(ordner, "logo-klein.svg")):
