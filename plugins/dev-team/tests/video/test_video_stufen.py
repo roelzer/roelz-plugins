@@ -119,6 +119,16 @@ class Stufen(unittest.TestCase):
         self.probe(stationen=0)
         self.assertIn("Probe ohne Stationsbilder", self.grund())
 
+    def test_schnelle_fassung_braucht_nur_stationsbilder(self):
+        # 3.90 (Simon, 22.12.2026: „die zeit, des is ja unfassbar“): kein voller Aufbau, also keine Freigabe, kein Maßstab-Blatt
+        os.remove(os.path.join(self.v, "pruefung", "massstab", "massstab.json"))
+        self.datei("arbeit/umfang.md", "umfang: schnell\n", 1)
+        self.voll()
+        self.assertIn("Stationsbilder", self.grund())
+        for i in range(2):
+            self.png("probe/stationen/s%d.png" % i, 1920, 1080, 20)
+        self.assertEqual(self.grund(), "")
+
     def test_kleine_stationsbilder_zaehlen_nicht(self):
         self.wahl()
         self.probe(b=640, h=360)

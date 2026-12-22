@@ -13,7 +13,7 @@ Auftrag: `$ARGUMENTS`
 Ziel ist **eine** Seite, die man sich merkt. Die Zeit geht in Bild und Idee, nicht in Notizen: Außer den unten genannten Dateien schreibst du keine. Deutsch, kurz, ohne Fachwörter. Fehlt etwas im Briefing, nimm etwas Begründetes an und markiere es; frag nicht vorab.
 
 ## Schnell oder gründlich
-**Schnell ist der Standard: 10 bis 15 Minuten, erste Ansicht nach 5** (Simon, 22.12.2026: „gut aber die zeit, des is ja unfassbar wie viel länger das dauert“; gemessen: 23 von 33 Minuten waren Warten auf Rendern und Prüfläufe). **Gründlich** nur, wenn er es sagt: „gründlich“, „nimm dir Zeit“, „High-End“, 3D, Kamerafahrt, eine Frist, oder er bestellt sie nach der schnellen Fassung. „Soll was hermachen“ heißt schnell, aber gut.
+**Schnell ist der Standard: 10 bis 15 Minuten, erste Ansicht nach 5** (Simon, 22.12.2026: „gut aber die zeit, des is ja unfassbar wie viel länger das dauert“; gemessen: 23 von 33 Minuten waren Warten auf Rendern und Prüfläufe). **Gründlich** nur, wenn er es sagt: „gründlich“, „nimm dir Zeit“, „High-End“, 3D, Kamerafahrt, eine Frist, oder er bestellt sie nach der schnellen Fassung (dann `umfang: gründlich` und `quelle: <sein Satz>` in `arbeit/umfang.md`). „Soll was hermachen“ heißt schnell, aber gut.
 
 ### Der schnelle Weg
 Als Erstes `website/<name>/arbeit/umfang.md` mit `umfang: schnell`. Kein Blender, keine Agenten, keine Wartebefehle; was länger als 20 Sekunden läuft, startet im Hintergrund, während du weiterschreibst. Von den übrigen Abschnitten gelten nur 2 (Bauen), 4 und Ehrlich abbrechen.

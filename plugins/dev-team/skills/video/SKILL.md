@@ -22,15 +22,25 @@ Auftrag: `$ARGUMENTS`
 | Simon hat eine Fassung schon gut gefunden | `wissen/grosse-filme.md` „Aufwerten“: nur die Ausführung wird besser, Motive und Szenenfolge bleiben |
 | Software vorführen · Szenen einer Website · Ton | `wissen/software.md` · `wissen/aus-website.md` · `wissen/ton.md` |
 
-## 1. Einrichten und Zeit einteilen
+## Schnell oder gründlich
+**Schnell ist der Standard: ein fertiger Film in 25 bis 30 Minuten, das erste Bild nach etwa 8** (Simon, 22.12.2026, zur Dauer: „unfassbar wie viel länger“; gemessen: 45 von 60 Minuten waren Rendern, und danach gab es noch keinen Film). Es ist Stufe 2 von unten in Endauflösung; den vollen 3D-Aufbau (Stufe 3) bekommt Simon, wenn er zur schnellen Fassung „passt, bau es voll“ sagt. **Gründlich** sofort nur, wenn er es verlangt („gründlich“, „hau mich vom Hocker“, 4K, Frist, volle Rechenleistung): dann `arbeit/umfang.md` mit `umfang: gründlich` und `quelle: <sein Satz>`. „Hochwertig“ heißt schnell, aber gut.
+
+### Der schnelle Weg
+Als Erstes `video/<name>/arbeit/umfang.md` mit `umfang: schnell`. Rendern hat zusammen 15 Minuten, dann stoppt `blender.sh`. Keine Agenten, keine Wartebefehle: Während gerendert wird, schreibst du Schnitt, Texte und Ton.
+1. **Idee und Ablauf (3 Minuten):** vier bis fünf Stationen mit Sekunden, was man passieren sieht, ein Satz Text je Station. Nach `SPEC.md`.
+2. **Eine Szene für alles:** ein dichter Ort mit freien Modellen und echten Texturen, Kameras für jede Station. Grob rendern (640 px, wenige Sekunden je Bild), alles auf einem Blatt ansehen, einmal deutlich nachbessern. Das beste Bild geht als Stilbild (`stilproben/`) und Zwischenstand an Simon, du baust weiter.
+3. **Schnittfassung sofort:** Aus den groben Bildern steht der ganze Film mit Texten, Ton und Bewegung, bevor ein feines Bild gerendert ist. Von da an gibt es immer einen fertigen Film.
+4. **Fein rendern, einmal, im Hintergrund:** je Station **ein** Bild in Endauflösung (höchstens zwei bei Vorher/Nachher) nach `probe/stationen/`, wo nötig der Vordergrund als eigene Ebene. **Keine Bildfolgen.** Bewegung entsteht im Schnitt: langsame Fahrt über Ebenen, Wasser, Regen, Pegel, Zahlen und Licht als Ebenen darüber, weiche Überblendung zwischen Vorher und Nachher. Die groben Bilder werden durch die feinen ersetzt.
+5. **Einmal prüfen:** `messen.py` und `boegen.py` (Schritt 5 unten, Punkt 1 und 2), `P0` beheben, Bilder ansehen, die schwächste Stelle ändern, `ausgabe/`, fertig. Sag Simon, dass es die schnelle Fassung ist und was die gründliche zusätzlich brächte (gerenderte Bewegung, Vergleich mit dem Maßstab, etwa zwei Stunden).
+
+Reiner Schnitt von Material (Pausen raus, Untertitel, Format) ist immer schnell: Schritt 1 und 5 unten, ohne Stationen.
+
+## Einzelheiten und der gründliche Weg
+
+## 1. Einrichten
 - `node <P>/fach/video/scripts/hf.mjs pruefen` (Node 22, ffmpeg). Ordner `video/<name>/` mit `arbeit/`, `ausgabe/`, `pruefung/`. Simons Dateien stehen in `ORIGINALE.txt`, gearbeitet wird nur mit Kopien.
 - Annahmen statt Fragen: Ziel, Kernaussage, Ort. Format: Reel, TikTok, Shorts 9:16 (15 bis 25 s, `reel`) · LinkedIn 1:1 oder 4:5 (15 bis 30 s, `linkedin`) · Website, YouTube 16:9 Full HD (`website`, `youtube`) · Qualitätsauftrag 4K. H.264, 30 fps, −16 bis −14 LUFS; in Feeds eingebrannte Untertitel.
 - **Fragen nur, wenn sonst nichts Sinnvolles entsteht** (kein Material, kein Thema, Material gibt das Format nicht her).
-- **Bauweise nach Rechenzeit wählen,** nicht nach Wunsch. Bei 3D ein Testbild in Full HD messen: Sekunden je Bild × Bilder. Ein Film bis 30 s soll in etwa 60 Minuten fertig sein, davon höchstens 30 Minuten Rendern. `blender.sh` zählt mit und stoppt; mehr Zeit gibst du nur bei Qualitätsauftrag oder Frist (`RENDER_MINUTEN=600` hebt auch die Grenze je Bild; ohne das wird ein 4K-Bild nach 90 Sekunden abgebrochen und gröber).
-  - **Standbild mit Leben** (der Normalfall ohne Grafikkarte): eine 3D-Szene, je Station ein hochwertiges Kamerabild, Vorder- und Hintergrund als eigene Ebene (transparentes PNG). Wasser, Regen, Pegel, drehende Teile, Licht und Zahlen bewegen sich als Ebenen darüber, dazu eine langsame Fahrt.
-  - **Gerenderte Fahrt** nur für ein bis zwei kurze Momente (2 bis 3 s), in denen sich wirklich etwas im Raum bewegt.
-  - Reicht auch das nicht, sag es und biete einen kürzeren Film an.
-
 ## 2. Stufe 1: Stil
 Nach `<P>/skills/design/SKILL.md` Schritt 1 bis 3. Zuerst der Look, den Simon für diese Firma schon gut fand (frühere Videos, Website, `ci/`). Drei Storylines in je zwei Zeilen und **2 bis 3 Stilproben als echte Bilder** derselben Schlüsselszene nach `stilproben/`. Farbig, dicht, ein Ort statt eines Objekts vor leerer Wand. Bäume, Maschinen, Menschen nie selbst zeichnen: freie Modelle (`scripts/polyhaven.py`, `scripts/mensch.py`).
 Grob rendern (halbe Auflösung); nur die gewählte Probe wird ausgebaut, und zwar als die Szene, aus der alle Stationen kommen. Wahl mit Grund nach `stilproben/WAHL.md`.

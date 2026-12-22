@@ -51,9 +51,10 @@ class Renderbudget(unittest.TestCase):
         with open(os.path.join(self.d, "website/x/arbeit/render-zeit.json")) as f:
             self.assertGreaterEqual(json.load(f)["sekunden"], 0.2)
 
-    def test_video_hat_mehr_zeit_je_bild(self):
+    def test_video_hat_fuenfzehn_minuten(self):
         r = self.lauf("video/x", "bpy.rendern(0); print('grenze', bpy.data.scenes[0].cycles.time_limit)")
-        self.assertIn("grenze 90.0", r.stdout)
+        self.assertIn("grenze 60", r.stdout)
+        self.assertIn("von 15 Minuten", r.stdout)
 
     def test_schneller_auftrag_hat_drei_minuten(self):
         os.makedirs(os.path.join(self.d, "website/x/arbeit"))
@@ -81,9 +82,19 @@ class Renderbudget(unittest.TestCase):
         with open(os.path.join(self.d, "website/x/arbeit/render-zeit.json")) as f:
             self.assertEqual(json.load(f)["bilder"], 2)
 
-    def test_mehr_minuten_heben_auch_das_bild(self):
-        r = self.lauf("video/x", "bpy.rendern(0); print('grenze', bpy.data.scenes[0].cycles.time_limit)", RENDER_MINUTEN="600")
-        self.assertIn("grenze 7200.0", r.stdout)
+    def test_mehr_minuten_nur_mit_simons_satz(self):
+        code = "bpy.rendern(0); print('grenze', bpy.data.scenes[0].cycles.time_limit)"
+        os.makedirs(os.path.join(self.d, "video/x/arbeit"))
+        umfang = os.path.join(self.d, "video/x/arbeit/umfang.md")
+        for text in ("", "umfang: schnell\n", "umfang: gründlich\n"):
+            with open(umfang, "w", encoding="utf-8") as f:
+                f.write(text)
+            r = self.lauf("video/x", code, RENDER_MINUTEN="600")
+            self.assertIn("grenze 60", r.stdout, text)
+            self.assertIn("gilt nicht", r.stderr, text)
+        with open(umfang, "w", encoding="utf-8") as f:
+            f.write("umfang: gründlich\nquelle: „hau mich vom Hocker, bis 8 Uhr“\n")
+        self.assertIn("grenze 7200.0", self.lauf("video/x", code, RENDER_MINUTEN="600").stdout)
 
     def test_laufendes_bild_ist_vorab_reserviert(self):
         # Ein zweiter Lauf sieht die Zeit des ersten schon, bevor dessen Bild fertig ist
