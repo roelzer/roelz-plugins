@@ -314,5 +314,53 @@ class Abschluss(unittest.TestCase):
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.d, "stop_hook_active": True}))
 
 
+class KleinerAuftrag(unittest.TestCase):
+    """3.90: Logo, Karte, Schild brauchen kein ganzes Paket (arbeit/umfang.md mit „umfang: klein“)."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.a = os.path.join(self.d, "ci", "rad", "arbeit")
+        self.lege("umfang.md", "umfang: klein\n")
+        self.logo = self.lege("routen/a/logo/logo-zeichen.svg", "<svg/>")
+        self.lege("pruefung/logo-a.json", json.dumps({"dateien": [{"datei": self.logo, "ok": True}]}))
+        self.lege("richtungen/blatt.jpg", "x")
+        self.lege("blindtest/antworten-1.md", "Was ist das: ein Rad")
+        self.lege("kritik/1.md", "Urteil: zeigen")
+        self.lege("../marke/logo/logo.svg", "<svg/>")
+
+    def lege(self, pfad, inhalt):
+        p = os.path.normpath(os.path.join(self.a, pfad))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w") as f:
+            f.write(inhalt)
+        return p
+
+    def stopp(self):
+        return hook("abschluss.mjs", {"cwd": self.d})
+
+    def test_vollstaendig_frei(self):
+        self.assertIsNone(self.stopp())
+
+    def test_jedes_stueck_wird_verlangt(self):
+        for pfad, wort in [("richtungen/blatt.jpg", "drei Zeichen"), ("blindtest/antworten-1.md", "Blindtest"), ("kritik/1.md", "Kritik"),
+                           ("pruefung/logo-a.json", "ungeprüft")]:
+            p = os.path.join(self.a, pfad)
+            inhalt = open(p).read()
+            os.remove(p)
+            self.assertIn(wort, self.stopp()["reason"], pfad)
+            self.lege(pfad, inhalt)
+
+    def test_ausstehend_zaehlt_nicht(self):
+        self.lege("kritik/1.md", "Kritik ausstehend – Selbstprüfung")
+        self.assertIn("Kritik fehlt", self.stopp()["reason"])
+
+    def test_ohne_umfang_oder_mit_brandbook_gilt_das_volle_paket(self):
+        self.lege("../marke/brandbook.html", "x")
+        self.assertIn("Routen-Seite", self.stopp()["reason"])
+        os.remove(os.path.join(self.a, "..", "marke", "brandbook.html"))
+        os.remove(os.path.join(self.a, "umfang.md"))
+        self.assertIn("Routen-Seite", self.stopp()["reason"])
+
+
 if __name__ == "__main__":
     unittest.main()

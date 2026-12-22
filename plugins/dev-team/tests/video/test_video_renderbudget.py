@@ -1,0 +1,77 @@
+"""Renderbudget (scripts/render_budget.py, 3.90): Ein Auftrag wartet nicht mehr endlos auf Blender-Bilder.
+Blender selbst wird durch eine Attrappe ersetzt, damit der Test ohne Installation läuft."""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SKRIPT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "fach", "video", "scripts", "render_budget.py"))
+ATTRAPPE = '''
+import sys, time, types
+class L(list): pass
+class C: time_limit = 0; use_denoising = False
+class R: engine = "CYCLES"
+class S: cycles = C(); render = R()
+h = types.ModuleType("bpy.app.handlers")
+h.persistent = lambda f: f
+for n in ("render_init", "render_write", "render_complete", "render_cancel"): setattr(h, n, L())
+app = types.ModuleType("bpy.app"); app.handlers = h; app.__path__ = []
+data = types.SimpleNamespace(scenes=[S()])
+sys.modules["bpy.app"] = app; sys.modules["bpy.app.handlers"] = h
+def rendern(dauer):
+    for f in h.render_init: f()
+    time.sleep(dauer)
+    for n in ("render_write", "render_complete"):
+        for f in getattr(h, n): f()
+'''
+
+
+class Renderbudget(unittest.TestCase):
+    def setUp(self):
+        self.d = os.path.realpath(tempfile.mkdtemp())
+        os.makedirs(os.path.join(self.d, "attrappe"))
+        with open(os.path.join(self.d, "attrappe", "bpy.py"), "w") as f:
+            f.write(ATTRAPPE)
+
+    def lauf(self, ordner, code, **env):
+        pfad = os.path.join(self.d, ordner, "arbeit", "s.py")
+        os.makedirs(os.path.dirname(pfad), exist_ok=True)
+        with open(pfad, "w") as f:
+            f.write("import bpy, sys\n" + code)
+        e = dict(os.environ, PYTHONPATH=os.path.join(self.d, "attrappe"), **env)
+        return subprocess.run([sys.executable, SKRIPT, pfad, "--", "7"], capture_output=True, text=True, env=e)
+
+    def test_bild_wird_gedeckelt_und_gebucht(self):
+        r = self.lauf("website/x", "bpy.rendern(0.2); c = bpy.data.scenes[0].cycles; print('grenze', c.time_limit, c.use_denoising, sys.argv[1:])")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("grenze 60.0 True ['--', '7']", r.stdout)
+        with open(os.path.join(self.d, "website/x/arbeit/render-zeit.json")) as f:
+            self.assertGreaterEqual(json.load(f)["sekunden"], 0.2)
+
+    def test_video_hat_mehr_zeit_je_bild(self):
+        r = self.lauf("video/x", "bpy.rendern(0); print('grenze', bpy.data.scenes[0].cycles.time_limit)")
+        self.assertIn("grenze 90.0", r.stdout)
+
+    def test_eigene_kleinere_grenze_bleibt(self):
+        r = self.lauf("website/x", "bpy.data.scenes[0].cycles.time_limit = 5; bpy.rendern(0); print('grenze', bpy.data.scenes[0].cycles.time_limit)")
+        self.assertIn("grenze 5", r.stdout)
+
+    def test_verbraucht_stoppt_auch_im_naechsten_lauf(self):
+        r = self.lauf("website/x", "bpy.rendern(0.3); bpy.rendern(0.1); print('nie')", RENDER_MINUTEN="0.004")
+        self.assertEqual(r.returncode, 4)
+        self.assertIn("RENDERZEIT VERBRAUCHT", r.stderr)
+        self.assertNotIn("nie", r.stdout)
+        self.assertEqual(self.lauf("website/x", "print('nie')", RENDER_MINUTEN="0.004").returncode, 4)
+        # Der nächste Auftrag hat sein eigenes Budget
+        self.assertEqual(self.lauf("website/y", "bpy.rendern(0)", RENDER_MINUTEN="0.004").returncode, 0)
+
+    def test_blender_sh_startet_ueber_das_budget(self):
+        with open(os.path.join(os.path.dirname(SKRIPT), "blender.sh"), encoding="utf-8") as f:
+            self.assertIn("render_budget.py", f.read().splitlines()[-1])
+
+
+if __name__ == "__main__":
+    unittest.main()

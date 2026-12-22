@@ -37,7 +37,7 @@ Grob rendern (halbe Auflösung); nur die gewählte Probe wird ausgebaut, und zwa
 
 ## 3. Stufe 2: Probevideo – der ganze Film, schlicht bewegt
 Kurzes `SPEC.md`: Szenen mit Sekunden, Texte, Ton, was nicht vorkommen darf. Dann **jede Station als Standbild in Stilbild-Qualität** (Kameras in derselben Szene, mindestens 1280×720) nach `probe/stationen/`, geschnitten zum ganzen Film mit Texten und Stimme als `probe/probevideo.mp4`, gemessen nach `probe/messung.json`. Keine Platzhalter-Formen.
-**Nichts zweimal bauen:** Rendere die Stationen gleich in der Endauflösung mit Ebenen und verkleinere sie für die Probe. Während eine rendert, baust du Texte, Schnitt und Ton. Stimme über Gemini: `python3 <P>/fach/video/scripts/stimme.py`; lokal nur bei Exit 3.
+**Nichts zweimal bauen:** Rendere die Stationen gleich in der Endauflösung mit Ebenen und verkleinere sie für die Probe. Während eine rendert, baust du Texte, Schnitt und Ton. Die Sprecherstimme kommt über Gemini: `python3 <P>/fach/video/scripts/stimme.py`; lokal nur bei Exit 3.
 `probe/FREIGABE.md` mit `quelle:` und Simons Satz wörtlich. Verlangt der Auftrag den fertigen Film schon („mach einfach fertig“), ist das der Satz.
 
 ## 4. Stufe 3: Aufbauen
@@ -52,7 +52,7 @@ Bei drei Vierteln der Zeit liegt eine abgabefähige Fassung in `ausgabe/`, auch 
 5. `video-kritiker` im Vordergrund mit SPEC, Bildern, Messwerten und Vergleichsblatt, ohne deine Begründung. Eine Runde, die `P0` beheben, neu messen. Höchstens eine zweite. Ist der Maßstab nicht erreicht, geht der Film als „Entwurf, Maßstab nicht erreicht“ mit dem Blatt an Simon, statt weiter zu rendern.
 
 ## 6. Zeigen
-Simon hat drei Stopps: Stil, Probe, Vorschau. Bei „mach einfach“ entfällt **nur das Warten, nie das Zeigen**: Er bekommt die Bilder als Zwischenstand, du baust weiter. Am Ende die Datei, ein Satz zum Inhalt, Dauer und Format, was der Kritiker noch bemängelt, „Den Ton hat niemand von uns gehört“ (oder „nur Gemini“), `LIZENZEN.md`.
+Simon hat drei Stopps: Stil, Probe, Vorschau. Bei „mach einfach“ **entfällt nur das Warten, nie das Zeigen**: Er bekommt die Bilder als Zwischenstand, du baust weiter. Am Ende die Datei, ein Satz zum Inhalt, Dauer und Format, was der Kritiker noch bemängelt, „Den Ton hat niemand von uns gehört“ (oder „nur Gemini“), `LIZENZEN.md`.
 
 ## Grenzen
 - Nur kostenlose Werkzeuge; Blender, MakeHuman, Poly Haven, Kenney und Quaternius sind dauerhaft freigegeben. Bezahltes nie ohne Simons Wort.
