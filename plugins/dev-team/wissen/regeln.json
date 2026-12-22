@@ -293,8 +293,8 @@
   },
   {
    "id": "video-drei-stufen",
-   "regel": "Video mit 3D in drei Stufen: Stil festlegen, Probevideo mit Gemini-Stimme niedrig aufgelöst ohne aufwendiges 3D, erst nach Freigabe voller Aufbau",
-   "quelle": "skills/video/SKILL.md; Simon 11.12.2026",
+   "regel": "Video mit 3D in drei Stufen: Stil festlegen, Probevideo mit Gemini-Stimme niedrig aufgelöst mit jeder Station als Standbild in Stilbild-Qualität, erst nach Freigabe voller Aufbau (gründlicher Auftrag; ohne Zusatz gilt die schnelle Fassung)",
+   "quelle": "skills/video/SKILL.md; Simon 11.12.2026 und 22.12.2026",
    "nachweise": [
     {
      "art": "hook",
@@ -304,6 +304,17 @@
     {
      "art": "messfall",
      "fall": "video-drei-stufen"
+    }
+   ]
+  },
+  {
+   "id": "video-schnell-standard",
+   "regel": "Videos kommen ohne Zusatz als schnelle Fassung in 25 bis 30 Minuten mit frühem erstem Bild; der volle Aufbau nur, wenn Simon ihn will",
+   "quelle": "skills/video/SKILL.md; Simon 22.12.2026",
+   "nachweise": [
+    {
+     "art": "messfall",
+     "fall": "video-schnell-standard"
     }
    ]
   },

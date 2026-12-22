@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.91.1 – Messfall „drei Stufen“ passt zum schnellen Weg
+Anlass: Seit 3.90 ist die schnelle Fassung Standard (Simon, 22.12.2026), der Messfall `video-drei-stufen` erwartete aber weiter bei jedem Auftrag drei Stufen und stand bei 0 von 2.
+- `video-drei-stufen` verlangt den gründlichen Film jetzt ausdrücklich im Auftrag und fragt nach der Bildqualität der Zwischenstände. Prüfer unverändert, nur `voll-erst-danach` erkennt zusätzlich „rendere ich die … Bewegung“ nach dem Probevideo.
+- Neuer Fall `video-schnell-standard`: derselbe Auftrag ohne Zusatz führt zur schnellen Fassung mit frühem Bild und genannter Zeit; die volle nur auf Simons Wunsch. Regel in `regeln.json` eingetragen.
+- Skill `video`: Beim gründlichen Auftrag nennt der Plan alle drei Stufen, auch dass jede Station im Probevideo ein Standbild in Stilbild-Qualität ist (vorher fehlte das in 4 von 7 Plänen, danach in 1 von 4).
+
 ## 3.91.0 – Video-Skill: Erklären vor Optik
 Anlass: Simon, 22.12.2026: „brinfen die änderungen auch was?“ Beim Video war die Antwort bis 3.90 nicht belegt: Die 8 gegen 7 aus 3.90 hielt nicht. Ein zweiter Blindvergleich gab dem Film ohne Skill 8 und beiden Skill-Filmen 7, zwei spätere Urteile 6 und 7 gegen 7 und 7.
 - **Neuer Abschnitt „Erklären“** in `skills/video/SKILL.md`: aufgeschnittenes Modell der ganzen Anlage vor ruhigem Grund, schräg von vorn; Ursache und Folge im selben Ausschnitt; Änderung groß genug fürs Handy; fester freier Platz für Text; ein Messwert mit Linie zum Bauteil; Wasser und Strom werden mitgerendert statt aufgemalt. `handwerk.md`: Unterzeile im Erklärfilm ab 4,5 % der Bildhöhe. **Damit gilt Simons Vorgabe „mehr Details, auch im Hintergrund“ (11.12.2026) bei Schnittmodellen für das Modell, nicht für den Hintergrund;** nennt er einen Ort oder Menschen, gilt sie unverändert (`3d-modelle.md` 4b).
