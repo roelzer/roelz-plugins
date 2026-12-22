@@ -12,6 +12,22 @@ Auftrag: `$ARGUMENTS`
 
 Ziel ist **eine** Seite, die man sich merkt. Die Zeit geht in Bild und Idee, nicht in Notizen: Außer den unten genannten Dateien schreibst du keine. Deutsch, kurz, ohne Fachwörter. Fehlt etwas im Briefing, nimm etwas Begründetes an und markiere es; frag nicht vorab.
 
+## Schnell oder gründlich
+**Schnell ist der Standard: 10 bis 15 Minuten, erste Ansicht nach 5** (Simon, 22.12.2026: „gut aber die zeit, des is ja unfassbar wie viel länger das dauert“; gemessen: 23 von 33 Minuten waren Warten auf Rendern und Prüfläufe). **Gründlich** nur, wenn er es sagt: „gründlich“, „nimm dir Zeit“, „High-End“, 3D, Kamerafahrt, eine Frist, oder er bestellt sie nach der schnellen Fassung (dann die Zeile durch `umfang: gründlich` ersetzen, dazu `quelle: <sein Satz>` in `arbeit/umfang.md`). „Soll was hermachen“ heißt schnell, aber gut.
+
+### Der schnelle Weg
+Als Erstes `website/<name>/arbeit/umfang.md` mit `umfang: schnell`. Kein Blender, keine Agenten, keine Wartebefehle; was länger als 20 Sekunden läuft, startet im Hintergrund, während du weiterschreibst. Von den übrigen Abschnitten gelten nur 2 (Bauen), 4 und Ehrlich abbrechen.
+**Bleibt immer:** Bestehende Seite umbauen → zuerst `arbeit/inhaltsliste.md` und `arbeit/wuensche.md` (nichts vom Bisherigen geht verloren). Praxis oder Heilberuf → vorher `wissen/recht.md` 9. Gibt es `ci/<name>/marke/`, gelten Logo, Farben und Schrift von dort.
+1. **Alles gleichzeitig holen** (ein Befehl, im Hintergrund): drei Vorbilder aus `<P>/wissen/design/vorbilder.md`, je `node <P>/fach/website/scripts/foto.mjs <adresse> website/<name>/arbeit/vorbilder/<kurz>/v`; freie Fotos zum Thema (Openverse, Lizenz CC0/BY, Großansicht; `wissen/bilder.md`), zwei Schriften mit Charakter.
+2. **Idee, solange das lädt:** fünf Dinge, die man nur in diesem Betrieb anfasst. Daraus drei Ideen für den ersten Bildschirm, je ein Satz. Das Motiv, das jedem zuerst einfällt, streichst du. Es gewinnt die Idee, die man morgen noch nacherzählen kann und die man bedienen oder entdecken kann. Ein Satz nach `arbeit/hauptidee.md`.
+3. **Erster Bildschirm** mit echten Inhalten, ein großer Held aus echtem Foto oder starker Form, dazu Angebot und wichtigster Knopf. Fotografieren, neben die Vorbilder halten, die schwächste Stelle deutlich ändern. Das Bild geht als Zwischenstand an Simon, du baust weiter.
+4. **Ganze Seite** in einem Zug, jeder Abschnitt mit eigener Aufteilung, Produkte und Menschen als echte Fotos statt gezeichneter Symbole.
+5. **Einmal ansehen, einmal prüfen:** Laptop und Handy ganz durch, alles Schwache in einem Rutsch ändern. Dann `kopfzeilen.mjs`, danach `pruefen.mjs`, `leistung.mjs` und `recht.mjs` zugleich, `P0` beheben, betroffene Prüfung noch einmal, `vorschau.mjs`, fertig.
+
+Zum Schluss ein Satz: was die gründliche Fassung zusätzlich brächte (gerenderte 3D-Bilder, fremder Prüfer, etwa 35 Minuten).
+
+## Der gründliche Weg
+
 | Lage | Dazu lesen (sonst nicht) |
 |---|---|
 | Produkt erklären, 3D, Kamerafahrt, Erlebnisseite, mehrere Kapitel | `wissen/grosse-seiten.md`, `wissen/handwerk.md` 1d und 11, `wissen/3d-leistung.md` |
@@ -22,12 +38,14 @@ Ziel ist **eine** Seite, die man sich merkt. Die Zeit geht in Bild und Idee, nic
 | Praxis, Heilberuf, ältere Besucher | `wissen/handwerk.md` 14, `wissen/recht.md` 9 |
 | Kunde pflegt selbst, veröffentlichen, Webspace | `wissen/abgabe.md` 7 |
 
-## 1. Gestalten: Design-Skill
+### 1. Gestalten: Design-Skill
 Arbeite `<P>/skills/design/SKILL.md` ganz ab, Arbeitsordner `website/<name>/arbeit/`, die Seite selbst in `website/<name>/site/`. Liegt ein Erscheinungsbild unter `ci/<name>/marke/`, gilt es. Für Websites heißt das zusätzlich:
 - **Vorbilder** mit `foto.mjs … --folge`, darunter mindestens eine von Simons Favoriten und zwei außerhalb der Branche.
 - Die drei Richtungen sind drei **erste Bildschirme**. Überschrift, zwei Knöpfe, Bild daneben ist keine Richtung. Das Blatt schickst du Simon als Zwischenstand und baust ohne zu warten weiter; nur wenn er es verlangt, wartest du.
 - **Ein Moment** trägt die Seite: etwas, das man bedienen, entdecken oder verfolgen kann und das nur zu diesem Auftraggeber passt. Alles andere scrollt normal und ruhig. Steht als erste Zeile in `arbeit/hauptidee.md` (drei Sätze reichen: was man sieht, was passiert, warum nur hier).
 - **Der Inhalt wird zur Gestaltung:** Angebot, Zeiten, Preise, Wegbeschreibung in der Bildwelt der Seite, nicht als Kartenreihe darunter. Jeder Abschnitt hat eine andere Aufteilung.
+
+**Zeit:** fertig in etwa 35 Minuten (große 3D-Reise ausgenommen). Bis Minute 10 steht die Wahl der Richtung, bis Minute 18 die ganze Seite mit groben Bildern, dann erst wird verfeinert. Unabhängiges in einem Zug: Vorbilder gleichzeitig fotografieren, Fotos und Schriften gleichzeitig laden.
 
 ## 2. Bauen
 - Statisch: HTML, CSS, JS. Alles lokal (Schriften, Bilder, Bibliotheken), keine Tracker, kein `style=` oder `onclick=` im HTML.
@@ -37,7 +55,8 @@ Arbeite `<P>/skills/design/SKILL.md` ganz ab, Arbeitsordner `website/<name>/arbe
 - Sicherheit nach `wissen/sicherheit.md`: Fotos und PDFs ohne Metadaten neu speichern, nicht verlinkte Dateien raus. Kinder auf Fotos nur mit Einwilligung der Eltern (offen? in die Austauschliste).
 - Betriebe: JSON-LD `LocalBusiness` mit genau den sichtbaren Angaben.
 
-## 3. Prüfen
+### 3. Prüfen
+Zwei volle Prüfläufe reichen: einer vor dem Kritiker (`pruefen.mjs`, `leistung.mjs` und `ki_look.mjs` zugleich im Hintergrund, etwa zwei Minuten; schau solange selbst die Seite an) und einer ganz am Ende. Dazwischen siehst du nur die geänderte Stelle an.
 1. `node <P>/fach/website/scripts/pruefen.mjs website/<name>/site`: jedes `P0` beheben, Bilder selbst ansehen (Handy!). `node <P>/fach/website/scripts/leistung.mjs website/<name>/site`: Handy mindestens 90. Bei Scroll-Bühnen `ablauf.mjs` und `erlebnis.mjs` (`wissen/abgabe.md` 5).
 2. `website-kritiker` bekommt `site/`, `arbeit/pruefung/`, `arbeit/vorbilder/`, nicht deine Begründung und nicht `hauptidee.md`. Antwort wörtlich nach `arbeit/runden/<n>/kritik.md`. „Langweilig“ heißt: am Moment arbeiten, nicht an Details. Höchstens 2 Runden, die beste Fassung gilt.
 3. `node <P>/fach/website/scripts/kopfzeilen.mjs website/<name>/site`, dann die Vorschau als eine Datei: `node <P>/fach/website/scripts/vorschau.mjs website/<name>/site website/<name>/arbeit/<name>-vorschau.html --pruefen website/<name>/arbeit/vorschau`.
@@ -47,7 +66,7 @@ Eine Sperre verlangt diese Schritte am Ende. Was sie blockt, umgehst du nicht; w
 ## 4. Zeigen
 Simon bekommt die Vorschau-Datei und Bilder (Laptop, Handy), die Idee in einem Satz, Annahmen und was er noch liefern muss, und was ungeprüft ist (Safari, sein Laptop). Keine Ablaufbeschreibung. Setzt er Punkte durch, baust du genau die, prüfst nur die betroffene Stelle und am Ende einmal alles.
 
-**Veröffentlichen** nur auf Simons Ja nach der Vorschau, oder sofort, wenn der Auftrag es schon verlangt („stell's online“): dann gleich zu Beginn `arbeit/veroeffentlichen.md` mit der Zeile `Simon: „<sein Satz wörtlich>“`; auch dann erst nach grüner Prüfung und Kritik. Weg in `wissen/abgabe.md` 7. Seiten mit echtem Firmen-Branding nie von selbst als Link.
+**Veröffentlichen** nur auf Simons Ja nach der Vorschau, oder sofort, wenn der Auftrag es schon verlangt („stell's online“): dann gleich zu Beginn `arbeit/veroeffentlichen.md` mit der Zeile `Simon: „<sein Satz wörtlich>“`; auch dann erst nach grüner Prüfung (und Kritik beim gründlichen Weg). Weg in `wissen/abgabe.md` 7. Seiten mit echtem Firmen-Branding nie von selbst als Link.
 
 | Gedanke unter Druck | Was gilt |
 |---|---|

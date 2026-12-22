@@ -21,7 +21,7 @@ Liste je Art: `<P>/wissen/design/vorbilder.md`. Nimm **5 bis 6**: drei aus der p
 Je Vorbild eine Zeile in `vorbilder.md`: **was genau macht es stark** – Aufteilung (was ist riesig, was winzig), Schrift, Farbe, Bild und Licht. „Clean“ zählt nicht. Nicht erreichbar heißt „nicht gesehen“; nichts aus dem Gedächtnis. Übernommen werden Prinzipien, nie Bilder, Logos oder Texte.
 
 ## 3. Drei Richtungen als Bilder, dann wählen
-Bau **drei echte erste Bildschirme** (`richtungen/a.html`, `b.html`, `c.html`, bei Logos drei Zeichen, bei Spielen drei Szenenbilder), jeder mit denselben echten Inhalten. Beschreiben reicht nicht, man wählt nur, was man sieht. Sie unterscheiden sich in **Aufteilung, Bildsprache und Schrift**, nicht bloß in der Farbe:
+Bau **drei echte erste Bildschirme** (`richtungen/a.html`, `b.html`, `c.html`, bei Logos drei Zeichen, bei Spielen drei Szenenbilder), jeder mit denselben echten Inhalten. **Das Motiv, das jedem zur Branche zuerst einfällt** (Wabe beim Imker, Zahnrad beim Mechaniker), trägt höchstens eine der drei; die anderen kommen aus den fünf Dingen von Schritt 1, die nur wer dort arbeitet kennt. Beschreiben reicht nicht, man wählt nur, was man sieht. Sie unterscheiden sich in **Aufteilung, Bildsprache und Schrift**, nicht bloß in der Farbe:
 - **a** – die einfachste starke Form, in der sich der Inhalt selbst zeigt (Zeitachse, Karte, Schnitt, Plan, Objekt),
 - **b** – vom Material oder Ort her gedacht, mit echtem Foto, 3D-Bild oder echter Oberfläche,
 - **c** – die mutige: etwas, das in dieser Branche noch niemand so gemacht hat.
@@ -36,6 +36,7 @@ Voll ausbauen, Laptop (1440) und Handy (390). Das macht den Unterschied zwischen
   - Das Hochwertige steckt in **wenigen, großen, ruhigen Motiven** (ein gestochen scharfes Foto oder 3D-Objekt je Eintrag, Material, Licht), nicht in einem Schaubild aus vielen Teilen. Das Motiv steht neben oder hinter der Information, nie davor.
   - Zum Schluss ein Viertel der Elemente weglassen und prüfen, ob etwas fehlt.
 - **Echte Bildwelt.** Fotos, 3D oder Material mit Licht statt gezeichneter Platzhalter: Openverse, Poly Haven, Blender (`<P>/fach/video/scripts/blender.sh`), Bild-KI (`<P>/wissen/bild-ki.md`; bei Leitwarte und Anlagenbild der erste Weg, Werte als Overlay). Selbst gezeichnete Szenen und 3D aus Grundformen wirken billig.
+  **Rendern kostet keine Wartezeit:** ein einziger gerenderter Held, der Rest sind freie Fotos oder andere Ausschnitte und Kameras derselben Szene. Zum Entwerfen grob (ein Viertel der Fläche, Sekunden je Bild), das Endbild einmal, im Hintergrund, während du Texte und Unterseiten baust. Nie auf ein Bild warten, nie zwei Renderläufe zugleich. `blender.sh` hat zehn Minuten je Auftrag und stoppt dann.
 - **Schrift mit Charakter,** passend zur Welt aus Schritt 1, lokal eingebunden. Deutlicher Sprung zwischen groß und klein (mindestens 4×; bei Arbeitsbildschirmen 3×), große Schrift eng gesetzt, Zahlen gleich breit.
 - **Farbe aus der Sache,** mit einer Fläche, die sich etwas traut, statt Grau mit einem Akzentknopf. Meldefarben (Fehler, Warnung) bleiben dafür frei.
 - **Tiefe und Rhythmus:** dichte und leere Bereiche wechseln, etwas überlappt oder läuft über den Rand, Licht hat eine Richtung.

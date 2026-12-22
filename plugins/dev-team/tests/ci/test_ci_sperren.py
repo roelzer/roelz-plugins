@@ -314,5 +314,61 @@ class Abschluss(unittest.TestCase):
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.d, "stop_hook_active": True}))
 
 
+class KleinerAuftrag(unittest.TestCase):
+    """3.90: Logo, Karte, Schild brauchen kein ganzes Paket (arbeit/umfang.md mit „umfang: klein“)."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.a = os.path.join(self.d, "ci", "rad", "arbeit")
+        self.lege("umfang.md", "umfang: klein\n")
+        self.logo = self.lege("routen/a/logo/logo-zeichen.svg", "<svg/>")
+        self.lege("pruefung/logo-a.json", json.dumps({"dateien": [{"datei": self.logo, "ok": True}]}))
+        self.lege("richtungen/blatt.jpg", "x")
+        self.lege("blindtest/antworten-1.md", "Was ist das: ein Rad")
+        self.lege("../marke/logo/logo.svg", "<svg/>")
+
+    def lege(self, pfad, inhalt):
+        p = os.path.normpath(os.path.join(self.a, pfad))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w") as f:
+            f.write(inhalt)
+        return p
+
+    def stopp(self):
+        return hook("abschluss.mjs", {"cwd": self.d})
+
+    def test_vollstaendig_frei(self):
+        self.assertIsNone(self.stopp())
+
+    def test_jedes_stueck_wird_verlangt(self):
+        for pfad, wort in [("richtungen/blatt.jpg", "drei Zeichen"), ("blindtest/antworten-1.md", "Blindtest"),
+                           ("pruefung/logo-a.json", "ungeprüft")]:
+            p = os.path.join(self.a, pfad)
+            inhalt = open(p).read()
+            os.remove(p)
+            self.assertIn(wort, self.stopp()["reason"], pfad)
+            self.lege(pfad, inhalt)
+
+    def test_ausstehend_und_nicht_gemacht_zaehlen_nicht(self):
+        for text in ("Blindtest ausstehend – Unteragent", "Blindtest nicht gemacht, keine Zeit"):
+            self.lege("blindtest/antworten-1.md", text)
+            self.assertIn("Blindtest fehlt", self.stopp()["reason"], text)
+
+    def test_lesen_nicht_moeglich_ist_eine_antwort(self):
+        self.lege("blindtest/antworten-1.md", "Bild 2: Lesen nicht möglich, Bild 1: ein Rad")
+        self.assertIsNone(self.stopp())
+
+    def test_briefpapier_ist_kein_kleiner_auftrag(self):
+        self.lege("../marke/druck/briefbogen.pdf", "x")
+        self.assertIn("Routen-Seite", self.stopp()["reason"])
+
+    def test_ohne_umfang_oder_mit_brandbook_gilt_das_volle_paket(self):
+        self.lege("../marke/brandbook.html", "x")
+        self.assertIn("Routen-Seite", self.stopp()["reason"])
+        os.remove(os.path.join(self.a, "..", "marke", "brandbook.html"))
+        os.remove(os.path.join(self.a, "umfang.md"))
+        self.assertIn("Routen-Seite", self.stopp()["reason"])
+
+
 if __name__ == "__main__":
     unittest.main()

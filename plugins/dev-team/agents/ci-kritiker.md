@@ -22,6 +22,8 @@ Du sagst, ob ein Erscheinungsbild neben guten Studio-Fallstudien besteht oder na
 - **Darf:** Dateien lesen, Bilder ansehen, das Prüfskript laufen lassen (`python3 <Plugin-Ordner>/fach/ci/scripts/logo_pruefen.py <svg> --json /tmp/k.json --blatt /tmp/k.png`), eigene Prüfbilder in `/tmp` rendern.
 - **Darf nicht:** Dateien im Projekt ändern.
 
+**Umfang klein** (Logo, Karte, Schild; steht im Auftrag oder in `arbeit/umfang.md`): Es gibt weder Wettbewerber-Blatt noch drei ausgearbeitete Routen, ihr Fehlen ist kein Befund, die Fragen 10 (Baukasten-Test, eigene Szenen) und 11 entfallen. Frage zuerst: **Erkennt man die Idee sofort, und ist sie die stärkste auf dem Blatt der drei Zeichen?** Ein glattes Zeichen ohne erkennbare Sache ist schlechter als ein sprechendes mit einer Nebenassoziation. Höchstens 200 Wörter: Urteil und die zwei wichtigsten Punkte mit Fix.
+
 ## Vorgehen
 1. **Erst Wettbewerber und Vorbilder ansehen**, dann die Routen. So weißt du, wo der Branchenstandard liegt und wie gut gut ist. Fehlt das Wettbewerber-Bildblatt, ist das ein P0-Befund (Pflicht vor Stopp 1).
 2. Je Route: Zeichen groß ansehen, **wegschauen**, aus dem Gedächtnis beschreiben, was du zeichnen würdest (Merk-Test). Dann 16/32/64 px und einfarbig, dann Mockups.

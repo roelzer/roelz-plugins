@@ -680,10 +680,18 @@ def pruefe_datei(pfad, art="auto", palette=None, beschreibung=None, name=None):
     groesse = masse(wurzel)
     if not groesse:
         return {"datei": pfad, "ok": False, "befunde": [befund("P4", "P0", "weder viewBox noch Breite/Höhe")], "werte": {}}, None
+    ordner, datei = os.path.split(os.path.abspath(pfad))
     if art == "auto":
-        art = art_raten(pfad, *groesse)
+        art = "zeichen" if datei == "logo-klein.svg" else art_raten(pfad, *groesse)
     befunde, farben, _ = pruefe_svg_text(pfad, text, wurzel, art, palette)
     b2, werte, bilder = pruefe_bild(text.encode("utf-8"), art, groesse, farben_im_svg(text, verlauf=False))
+    if datei == "logo-zeichen.svg" and os.path.exists(os.path.join(ordner, "logo-klein.svg")):
+        # 3.90: Mit Kleinfassung muss das große Zeichen nicht bei 16 px bestehen, sonst schleift die Prüfung genau das
+        # Detail weg, an dem man die Sache erkennt (Messung 22.12.2026: aus Speichenrädern wurden zwei Löcher).
+        for b in b2:
+            if b["regel"] == "P1" and b["schwere"] == "P0" and "leer" not in b["text"]:
+                b["schwere"] = "P2"
+                b["text"] += " – dafür gibt es logo-klein.svg"
     befunde += b2
     befunde += pruefe_geometrie(text, groesse, art)
     befunde += pruefe_klischee(pfad, text, beschreibung)

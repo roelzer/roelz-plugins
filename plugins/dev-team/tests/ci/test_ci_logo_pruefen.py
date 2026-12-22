@@ -56,6 +56,20 @@ class Eichung(unittest.TestCase):
         schlecht, _ = lp.pruefe_datei(os.path.join(BSP, "schlecht", "s1-haarlinie-zeichen.svg"))
         self.assertGreater(gut["werte"]["flaechenerhalt"] - schlecht["werte"]["flaechenerhalt"], 0.5)
 
+    def test_mit_kleinfassung_darf_das_grosse_zeichen_detail_haben(self):
+        # 3.90: sonst schleift die 16-px-Regel das Merkmal weg, an dem man die Sache erkennt
+        d = tempfile.mkdtemp()
+        gross, klein = os.path.join(d, "logo-zeichen.svg"), os.path.join(d, "logo-klein.svg")
+        shutil.copy(os.path.join(BSP, "schlecht", "s1-haarlinie-zeichen.svg"), gross)
+        self.assertTrue(p0(lp.pruefe_datei(gross)[0]))
+        shutil.copy(os.path.join(BSP, "gut", "g5-strich-zeichen.svg"), klein)
+        e, _ = lp.pruefe_datei(gross)
+        self.assertNotIn("P1", {b["regel"] for b in p0(e)})
+        self.assertIn("logo-klein.svg", str(e["befunde"]))
+        # Die Kleinfassung selbst muss bestehen
+        shutil.copy(os.path.join(BSP, "schlecht", "s1-haarlinie-zeichen.svg"), klein)
+        self.assertIn("P1", {b["regel"] for b in p0(lp.pruefe_datei(klein)[0])})
+
     def test_einfarbige_weisse_fassung_erlaubt(self):
         d = tempfile.mkdtemp()
         p = os.path.join(d, "logo-zeichen-weiss.svg")

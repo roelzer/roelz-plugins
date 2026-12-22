@@ -46,7 +46,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
   const namen = ungemessen.slice(0, 3).map((d) => relative(cwd, d.p)).join(", ");
   return `Video-Abschluss: ${namen} ist noch nicht gemessen. Vor „fertig“ gilt für jedes Video, auch für reine Schnitte: ` +
     "python3 <Plugin>/fach/video/scripts/messen.py <video> … --json video/<name>/pruefung/messung.json, P0 beheben, " +
-    "Prüfbilder mit boegen.py erzeugen und den Agenten video-kritiker rufen. Kann etwas davon nicht laufen, sag ehrlich, was und warum." +
+    "Prüfbilder mit boegen.py erzeugen und ansehen, nur bei „umfang: gründlich“ auch den Agenten video-kritiker rufen. Kann etwas davon nicht laufen, sag ehrlich, was und warum." +
     (ms ? " " + ms : "");
 }
 
@@ -65,6 +65,16 @@ function hat3d(liste) {
   return false;
 }
 
+// Schnelle Fassung (3.90, Simon 22.12.2026: „die zeit, des is ja unfassbar“): video/<name>/arbeit/umfang.md mit
+// „umfang: schnell“. Abgegeben wird der Film aus Stationsbildern (Stufe 2) in Endauflösung, ohne vollen 3D-Aufbau.
+// Dafür entfallen Maßstab-Blatt und Freigabe; Stationsbilder, Messung und Treue zu Freigegebenem gelten weiter.
+function istSchnell(ordner) {
+  try {
+    const t = readFileSync(join(ordner, "arbeit", "umfang.md"), "utf8");
+    return /^\s*umfang:\s*schnell/im.test(t) && !/^\s*umfang:\s*(gr(ü|ue)ndlich|voll)/im.test(t);  // steht beides da, gilt gründlich
+  } catch { return false; }
+}
+
 export function massstabFehlt(cwd, alle, frisch = alle) {
   const wurzel = join(cwd, "video");
   const meldungen = [];
@@ -72,7 +82,7 @@ export function massstabFehlt(cwd, alle, frisch = alle) {
     const ordner = join(wurzel, name);
     let istOrdner = false;
     try { istOrdner = statSync(ordner).isDirectory(); } catch { /* kaputter Verweis */ }
-    if (name === "MASSSTAB" || !istOrdner) continue;
+    if (name === "MASSSTAB" || !istOrdner || istSchnell(ordner)) continue;
     // Nur Ordner, in denen gerade ein Video abgegeben wird – alte, abgeschlossene Videos bleiben unberührt.
     if (!frisch.some((d) => d.p.startsWith(ordner + sep))) continue;
     const drin = alle.filter((d) => d.p.startsWith(ordner + sep));
@@ -152,6 +162,11 @@ export function stufenFehlen(cwd, alle, frisch) {
     if (!neu.length) continue;
     const drin = alle.filter((d) => d.p.startsWith(ordner + sep));
     if (!hat3d(drin)) continue;
+    if (istSchnell(ordner)) {
+      if (stationsbilder(drin, ordner) < 2) meldungen.push(`video/${name}: schnelle Fassung ohne Stationsbilder – mindestens zwei Szenen in ` +
+        `Stilbild-Qualität (PNG ab 1280×720) in video/${name}/probe/stationen/, keine Platzhalter-Formen.`);
+      continue;
+    }
     const probeOrdner = join(ordner, "probe") + sep;
     const wahl = zeitVon(drin, join(ordner, "stilproben", "WAHL.md"));
     const probeVideos = drin.filter((d) => d.p.startsWith(probeOrdner) && /\.(mp4|mov|webm)$/i.test(d.name));
