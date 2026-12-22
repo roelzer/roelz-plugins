@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.90.0 – Skills schneller und schlanker: Renderbudget, Logo- und Video-Skill neu
+Anlass: Simon, 22.12.2026: „über weihnachten … das team noch finalisieren, auch alle skills“ und „prüf auch glich durch ob es was bringt und bau den skill so, dass auch alles wirkt“.
+- **Gemessen, gleiche Alltagssätze, mit und ohne Skill:** @@MESSUNG@@
+- **Renderbudget** (`fach/video/scripts/render_budget.py`, läuft in `blender.sh` mit): Website, Logo und `design/` zusammen höchstens 10 Minuten je Auftrag, Video 30, je Bild 60 bzw. 90 Sekunden (Cycles hört dann auf und entrauscht). Ist die Zeit verbraucht, endet der Lauf mit klarer Ansage statt weiter zu rechnen. `RENDER_MINUTEN=…` für große Aufträge; `bildfolge.py` behält sein eigenes Budget. `blender.sh` nimmt jetzt auch Szenen unter `ci/` und `design/`.
+- **Skill `ci` 36 → 7 KB:** kleiner Auftrag (Logo, Karte, Schild) braucht kein ganzes Paket mehr (`arbeit/umfang.md` mit „umfang: klein“; Sperre verlangt drei Zeichen als Bild, geprüfte Logos, einen Blindtest, eine Kritik). Idee zuerst: eine Form, zwei Bedeutungen; Blindtest und 16-Pixel-Regel schleifen das Merkmal nicht mehr weg, dafür gibt es eine Kleinfassung (`logo-klein.svg`). Der lange Weg steht in `fach/ci/wissen/vollpaket.md` und gilt weiter für ganze Erscheinungsbilder.
+- **Skill `video` 25 → 8 KB:** zuerst ein ganzer Film, dann schöner; Bauweise nach gemessener Rechenzeit, nichts zweimal bauen. Simons Vorgaben (drei Stufen, Stationen in Stilbild-Qualität, Maßstab, Treue, Gemini-Stimme) und ihre Sperren unverändert. Einzelheiten in `fach/video/wissen/grosse-filme.md`.
+- **Skill `website`** mit Zeitplan, `design` mit „Rendern kostet keine Wartezeit“.
+
 ## 3.89.0 – Ein Design-Skill für alles, was man sieht; Website-Skill auf ein Achtel gekürzt
 Anlass: Simon, 22.12.2026: „hab bis jetz nicht das gefühl dass die skills wirklich wirken“ und „alles was ki typisch is raus muss“.
 - **Gemessen, mit und ohne Skill, gleiche Alltagssätze (je 1 Lauf):** Das Grundmodell ist ohne Skill stark. Der alte Website-Skill (49 KB Ablaufregeln) lief in die 100-Minuten-Grenze; die Seite lag da, landete im Blindurteil aber auf dem letzten Platz. Ohne Skill stand die Seite nach 7 Minuten. Mit dem neuen Skill Platz 1 bei Website (gegen alt und ohne) und Spiel (gegen ohne); beim App-Bildschirm vorn in der Eigenständigkeit (9 gegen 7 und 5), insgesamt knapp hinter dem alten Skill (Nutzen 7 gegen 9), daraufhin Handwerksrunde ergänzt. Simon dazu: „hoch aufgelöste find ich cool, aber bissl zu komplex für nen überblick“ → Regel „Ein Überblick ist einfach“.

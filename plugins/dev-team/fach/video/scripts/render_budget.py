@@ -4,7 +4,7 @@
 Anlass (Messung 22.12.2026): Ein Website-Lauf wartete 23 von 59 Minuten auf Blender-Bilder, ein Video-Lauf wurde
 in 100 Minuten nicht fertig. Eine Regel im Text half nicht, darum zählt das Skript mit:
   - jedes Bild rechnet höchstens RENDER_BILD_S Sekunden (Cycles hört dann auf und entrauscht), Website 60, Video 90
-  - alle Renderläufe eines Auftrags zusammen höchstens RENDER_MINUTEN, Website und design/ 10, Video 30
+  - alle Renderläufe eines Auftrags zusammen höchstens RENDER_MINUTEN, Website, Logo und design/ 10, Video 30
 Ist die Zeit verbraucht, endet der Lauf mit Exit 4. Stand: <auftrag>/arbeit/render-zeit.json.
 bildfolge.py bringt sein eigenes Zeitbudget mit und setzt RENDER_MINUTEN passend.
 """
@@ -19,7 +19,7 @@ import time
 
 def auftrag(pfad):
     """(Auftragsordner, Minuten, Sekunden je Bild) zum Pfad des Szenen-Skripts."""
-    m = re.match(r"(.*/(website|video)/[^/]+)/", pfad) or re.match(r"(.*/(design))/", pfad)
+    m = re.match(r"(.*/(website|video|ci)/[^/]+)/", pfad) or re.match(r"(.*/(design))/", pfad)
     if not m:
         return os.path.dirname(pfad), 10, 60
     return (m.group(1), 30, 90) if m.group(2) == "video" else (m.group(1), 10, 60)

@@ -40,6 +40,7 @@ Arbeite `<P>/skills/design/SKILL.md` ganz ab, Arbeitsordner `website/<name>/arbe
 - Betriebe: JSON-LD `LocalBusiness` mit genau den sichtbaren Angaben.
 
 ## 3. Prüfen
+Zwei volle Prüfläufe reichen: einer vor dem Kritiker (`pruefen.mjs`, `leistung.mjs` und `ki_look.mjs` zugleich im Hintergrund, etwa zwei Minuten; schau solange selbst die Seite an) und einer ganz am Ende. Dazwischen siehst du nur die geänderte Stelle an.
 1. `node <P>/fach/website/scripts/pruefen.mjs website/<name>/site`: jedes `P0` beheben, Bilder selbst ansehen (Handy!). `node <P>/fach/website/scripts/leistung.mjs website/<name>/site`: Handy mindestens 90. Bei Scroll-Bühnen `ablauf.mjs` und `erlebnis.mjs` (`wissen/abgabe.md` 5).
 2. `website-kritiker` bekommt `site/`, `arbeit/pruefung/`, `arbeit/vorbilder/`, nicht deine Begründung und nicht `hauptidee.md`. Antwort wörtlich nach `arbeit/runden/<n>/kritik.md`. „Langweilig“ heißt: am Moment arbeiten, nicht an Details. Höchstens 2 Runden, die beste Fassung gilt.
 3. `node <P>/fach/website/scripts/kopfzeilen.mjs website/<name>/site`, dann die Vorschau als eine Datei: `node <P>/fach/website/scripts/vorschau.mjs website/<name>/site website/<name>/arbeit/<name>-vorschau.html --pruefen website/<name>/arbeit/vorschau`.
