@@ -22,15 +22,19 @@ Je Vorbild eine Zeile in `vorbilder.md`: **was genau macht es stark** – Auftei
 
 ## 3. Drei Richtungen als Bilder, dann wählen
 Bau **drei echte erste Bildschirme** (`richtungen/a.html`, `b.html`, `c.html`, bei Logos drei Zeichen, bei Spielen drei Szenenbilder), jeder mit denselben echten Inhalten. Beschreiben reicht nicht, man wählt nur, was man sieht. Sie unterscheiden sich in **Aufteilung, Bildsprache und Schrift**, nicht bloß in der Farbe:
-- **a** – die stärkste Form, in der sich der Inhalt selbst zeigt (Zeitachse, Karte, Schnitt, Plan, Objekt statt Liste),
+- **a** – die einfachste starke Form, in der sich der Inhalt selbst zeigt (Zeitachse, Karte, Schnitt, Plan, Objekt),
 - **b** – vom Material oder Ort her gedacht, mit echtem Foto, 3D-Bild oder echter Oberfläche,
 - **c** – die mutige: etwas, das in dieser Branche noch niemand so gemacht hat.
-Grob ist erlaubt, Platzhalter nicht. Fotografieren, alle drei neben die zwei stärksten Vorbilder auf ein Blatt (`richtungen/blatt.jpg`) und ansehen. Wähl nach dem Bild: Welches erkennt man morgen wieder? Ein Raster gleicher Karten scheidet immer aus. Gute Teile der anderen darfst du übernehmen. Wahl und Grund in zwei Sätzen nach `richtungen/wahl.md`.
+Grob ist erlaubt, Platzhalter nicht. Fotografieren, alle drei neben die zwei stärksten Vorbilder auf ein Blatt (`richtungen/blatt.jpg`) und ansehen. Wähl nach dem Bild: Welches erkennt man morgen wieder? Bei einem Überblick zuerst: Welches versteht man in fünf Sekunden? Ein Raster gleicher Karten scheidet immer aus. Gute Teile der anderen darfst du übernehmen. Wahl und Grund in zwei Sätzen nach `richtungen/wahl.md`.
 
 ## 4. Ausbauen, drei Runden gegen die Vorbilder
 Voll ausbauen, Laptop (1440) und Handy (390). Das macht den Unterschied zwischen ordentlich und stark:
 - **Ein Held.** Ein Element trägt den ersten Bildschirm und nimmt etwa die Hälfte davon ein. Alles andere ordnet sich unter.
-- **Bei Arbeitsbildschirmen muss der Held mehr sagen als die Liste, die er ersetzt.** Nutzprobe: Liest man aus ihm allein ab, was dringend ist, wer wo ist und wann etwas ansteht? Dringendes steht am auffälligsten Platz, nicht als kleines Schild am Rand. Zeigt das Bild nur eine Zahl, die danebensteht, ist es Schmuck: verdichten oder kleiner machen. Passt es nicht zu jedem Eintrag (Rohrschlange bei einem Kesseltausch), trägt die Idee noch nicht.
+- **Ein Überblick ist einfach** (Simon, 22.12.2026, zu zwölf Kupferrohren als Tagesplan: „hoch aufgelöst find ich cool, aber zu komplex für nen Überblick“). Gilt für alles, was man täglich zum Nachsehen öffnet:
+  - Fünf Sekunden, ohne Erklärung: Was ist dringend, was läuft, wo hakt es? Braucht das Bild eine Legende oder muss das Auge Linien verfolgen, ist es zu kompliziert.
+  - Das Bild sagt **eine** Sache. Je Eintrag höchstens drei Angaben, der Rest einen Klick tiefer. Dringendes zuerst und am größten, alles andere wird leiser.
+  - Das Hochwertige steckt in **wenigen, großen, ruhigen Motiven** (ein gestochen scharfes Foto oder 3D-Objekt je Eintrag, Material, Licht), nicht in einem Schaubild aus vielen Teilen. Das Motiv steht neben oder hinter der Information, nie davor.
+  - Zum Schluss ein Viertel der Elemente weglassen und prüfen, ob etwas fehlt.
 - **Echte Bildwelt.** Fotos, 3D oder Material mit Licht statt gezeichneter Platzhalter: Openverse, Poly Haven, Blender (`<P>/fach/video/scripts/blender.sh`), Bild-KI (`<P>/wissen/bild-ki.md`). Selbst gezeichnete Szenen und 3D aus Grundformen wirken billig.
 - **Schrift mit Charakter,** passend zur Welt aus Schritt 1, lokal eingebunden. Deutlicher Sprung zwischen groß und klein (mindestens 4×; bei Arbeitsbildschirmen 3×), große Schrift eng gesetzt, Zahlen gleich breit.
 - **Farbe aus der Sache,** mit einer Fläche, die sich etwas traut, statt Grau mit einem Akzentknopf. Meldefarben (Fehler, Warnung) bleiben dafür frei.

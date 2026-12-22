@@ -28,7 +28,7 @@ Bekommt nur ein Blatt (bei Arbeitsbildschirmen auch das Einzelbild): der Entwurf
 2. **Merkt man ihn sich?** Was erkennst du morgen wieder? Fällt dir nichts ein: „austauschbar“.
 3. **KI-Look:** jedes Merkmal, das nach Vorlage oder Generator aussieht (`<Plugin-Ordner>/fach/website/wissen/handwerk.md` Abschnitt 3 darfst du dafür lesen).
 4. **Die eine schwächste Stelle** und woran man sie sieht. Keine Lösung.
-5. **Nur bei Arbeitsbildschirmen, Nutzen auf einen Blick:** Sieht man in zwei Sekunden, was dringend ist, wer wo ist und was als Nächstes ansteht? Was davon fehlt oder versteckt ist?
+5. **Nur bei Arbeitsbildschirmen und Übersichten:** Versteht man in fünf Sekunden ohne Erklärung, was dringend ist und was läuft? Ist es zu kompliziert (Legende nötig, Linien verfolgen, zu viele Teile), sag „zu komplex“ und was weg kann. Schönheit gleicht das nicht aus.
 
 ## Ganz zuerst: der Blindvergleich (falls `arbeit/massstab/blatt.jpg` da ist)
 Bevor du die Seite oder irgendein anderes Bild ansiehst, öffnest du nur `blatt.jpg`. Je Zeile steht links A, rechts B: eine Seite ist ein Spitzen-Vorbild, die andere die neue Seite, die Reihenfolge ist zufällig. `schluessel.json` öffnest du nie. Urteile je Punkt, welche Seite besser ist (A, B oder gleich): **Gesamteindruck, Detail, Kontur, Material, Licht**. Sei hart – „gleich“ nur, wenn du wirklich keinen Unterschied siehst. Schreib das Ergebnis als zweite Zeile deiner Antwort wörtlich so: `Blindvergleich: besser=<A|B|gleich> detail=<…> kontur=<…> material=<…> licht=<…>` und darunter einen Satz, was die bessere Seite besser macht. Erst danach geht es mit dem Merk-Urteil weiter.
