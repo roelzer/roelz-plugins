@@ -49,6 +49,11 @@ class KiLook(Basis):
                       "<h1>Heute</h1><p>Text</p>")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_kaputter_bildverweis_bricht_nicht_ab(self):
+        schreibe(self.pfad("x", "index.html"), '<h1 style="font-family:Georgia">Hallo</h1><img src="100%.png">')
+        r = subprocess.run(["node", LOOK, self.pfad("x"), self.pfad("x.json")], capture_output=True, text=True, cwd=P, timeout=90)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_fremde_adresse_wird_nicht_geoeffnet(self):
         r = subprocess.run(["node", LOOK, "https://example.org", self.pfad("e.json")], capture_output=True, text=True)
         self.assertEqual(r.returncode, 2)
@@ -93,6 +98,17 @@ class Abschluss(Basis):
         self.assertEqual(self.stopp(stop_hook_active=True), "")
         alt = os.path.getmtime(self.pfad("design", "referenz", "index.html")) - 7 * 3600
         os.utime(self.pfad("design", "referenz", "index.html"), (alt, alt))
+        self.assertEqual(self.stopp(), "")
+
+    def test_frisch_geklonter_alter_entwurf_ist_frei(self):
+        schreibe(self.pfad("design", "referenz", "index.html"))
+        def git(*a, **e):
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *a], cwd=self.d, check=True,
+                           capture_output=True, env={**os.environ, **e})
+        git("init", "-q")
+        self.assertIn("Vorbilder", self.stopp())  # noch nicht eingetragen: neuer Entwurf
+        git("add", "-A")
+        git("commit", "-qm", "alt", GIT_AUTHOR_DATE="2026-01-05T10:00:00", GIT_COMMITTER_DATE="2026-01-05T10:00:00")
         self.assertEqual(self.stopp(), "")
 
 

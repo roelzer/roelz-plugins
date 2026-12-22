@@ -34,6 +34,7 @@ Arbeite `<P>/skills/design/SKILL.md` ganz ab, Arbeitsordner `website/<name>/arbe
 - Nichts erfinden: keine Kunden, Zahlen, Bewertungen, Jahreszahlen, Versprechen. Platzhalter sichtbar markieren und in `arbeit/austauschliste.md`.
 - Telefon, Ort und wichtigste Handlung im ersten Bildschirm, am Handy per Tipp anrufbar.
 - `impressum.html` und `datenschutz.html` nach `wissen/recht.md` mit Platzhaltern, inkl. Beschwerderecht; `node <P>/fach/website/scripts/recht.mjs <site>` ohne `LÜCKE`. Fremde Dateien in `QUELLEN.md`. Keine Dateien von Vorbild-Seiten.
+- Sicherheit nach `wissen/sicherheit.md`: Fotos und PDFs ohne Metadaten neu speichern, nicht verlinkte Dateien raus. Kinder auf Fotos nur mit Einwilligung der Eltern (offen? in die Austauschliste).
 - Betriebe: JSON-LD `LocalBusiness` mit genau den sichtbaren Angaben.
 
 ## 3. Prüfen

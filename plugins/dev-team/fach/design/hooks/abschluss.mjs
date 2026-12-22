@@ -2,10 +2,12 @@
 // Stop-Sperre des Design-Skills für Apps und Werkzeuge (Ordner design/): ein Entwurf ist erst fertig, wenn die drei
 // Richtungen als Bilder da sind, Vorbilder angesehen wurden und der KI-Look nach der letzten Änderung geprüft ist.
 // Simon, 22.12.2026: „alles, was KI-typisch is, muss raus“ und Vorbilder „vor 2.“ (vor den Richtungen).
-// Website, Logo, Spiel und Video haben eigene Sperren. Gilt nur, wenn mit dem Skill gearbeitet wurde (design/richtungen/
-// oder design/ki-look.json) oder ein Referenz-Bildschirm frisch ist. Einmal je Stopp.
+// Website, Logo, Spiel und Video haben eigene Sperren. Gilt nur für einen neuen Referenz-Bildschirm: in Git noch nicht
+// eingetragen oder vor höchstens 6 Stunden dazugekommen. Ältere Entwürfe bleiben frei, auch frisch geklont (Dateialter
+// „jetzt“) oder bei einer kleinen Korrektur (Review 3.89). Einmal je Stopp.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 
 const FRISCH = 6 * 3600 * 1000;
 const zeit = (p) => { try { return statSync(p).mtimeMs; } catch { return 0; } };
@@ -19,6 +21,13 @@ function neueste(ordner, tiefe = 0) {
 }
 const bildIn = (ordner, tiefe = 0) => liste(ordner).some((n) => /\.(png|jpe?g|webp)$/i.test(n) || (tiefe < 2 && bildIn(join(ordner, n), tiefe + 1)));
 
+// Wann kam die Datei ins Repo? null = noch nicht eingetragen oder kein Git
+function eingetragen(ordner, datei) {
+  const r = spawnSync("git", ["log", "--diff-filter=A", "--format=%at", "--", datei], { cwd: ordner, encoding: "utf8", timeout: 5000 });
+  const zeiten = r.status === 0 ? r.stdout.trim().split("\n").filter(Boolean).map(Number) : [];
+  return zeiten.length ? Math.min(...zeiten) * 1000 : null;
+}
+
 export function pruefe(eingabe, jetzt = Date.now()) {
   if (eingabe.stop_hook_active) return null;
   const design = join(eingabe.cwd || process.cwd(), "design");
@@ -26,6 +35,8 @@ export function pruefe(eingabe, jetzt = Date.now()) {
   if (!existsSync(join(referenz, "index.html"))) return null;
   const geaendert = neueste(referenz);
   if (jetzt - geaendert > FRISCH) return null;
+  const seit = eingetragen(design, "referenz/index.html");
+  if (seit !== null && jetzt - seit > FRISCH) return null;
   const fehlt = [];
   const notiz = (() => { try { return readFileSync(join(design, "vorbilder.md"), "utf8"); } catch { return ""; } })();
   if (!bildIn(join(design, "vorbilder")) && !/ohne netz/i.test(notiz)) fehlt.push("keine angesehenen Vorbilder in design/vorbilder/ (ohne Netz: „ohne Netz nicht gesehen“ in design/vorbilder.md)");

@@ -25,7 +25,8 @@ if (/^https?:/.test(quelle)) {
   const root = path.dirname(datei);
   const typen = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
   server = http.createServer((req, res) => {
-    const f = path.join(root, decodeURIComponent(req.url.split("?")[0]));
+    let pfad; try { pfad = decodeURIComponent(req.url.split("?")[0]); } catch { res.writeHead(400); return res.end(); }
+    const f = path.join(root, pfad);
     if (!f.startsWith(root + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { "Content-Type": typen[path.extname(f).toLowerCase()] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
   }).listen(0, "127.0.0.1");
@@ -33,7 +34,8 @@ if (/^https?:/.test(quelle)) {
   url = `http://127.0.0.1:${server.address().port}/${encodeURIComponent(path.basename(datei))}`;
 }
 
-const browser = await pw.chromium.launch();
+let browser;
+try { browser = await pw.chromium.launch(); } catch (e) { console.error("Prüfung nicht möglich, Browser startet nicht: " + String(e).split("\n")[0]); process.exit(2); }
 let info;
 try {
   const seite = await browser.newPage({ viewport: { width: 1440, height: 900 } });
