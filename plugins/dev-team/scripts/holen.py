@@ -324,10 +324,13 @@ def blatt(bilder, pfad, breite=480, spalten=4):
 
 def main():
     global _LISTE, _STOFFE, _DINGE
+    for k in (sys.stdout, sys.stderr):   # Windows-Konsole kann sonst Pfeile und Umlaute nicht
+        if hasattr(k, "reconfigure"):
+            k.reconfigure(encoding="utf-8", errors="replace")
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("ziel")
     for f in ("schrift", "foto", "ding", "ort", "material", "vorbild"):
-        a.add_argument(f"--{f}", nargs="+", default=[])
+        a.add_argument(f"--{f}", nargs="+", action="extend", default=[])
     a.add_argument("--ausschnitt")
     a.add_argument("--blick", type=float, default=0)
     a.add_argument("--neigung", type=float, default=0, help="minus = nach oben")
@@ -341,6 +344,8 @@ def main():
         b, h = map(int, o.groesse.lower().split("x"))
         pfad = ziel / (o.als or f"orte/{o.ausschnitt}-{int(o.blick)}.jpg")
         ausschnitt(panorama(o.ausschnitt, ziel), o.blick, o.neigung, o.weite, b, h).save(pfad, quality=88)
+        with open(ziel / "quellen.md", "a", encoding="utf-8") as d:
+            d.write(f"- Ausschnitt {pfad.name} aus Ort {o.ausschnitt} · CC0 · polyhaven.com/a/{o.ausschnitt}\n")
         print(pfad)
         return 0
     if o.ort:
@@ -371,7 +376,7 @@ def main():
                 erg.append((art, {"fehler": f"{art}: {type(e).__name__} {e}"}))
     css = [z for _, e in erg for z in e.get("css", [])]
     if css:
-        (ziel / "schriften/schriften.css").write_text("\n".join(css) + "\n")
+        (ziel / "schriften/schriften.css").write_text("\n".join(css) + "\n", encoding="utf-8")
     bilder = [b for _, e in erg for b in e.get("bilder", [])]
     if bilder:
         blatt(bilder, ziel / "blatt.jpg")

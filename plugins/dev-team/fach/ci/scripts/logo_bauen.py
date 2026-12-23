@@ -30,12 +30,20 @@ from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
+for _k in (sys.stdout, sys.stderr):   # Windows-Konsole
+    if hasattr(_k, "reconfigure"):
+        _k.reconfigure(encoding="utf-8", errors="replace")
 
 
 def bereit():
     fehlt = [p for m, p in (("cairosvg", "cairosvg"), ("uharfbuzz", "uharfbuzz"), ("fontTools", "fonttools"), ("PIL", "pillow"), ("numpy", "numpy"), ("scipy", "scipy")) if __import__("importlib.util").util.find_spec(m) is None]
     if fehlt and subprocess.run([sys.executable, "-m", "pip", "install", "-q", *fehlt], capture_output=True).returncode:
         sys.exit(f"Es fehlen Python-Pakete, bitte installieren: pip install {' '.join(fehlt)}")
+    try:
+        import cairosvg  # noqa: F401 – das Paket allein genügt nicht, es braucht die Cairo-Bibliothek
+    except (ImportError, OSError):
+        sys.exit("cairosvg findet die Cairo-Bibliothek nicht (unter Windows: GTK-Laufzeit installieren, winget install tschoonj.GTKForWindows; Linux: apt install libcairo2). "
+                 "Solange gilt der Weg von Hand in fach/ci/wissen/handwerk.md.")
 
 
 # ---------- SVG-Bausteine: (inhalt, x, y, breite, hoehe)

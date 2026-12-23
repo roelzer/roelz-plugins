@@ -108,7 +108,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     master = {}
-    for v in ("quer", "gestapelt", "zeichen"):
+    for v in ("quer", "gestapelt", "zeichen", "klein"):   # klein: vereinfachte Fassung für 16 bis 32 px, wenn es sie gibt
         p = os.path.join(a.quelle, "logo-%s.svg" % v)
         if os.path.exists(p):
             master[v] = open(p, encoding="utf-8").read()
@@ -140,7 +140,8 @@ def main(argv=None):
     z = os.path.join(ordner["_quelle"], "logo-zeichen-farbig.svg")
     shutil.copy(os.path.join(ordner["digital"], "logo-zeichen-farbig.svg"), os.path.join(ordner["favicon"], "favicon.svg"))
     from PIL import Image
-    klein = [quadrat_png(w, z, px) for px in (16, 32, 48)]
+    zk = os.path.join(ordner["_quelle"], "logo-klein-farbig.svg") if "klein" in master else z
+    klein = [quadrat_png(w, zk if px <= 32 else z, px) for px in (16, 32, 48)]
     klein[1].save(os.path.join(ordner["favicon"], "favicon-32.png"))
     klein[2].save(os.path.join(ordner["favicon"], "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)],
                   append_images=klein[:2])

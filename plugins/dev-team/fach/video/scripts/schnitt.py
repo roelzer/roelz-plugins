@@ -248,6 +248,9 @@ def film(pfad, fein):
     t0 = time.time(); pfad = Path(pfad).resolve(); basis = pfad.parent; d = json.loads(pfad.read_text(encoding="utf-8")); W, H = d.get("groesse", [1920, 1080]); fps = d.get("fps", 30)
     if not fein:
         W, H = W // 2, H // 2
+    fehlt = [x["datei"] for x in d.get("ton", []) if not (basis / x["datei"]).exists()]
+    if fehlt:
+        sys.exit(f"Tondatei fehlt: {', '.join(fehlt)} (Pfade im Drehbuch relativ zu {basis})")
     u = d.get("ueberblendung", .5); plan, s = [], 0.0
     for i, st in enumerate(d["stationen"]):
         a = max(0, s - (u if i else 0)); plan.append((i, a, a + st["dauer"], u if i else 0)); s = a + st["dauer"]
@@ -262,12 +265,12 @@ def film(pfad, fein):
             sys.exit("ffmpeg konnte einen Abschnitt nicht schreiben.")
     liste = tmp / "liste.txt"; liste.write_text("".join(f"file '{a[4].name}'\n" for a in arbeit)); name = d.get("name") or basis.parent.name
     aus = basis.parent / "ausgabe" / f"{name}.mp4" if fein else basis / f"{name}-grob.mp4"; aus.parent.mkdir(exist_ok=True)
-    k = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(liste)]; ton = [x for x in d.get("ton", []) if (basis / x["datei"]).exists()]
+    k = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(liste)]; ton = d.get("ton", [])
     for x in ton:
         k += ["-i", str(basis / x["datei"])]
     if ton:
         fl = "".join(f"[{i + 1}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={x.get('laut', 1)},adelay={int(x.get('ab', 0) * 1000)}:all=1[a{i}];" for i, x in enumerate(ton))
-        k += ["-filter_complex", fl + "".join(f"[a{i}]" for i in range(len(ton))) + f"amix={len(ton)}:normalize=0,apad,atrim=0:{st_gesamt:.3f},afade=t=out:st={max(0, st_gesamt - .6):.3f}:d=.6,loudnorm=I=-15:TP=-1.5:LRA=9[a]", "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+        k += ["-filter_complex", fl + "".join(f"[a{i}]" for i in range(len(ton))) + f"amix={len(ton)}:normalize=0,apad,atrim=0:{st_gesamt:.3f},afade=t=out:st={max(0, st_gesamt - .6):.3f}:d=0.6,loudnorm=I=-15:TP=-1.5:LRA=9[a]", "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
     r = subprocess.run(k + ["-c:v", "copy", "-movflags", "+faststart", str(aus)], capture_output=True, text=True)
     if r.returncode:
         sys.exit(r.stderr[-600:])

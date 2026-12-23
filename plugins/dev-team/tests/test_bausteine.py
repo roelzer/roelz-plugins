@@ -111,6 +111,38 @@ class Bausteine(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr[-800:])
         self.assertTrue(os.path.getsize(os.path.join(a, "x-grob.mp4")) > 2000)
 
+    def test_holen_sammelt_mehrfach_genannte_schalter(self):
+        quelle = open(os.path.join(W, "scripts/holen.py"), encoding="utf-8").read()
+        self.assertIn('nargs="+", action="extend"', quelle)   # --schrift A --schrift B holte nur B
+        self.assertIn('encoding="utf-8", errors="replace"', quelle)   # Windows-Konsole
+
+    def test_exportieren_liefert_kleinfassung(self):
+        quelle = open(os.path.join(W, "fach/ci/scripts/exportieren.py"), encoding="utf-8").read()
+        self.assertRegex(quelle, r'for v in \("quer", "gestapelt", "zeichen", "klein"\)')
+
+    @unittest.skipUnless(da("numpy") and da("PIL") and da("scipy") and shutil.which("ffmpeg"), "numpy, Pillow, scipy oder ffmpeg fehlt")
+    def test_film_mit_ton_und_fehlender_ton(self):
+        from PIL import Image
+        a = os.path.join(self.t, "video", "x", "arbeit")
+        os.makedirs(os.path.join(a, "bilder", "grob"))
+        Image.new("RGB", (640, 360), "#ccc").save(os.path.join(a, "bilder", "grob", "1-aus.png"))
+        lauf("ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=d=1", os.path.join(a, "ton.wav"))
+        schriften = [os.path.join(o, f) for o, _, fs in os.walk("/usr/share/fonts") for f in fs if f.endswith(".ttf")]
+        if not schriften:
+            self.skipTest("keine Schrift da")
+        d = {"name": "x", "fps": 10, "schrift": schriften[0], "stationen": [{"bild": "1", "dauer": 2, "titel": "A"}], "ton": [{"datei": "ton.wav", "ab": .2, "laut": .5}]}
+        pfad = os.path.join(a, "drehbuch.json")
+        json.dump(d, open(pfad, "w", encoding="utf-8"))
+        r = lauf(sys.executable, os.path.join(W, "fach/video/scripts/schnitt.py"), "film", pfad)
+        self.assertEqual(r.returncode, 0, r.stderr[-400:])
+        film = os.path.join(a, "x-grob.mp4")
+        self.assertIn("audio", lauf("ffprobe", "-v", "error", "-show_entries", "stream=codec_type", film).stdout)
+        d["ton"].append({"datei": "sprecher.wav"})
+        json.dump(d, open(pfad, "w", encoding="utf-8"))
+        r = lauf(sys.executable, os.path.join(W, "fach/video/scripts/schnitt.py"), "film", pfad)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("sprecher.wav", r.stderr)
+
     @unittest.skipUnless(da("numpy") and da("PIL") and da("scipy"), "numpy, Pillow oder scipy fehlt")
     def test_schnitt_wischt_bei_anderer_kamera(self):
         import numpy as np
