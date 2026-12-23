@@ -1,0 +1,9 @@
+{ "name": "kaffee", "fps": 30, "seite": "links",
+  "schrift": "material/schriften/bricolage-grotesque-700.ttf", "schrift_text": "material/schriften/bricolage-grotesque-400.ttf",
+  "farben": {"text": "#22312d", "leise": "#5b655f", "akzent": "#c4501b"},
+  "stationen": [
+    {"bild": "1-ganz", "dauer": 4.5, "nr": "1", "titel": "Wasser einfüllen", "zeile": "Genau so viel, wie die Kanne fasst.", "ablauf": [0.8, 3]},
+    {"bild": "2-heizen", "dauer": 5.5, "nr": "2", "titel": "Heizung schiebt", "zeile": "Dampfblasen drücken das Wasser nach oben.", "ablauf": [0.8, 4],
+     "wert": {"name": "Wassertemperatur", "von": 18, "bis": 94, "einheit": "°C"}},
+    {"bild": "3-bruehen", "dauer": 6, "nr": "3", "titel": "Durch den Filter", "zeile": "Es läuft durchs Pulver in die Kanne.", "ablauf": [0.6, 5]},
+    {"bild": "4-fertig", "dauer": 4, "nr": "4", "titel": "Tank leer, Heizung aus", "zeile": "Der Fühler schaltet von selbst ab.", "ablauf": [0.8, 1.8]} ] }

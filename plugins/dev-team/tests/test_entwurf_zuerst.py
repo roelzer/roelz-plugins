@@ -143,3 +143,6 @@ class FachWeiche(unittest.TestCase):
 
     def test_neues_spiel_mini_entwurf(self):
         self.assertIn("ideen.html", ez.hinweis("/dev-team:auftrag Neues Projekt: Bau mir ein kleines Browserspiel", self.tmp))
+        schnell = ez.hinweis("/dev-team:auftrag Bau mir ein Browserspiel mit Äpfeln, mach einfach fertig", self.tmp)
+        self.assertIn("spiel.mjs neu", schnell)
+        self.assertNotIn("Mini-Entwurf", schnell)

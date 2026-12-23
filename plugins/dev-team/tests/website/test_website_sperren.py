@@ -301,6 +301,17 @@ class Abschluss(unittest.TestCase):
             open(os.path.join(arbeit, "vorbilder", "apfel", "desktop_%02d.jpg" % i), "w").close()
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
 
+    def test_vorbilder_von_holen_zaehlen(self):
+        # foto.mjs --folge legt je Vorbild einen Ordner mit kleinen JPEGs an
+        arbeit = self._fast_fertig()
+        for i in range(3):
+            os.remove(os.path.join(arbeit, "vorbilder", "v%d.png" % i))
+        self.assertIn("Vorbild", hook("abschluss.mjs", {"cwd": self.ws})["reason"])
+        os.makedirs(os.path.join(arbeit, "material", "vorbilder", "apfel"))
+        for i in range(3):
+            open(os.path.join(arbeit, "material", "vorbilder", "apfel", "desktop_%02d.jpg" % i), "w").close()
+        self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
+
     def test_neue_seite_ohne_hauptidee_blockt(self):
         self._fast_fertig(hauptidee=False)
         self.assertIn("hauptidee.md", hook("abschluss.mjs", {"cwd": self.ws})["reason"])

@@ -133,7 +133,8 @@ if (bilder) {
   const datei = "file://" + path.resolve(ziel);
   const befunde = [];
   const gleich = (a, c) => fs.readFileSync(a).equals(fs.readFileSync(c));
-  for (const [n, w, h] of [["laptop", 1280, 860], ["handy", 390, 760]]) {
+  // Laptop, Handy und die Abschnitte warten fast nur: gleichzeitig statt nacheinander (3.93)
+  await Promise.all([...[["laptop", 1280, 860], ["handy", 390, 760]].map(async ([n, w, h]) => {
     const p = await b.newPage({ viewport: { width: w, height: h } });
     const fehler = []; p.on("pageerror", (e) => fehler.push(e.message));
     const huelle = path.join(path.resolve(bilder), `huelle-${n}.html`);
@@ -154,11 +155,16 @@ if (bilder) {
     }
     fehler.forEach((f) => befunde.push(`FEHLER Skript (${n}, eingebettet): ${f}`));
     fs.rmSync(huelle); await p.close();
-  }
+  }), (async () => {
   const p = await b.newPage({ viewport: { width: 1280, height: 860 } });
   await p.goto(datei); await p.waitForTimeout(1500);
   const ids = await p.evaluate(() => [...document.querySelectorAll("main section[id], body > section[id]")].filter((s) => !s.classList.contains("vorschau-unterseite") && s.getBoundingClientRect().top + scrollY > innerHeight).map((s) => s.id));
-  for (const id of ids) {
+  let naechster = 0;
+  await Promise.all(Array.from({ length: Math.min(3, ids.length) }, async () => {
+  const p = await b.newPage({ viewport: { width: 1280, height: 860 } });
+  await p.goto(datei); await p.waitForTimeout(1500);
+  while (naechster < ids.length) {
+    const id = ids[naechster++];
     await p.evaluate((i) => { const e = document.getElementById(i); scrollTo(0, e.getBoundingClientRect().top + scrollY - 80); }, id);
     await p.waitForTimeout(500); await p.screenshot({ path: path.join(bilder, `unten-${id}-a.png`) });
     await p.waitForTimeout(3000); await p.screenshot({ path: path.join(bilder, `unten-${id}-b.png`) });
@@ -170,6 +176,9 @@ if (bilder) {
     if (leer.length) befunde.push(`FEHLER #${id}: ${[...new Set(leer)].slice(0, 4).join(", ")} bleibt nach 3,5 s unsichtbar – Animation startet nicht (handwerk.md 1c, Stolperstein IntersectionObserver)`);
     if (gleich(path.join(bilder, `unten-${id}-a.png`), path.join(bilder, `unten-${id}-b.png`))) befunde.push(`Hinweis #${id}: keine Bewegung beim Hineinscrollen (ok, wenn gewollt – sonst handwerk.md 1c)`);
   }
+  await p.close();
+  }));
+  })()]);
   await b.close();
   if (fremd.length) befunde.push(`Hinweis: ${fremd.length} Verweis(e) auf fremde Server bleiben drin (${fremd.slice(0, 2).join(", ")})`);
   console.log(befunde.length ? befunde.join("\n") : "Eingebettet spielt der Moment ab, unten bleibt nichts leer.");

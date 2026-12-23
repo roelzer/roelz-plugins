@@ -234,7 +234,8 @@ async function auswerten(analyse, png, rechtecke) {
     const lum = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
     return rechtecke.map((q) => {
       const x = Math.max(0, Math.floor(q.x)), y = Math.max(0, Math.floor(q.y));
-      const w = Math.min(img.width - x, Math.ceil(q.w)), h = Math.min(img.height - y, Math.ceil(q.h));
+      // Oben oder links angeschnittene Texte: nur den sichtbaren Rest messen, sonst zählt die Fläche darunter mit (22.12.2026: „11 €“ als 1:1 gemeldet)
+      const w = Math.min(img.width, Math.ceil(q.x + q.w)) - x, h = Math.min(img.height, Math.ceil(q.y + q.h)) - y;
       if (w < 2 || h < 2) return null;
       const d = ctx.getImageData(x, y, w, h).data;
       const schritt = Math.max(1, Math.floor(Math.sqrt((w * h) / 4000)));
@@ -273,7 +274,10 @@ let stilInfo = null;
 let ruhe = null, fokus = null, telefon = null;
 const textBestaende = {};
 
-for (const [name, breite, hoehe] of GERAETE) {
+// Die Läufe warten fast nur (Einblendungen, Scrollstellen), darum mehrere zugleich (3.93: 72 → 30 s). Seiten mit WebGL oder Bildfolge
+// rechnen ohne Grafikkarte zu schwer dafür und laufen wie bisher nacheinander, sonst wären Bildrate und Fotos verfälscht.
+const laeufe = [];
+for (const [name, breite, hoehe] of GERAETE) laeufe.push(async () => {
   const ctx = await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: 1, isMobile: name !== "desktop", hasTouch: name !== "desktop" });
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
@@ -458,9 +462,9 @@ for (const [name, breite, hoehe] of GERAETE) {
   geraete[name] = { ladezeit_ms: ladezeit, seitenhoehe, fps_scroll: fps, langsame_stellen: langsam, konsolenfehler: konsole.slice(0, 8),
     fremde_hosts: [...fremd], fehlende_dateien: fehlend.slice(0, 8), cookies, ...info };
   await ctx.close();
-}
+});
 // Ohne JavaScript: Scrollen muss etwas zeigen (SFH: Einstieg blieb vier Bildschirmhöhen lang dunkel, Menü kaum lesbar)
-{
+laeufe.push(async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto(basis, { waitUntil: "load", timeout: 60000 }).catch(() => {});
@@ -475,10 +479,10 @@ for (const [name, breite, hoehe] of GERAETE) {
   for (let i = 1; i < bilder.length; i++) { const a = bilder[i - 1].b, b = bilder[i].b; const g = a && b && (a.equals(b) || Math.abs(a.length - b.length) / a.length < 0.002); gleich = g ? gleich + 1 : 0; laengste = Math.max(laengste, gleich); }
   if (laengste >= 2) befund("P0", "W12", `Ohne JavaScript steht die Seite über ${laengste + 1} Bildschirmhöhen still – mit <noscript> gleich den End-Zustand zeigen`);
   await ctx.close();
-}
+});
 // Zwei Breiten mehr (Hallmark): 320 px (kleinstes Handy) und 1920 px (großer Bildschirm), nur Messung, keine Bilder
 const breiten = {};
-{
+laeufe.push(async () => {
   // ohne isMobile: Sonst zoomt Chromium bei zu breitem Inhalt heraus, und die Messung sieht kein seitliches Scrollen
   const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, deviceScaleFactor: 1, hasTouch: true });
   const page = await ctx.newPage();
@@ -493,8 +497,8 @@ const breiten = {};
     return { seitlich: document.documentElement.scrollWidth > innerWidth + 1, breite: document.documentElement.scrollWidth, zuBreit };
   }).catch(() => null);
   await ctx.close();
-}
-{
+});
+laeufe.push(async () => {
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   await page.goto(basis, { waitUntil: "load", timeout: 60000 }).catch(() => {});
@@ -511,10 +515,10 @@ const breiten = {};
     return { zuBreit: lang.slice(0, 3) };
   }).catch(() => null);
   await ctx.close();
-}
+});
 // Inhalt bleibt unsichtbar, noch einmal mit „Bewegung reduzieren“ (dort springen Einblendungen oft nicht an)
 let ruheReduziert = null;
-{
+laeufe.push(async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto(basis, { waitUntil: "load", timeout: 60000 }).catch(() => {});
@@ -522,7 +526,11 @@ let ruheReduziert = null;
   await page.waitForTimeout(1200);
   ruheReduziert = await ruheZustand(page);
   await ctx.close();
-}
+});
+const schwer = dateien.some((d) => /\.(html?|m?js)$/i.test(d) && /webgl|THREE\.|bildfolge/i.test(fs.readFileSync(path.join(site, d), "utf8")));
+let naechster = 0;
+await Promise.all(Array.from({ length: schwer ? 1 : 4 }, async () => { while (naechster < laeufe.length) await laeufe[naechster++](); }));
+for (const [n] of GERAETE) { const g = geraete[n]; delete geraete[n]; if (g) geraete[n] = g; }   // Reihenfolge im Bericht wie bisher
 await browser.close();
 server.close();
 

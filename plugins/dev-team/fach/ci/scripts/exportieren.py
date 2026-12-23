@@ -25,6 +25,7 @@ import re
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 PNG_BREITEN = (512, 1024, 2048)
 
@@ -50,7 +51,7 @@ class Werkzeug:
         if not self.ink:
             try:
                 import cairosvg  # noqa: F401
-            except ImportError:
+            except (ImportError, OSError):
                 print("Inkscape fehlt (apt-get update && apt-get install -y inkscape) und cairosvg auch (pip install cairosvg).")
                 sys.exit(2)
             print("HINWEIS: Inkscape fehlt, nutze cairosvg (ohne Text-in-Pfade).")
@@ -107,7 +108,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     master = {}
-    for v in ("quer", "gestapelt", "zeichen"):
+    for v in ("quer", "gestapelt", "zeichen", "klein"):   # klein: vereinfachte Fassung für 16 bis 32 px, wenn es sie gibt
         p = os.path.join(a.quelle, "logo-%s.svg" % v)
         if os.path.exists(p):
             master[v] = open(p, encoding="utf-8").read()
@@ -119,24 +120,30 @@ def main(argv=None):
     ordner = {n: os.path.join(a.marke, "logo", n) for n in ("digital", "druck", "office", "favicon", "_quelle")}
     for o in ordner.values():
         os.makedirs(o, exist_ok=True)
-    zahl = 0
-    for v, svg in master.items():
-        for fassung, text in (("farbig", svg), ("schwarz", umfaerben(svg, a.schwarz)), ("weiss", umfaerben(svg, "#ffffff"))):
-            stamm = "logo-%s-%s" % (v, fassung)
-            q = os.path.join(ordner["_quelle"], stamm + ".svg")
-            open(q, "w", encoding="utf-8").write(text)
-            w.export(q, os.path.join(ordner["digital"], stamm + ".svg"))
-            for b in PNG_BREITEN:
-                w.export(q, os.path.join(ordner["digital"], "%s-%d.png" % (stamm, b)), breite=b)
-            w.export(q, os.path.join(ordner["druck"], stamm + ".pdf"))
-            w.export(q, os.path.join(ordner["druck"], stamm + ".eps"))
-            w.export(q, os.path.join(ordner["office"], stamm + "-2000.png"), breite=2000)
-            zahl += 7
+    zahl, lauf = 0, []
+    # Jede Datei ist ein eigener Inkscape-Aufruf: vier zugleich statt nacheinander (3.93, vorher 19 s)
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as reihe:
+        for v, svg in master.items():
+            for fassung, text in (("farbig", svg), ("schwarz", umfaerben(svg, a.schwarz)), ("weiss", umfaerben(svg, "#ffffff"))):
+                stamm = "logo-%s-%s" % (v, fassung)
+                q = os.path.join(ordner["_quelle"], stamm + ".svg")
+                open(q, "w", encoding="utf-8").write(text)
+                ziele = [(os.path.join(ordner["digital"], stamm + ".svg"), None)]
+                ziele += [(os.path.join(ordner["digital"], "%s-%d.png" % (stamm, b)), b) for b in PNG_BREITEN]
+                ziele += [(os.path.join(ordner["druck"], stamm + e), None) for e in (".pdf", ".eps")]
+                ziele += [(os.path.join(ordner["office"], stamm + "-2000.png"), 2000)]
+                lauf += [reihe.submit(w.export, q, z, breite=b) if b else reihe.submit(w.export, q, z) for z, b in ziele]
+                zahl += len(ziele)
+    for l in lauf:
+        l.result()      # Fehler nicht verschlucken
     # Favicon-Satz aus dem Zeichen
     z = os.path.join(ordner["_quelle"], "logo-zeichen-farbig.svg")
     shutil.copy(os.path.join(ordner["digital"], "logo-zeichen-farbig.svg"), os.path.join(ordner["favicon"], "favicon.svg"))
+    if "klein" in master:   # Browser nehmen das SVG vor dem PNG und zeigen es winzig
+        shutil.copy(os.path.join(ordner["digital"], "logo-klein-farbig.svg"), os.path.join(ordner["favicon"], "favicon.svg"))
     from PIL import Image
-    klein = [quadrat_png(w, z, px) for px in (16, 32, 48)]
+    zk = os.path.join(ordner["_quelle"], "logo-klein-farbig.svg") if "klein" in master else z
+    klein = [quadrat_png(w, zk if px <= 32 else z, px) for px in (16, 32, 48)]
     klein[1].save(os.path.join(ordner["favicon"], "favicon-32.png"))
     klein[2].save(os.path.join(ordner["favicon"], "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)],
                   append_images=klein[:2])

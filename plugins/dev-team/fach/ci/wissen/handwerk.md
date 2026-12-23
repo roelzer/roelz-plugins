@@ -59,3 +59,13 @@ Grundlage: `docs/personal/ci-bauer/recherche.md` (Haviv, Airey, Wheeler, Rat fü
 - Claude schreibt Pfade ohne Auge in der Hand. Darum nach jedem Zeichen **rendern und ansehen** (Prüfbild aus `logo_pruefen.py`, eigene Vergrößerung) und nachbessern, bevor eine Route gezeigt wird.
 - Kurvige, organische Formen gelingen schlechter als geometrische. Lieber eine klare geometrische Idee sauber als eine organische halbgar.
 - Eine eigene Schrift zeichnen geht nicht; einzelne Buchstaben einer OFL-Schrift abwandeln schon (OFL erlaubt Logos).
+
+## Von Hand, wenn `logo_bauen.py` nicht passt
+Bis 3.91 der Weg im Skill, gilt weiter für Sonderfälle:
+- Zeichen mit Skript bauen (skia-pathops, `scripts/wortzeichen.py` für Schrift als Pfade), alle drei auf ein Blatt `arbeit/richtungen/blatt.jpg`, je Zeichen groß, bei 32 px und mit Namen.
+- Logos nach `arbeit/routen/a/logo/` (`logo-zeichen.svg`, `logo-quer.svg`, bei Bedarf `logo-klein.svg`), dann `logo_pruefen.py` auf diesen Ordner.
+- Blindtest: Zeichen allein und Name allein als neutral benannte PNG (`1.png`, `2.png`, 64 und 256 px) nach `arbeit/blindtest/bilder/`.
+- Anwendung: freies Foto, in das das Logo perspektivisch einmontiert wird (`scripts/szene_foto.mjs`). Karte 85 × 55 mm plus 3 mm Beschnitt als PDF, Schild als SVG und PDF in Pfaden mit Maßen (`wissen/formate.md`).
+- Findet sich in fünf Minuten kein Foto, **eine** kleine Blender-Szene für Schild und Karte mit echten Texturen (`fach/video/scripts/blender.sh`, stoppt bei kleinen Aufträgen nach drei Minuten): einmal grob (400 px), dann einmal fein im Hintergrund.
+- Übersichtsbild: Logo groß, einfarbig und klein, Karte, Schild, darunter die Idee in einem Satz und die beiden anderen Zeichen.
+- Was länger als 20 Sekunden läuft, startet im Hintergrund, du machst solange die Druckdaten.

@@ -1,5 +1,22 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.93.0 – Fertige Bausteine statt alles neu bauen; für Logo, Website, Spiel und Video
+Anlass: Simon, 22.12.2026: „Wir brauchen viel zu lange mit viel zu viel Aufwand“ und „ohne wissensverlust das is auch wichtig“. Verglichen mit starken Skills auf GitHub: Die bringen ein lauffähiges Startprojekt und fertige Skripte mit, das Modell schreibt nur eine Datei. Unsere ließen es Kamera, Licht, Prüfung und Ausgabe jedes Mal neu schreiben.
+- **Holen in einem Befehl** (`scripts/holen.py`): Schriften, Fotos, 3D-Orte, Oberflächen, Vorbild-Aufnahmen und freigestellte Gegenstände (`--ding`, echte freie Modelle von Poly Haven als Bild) zugleich, Lizenzen werden mitgeschrieben.
+- **Spiel:** Starter `fach/spiel/vorlagen/start/` (Handy, Ton, Pause, Neustart, Speichern fertig) und `fach/spiel/scripts/spiel.mjs` (neu, foto, probe, datei). Neue Regeln: eine Geste, die jeder kann; das Bild ändert sich sichtbar; wer verliert, erfährt warum.
+- **Logo:** `logo_bauen.py` und `exportieren.py` bauen aus einer Beschreibung alle Fassungen, Blatt, Schild, Karte und Druckdaten.
+- **Website:** `fertig.mjs` macht Prüfung, Vorschau und Aufnahmen in einem Schritt. Neue Regeln: Die Idee läuft durch die ganze Seite, eine Machart, Kontaktweg immer da.
+- **Video:** `szene_kern.py` (Material, Licht, Kamera, Aufdecken, Bäume, nur der geänderte Ausschnitt wird fein gerechnet) und `schnitt.py` (Film aus einem Drehbuch, sauberer Bildwechsel, Texte nie übereinander).
+- **Kein Wissen gestrichen:** Die alten Wege stehen ganz unter `fach/spiel/wissen/gruendlicher-weg.md`, `fach/video/wissen/schneller-weg-von-hand.md`, `fach/ci/wissen/handwerk.md` („Von Hand“) und `fach/website/wissen/bilder.md`. Ein Satzvergleich alt gegen neu fand nur geänderte Pfade und Umformulierungen, keine verlorene Regel.
+- **Erst zeigen gilt weiter:** Neues Spiel über `/dev-team:auftrag` ohne „mach einfach“ beginnt mit der Skizze `ideen.html`, sonst mit dem Startprojekt und ersten Bildern nach etwa 5 Minuten (Messfall `entwurf-zuerst` war mit der ersten Fassung rot, jetzt 3 von 3).
+- Neue Tests `tests/test_bausteine.py`.
+- **Gemessen** (gleiche Alltagssätze, je zwei blinde Urteile nach Standbildern, je Stand nur ein Lauf): 
+  - Logo: Fahrradwerkstatt 8/7,5 in 7 min, ohne Skill 6/6 in 3 min. Hofkäserei 8/7,5 in 8 min, ohne 6,5/6,5 in 3 min, 3.91.1 7,5/8,5 in 9 min.
+  - Spiel: Apfelfest 7,5/7,5 in 11 min, ohne 7,5/7 in 6 min. Feuerwehr (frühere Fassung) 7,5/7,5 in 7 min, ohne 6/6 in 9 min, 3.91.1 8/8 in 19 min.
+  - Website: Imkerei 8/8 in 8 min, ohne 8/7,5 in 6 min (3.90: 16 min). Boulderhalle 7,5/7,5 in 11 min, ohne 7,5/7 in 7 min, 3.91.1 8/8 in 11 min.
+  - Video: Regentonne 7,5/7,5 in 27 min, ohne 7,5/6,5 in 73 min, 3.91.1 6,5/7 in 30 min. Solarhaus mit Baukasten nur 6/6 in 32 min, ohne 8/8 in 40 min, 3.91.1 8/8 in 30 min; deshalb gilt für Gebäude weiter der bisherige Weg.
+  - Ehrlich: Schneller als 3.91.1 sind Spiel und Website Imkerei, sonst etwa gleich schnell. Gegen „ohne Skill“ ist der Vorsprung beim Logo klar, bei Website und Spiel klein. Ohne Skill bleibt meist schneller. Eine Note schwankt um etwa einen Punkt, bewertet wurden nur Standbilder.
+
 ## 3.92.0 – Nach main nur mit Merge-Commit (Squash und Rebase gesperrt)
 Anlass: 22.12.2026, in einem Projekt wurden sieben Pull Requests nacheinander per Squash zusammengeführt; der Prüflauf auf `main` war sieben Mal rot („HEAD ist kein Merge-Commit“), obwohl alle Tests grün waren. Die Regel „immer `merge_method=merge`“ stand im Text, die Veröffentlichen-Sperre ließ Squash aber bei grünem PR-Lauf durch.
 - `scripts/deploy_sperre.py` (`merge_art_sperre`): sperrt in jedem Dev-Team-Projekt `gh pr merge` mit Squash oder Rebase (auch `--squash=true`, `-sd`), Zusammenführen über die GitHub-Schnittstelle ohne ausdrückliches `merge_method=merge` (squash/rebase, fehlend, Variable, `--input`, GraphQL `mergeMethod`) und `git merge` auf dem Hauptzweig ohne `--no-ff` – auch bei grünem Prüflauf und ohne GitHub-Repo. Texte in Anführungszeichen (Titel, Nachricht) lösen keinen Alarm aus. `git merge` in Arbeitszweige unverändert; die übrigen Sperren bleiben bestehen.

@@ -38,9 +38,7 @@ FAECHER = (
                          r"|\.(mp4|mov|m4v|mkv|webm)\b", re.I),
      "dev-team:video", "video-kritiker", " (Hinweis: bei schwacher Hardware zurückgestellt – vorher ehrlich sagen, ob der Rechner reicht)"),
     ("Spiel", re.compile(r"(?<!bei)spiel(e|chen)?\b|\bgames?\b", re.I), "dev-team:spiel", "spiele-pruefer",
-     " – bei einem neuen Spiel ist der erste Schritt ein Mini-Entwurf: `spiele/<name>/arbeit/ideen.html` mit den 2–3 Ideen"
-     " als anklickbarer Skizze der ersten Minute, im Chat nur Dateiname, die Wahl mit Empfehlung und höchstens 4 kurze"
-     " Fragen, keine Agenten"),
+     ""),
     ("Erscheinungsbild", re.compile(r"\blogos?\b|erscheinungsbild|corporate[ -]?(design|identity)|markenauftritt|brandbook"
                                     r"|visitenkarte|gesch[äa]ftsausstattung|ci-gestaltung", re.I), "dev-team:ci", "ci-kritiker", ""),
     ("Website", re.compile(r"\b(website|webseite|homepage|landing ?page|one-?pager|internetauftritt|internetseite"
@@ -51,8 +49,8 @@ FAECHER = (
 ENTWURF = {
     "Website": " Erst der Entwurf, auch bei „mach einfach“: Vorbilder ansehen, drei erste Bildschirme als Bild nach"
                " `website/<name>/arbeit/richtungen/`, Simon zeigen, dann weiterbauen.",
-    "Erscheinungsbild": " Erst der Entwurf, auch bei „mach einfach“: die Routen-Seite mit drei Routen zeigen, dann das Paket.",
-    "Spiel": " Erst der Entwurf, auch bei „mach einfach“: `spiele/<name>/arbeit/ideen.html` zeigen, dann bauen.",
+    "Erscheinungsbild": " Erst der Entwurf, auch bei „mach einfach“: drei Zeichen auf einem Blatt zeigen (volles Erscheinungsbild: Routen-Seite mit drei Routen), dann das Paket.",
+    "Spiel": " Thema genannt: Startprojekt mit `spiel.mjs neu`, nach etwa 5 Minuten die ersten Spielbilder zeigen, ohne Warten weiterbauen. Kein Thema genannt: zuerst 2–3 Ideen in `spiele/<name>/arbeit/ideen.html`.",
     # Simon, 11.12.2026: schlichte selbstgebaute 3D-Modelle, Designregeln ignoriert.
     "Video": " Erst Stilbilder nach `video/<name>/stilproben/` zeigen, dann bauen. Zeigt das Video etwas in 3D: zuerst"
              " `fach/video/wissen/3d-modelle.md` lesen – Maßstab (frühere abgenommene Produktvorstellung) suchen, keine"
@@ -71,6 +69,14 @@ def ist_software(text):
     return bool((SOFTWARE_HART if VIDEO_WORT.search(text or "") else SOFTWARE).search(text or ""))
 
 
+# Über /dev-team:auftrag und ohne „mach einfach“ gilt weiter: erst die Skizze, dann bauen (Messfall entwurf-zuerst, 3.93:
+# mit dem Startprojekt baute das Modell sonst gleich alles und zeigte 7 Minuten lang nichts).
+SPIEL_SKIZZE = (" – bei einem neuen Spiel ist der erste Schritt ein Mini-Entwurf: `spiele/<name>/arbeit/ideen.html` mit den 2–3 Ideen"
+                " als anklickbarer Skizze der ersten Minute, im Chat nur Dateiname, die Wahl mit Empfehlung und höchstens 4 kurze"
+                " Fragen, keine Agenten")
+EINFACH = re.compile(r"mach\w* (es |das )?einfach\b|einfach (machen|fertig)|(ohne|keine) r[üu]ckfrag|komplett fertig|entscheide? selbst", re.I)
+
+
 def weiche(prompt):
     """Fach-Auftrag → Hinweis auf den Fach-Skill und seinen Prüfer, sonst None."""
     text = re.sub(r"^\s*/dev-team:auftrag\b", "", prompt or "")
@@ -78,11 +84,14 @@ def weiche(prompt):
         return None
     for name, muster, skill, pruefer, zusatz in FAECHER:
         if muster.search(text):
+            entwurf = ENTWURF.get(name, "")
+            if name == "Spiel" and BAUWUNSCH.search(text) and not EINFACH.search(text):
+                zusatz, entwurf = SPIEL_SKIZZE, " Erst zeigen, dann bauen; gebaut wird danach mit `spiel.mjs neu`."
             return ("FACH-WEICHE (Dev-Team): Das ist ein %s-Auftrag. Er läuft nicht über das Team-Verfahren – kein "
                     "Entwurf-zuerst, kein Lastenheft, kein Teamplan, kein Architekt, Entwickler, Tester oder Reviewer. "
                     "Lade sofort den Skill `%s` (Skill-Werkzeug) und folge ihm%s; sein Prüfer, der Agent `%s`, ist der "
                     "einzige Prüfer. Ist es doch eine Anwendung mit Logik (Login, Datenbank, Geschäftsregeln), sag das "
-                    "in einem Satz und arbeite normal weiter.%s" % (name, skill, zusatz, pruefer, ENTWURF.get(name, "")))
+                    "in einem Satz und arbeite normal weiter.%s" % (name, skill, zusatz, pruefer, entwurf))
     return None
 
 
