@@ -152,6 +152,34 @@ class Merge(Basis):
         self.setze([])
         self.assertIsNone(self.urteil("gh pr merge 5 --merge"))   # nicht nach main: kein Einwand
 
+    def test_squash_und_rebase_gesperrt_auch_mit_gruenem_lauf(self):
+        # Herkunft: Einsatz vom 22.12.2026 – sieben PRs per Squash zusammengeführt, main sieben Mal rot.
+        self.setze([lauf()])
+        for b in ("gh pr merge 5 --squash", "gh pr merge 5 -s", "gh pr merge 5 --rebase", "gh pr merge 5 -r --delete-branch",
+                  "gh pr merge --squash 5", "gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=squash",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=rebase",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge -F merge_method='squash'",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge --field merge_method=\"squash\"",
+                  "curl -X PUT https://api.github.com/repos/probe/projekt/pulls/5/merge -d '{\"merge_method\":\"squash\"}'",
+                  "git merge --squash p1", "git merge --ff-only p1"):
+            u = self.urteil(b)
+            self.assertIsNotNone(u, b)
+            self.assertEqual(u[0], "deny", b)
+            self.assertIn("Merge-Commit", u[1], b)
+
+    def test_squash_sperre_auch_ohne_github(self):
+        git(self.p, "remote", "remove", "origin")
+        self.assertEqual(self.urteil("gh pr merge 5 --squash")[0], "deny")
+        self.assertEqual(self.urteil("git merge --squash p1")[0], "deny")
+
+    def test_normaler_merge_bleibt_erlaubt(self):
+        self.setze([lauf()])
+        for b in ("gh pr merge 5 --merge", "gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=merge",
+                  "gh pr merge 5 --merge --subject 'squash später'"):
+            self.assertIsNone(self.urteil(b), b)
+        git(self.p, "checkout", "-q", "p1")
+        self.assertIsNone(self.urteil("git merge --squash main"))   # in einen Arbeitszweig: kein Einwand
+
     def test_direkt_ueber_api_gesperrt(self):
         self.setze([lauf()])
         self.assertEqual(self.urteil("gh api repos/probe/projekt/merges -f base=main -f head=p1")[0], "deny")

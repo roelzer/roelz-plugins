@@ -228,7 +228,7 @@ def _git_merges_auf_main(befehl, ordner, w):
                 n = _unquote(teile[i + 1])
                 if n in quellen:
                     quellen.remove(n)
-        treffer.append((ziel, zweig.stdout.strip() if zweig else "main", quellen))
+        treffer.append((ziel, zweig.stdout.strip() if zweig else "main", quellen, teile))
     return treffer
 
 
@@ -241,7 +241,7 @@ def rote_befunde_sperre(befehl, ordner):
     if not os.path.isfile(os.path.join(w, ".claude", "dev-team.json")):
         return None
     pruefen_fuer = []   # (ordner, kopf des Zweigs, der nach main kommt – None, wenn unbekannt)
-    for ziel, _, quellen in _git_merges_auf_main(befehl, ordner, w):
+    for ziel, _, quellen, _t in _git_merges_auf_main(befehl, ordner, w):
         for q in quellen:
             sha = git(ziel, "rev-parse", "--verify", "-q", q + "^{commit}") if "$" not in q and "`" not in q else None
             pruefen_fuer.append((ziel, sha.stdout.strip() if sha and sha.returncode == 0 else None))
@@ -270,7 +270,7 @@ def merge_sperre(befehl, ordner):
     if not repo:
         return None   # ohne GitHub kein Nachweis von außen; lokale Schranke gilt (Lücke S12 dort offen, ehrlich)
     gruende = []
-    for ziel, zweig, quellen in _git_merges_auf_main(befehl, ordner, w):
+    for ziel, zweig, quellen, _t in _git_merges_auf_main(befehl, ordner, w):
         if not quellen:
             gruende.append("git merge auf %s ohne erkennbaren Zweig – Zweig ausschreiben." % zweig)
             continue
@@ -310,6 +310,35 @@ def merge_sperre(befehl, ordner):
         return None
     return ("deny", "Zusammenführen nach main nur mit grünem Prüflauf auf GitHub (Nachweis, den kein Agent schreiben "
                     "kann): " + " ".join(gruende))
+
+
+GH_SQUASH = re.compile(r"^(--squash|--rebase|-[a-zA-Z]*[sr][a-zA-Z]*)$")
+API_ART = re.compile(r"merge_method\W{0,4}(squash|rebase)\b", re.I)
+
+
+def merge_art_sperre(befehl, ordner):
+    """Seit 3.92 (Einsatz 22.12.2026: sieben PRs per Squash, main sieben Mal rot): nach main nur mit Merge-Commit.
+    Squash und Rebase verlieren die Paketgrenze, die die Schranke auf main prüft. Gilt in jedem Dev-Team-Projekt,
+    auch ohne GitHub-Repo und auch bei grünem Prüflauf. None = kein Einwand."""
+    if "merge" not in befehl:
+        return None
+    w = wurzel(ordner) or ordner
+    if not os.path.isfile(os.path.join(w, ".claude", "dev-team.json")):
+        return None
+    gruende = []
+    for m in GH_PR_MERGE.finditer(befehl):
+        if any(GH_SQUASH.match(_unquote(t)) for t in m.group(1).split()):
+            gruende.append("gh pr merge mit Squash oder Rebase – nimm --merge.")
+    for m in API_MERGE.finditer(befehl):
+        rest = befehl[m.end():].split("\n", 1)[0]
+        if API_ART.search(rest) or API_ART.search(befehl[:m.start()].rsplit("\n", 1)[-1]):
+            gruende.append("merge_method squash/rebase – nimm merge_method=merge.")
+    for _, _, _, teile in _git_merges_auf_main(befehl, ordner, w):
+        if any(t in ("--squash", "--ff-only", "--ff") for t in teile):
+            gruende.append("git merge auf main mit --squash/--ff – nimm git merge --no-ff.")
+    if not gruende:
+        return None
+    return ("deny", "Nach main nur mit Merge-Commit (sonst wird der Prüflauf auf main rot): " + " ".join(gruende))
 
 
 # --- Fach-Ordner (website/, spiele/, ci/) -------------------------------------------------------------------------
@@ -469,7 +498,8 @@ def entscheiden(daten):
         return None
     befehl = ohne_heredoc_text(befehl_aus_eingabe(daten))
     ordner = projektordner(daten)
-    return zusammen([dev_team(befehl, ordner), merge_sperre(befehl, ordner), rote_befunde_sperre(befehl, ordner),
+    return zusammen([dev_team(befehl, ordner), merge_art_sperre(befehl, ordner), merge_sperre(befehl, ordner),
+                     rote_befunde_sperre(befehl, ordner),
                      fach(befehl, ordner)])
 
 

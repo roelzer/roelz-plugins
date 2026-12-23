@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.92.0 – Nach main nur mit Merge-Commit (Squash und Rebase gesperrt)
+Anlass: 22.12.2026, in einem Projekt wurden sieben Pull Requests nacheinander per Squash zusammengeführt; der Prüflauf auf `main` war sieben Mal rot („HEAD ist kein Merge-Commit“), obwohl alle Tests grün waren. Die Regel „immer `merge_method=merge`“ stand im Text, die Veröffentlichen-Sperre ließ Squash aber bei grünem PR-Lauf durch.
+- `scripts/deploy_sperre.py` (`merge_art_sperre`): sperrt in jedem Dev-Team-Projekt `gh pr merge --squash/-s/--rebase/-r`, `…/pulls/<n>/merge` mit `merge_method=squash|rebase` (gh api und curl) und `git merge --squash/--ff/--ff-only` auf dem Hauptzweig – auch bei grünem Prüflauf und auch ohne GitHub-Repo. Normaler Merge und Merges in Arbeitszweige unverändert; die übrigen Sperren bleiben bestehen.
+- 3 neue Tests in `tests/test_nachweis.py` (2 vorher rot).
+- Grenze (ehrlich): Die Sperre fängt Befehle in Bash/PowerShell, nicht den Knopf auf github.com. Dafür hilft nur die Repo-Einstellung „Allow squash merging“ aus.
+
 ## 3.91.1 – Messfall „drei Stufen“ passt zum schnellen Weg
 Anlass: Seit 3.90 ist die schnelle Fassung Standard (Simon, 22.12.2026), der Messfall `video-drei-stufen` erwartete aber weiter bei jedem Auftrag drei Stufen und stand bei 0 von 2.
 - `video-drei-stufen` verlangt den gründlichen Film jetzt ausdrücklich im Auftrag und fragt nach der Bildqualität der Zwischenstände. Prüfer unverändert, nur `voll-erst-danach` erkennt zusätzlich „rendere ich die … Bewegung“ nach dem Probevideo.
