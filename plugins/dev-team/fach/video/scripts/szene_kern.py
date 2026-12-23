@@ -9,6 +9,7 @@ umspringt). Genau die liest schnitt.py. Dazu blatt.jpg. Einheit Meter, z nach ob
 
 ANFANG   import sys; sys.path.insert(0, "<P>/fach/video/scripts"); from szene_kern import *
          S = Szene(__file__, grund="#e9e4da", tag=True)          # heller ruhiger Grund, weiches Licht; tag=False: Abend
+                                                                 # textseite="links" (Vorgabe) | "rechts" | "unten" (breite Modelle), im Drehbuch "seite" gleich
 MATERIAL lack("#b5532a", rau=.4)  metall("#c9c9c9", rau=.3)  glas()  wasser()  leuchten("#ffc44d")  gummi("#222")  stoff("#6b4a30", rau=.8, glanz=0)
          textur("wood_planks", meter=1.0)                         # Poly Haven (CC0), Namen: polyhaven.py suche <wort> --art textures
 KÖRPER   alle geben das Objekt zurück; Kanten sind gefast; ort = Mitte, bei stehenden Dingen Mitte unten
@@ -21,6 +22,7 @@ KÖRPER   alle geben das Objekt zurück; Kanten sind gefast; ort = Mitte, bei st
          block(ort, (b,t,h), mat, decke=mat2, rauh=.02)           # Erdblock, Mauerstück, Dachstück mit eigener Oberseite
          rasen(ort, (b,t), hoehe=.05, dichte=9000)   regen((x,y,z)unten, (b,t,h), n=250)
          schrift3d("Text", ort, hoehe, mat)                       # nur für echte Beschriftung am Gerät
+         baum(ort, hoehe=4.5, saat=2)  busch(ort, hoehe=.8, breite=3, tiefe=.6)  # Garten, Straße, Dorf: macht aus dem Klotz einen Ort
          modell("potted_plant_01", ort, hoehe=.6, drehung=30)     # echtes Modell, Poly Haven CC0: polyhaven.py suche <wort>
          datei("teil.glb", ort, hoehe=…)                          # eigenes oder fremdes Modell mit Lizenz
 FORMEN   drehe(obj, x=0, y=0, z=0)   gruppe(a, b, …)  verschiebe(obj, dx, dy, dz)   loch(obj, ort, (b,t,h))  loch_rund(obj, ort, r, h)   dazu(a, b)
@@ -369,6 +371,45 @@ def rasen(ort, mass, hoehe=.05, dichte=9000, farbe="#5f8f35"):
     return _netz("rasen", e.reshape(-1, 3), f, m, ort)
 
 
+def _laub(ort, mass, mat, blatt, n, saat):
+    """Blattwolke: viele kleine Blätter auf mehreren Ballen, in einem Netz (schnell zu rechnen)."""
+    z = np.random.default_rng(saat); k = 16
+    m = z.normal(size=(k, 3)); m /= np.linalg.norm(m, axis=1)[:, None]; m *= .56 * z.random((k, 1)) ** .4; m[0] = 0
+    i = z.integers(0, k, n); r = z.normal(size=(n, 3)); r /= np.linalg.norm(r, axis=1)[:, None]
+    p = m[i] + r * (.36 + .1 * z.random((n, 1))); q = z.normal(size=(n, 3)); a = r * .55 + z.normal(size=(n, 3)) * .5
+    a /= np.linalg.norm(a, axis=1)[:, None]; b = np.cross(a, q); b /= np.linalg.norm(b, axis=1)[:, None]; c = np.cross(a, b)
+    g = blatt * (.7 + .6 * z.random((n, 1))); p = p * (np.array(mass) / 2) + np.array(ort)
+    e = np.stack([p - c * g, p + b * g * .42, p + c * g, p - b * g * .42], 1).reshape(-1, 3)
+    return _netz("laub", e.tolist(), [(4 * j, 4 * j + 1, 4 * j + 2, 4 * j + 3) for j in range(n)], mat, glatt=False)
+
+
+def _laubfarbe(farbe):
+    m = stoff(farbe, rau=.55); m = m.copy(); t = m.node_tree; b = next(k for k in t.nodes if k.type == "BSDF_PRINCIPLED")
+    g = t.nodes.new("ShaderNodeNewGeometry"); r = t.nodes.new("ShaderNodeMapRange"); h = t.nodes.new("ShaderNodeHueSaturation")
+    t.links.new(g.outputs["Random Per Island"], r.inputs["Value"]); r.inputs["To Min"].default_value, r.inputs["To Max"].default_value = .65, 1.5
+    h.inputs["Color"].default_value = _lin(farbe); t.links.new(r.outputs[0], h.inputs["Value"])
+    for l in list(b.inputs["Base Color"].links):
+        t.links.remove(l)
+    t.links.new(h.outputs[0], b.inputs["Base Color"]); b.inputs["Transmission Weight"].default_value = 0
+    return m
+
+
+def baum(ort, hoehe=4.0, breite=None, farbe="#6f9a3c", saat=1):
+    """Laubbaum mit Stamm, Höhe in Metern."""
+    x, y, z = ort; b = breite or hoehe * .62; h = hoehe * .68; stamm = stoff("#6a4f38", rau=.9); r = hoehe * .022
+    teile = [rohr([(x, y, z - .05), (x + r, y, z + hoehe * .28), (x, y - r, z + hoehe * .62)], r, stamm, .1)]
+    for w in (20, 150, 265):
+        c, s = math.cos(math.radians(w + saat * 40)), math.sin(math.radians(w + saat * 40))
+        teile.append(rohr([(x, y, z + hoehe * .3), (x + c * b * .26, y + s * b * .26, z + hoehe * .6)], r * .55, stamm, 0))
+    return gruppe(*teile, _laub((x, y, z + hoehe - h / 2), (b, b, h), _laubfarbe(farbe), hoehe * .021, 9000, saat))
+
+
+def busch(ort, hoehe=.8, breite=None, tiefe=None, farbe="#5c8a3a", saat=1):
+    """Busch oder Hecke (breite und tiefe größer als hoehe)."""
+    x, y, z = ort; b = breite or hoehe * 1.2; t = tiefe or min(b, hoehe * 1.2)
+    return gruppe(_laub((x, y, z + hoehe * .46), (b, t, hoehe * 1.08), _laubfarbe(farbe), hoehe * .06, int(4200 * max(1, b / hoehe * .7)), saat))
+
+
 def schrift3d(text, ort, hoehe, mat, tiefe=.002):
     c = bpy.data.curves.new("schrift", "FONT"); c.body = text; c.size = hoehe * 1.4; c.extrude = tiefe; c.align_x = "CENTER"; c.align_y = "CENTER"
     o = bpy.data.objects.new("schrift", c); o.location = ort; o.rotation_euler = (math.pi / 2, 0, 0); c.materials.append(mat)
@@ -509,6 +550,10 @@ class Szene:
         self.stationen.append(dict(name=name, zeigt=list(zeigt), aus=[*aus, *da], an=[*an, *da], blick=blick, rand=rand, f=brennweite, weg=weg,
                                    licht_aus=licht_aus or self.licht, licht_an=licht_an or licht_aus or self.licht))
 
+        az, el = blick
+        if el < 14 or min(abs(az + 90), abs(az - 90), abs(az), abs(abs(az) - 180)) < 14:
+            print(f"  {name}: Blick {blick} ist fast flach von vorn, das wirkt wie ein Spielzeugkasten. Besser schräg: (-58, 20) oder (-122, 22)", flush=True)
+
     # Kamera so weit weg, dass zeigt genau in das freie Feld neben dem Text passt
     def _kamera(self, s):
         az, el = (math.radians(v) for v in s["blick"]); r = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
@@ -557,6 +602,18 @@ class Szene:
         aus = t.nodes.new("ShaderNodeOutputWorld"); mix = t.nodes.new("ShaderNodeMixShader"); lp = t.nodes.new("ShaderNodeLightPath")
         self.w_licht, self.w_bild = t.nodes.new("ShaderNodeBackground"), t.nodes.new("ShaderNodeBackground")
         t.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0]); t.links.new(self.w_licht.outputs[0], mix.inputs[1]); t.links.new(self.w_bild.outputs[0], mix.inputs[2]); t.links.new(mix.outputs[0], aus.inputs[0])
+
+    def _anschnitt(self, s):
+        """Meldet, was der Bildrand abschneidet: Halbes wirkt wie ein Fehler und wird nicht verstanden."""
+        from bpy_extras.object_utils import world_to_camera_view as sicht
+        sc = bpy.context.scene; bpy.context.view_layer.update(); weg = []
+        for o in s["zeigt"] + s["an"]:
+            q = [sicht(sc, self.cam, v) for v in _punkte([o], 60, True)]
+            raus = sum(not (0 <= v.x <= 1 and 0 <= v.y <= 1) for v in q) / max(1, len(q))
+            if .04 < raus < .98:
+                weg.append(f"{o.name} zu {raus:.0%}")
+        if weg:
+            print(f"  {s['name']}: vom Bildrand angeschnitten: {', '.join(dict.fromkeys(weg))} – in zeigt aufnehmen oder Ausschnitt weiter", flush=True)
 
     def _stimmung(self, art):
         (uf, us), (hf, hs), ton = LICHT[art]
@@ -658,7 +715,7 @@ class Szene:
         if not liste:
             sys.exit("Station unbekannt. Es gibt: " + ", ".join(s["name"] for s in self.stationen))
         for s in liste:
-            t = time.time(); self._kamera(s)
+            t = time.time(); self._kamera(s); self._anschnitt(s)
             for z in ("aus", "an"):
                 if z == "an" and not s["an"] and not s["aus"] and s["licht_aus"] == s["licht_an"]:
                     (ziel / f"{s['name']}-an.png").unlink(missing_ok=True); continue

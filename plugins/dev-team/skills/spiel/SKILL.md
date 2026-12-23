@@ -24,6 +24,8 @@ Ziel ist **ein Spiel, das man nach dem Verlieren sofort noch einmal spielt** und
 
 **2. Idee (`arbeit/idee.md`, höchstens zehn Zeilen).** Drei Ideen, je ein Satz. Es gewinnt die mit
 - einem **Handgriff, den man so noch nicht kennt** und der zum Thema gehört, nicht Tippen auf Fallendes: „Nächstes bekanntes Spiel: X, meins unterscheidet sich in: Y“, und Y spürt man in der ersten Minute;
+- einer **Geste, die jeder sofort kann** (tippen, ziehen, halten, loslassen), kein Kreisen, kein genaues Nachfahren;
+- **sichtbarem Aufbau:** Nach 6, 12 und 18 Sekunden sieht das Bild deutlich anders aus, auch bei ungeschicktem Spiel (etwas wächst, füllt, stapelt oder verwandelt sich);
 - einem **Gegenüber mit Charakter** (eine freche Flamme, ein Wurm mit Hut), das reagiert, ausweicht, sich freut und ärgert;
 - einer **Wendung**: Nach 15 bis 20 Sekunden kommt etwas Neues dazu, nach 40 noch etwas, und man muss anders spielen, nicht nur schneller.
 Dazu ein Merk-Satz: Was erzählt man abends davon?
@@ -35,7 +37,7 @@ Dazu ein Merk-Satz: Was erzählt man abends davon?
 - **Erste Minute:** kein Regeltext, nur `hinweis` mit einer Zeile. Die erste Berührung ist schon ein Spielzug.
 - **`tune`** mit mindestens drei Werten, **`bot(S)`** mit dem, was ein aufmerksamer Mensch täte (macht Schritt 4 möglich).
 
-**4. Ansehen und messen, ein Befehl:** `node <P>/fach/spiel/scripts/spiel.mjs foto spiele/<name>` und `… probe spiele/<name>`. Das Blatt `arbeit/fotos/blatt.jpg` ansehen und Simon als Zwischenstand schicken, ohne zu warten. Alles Schwache in einem Rutsch ändern, in dieser Reihenfolge: Versteht man ohne Text, was zu tun ist? Erkennt man die Figuren sofort? Ist das Bild voll und hat Tiefe, hochkant und quer? Kommt das Kind durch, ist der Erwachsene gefordert? Danach noch einmal beides. Mehr als drei Runden bringen nichts.
+**4. Ansehen und messen, ein Befehl:** `node <P>/fach/spiel/scripts/spiel.mjs foto spiele/<name>` und `… probe spiele/<name>`. Das Blatt `arbeit/fotos/blatt.jpg` ansehen und Simon als Zwischenstand schicken, ohne zu warten. Alles Schwache in einem Rutsch ändern, in dieser Reihenfolge: Versteht man ohne Text, was zu tun ist und was jedes Zeichen in der Anzeige bedeutet? Unterscheiden sich die Bilder nach 1, 8 und 20 Sekunden auf den ersten Blick? Erkennt man die Figuren sofort? Ist das Bild voll und hat Tiefe, hochkant und quer? Kommt das Kind durch, ist der Erwachsene gefordert? Danach noch einmal beides. Mehr als drei Runden bringen nichts.
 
 **5. Prüfen und abgeben:** `node <P>/fach/spiel/scripts/spielpruefen.mjs spiele/<name> spiele/<name>/arbeit --bot` und zugleich `node <P>/scripts/ki_look.mjs spiele/<name> spiele/<name>/arbeit/ki-look.json`. `FEHLER` und `P0` beheben. Sonderregeln deines Spiels (Bonus, Falle, Wendung) spielst du einmal gezielt nach: `window.game.zustand` setzen, `window.game.step(ms)`, Ergebnis lesen. Dann `node <P>/fach/spiel/scripts/spiel.mjs datei spiele/<name>` für die eine Datei zum Verschicken. Den `spiele-pruefer` rufst du nur im gründlichen Weg.
 

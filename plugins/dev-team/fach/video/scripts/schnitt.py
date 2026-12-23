@@ -92,6 +92,8 @@ class Station:
         self.farben = {**{"text": "#22261f", "leise": "#5d6358", "akzent": "#b5532a"}, **d.get("farben", {}), **st.get("farben", {})}
         self.f1 = basis / d["schrift"]; self.f2 = basis / d.get("schrift_text", d["schrift"])
 
+    spaeter, sicht = 0.0, 1.0   # Text wartet die Überblendung ab, geht vor der nächsten
+
     def schleier(self):
         """Ragt das Modell in den Textplatz, liegt darunter ein weicher Verlauf in der Farbe des Grundes: Text bleibt auf ruhiger Fläche."""
         if not hasattr(self, "_sl"):
@@ -152,7 +154,7 @@ class Station:
         y = (H - hoch) / 2 if seite != "unten" else H * .8
 
         def ein(ab):
-            a = float(weich((t - ab) / .5)); return a, (1 - a) * H * .018
+            a = float(weich((t - ab - self.spaeter * .7) / .5)); return a * self.sicht, (1 - a) * H * .018
         rgb = lambda h: tuple(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
         if st.get("nr"):
             a, dy = ein(.15); z.text((x0, y + dy), str(st["nr"]), font=f_n, fill=(*rgb(F["akzent"]), int(255 * a)))
@@ -204,8 +206,11 @@ def _stueck(a):
                           "-crf", "16" if fein else "22", "-threads", "1", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", str(ziel)], stdin=subprocess.PIPE)
     for f in range(von, bis):
         t = f / fps; teile = [(i, t - s, u) for i, s, e, u in plan if s <= t < e]; im = None
-        for i, tt, u in teile:
-            n = _hole(i).bild(tt); im = n if im is None else Image.blend(im, n, float(weich(tt / u)) if u else 1.0)
+        for k, (i, tt, u) in enumerate(teile):
+            st = _hole(i); st.spaeter = u; st.sicht = 1.0
+            if k + 1 < len(teile) and teile[k + 1][2]:   # alter Text ist weg, bevor der neue kommt: nie zwei Texte übereinander
+                st.sicht = max(0.0, 1 - teile[k + 1][1] / (teile[k + 1][2] * .45))
+            n = st.bild(tt); im = n if im is None else Image.blend(im, n, float(weich(tt / u)) if u else 1.0)
         p.stdin.write(im.tobytes())
     p.stdin.close()
     return p.wait()
