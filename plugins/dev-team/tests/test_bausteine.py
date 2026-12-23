@@ -1,0 +1,116 @@
+"""Bausteine der Fach-Skills (3.92): holen.py, spiel.mjs, logo_bauen.py, fertig.mjs, szene_kern.py, schnitt.py – ohne Netz."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+W = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def lauf(*befehl, **k):
+    return subprocess.run([str(b) for b in befehl], capture_output=True, text=True, timeout=120, **k)
+
+
+def da(paket):
+    import importlib.util
+    return importlib.util.find_spec(paket) is not None
+
+
+class Bausteine(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.t, True)
+
+    def test_skills_nennen_nur_vorhandene_dateien(self):
+        # Ein falscher Pfad im Skill kostet jeden Lauf Suchzeit
+        for skill, fach in (("spiel", "spiel"), ("ci", "ci"), ("website", "website"), ("video", "video"), ("design", None)):
+            text = open(os.path.join(W, "skills", skill, "SKILL.md"), encoding="utf-8").read()
+            for pfad in re.findall(r"<P>/([\w./-]+\.(?:py|mjs|sh|md))", text):
+                self.assertTrue(os.path.exists(os.path.join(W, pfad)), "%s: %s" % (skill, pfad))
+            for pfad in re.findall(r"`((?:wissen|scripts|vorlagen)/[\w./-]+\.(?:py|mjs|sh|md))", text):
+                orte = [os.path.join(W, "fach", fach or "website", pfad), os.path.join(W, pfad)]
+                self.assertTrue(any(map(os.path.exists, orte)), "%s: %s" % (skill, pfad))
+
+    def test_kein_wissen_verloren(self):
+        # Simon, 22.12.2026: „ohne wissensverlust“ – die alten Fassungen liegen vollständig unter wissen/
+        spiel = open(os.path.join(W, "fach/spiel/wissen/gruendlicher-weg.md"), encoding="utf-8").read()
+        for titel in ("0. Einrichten", "1. Idee (Stopp 1)", "2. Technik wählen", "3. Durchstich (Stopp 1b)", "4. Fertig bauen", "5. Prüfen (jede Fassung)", "6. Übergabe (Stopp 2)"):
+            self.assertIn("## " + titel, spiel)
+        self.assertIn("Fein rendern, einmal", open(os.path.join(W, "fach/video/wissen/schneller-weg-von-hand.md"), encoding="utf-8").read())
+
+    def test_spiel_neu_legt_start_an_und_ueberschreibt_nicht(self):
+        z = os.path.join(self.t, "spiele", "probe")
+        p = lauf("node", os.path.join(W, "fach/spiel/scripts/spiel.mjs"), "neu", z)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        for n in ("index.html", "kern.js", "spiel.js", "kern.css", "CREDITS.md"):
+            self.assertTrue(os.path.exists(os.path.join(z, n)), n)
+        with open(os.path.join(z, "spiel.js"), "w") as f:
+            f.write("meins")
+        lauf("node", os.path.join(W, "fach/spiel/scripts/spiel.mjs"), "neu", z)
+        self.assertEqual(open(os.path.join(z, "spiel.js")).read(), "meins")
+
+    def test_startspiel_ohne_fremde_server(self):
+        o = os.path.join(W, "fach/spiel/vorlagen/start")
+        for n in os.listdir(o):
+            if n.endswith((".html", ".js", ".css")):
+                self.assertNotRegex(open(os.path.join(o, n), encoding="utf-8").read(), r"(src|href)=[\"']https?://|import .*https?://|fetch\(")
+
+    def test_recht_vorlage_markiert_und_ueberschreibt_nicht(self):
+        s = os.path.join(self.t, "website", "probe", "site")
+        os.makedirs(s)
+        with open(os.path.join(s, "datenschutz.html"), "w") as f:
+            f.write("alt")
+        b = ("node", os.path.join(W, "fach/website/scripts/fertig.mjs"), s, "--recht", json.dumps({"name": "A <b>&", "ort": "Musterort"}))
+        p = lauf(*b)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        t = open(os.path.join(s, "impressum.html"), encoding="utf-8").read()
+        self.assertIn("A &lt;b&gt;&amp;", t)
+        self.assertIn('class="offen"', t)
+        self.assertEqual(open(os.path.join(s, "datenschutz.html")).read(), "alt")
+
+    def test_python_bausteine_erklaeren_sich(self):
+        for n in ("scripts/holen.py", "fach/ci/scripts/logo_bauen.py", "fach/video/scripts/schnitt.py", "fach/video/scripts/szene_kern.py"):
+            with open(os.path.join(W, n), encoding="utf-8") as f:
+                q = f.read()
+            compile(q, n, "exec")
+            self.assertGreater(len(q.split('"""')[1]), 400, n)
+
+    @unittest.skipUnless(da("PIL") and da("numpy") and da("scipy") and shutil.which("ffmpeg"), "braucht pillow, numpy, scipy, ffmpeg")
+    def test_schnitt_deckt_entlang_der_karte_auf(self):
+        import numpy as np
+        from PIL import Image
+        a = os.path.join(self.t, "video", "x", "arbeit")
+        g = os.path.join(a, "bilder", "grob")
+        os.makedirs(g)
+        Image.new("RGB", (640, 360), (200, 200, 200)).save(os.path.join(g, "1-a-aus.png"))
+        an = np.full((360, 640, 3), 200, "u1")
+        an[150:210, 300:620] = (200, 30, 30)
+        Image.fromarray(an).save(os.path.join(g, "1-a-an.png"))
+        k = np.zeros((360, 640), "u2")
+        k[150:210, 300:620] = (np.linspace(.1, 1, 320) * 65535).astype("u2")
+        Image.fromarray(k).save(os.path.join(g, "1-a-karte.png"))
+        sys.path.insert(0, os.path.join(W, "fach/video/scripts"))
+        import schnitt
+        schriften = [os.path.join(p, n) for p, _, d in os.walk("/usr/share/fonts") for n in d if n.endswith(".ttf")]
+        if not schriften:
+            self.skipTest("keine Schrift im System")
+        d = {"name": "x", "schrift": schriften[0], "stationen": [{"bild": "1-a", "dauer": 2, "titel": "Test", "ablauf": [0.5, 1.5], "fahrt": [1, 1], "fliesst": 0}]}
+        from pathlib import Path
+        s = schnitt.Station(d, d["stationen"][0], Path(a), False, 640, 360)
+        rot = lambda t: (np.asarray(s.bild(t))[180, 310:610, 1] < 100).mean()
+        self.assertEqual(rot(0.2), 0)
+        self.assertAlmostEqual(rot(1.0), .5, delta=.12)
+        self.assertGreater(rot(1.9), .95)
+        with open(os.path.join(a, "drehbuch.json"), "w") as f:
+            json.dump(d, f)
+        p = lauf(sys.executable, os.path.join(W, "fach/video/scripts/schnitt.py"), "film", os.path.join(a, "drehbuch.json"))
+        self.assertEqual(p.returncode, 0, p.stderr[-800:])
+        self.assertTrue(os.path.getsize(os.path.join(a, "x-grob.mp4")) > 2000)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -34,3 +34,6 @@ Je Datei eine Zeile: Datei · Titel · Urheber · Quelle (Adresse) · Lizenz · 
 - AVIF bzw. WebP mit `sharp` (`npx sharp-cli` oder ein kleines Node-Skript). Breiten 640/1280/1920/2560 mit `srcset`.
 - Ein Einstiegsbild höchstens ca. 300 KB am Handy, 600 KB am Desktop.
 - Nur freistellen, wenn eine echte Maske möglich ist (z. B. aus dem Modell gerendert). Keine geometrischen Ersatzmasken.
+
+## Einzeln holen und prüfen, wenn `holen.py` oder `fertig.mjs` nicht passen
+Bis 3.91 der schnelle Weg, gilt weiter für Sonderfälle: je Vorbild `node <P>/fach/website/scripts/foto.mjs <adresse> website/<name>/arbeit/vorbilder/<kurz>/v`; freie Fotos bei Openverse (Lizenz CC0/BY, Großansicht). Am Ende `kopfzeilen.mjs`, danach `pruefen.mjs`, `leistung.mjs` und `recht.mjs` zugleich, `P0` beheben, betroffene Prüfung noch einmal, zuletzt `vorschau.mjs`.
