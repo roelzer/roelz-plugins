@@ -41,8 +41,8 @@ ENDE     S.los()
 import math, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
+import bpy          # vor bmesh: das Modul kommt aus bpy
 import bmesh
-import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
