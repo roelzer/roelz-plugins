@@ -174,7 +174,9 @@ class Merge(Basis):
                   "gh pr merge 5 -b 'a;b' --squash", "gh pr merge 5 -t \"x|y\" --rebase",
                   "N=5; gh api -X PUT repos/probe/projekt/pulls/$N/merge -f merge_method=squash",
                   "gh api graphql -f query='mutation{enablePullRequestAutoMerge(input:{pullRequestId:\"x\",mergeMethod:SQUASH}){clientMutationId}}'",
-                  "gh api graphql -F query=@q.graphql", "gh api graphql --input q.json"):
+                  "gh api graphql -F query=@q.graphql", "gh api graphql --input q.json",
+                  "gh api graphql -f query=\"$(cat q.graphql)\"", "gh api graphql -F query=\"$(<q.graphql)\"",
+                  "gh api graphql -f query=`cat q`", "gh api graphql -f query=$Q"):
             u = self.urteil(b)
             self.assertIsNotNone(u, b)
             self.assertEqual(u[0], "deny", b)

@@ -363,7 +363,7 @@ def merge_art_sperre(befehl, ordner):
     Squash, Rebase und Vorspulen verlieren die Paketgrenze, die die Schranke auf main prüft. Gilt in jedem
     Dev-Team-Projekt, auch ohne GitHub-Repo und auch bei grünem Prüflauf. None = kein Einwand.
     API: nur ausdrücklich merge_method=merge (fehlt sie, über --input oder als Variable → gesperrt)."""
-    graphql_datei = re.search(r"\bgraphql\b", befehl) and re.search(r"=@|--input", befehl)
+    graphql_datei = re.search(r"\bgraphql\b", befehl) and re.search(r"=@|--input|\$\(|`|=\"?\$\w", befehl)
     if "merge" not in befehl.lower() and not graphql_datei:
         return None
     w = wurzel(ordner) or ordner
@@ -378,11 +378,11 @@ def merge_art_sperre(befehl, ordner):
             gruende.append("gh pr merge mit Squash oder Rebase – nimm --merge.")
     graphql = re.search(r"\bgraphql\b", flach) and re.search(
         r"mergePullRequest|enablePullRequestAutoMerge|mergeMethod|query=@|--input", flach)
-    if API_PFAD.search(flach) or graphql:
+    if API_PFAD.search(flach) or graphql or graphql_datei:
         methoden = [x.lower() for x in METHODE.findall(flach)]
         if graphql:
             methoden += [x.lower() for x in re.findall(r"mergeMethod\W{0,4}(\$?\w+)", flach)]
-        if "--input" in flach or "=@" in flach or not methoden or any(x != "merge" for x in methoden):
+        if graphql_datei or "--input" in flach or "=@" in flach or not methoden or any(x != "merge" for x in methoden):
             gruende.append("Zusammenführen über die GitHub-Schnittstelle nur mit ausdrücklich merge_method=merge "
                            "(nicht squash/rebase, nicht über --input oder eine Variable).")
     for _, _, _, teile in _git_merges_auf_main(flach, ordner, w):
