@@ -152,6 +152,61 @@ class Merge(Basis):
         self.setze([])
         self.assertIsNone(self.urteil("gh pr merge 5 --merge"))   # nicht nach main: kein Einwand
 
+    def test_squash_und_rebase_gesperrt_auch_mit_gruenem_lauf(self):
+        # Herkunft: Einsatz vom 22.12.2026 – sieben PRs per Squash zusammengeführt, main sieben Mal rot.
+        self.setze([lauf()])
+        for b in ("gh pr merge 5 --squash", "gh pr merge 5 -s", "gh pr merge 5 --rebase", "gh pr merge 5 -r --delete-branch",
+                  "gh pr merge --squash 5", "gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=squash",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=rebase",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge -F merge_method='squash'",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge --field merge_method=\"squash\"",
+                  "curl -X PUT https://api.github.com/repos/probe/projekt/pulls/5/merge -d '{\"merge_method\":\"squash\"}'",
+                  "git merge --squash p1", "git merge --ff-only p1",
+                  # aus dem Review: Schreibweisen mit Wert, Zeilenumbruch, Eingabedatei, Variable, GraphQL, Vorspulen
+                  "gh pr merge 5 --squash=true", "gh pr merge 5 --rebase=true", "gh pr merge 5 -s=true",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge \\\n  -f merge_method=squash",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge --input body.json",
+                  "M=squash; gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=$M",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge",
+                  "gh api graphql -f query='mutation{mergePullRequest(input:{pullRequestId:\"x\",mergeMethod:SQUASH}){clientMutationId}}'",
+                  "git merge p1", "git -c merge.ff=only merge p1", "git merge -m 'x' p1",
+                  # Nachprüfung: Text mit ; oder |, Nummer als Variable, Auto-Merge über GraphQL, Abfrage aus Datei
+                  "gh pr merge 5 -b 'a;b' --squash", "gh pr merge 5 -t \"x|y\" --rebase",
+                  "N=5; gh api -X PUT repos/probe/projekt/pulls/$N/merge -f merge_method=squash",
+                  "gh api graphql -f query='mutation{enablePullRequestAutoMerge(input:{pullRequestId:\"x\",mergeMethod:SQUASH}){clientMutationId}}'",
+                  "gh api graphql -F query=@q.graphql", "gh api graphql --input q.json",
+                  "gh api graphql -f query=\"$(cat q.graphql)\"", "gh api graphql -F query=\"$(<q.graphql)\"",
+                  "gh api graphql -f query=`cat q`", "gh api graphql -f query=$Q"):
+            u = self.urteil(b)
+            self.assertIsNotNone(u, b)
+            self.assertEqual(u[0], "deny", b)
+            self.assertIn("Merge-Commit", u[1], b)
+
+    def test_squash_sperre_im_hook_vorfilter(self):
+        # Der Bash-Vorfilter muss GraphQL-Aufrufe ohne das Wort „merge“ an die Sperre weitergeben.
+        r = subprocess.run(["bash", os.path.join(PLUGIN, "scripts", "deploy-sperre.sh")],
+                           input=json.dumps({"tool_name": "Bash", "cwd": self.p,
+                                             "tool_input": {"command": "gh api graphql -F query=@q.graphql"}}),
+                           capture_output=True, text=True, env=dict(os.environ, CLAUDE_PLUGIN_ROOT=PLUGIN))
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+
+    def test_squash_sperre_auch_ohne_github(self):
+        git(self.p, "remote", "remove", "origin")
+        self.assertEqual(self.urteil("gh pr merge 5 --squash")[0], "deny")
+        self.assertEqual(self.urteil("git merge --squash p1")[0], "deny")
+
+    def test_normaler_merge_bleibt_erlaubt(self):
+        self.setze([lauf()])
+        for b in ("gh pr merge 5 --merge", "gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=merge",
+                  "gh pr merge 5 --merge --subject 'squash später'", "gh pr merge 5 --merge -b 'nicht -s nutzen'",
+                  "gh pr merge 5 --merge -t 'rebase -r'", "gh pr merge 5 --merge -b 'a;b -s'",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=merge -f commit_title='squash weg'",
+                  "curl -X PUT https://api.github.com/repos/probe/projekt/pulls/5/merge -d '{\"merge_method\":\"merge\"}'"):
+            self.assertIsNone(self.urteil(b), b)
+        self.assertIsNone(deploy_sperre.merge_art_sperre("git merge --no-ff p1 -m 'kein --squash hier'", self.p))
+        git(self.p, "checkout", "-q", "p1")
+        self.assertIsNone(self.urteil("git merge --squash main"))   # in einen Arbeitszweig: kein Einwand
+
     def test_direkt_ueber_api_gesperrt(self):
         self.setze([lauf()])
         self.assertEqual(self.urteil("gh api repos/probe/projekt/merges -f base=main -f head=p1")[0], "deny")
