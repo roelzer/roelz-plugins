@@ -174,11 +174,19 @@ class Merge(Basis):
                   "gh pr merge 5 -b 'a;b' --squash", "gh pr merge 5 -t \"x|y\" --rebase",
                   "N=5; gh api -X PUT repos/probe/projekt/pulls/$N/merge -f merge_method=squash",
                   "gh api graphql -f query='mutation{enablePullRequestAutoMerge(input:{pullRequestId:\"x\",mergeMethod:SQUASH}){clientMutationId}}'",
-                  "gh api graphql -F query=@merge.graphql"):
+                  "gh api graphql -F query=@q.graphql", "gh api graphql --input q.json"):
             u = self.urteil(b)
             self.assertIsNotNone(u, b)
             self.assertEqual(u[0], "deny", b)
             self.assertIn("Merge-Commit", u[1], b)
+
+    def test_squash_sperre_im_hook_vorfilter(self):
+        # Der Bash-Vorfilter muss GraphQL-Aufrufe ohne das Wort „merge“ an die Sperre weitergeben.
+        r = subprocess.run(["bash", os.path.join(PLUGIN, "scripts", "deploy-sperre.sh")],
+                           input=json.dumps({"tool_name": "Bash", "cwd": self.p,
+                                             "tool_input": {"command": "gh api graphql -F query=@q.graphql"}}),
+                           capture_output=True, text=True, env=dict(os.environ, CLAUDE_PLUGIN_ROOT=PLUGIN))
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
 
     def test_squash_sperre_auch_ohne_github(self):
         git(self.p, "remote", "remove", "origin")

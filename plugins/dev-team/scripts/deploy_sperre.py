@@ -363,7 +363,8 @@ def merge_art_sperre(befehl, ordner):
     Squash, Rebase und Vorspulen verlieren die Paketgrenze, die die Schranke auf main prüft. Gilt in jedem
     Dev-Team-Projekt, auch ohne GitHub-Repo und auch bei grünem Prüflauf. None = kein Einwand.
     API: nur ausdrücklich merge_method=merge (fehlt sie, über --input oder als Variable → gesperrt)."""
-    if "merge" not in befehl.lower():
+    graphql_datei = re.search(r"\bgraphql\b", befehl) and re.search(r"=@|--input", befehl)
+    if "merge" not in befehl.lower() and not graphql_datei:
         return None
     w = wurzel(ordner) or ordner
     if not os.path.isfile(os.path.join(w, ".claude", "dev-team.json")):
