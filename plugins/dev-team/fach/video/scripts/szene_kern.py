@@ -591,6 +591,13 @@ class Szene:
         self.boden_mat = b = _bsdf("grund", Base_Color=self.grundfarbe, Roughness=.75)
         zu = lo.z - .002
         self.boden = _netz("boden", [(-60 * g, -60 * g, 0), (60 * g, -60 * g, 0), (60 * g, 60 * g, 0), (-60 * g, 60 * g, 0)], [(0, 1, 2, 3)], b, (self.mitte.x, self.mitte.y, zu), False)
+        # In der Ferne geht der Boden weich in die Hintergrundfarbe über, sonst steht oben ein dunkler Streifen
+        t = b.node_tree; bs = next(k for k in t.nodes if k.type == "BSDF_PRINCIPLED"); ziel = next(k for k in t.nodes if k.type == "OUTPUT_MATERIAL")
+        ort, ab, weit, self.fern, mix = (t.nodes.new("ShaderNode" + k) for k in ("NewGeometry", "VectorMath", "MapRange", "Emission", "MixShader"))
+        ab.operation = "DISTANCE"; ab.inputs[1].default_value = (self.mitte.x, self.mitte.y, zu); weit.interpolation_type = "SMOOTHERSTEP"
+        weit.inputs["From Min"].default_value, weit.inputs["From Max"].default_value = .75 * g, 2.6 * g
+        t.links.new(ort.outputs["Position"], ab.inputs[0]); t.links.new(ab.outputs["Value"], weit.inputs["Value"]); t.links.new(weit.outputs[0], mix.inputs[0])
+        t.links.new(bs.outputs[0], mix.inputs[1]); t.links.new(self.fern.outputs[0], mix.inputs[2]); t.links.new(mix.outputs[0], ziel.inputs[0])
         self.lampen = []
         for name, az, el, d, gr, w, rolle in (("haupt", -112, 46, 2.2, .6, 1.15, 1), ("fuell", 0, 25, 2.6, 2.2, .16, 0), ("kante", 120, 38, 2.4, 1.0, .75, 1)):
             l = bpy.data.lights.new(name, "AREA"); l.size = gr * g; ob = bpy.data.objects.new(name, l); sc.collection.objects.link(ob)
@@ -619,6 +626,8 @@ class Szene:
         (uf, us), (hf, hs), ton = LICHT[art]
         self.w_licht.inputs[0].default_value = _lin(uf); self.w_licht.inputs[1].default_value = us
         self.w_bild.inputs[0].default_value = tuple(v * ton * (.9 if art == "tag" else us) for v in self.grundfarbe[:3]) + (1,); self.w_bild.inputs[1].default_value = 1
+        f = {"tag": 2.3, "abend": 1.2, "nacht": .13, "regen": 1.0}.get(art, 1.0); h = _lin({"tag": "#ffffff", "abend": "#f2b8a6"}.get(art, hf))
+        self.fern.inputs[0].default_value = self.w_bild.inputs[0].default_value = tuple(v * k * f for v, k in zip(self.grundfarbe[:3], h)) + (1,)
         for l, e, rolle in self.lampen:
             l.color = _lin(hf if rolle else uf)[:3]; l.energy = e * hs
 

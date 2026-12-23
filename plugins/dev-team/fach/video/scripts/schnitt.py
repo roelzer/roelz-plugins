@@ -16,7 +16,10 @@ drehbuch.json (Pfade relativ zur Datei; Schriften holt scripts/holen.py --schrif
       "fliesst": 1.0,                  // laufender Glanz auf allem, was aufgedeckt wurde (0 = aus, Tempo)
       "fahrt": [1.0, 1.05],            // Zoom von … bis …, Mitte des Motivs
       "wert": {"name": "Temperatur", "von": 20, "bis": 92, "einheit": "°C", "stellen": 0, "zeiger": [0.71, 0.44]},  // läuft mit dem Ablauf mit
+      "karte": false,                  // aus → an weich blenden statt entlang des Wegs aufdecken (Licht geht an, es wird Abend)
+      "wechsel": "wisch",              // Übergang in dieses Bild: "blende" bei gleicher Kamera, sonst "wisch" (kommt von selbst)
       "farben": {"text": "#f4efe4"} } ],
+  "satt": 1.18,                                                         // Farbkraft des ganzen Films
   "ton": [{"datei": "ton/plaetschern.wav", "ab": 0.8, "laut": 0.6}] }          // optional; Sprecher genauso
 """
 import json, math, subprocess, sys, time
@@ -78,16 +81,22 @@ def umbrechen(text, f, breite):
     return zeilen + [z] if z else zeilen
 
 
+def farbe(b, satt):
+    """AgX nimmt kräftigen Farben (Glut, Strom, Laub) die Kraft; ein wenig Sättigung zurück."""
+    x = b / 255; g = (x @ np.array([.2126, .7152, .0722], "f4"))[..., None]
+    return (np.clip(g + (x - g) * satt, 0, 1) * 255).astype("f4")
+
+
 class Station:
     def __init__(self, d, st, basis, fein, W, H):
         self.d, self.st, self.W, self.H = d, st, W, H; o = basis / "bilder" / ("fein" if fein else "grob"); n = st["bild"]
-        lade = lambda z: np.asarray(Image.open(o / f"{n}-{z}.png").convert("RGB").resize((W, H), Image.LANCZOS)).astype("f4")
+        lade = lambda z: farbe(np.asarray(Image.open(o / f"{n}-{z}.png").convert("RGB").resize((W, H), Image.LANCZOS)).astype("f4"), d.get("satt", 1.18))
         if not (o / f"{n}-aus.png").exists():
             sys.exit(f"Bild fehlt: {o / (n + '-aus.png')} – erst szene.py {'fein' if fein else 'grob'} rendern.")
         self.aus = lade("aus"); self.an = lade("an") if (o / f"{n}-an.png").exists() else None; self.an2 = lade("an2") if (o / f"{n}-an2.png").exists() else None
         self.an = einsetzen(self.an, self.aus); self.an2 = einsetzen(self.an2, self.an)
         self.karte = self.nah = None
-        if self.an is not None and (o / f"{n}-karte.png").exists():
+        if self.an is not None and st.get("karte", True) and (o / f"{n}-karte.png").exists():
             self.karte, self.nah = karte_fuellen(o / f"{n}-karte.png", (W, H))
         self.farben = {**{"text": "#22261f", "leise": "#5d6358", "akzent": "#b5532a"}, **d.get("farben", {}), **st.get("farben", {})}
         self.f1 = basis / d["schrift"]; self.f2 = basis / d.get("schrift_text", d["schrift"])
@@ -134,7 +143,7 @@ class Station:
                 rand = .05; w = weich((p * (1 + rand) - self.karte) / rand); b = self.aus + (an - self.aus) * w[..., None]
                 if tempo:
                     welle = np.maximum(0, np.sin(self.karte * 20 - t * 5 * tempo)) ** 6 * self.nah * w
-                    b = b + (255 - b) * (.16 * welle)[..., None]
+                    b = b + (255 - b) * (.26 * welle)[..., None]
         im = Image.fromarray(np.clip(b, 0, 255).astype("u1"))
         z0, z1 = st.get("fahrt", [1.0, 1.05]); z = z0 + (z1 - z0) * float(weich(t / st["dauer"]) * .5 + t / st["dauer"] * .5)
         fx, fy = st.get("mitte") or {"links": (.68, .5), "rechts": (.32, .5)}.get(self.d.get("seite", "links"), (.5, .42))
@@ -147,9 +156,9 @@ class Station:
         st, W, H, F = self.st, self.W, self.H, self.farben; seite = self.d.get("seite", "links")
         ebene = Image.new("RGBA", (W, H), (0, 0, 0, 0)); z = ImageDraw.Draw(ebene)
         breite = W * (.29 if seite != "unten" else .8); x0 = {"links": .055, "rechts": .66, "unten": .1}[seite] * W
-        f_t, f_z, f_n = schrift(self.f1, H * .066), schrift(self.f2, H * .042), schrift(self.f1, H * .036)
+        f_t, f_z, f_n = schrift(self.f1, H * .066), schrift(self.f2, H * .046), schrift(self.f1, H * .036)
         titel, zeile = umbrechen(st.get("titel", ""), f_t, breite), umbrechen(st.get("zeile", ""), f_z, breite)
-        ht, hz = H * .076, H * .056; w = st.get("wert"); hw = H * .2 if w else 0
+        ht, hz = H * .076, H * .06; w = st.get("wert"); hw = H * .2 if w else 0
         hoch = (H * .065 if st.get("nr") else 0) + ht * len(titel) + (H * .022 + hz * len(zeile) if zeile else 0) + hw
         y = (H - hoch) / 2 if seite != "unten" else H * .8
 
@@ -184,11 +193,25 @@ class Station:
         return im.convert("RGB")
 
 
+def gleicher_blick(a, b):
+    """Vergleicht die Kanten zweier Bilder: gleiche Kamera (auch Tag gegen Nacht) → weich blenden, sonst wischen, sonst stünde alles doppelt."""
+    def kanten(im):
+        g = np.asarray(im.convert("L").resize((160, 90), Image.LANCZOS)).astype("f4"); gy, gx = np.gradient(g); k = np.sqrt(np.hypot(gx, gy)); return k - k.mean()
+    x, y = kanten(a), kanten(b)
+    return float((x * y).sum() / max(1e-6, np.sqrt((x * x).sum() * (y * y).sum()))) > .5
+
+
+def wischen(a, b, p):
+    """Weiche Kante wandert von links nach rechts und bringt das neue Bild mit."""
+    rand = .16; x = np.linspace(0, 1, a.width); w = weich((p * (1 + rand) - x) / rand)
+    return Image.composite(b, a, Image.fromarray(np.broadcast_to((w * 255).astype("u1"), (a.height, a.width)).copy(), "L"))
+
+
 _s = {}
 
 
 def _vor(d, basis, fein, W, H):
-    _s.update(d=d, basis=basis, fein=fein, W=W, H=H, st={})
+    _s.update(d=d, basis=basis, fein=fein, W=W, H=H, st={}, art={})
 
 
 def _hole(i):
@@ -210,7 +233,12 @@ def _stueck(a):
             st = _hole(i); st.spaeter = u; st.sicht = 1.0
             if k + 1 < len(teile) and teile[k + 1][2]:   # alter Text ist weg, bevor der neue kommt: nie zwei Texte übereinander
                 st.sicht = max(0.0, 1 - teile[k + 1][1] / (teile[k + 1][2] * .45))
-            n = st.bild(tt); im = n if im is None else Image.blend(im, n, float(weich(tt / u)) if u else 1.0)
+            n = st.bild(tt); p_ = float(weich(tt / u)) if u else 1.0
+            if im is None or not u:
+                im = n; continue
+            if i not in _s["art"]:
+                _s["art"][i] = st.st.get("wechsel") or ("blende" if gleicher_blick(im, n) else "wisch")
+            im = wischen(im, n, p_) if _s["art"][i] == "wisch" else Image.blend(im, n, p_)
         p.stdin.write(im.tobytes())
     p.stdin.close()
     return p.wait()

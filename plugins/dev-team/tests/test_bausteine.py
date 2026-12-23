@@ -111,6 +111,24 @@ class Bausteine(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr[-800:])
         self.assertTrue(os.path.getsize(os.path.join(a, "x-grob.mp4")) > 2000)
 
+    @unittest.skipUnless(da("numpy") and da("PIL") and da("scipy"), "numpy, Pillow oder scipy fehlt")
+    def test_schnitt_wischt_bei_anderer_kamera(self):
+        import numpy as np
+        from PIL import Image, ImageDraw
+        sys.path.insert(0, os.path.join(W, "fach/video/scripts"))
+        import schnitt
+
+        def bild(kasten, hell):
+            im = Image.new("RGB", (640, 360), (hell,) * 3)
+            ImageDraw.Draw(im).rectangle(kasten, fill=(hell // 3,) * 3)
+            return im
+        tag, nacht, nah = bild((300, 80, 500, 260), 220), bild((300, 80, 500, 260), 60), bild((120, 20, 380, 350), 220)
+        self.assertTrue(schnitt.gleicher_blick(tag, nacht))
+        self.assertFalse(schnitt.gleicher_blick(tag, nah))
+        halb = np.asarray(schnitt.wischen(tag, nacht, .5))
+        self.assertLess(halb[10, 5, 0], 90)
+        self.assertGreater(halb[10, 630, 0], 200)
+
 
 if __name__ == "__main__":
     unittest.main()
