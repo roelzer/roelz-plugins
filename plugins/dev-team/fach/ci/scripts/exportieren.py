@@ -51,7 +51,7 @@ class Werkzeug:
         if not self.ink:
             try:
                 import cairosvg  # noqa: F401
-            except ImportError:
+            except (ImportError, OSError):
                 print("Inkscape fehlt (apt-get update && apt-get install -y inkscape) und cairosvg auch (pip install cairosvg).")
                 sys.exit(2)
             print("HINWEIS: Inkscape fehlt, nutze cairosvg (ohne Text-in-Pfade).")
@@ -139,6 +139,8 @@ def main(argv=None):
     # Favicon-Satz aus dem Zeichen
     z = os.path.join(ordner["_quelle"], "logo-zeichen-farbig.svg")
     shutil.copy(os.path.join(ordner["digital"], "logo-zeichen-farbig.svg"), os.path.join(ordner["favicon"], "favicon.svg"))
+    if "klein" in master:   # Browser nehmen das SVG vor dem PNG und zeigen es winzig
+        shutil.copy(os.path.join(ordner["digital"], "logo-klein-farbig.svg"), os.path.join(ordner["favicon"], "favicon.svg"))
     from PIL import Image
     zk = os.path.join(ordner["_quelle"], "logo-klein-farbig.svg") if "klein" in master else z
     klein = [quadrat_png(w, zk if px <= 32 else z, px) for px in (16, 32, 48)]

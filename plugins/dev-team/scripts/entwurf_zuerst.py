@@ -74,7 +74,7 @@ def ist_software(text):
 SPIEL_SKIZZE = (" – bei einem neuen Spiel ist der erste Schritt ein Mini-Entwurf: `spiele/<name>/arbeit/ideen.html` mit den 2–3 Ideen"
                 " als anklickbarer Skizze der ersten Minute, im Chat nur Dateiname, die Wahl mit Empfehlung und höchstens 4 kurze"
                 " Fragen, keine Agenten")
-EINFACH = re.compile(r"mach\w* einfach|einfach (machen|fertig)|ohne r[üu]ckfrag|komplett fertig|entscheide? selbst", re.I)
+EINFACH = re.compile(r"mach\w* (es |das )?einfach\b|einfach (machen|fertig)|(ohne|keine) r[üu]ckfrag|komplett fertig|entscheide? selbst", re.I)
 
 
 def weiche(prompt):
@@ -85,7 +85,7 @@ def weiche(prompt):
     for name, muster, skill, pruefer, zusatz in FAECHER:
         if muster.search(text):
             entwurf = ENTWURF.get(name, "")
-            if name == "Spiel" and not EINFACH.search(text):
+            if name == "Spiel" and BAUWUNSCH.search(text) and not EINFACH.search(text):
                 zusatz, entwurf = SPIEL_SKIZZE, " Erst zeigen, dann bauen; gebaut wird danach mit `spiel.mjs neu`."
             return ("FACH-WEICHE (Dev-Team): Das ist ein %s-Auftrag. Er läuft nicht über das Team-Verfahren – kein "
                     "Entwurf-zuerst, kein Lastenheft, kein Teamplan, kein Architekt, Entwickler, Tester oder Reviewer. "
