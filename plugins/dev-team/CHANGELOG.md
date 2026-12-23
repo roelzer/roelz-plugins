@@ -1,5 +1,16 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.92.0 – Fertige Bausteine statt alles neu bauen; Logo, Website, Spiel und Video schneller
+Anlass: Simon, 22.12.2026: „Wir brauchen viel zu lange mit viel zu viel Aufwand“ und „ohne wissensverlust das is auch wichtig“. Verglichen mit starken Skills auf GitHub: Die bringen ein lauffähiges Startprojekt und fertige Skripte mit, das Modell schreibt nur eine Datei. Unsere ließen es Kamera, Licht, Prüfung und Ausgabe jedes Mal neu schreiben.
+- **Holen in einem Befehl** (`scripts/holen.py`): Schriften, Fotos, 3D-Orte, Oberflächen, Vorbild-Aufnahmen und freigestellte Gegenstände (`--ding`, echte freie Modelle von Poly Haven als Bild) zugleich, Lizenzen werden mitgeschrieben.
+- **Spiel:** Starter `fach/spiel/vorlagen/start/` (Handy, Ton, Pause, Neustart, Speichern fertig) und `fach/spiel/scripts/spiel.mjs` (neu, foto, probe, datei). Neue Regeln: eine Geste, die jeder kann; das Bild ändert sich sichtbar; wer verliert, erfährt warum.
+- **Logo:** `logo_bauen.py` und `exportieren.py` bauen aus einer Beschreibung alle Fassungen, Blatt, Schild, Karte und Druckdaten.
+- **Website:** `fertig.mjs` macht Prüfung, Vorschau und Aufnahmen in einem Schritt. Neue Regeln: Die Idee läuft durch die ganze Seite, eine Machart, Kontaktweg immer da.
+- **Video:** `szene_kern.py` (Material, Licht, Kamera, Aufdecken, Bäume, nur der geänderte Ausschnitt wird fein gerechnet) und `schnitt.py` (Film aus einem Drehbuch, sauberer Bildwechsel, Texte nie übereinander).
+- **Kein Wissen gestrichen:** Die alten Wege stehen ganz unter `fach/spiel/wissen/gruendlicher-weg.md`, `fach/video/wissen/schneller-weg-von-hand.md`, `fach/ci/wissen/handwerk.md` („Von Hand“) und `fach/website/wissen/bilder.md`. Ein Satzvergleich alt gegen neu fand nur geänderte Pfade und Umformulierungen, keine verlorene Regel.
+- Neue Tests `tests/test_bausteine.py`.
+- **Gemessen** (gleiche Alltagssätze, je zwei blinde Urteile nach Standbildern, je Stand nur ein Lauf): @@MESSUNG@@
+
 ## 3.91.1 – Messfall „drei Stufen“ passt zum schnellen Weg
 Anlass: Seit 3.90 ist die schnelle Fassung Standard (Simon, 22.12.2026), der Messfall `video-drei-stufen` erwartete aber weiter bei jedem Auftrag drei Stufen und stand bei 0 von 2.
 - `video-drei-stufen` verlangt den gründlichen Film jetzt ausdrücklich im Auftrag und fragt nach der Bildqualität der Zwischenstände. Prüfer unverändert, nur `voll-erst-danach` erkennt zusätzlich „rendere ich die … Bewegung“ nach dem Probevideo.
