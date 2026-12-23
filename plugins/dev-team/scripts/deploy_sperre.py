@@ -35,6 +35,7 @@ Ehrlich: Eine Befehls-Sperre fängt bekannte Befehle, keine Umwege über eigene 
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 
@@ -312,30 +313,60 @@ def merge_sperre(befehl, ordner):
                     "kann): " + " ".join(gruende))
 
 
-GH_SQUASH = re.compile(r"^(--squash|--rebase|-[a-zA-Z]*[sr][a-zA-Z]*)$")
-API_ART = re.compile(r"merge_method\W{0,4}(squash|rebase)\b", re.I)
+GH_SQUASH = re.compile(r"^(--squash|--rebase|-[a-zA-Z]*[sr][a-zA-Z]*)(=.*)?$")
+METHODE = re.compile(r"merge_?method\W{0,4}(\$?\w+)", re.I)
+
+
+def _woerter(text):
+    """Wörter wie die Shell sie sieht (Anführungszeichen beachtet); bei kaputtem Quoting grob nach Leerzeichen."""
+    try:
+        return shlex.split(text, posix=True)
+    except ValueError:
+        return text.split()
+
+
+def _optionen(woerter):
+    """Nur Optionen, nicht ihre Werte: nach -m/-b/-t/--subject/--body/-F … gehört das nächste Wort dem Text."""
+    mit_wert = {"-m", "-F", "-b", "-t", "--subject", "--body", "--body-file", "--author-email", "--match-head-commit",
+                "--file", "-X", "--strategy", "--strategy-option", "-s"}
+    raus, i = [], 0
+    while i < len(woerter):
+        w = woerter[i]
+        if w.startswith("-"):
+            raus.append(w)
+            if w in mit_wert and i + 1 < len(woerter):
+                i += 1
+        i += 1
+    return raus
 
 
 def merge_art_sperre(befehl, ordner):
     """Seit 3.92 (Einsatz 22.12.2026: sieben PRs per Squash, main sieben Mal rot): nach main nur mit Merge-Commit.
-    Squash und Rebase verlieren die Paketgrenze, die die Schranke auf main prüft. Gilt in jedem Dev-Team-Projekt,
-    auch ohne GitHub-Repo und auch bei grünem Prüflauf. None = kein Einwand."""
-    if "merge" not in befehl:
+    Squash, Rebase und Vorspulen verlieren die Paketgrenze, die die Schranke auf main prüft. Gilt in jedem
+    Dev-Team-Projekt, auch ohne GitHub-Repo und auch bei grünem Prüflauf. None = kein Einwand.
+    API: nur ausdrücklich merge_method=merge (fehlt sie, über --input oder als Variable → gesperrt)."""
+    if "merge" not in befehl.lower():
         return None
     w = wurzel(ordner) or ordner
     if not os.path.isfile(os.path.join(w, ".claude", "dev-team.json")):
         return None
     gruende = []
-    for m in GH_PR_MERGE.finditer(befehl):
-        if any(GH_SQUASH.match(_unquote(t)) for t in m.group(1).split()):
+    flach = befehl.replace("\\\n", " ")
+    for m in GH_PR_MERGE.finditer(flach):
+        # Texte in Anführungszeichen (-t, -b) sind ein Wort und beginnen nicht mit „-“: kein Fehlalarm.
+        if any(GH_SQUASH.match(t) for t in _woerter(m.group(1)) if t.startswith("-")):
             gruende.append("gh pr merge mit Squash oder Rebase – nimm --merge.")
-    for m in API_MERGE.finditer(befehl):
-        rest = befehl[m.end():].split("\n", 1)[0]
-        if API_ART.search(rest) or API_ART.search(befehl[:m.start()].rsplit("\n", 1)[-1]):
-            gruende.append("merge_method squash/rebase – nimm merge_method=merge.")
-    for _, _, _, teile in _git_merges_auf_main(befehl, ordner, w):
-        if any(t in ("--squash", "--ff-only", "--ff") for t in teile):
-            gruende.append("git merge auf main mit --squash/--ff – nimm git merge --no-ff.")
+    if API_MERGE.search(flach) or re.search(r"\bmergePullRequest\b", flach):
+        methoden = [x.lower() for x in METHODE.findall(flach)]
+        if re.search(r"\bmergePullRequest\b", flach):
+            methoden += [x.lower() for x in re.findall(r"mergeMethod\W{0,4}(\$?\w+)", flach)]
+        if "--input" in flach or not methoden or any(x != "merge" for x in methoden):
+            gruende.append("Zusammenführen über die GitHub-Schnittstelle nur mit ausdrücklich merge_method=merge "
+                           "(nicht squash/rebase, nicht über --input oder eine Variable).")
+    for _, _, _, teile in _git_merges_auf_main(flach, ordner, w):
+        opts = _optionen(_woerter(" ".join(teile)))
+        if any(t in ("--squash", "--ff-only", "--ff") for t in opts) or "--no-ff" not in opts:
+            gruende.append("git merge auf main nur mit --no-ff (nie --squash/--ff).")
     if not gruende:
         return None
     return ("deny", "Nach main nur mit Merge-Commit (sonst wird der Prüflauf auf main rot): " + " ".join(gruende))
@@ -498,7 +529,7 @@ def entscheiden(daten):
         return None
     befehl = ohne_heredoc_text(befehl_aus_eingabe(daten))
     ordner = projektordner(daten)
-    return zusammen([dev_team(befehl, ordner), merge_art_sperre(befehl, ordner), merge_sperre(befehl, ordner),
+    return zusammen([dev_team(befehl, ordner), merge_sperre(befehl, ordner), merge_art_sperre(befehl, ordner),
                      rote_befunde_sperre(befehl, ordner),
                      fach(befehl, ordner)])
 

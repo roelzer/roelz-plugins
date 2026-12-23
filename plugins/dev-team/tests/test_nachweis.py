@@ -161,7 +161,15 @@ class Merge(Basis):
                   "gh api -X PUT repos/probe/projekt/pulls/5/merge -F merge_method='squash'",
                   "gh api -X PUT repos/probe/projekt/pulls/5/merge --field merge_method=\"squash\"",
                   "curl -X PUT https://api.github.com/repos/probe/projekt/pulls/5/merge -d '{\"merge_method\":\"squash\"}'",
-                  "git merge --squash p1", "git merge --ff-only p1"):
+                  "git merge --squash p1", "git merge --ff-only p1",
+                  # aus dem Review: Schreibweisen mit Wert, Zeilenumbruch, Eingabedatei, Variable, GraphQL, Vorspulen
+                  "gh pr merge 5 --squash=true", "gh pr merge 5 --rebase=true", "gh pr merge 5 -s=true",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge \\\n  -f merge_method=squash",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge --input body.json",
+                  "M=squash; gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=$M",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge",
+                  "gh api graphql -f query='mutation{mergePullRequest(input:{pullRequestId:\"x\",mergeMethod:SQUASH}){clientMutationId}}'",
+                  "git merge p1", "git -c merge.ff=only merge p1", "git merge -m 'x' p1"):
             u = self.urteil(b)
             self.assertIsNotNone(u, b)
             self.assertEqual(u[0], "deny", b)
@@ -175,8 +183,12 @@ class Merge(Basis):
     def test_normaler_merge_bleibt_erlaubt(self):
         self.setze([lauf()])
         for b in ("gh pr merge 5 --merge", "gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=merge",
-                  "gh pr merge 5 --merge --subject 'squash später'"):
+                  "gh pr merge 5 --merge --subject 'squash später'", "gh pr merge 5 --merge -b 'nicht -s nutzen'",
+                  "gh pr merge 5 --merge -t 'rebase -r'",
+                  "gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=merge -f commit_title='squash weg'",
+                  "curl -X PUT https://api.github.com/repos/probe/projekt/pulls/5/merge -d '{\"merge_method\":\"merge\"}'"):
             self.assertIsNone(self.urteil(b), b)
+        self.assertIsNone(deploy_sperre.merge_art_sperre("git merge --no-ff p1 -m 'kein --squash hier'", self.p))
         git(self.p, "checkout", "-q", "p1")
         self.assertIsNone(self.urteil("git merge --squash main"))   # in einen Arbeitszweig: kein Einwand
 
