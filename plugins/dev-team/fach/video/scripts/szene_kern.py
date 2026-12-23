@@ -490,7 +490,7 @@ LICHT = {  # Umgebung (Farbe, Stärke), Hauptlicht (Farbe, Stärke), Bodenton
     "tag": (("#eef2f7", .6), ("#fff1de", .55), 1.0),
     "abend": (("#8f9fc4", .35), ("#ffb273", .5), .8),
     "nacht": (("#3a4c80", .22), ("#9db4ec", .14), .55),
-    "regen": (("#b9c4cf", .6), ("#dfe6ee", .2), .82),
+    "regen": (("#b9c4cf", .6), ("#dfe6ee", .32), .9),
 }
 
 
@@ -534,7 +534,7 @@ class Szene:
 
     def _aufbau(self, fein):
         sc = bpy.context.scene; sc.render.engine = "CYCLES"; cy = sc.cycles
-        cy.device = "CPU"; cy.samples = 18 if fein else 12; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .06 if fein else .1
+        cy.device = "CPU"; cy.samples = 14 if fein else 12; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .06 if fein else .1
         cy.use_denoising = True; cy.denoiser = "OPENIMAGEDENOISE"; cy.max_bounces = 7; cy.diffuse_bounces = 3; cy.glossy_bounces = 3; cy.transmission_bounces = 6
         cy.transparent_max_bounces = 8; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6; cy.blur_glossy = 1
         sc.render.use_persistent_data = True
@@ -564,6 +564,16 @@ class Szene:
         self.w_bild.inputs[0].default_value = tuple(v * ton * (.9 if art == "tag" else us) for v in self.grundfarbe[:3]) + (1,); self.w_bild.inputs[1].default_value = 1
         for l, e, rolle in self.lampen:
             l.color = _lin(hf if rolle else uf)[:3]; l.energy = e * hs
+
+    def _ausschnitt(self, objs, rand):
+        """Rechnet nur das Bildfeld um diese Objekte; der Rest bleibt schwarz und schnitt.py nimmt dort die andere Aufnahme."""
+        from bpy_extras.object_utils import world_to_camera_view as sicht
+        sc = bpy.context.scene; bpy.context.view_layer.update(); q = [sicht(sc, self.cam, v) for v in _punkte(objs, 60, True)]
+        if not q:
+            return
+        a, b, c, d = max(0, min(v.x for v in q) - rand), min(1, max(v.x for v in q) + rand), max(0, min(v.y for v in q) - rand), min(1, max(v.y for v in q) + rand * 1.6)
+        if b - a > .05 and d - c > .05 and (b - a) * (d - c) < .7:
+            r = sc.render; r.use_border, r.use_crop_to_border = True, False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = a, b, c, d
 
     def _zustand(self, s, z):
         for andere in self.stationen:      # was nur in einem Zustand irgendeiner Station vorkommt, ist sonst weg
@@ -653,18 +663,18 @@ class Szene:
                 if z == "an" and not s["an"] and not s["aus"] and s["licht_aus"] == s["licht_an"]:
                     (ziel / f"{s['name']}-an.png").unlink(missing_ok=True); continue
                 self._zustand(s, z); self._stimmung(s["licht_" + z])
+                # Fein und bei gleichem Licht wird nachher nur gerechnet, was sich ändert, samt Schatten ringsum
+                wandel = [o for o in s["aus"] + s["an"] if (o in s["aus"]) != (o in s["an"])]
+                if fein and z == "an" and s["licht_aus"] == s["licht_an"] and wandel:
+                    self._ausschnitt(wandel, .07)
                 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGB"; sc.render.image_settings.color_depth = "8"; sc.render.filepath = str(ziel / f"{s['name']}-{z}.png")
-                bpy.ops.render.render(write_still=True)
+                bpy.ops.render.render(write_still=True); sc.render.use_border = False
             zw = [x for o in s["an"] for x in _alle(o) if x.get("zwilling")]; p2 = ziel / f"{s['name']}-an2.png"; p2.unlink(missing_ok=True)
             if zw:
                 for x in zw:
                     x.hide_render = True; y = bpy.data.objects[x["zwilling"]]; y.matrix_world = x.matrix_world; y.hide_render = False
                 sc.render.filepath = str(p2)
-                from bpy_extras.object_utils import world_to_camera_view as sicht       # nur der Ausschnitt mit den Tropfen
-                bpy.context.view_layer.update(); q = [sicht(sc, self.cam, v) for v in _punkte([bpy.data.objects[x["zwilling"]] for x in zw], 60, True)]
-                sc.render.use_border, sc.render.use_crop_to_border = True, False
-                sc.render.border_min_x, sc.render.border_max_x = max(0, min(v.x for v in q) - .02), min(1, max(v.x for v in q) + .02)
-                sc.render.border_min_y, sc.render.border_max_y = max(0, min(v.y for v in q) - .02), min(1, max(v.y for v in q) + .02)
+                self._ausschnitt([bpy.data.objects[x["zwilling"]] for x in zw], .03)
                 bpy.ops.render.render(write_still=True); sc.render.use_border = False
                 for x in zw:
                     bpy.data.objects[x["zwilling"]].hide_render = True

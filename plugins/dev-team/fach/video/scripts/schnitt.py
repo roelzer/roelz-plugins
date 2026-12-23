@@ -48,6 +48,21 @@ def karte_fuellen(pfad, groesse):
     return zu(voll), zu(nah)
 
 
+def einsetzen(bild, grund):
+    """Ist nur ein Ausschnitt gerechnet (Rest schwarz), kommt er mit weichem Rand in die andere Aufnahme."""
+    if bild is None or grund is None:
+        return bild
+    voll = bild.max(2) >= 3; y, x = np.flatnonzero(voll.mean(1) > .02), np.flatnonzero(voll.mean(0) > .02); H, W = voll.shape
+    if not len(x) or not len(y) or (x[0] < 4 and y[0] < 4 and x[-1] > W - 5 and y[-1] > H - 5):
+        return bild
+    s = max(4, W // 60); gx = np.minimum(np.arange(W) - x[0] - 2, x[-1] - 2 - np.arange(W)); gy = np.minimum(np.arange(H) - y[0] - 2, y[-1] - 2 - np.arange(H))
+    # Am Bildrand kein weicher Übergang
+    gx = np.where((x[0] < 4) & (np.arange(W) < W / 2) | (x[-1] > W - 5) & (np.arange(W) >= W / 2), np.where((np.arange(W) >= x[0]) & (np.arange(W) <= x[-1]), s, -1), gx)
+    gy = np.where((y[0] < 4) & (np.arange(H) < H / 2) | (y[-1] > H - 5) & (np.arange(H) >= H / 2), np.where((np.arange(H) >= y[0]) & (np.arange(H) <= y[-1]), s, -1), gy)
+    w = weich(np.minimum(gx[None, :], gy[:, None]) / s)[..., None]
+    return grund + (bild - grund) * w
+
+
 def schrift(pfad, px):
     return ImageFont.truetype(str(pfad), int(px))
 
@@ -70,6 +85,7 @@ class Station:
         if not (o / f"{n}-aus.png").exists():
             sys.exit(f"Bild fehlt: {o / (n + '-aus.png')} – erst szene.py {'fein' if fein else 'grob'} rendern.")
         self.aus = lade("aus"); self.an = lade("an") if (o / f"{n}-an.png").exists() else None; self.an2 = lade("an2") if (o / f"{n}-an2.png").exists() else None
+        self.an = einsetzen(self.an, self.aus); self.an2 = einsetzen(self.an2, self.an)
         self.karte = self.nah = None
         if self.an is not None and (o / f"{n}-karte.png").exists():
             self.karte, self.nah = karte_fuellen(o / f"{n}-karte.png", (W, H))
@@ -240,10 +256,16 @@ def blatt(ordner):
         sys.exit("Keine Stationsbilder gefunden.")
     aus = None
     for i, n in enumerate(namen):
+        vorher = None
         for j, z in enumerate(("aus", "an")):
             p = ordner / f"{n}-{z}.png"
             if p.exists():
-                im = Image.open(p).convert("RGB"); h = round(b * im.height / im.width)
+                im = Image.open(p).convert("RGB")
+                if vorher is not None and vorher.size == im.size:
+                    im = Image.fromarray(np.clip(einsetzen(np.asarray(im).astype("f4"), np.asarray(vorher).astype("f4")), 0, 255).astype("u1"))
+                    if ordner.name == "fein":
+                        im.save(p)       # ganzes Bild ablegen, damit es auch allein taugt
+                vorher = im; h = round(b * im.height / im.width)
                 aus = aus or Image.new("RGB", (2 * b + 6, len(namen) * (h + 6)), "#777"); aus.paste(im.resize((b, h), Image.LANCZOS), (j * (b + 6), i * (h + 6)))
     aus.save(ordner / "blatt.jpg", quality=86); print("Ansehen:", ordner / "blatt.jpg", "(links vorher, rechts nachher; Reihen:", ", ".join(namen) + ")")
 
