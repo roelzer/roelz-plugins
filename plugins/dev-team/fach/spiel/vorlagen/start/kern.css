@@ -22,6 +22,8 @@ button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
 #ende .klein{font-size:13px;opacity:.72;margin-top:10px}
 #ende button{margin-top:14px;min-height:54px;width:100%;border:0;border-radius:var(--rund,14px);background:var(--akzent);color:var(--akzenttinte,#fff);font:inherit;font-size:22px;font-weight:800;cursor:pointer}
 @keyframes rein{from{transform:translateY(24px) scale(.94);opacity:0}}
+#ende .warum{font-size:1rem;margin:.2em 0 .4em}
+#ende .warum:empty{display:none}
 @media (prefers-reduced-motion:reduce){#ende .karte{animation:none}}
 #tune{position:absolute;right:0;top:64px;max-height:70%;overflow:auto;background:rgb(255 255 255/.94);color:#111;padding:10px;font:14px system-ui;width:250px;z-index:9}
 #tune label{display:block;margin-bottom:8px}#tune input{width:100%}

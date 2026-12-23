@@ -48,11 +48,11 @@ if (tat === "foto" || tat === "probe") {
     const s = await b.newPage({ viewport: { width: 390, height: 844 } }); s.on("pageerror", (e) => fehler.push(e.message)); await s.goto(adresse); await s.waitForTimeout(300);
     if (!(await s.evaluate(() => window.game?.hatBot))) { console.error("spiel.js hat kein bot(S) – Schwierigkeit nicht messbar."); await b.close(); process.exit(1); }
     const mitte = (l) => l.sort((x, y) => x - y)[Math.floor(l.length / 2)];
-    for (const [wer, o] of [["Kind, 6 Jahre ", { reaktion: .85, zittern: 34 }], ["Kind, 10 Jahre", { reaktion: .5, zittern: 20 }], ["Erwachsen     ", { reaktion: .3, zittern: 10 }]]) {
+    for (const [wer, o] of [["Tippt wild    ", { reaktion: .5, zittern: 0, wild: true }], ["Kind, 6 Jahre ", { reaktion: .85, zittern: 34 }], ["Kind, 10 Jahre", { reaktion: .5, zittern: 20 }], ["Erwachsen     ", { reaktion: .3, zittern: 10 }]]) {
       const l = await s.evaluate((o) => window.game.probe(o), o);
       console.log(`${wer}  Punkte ${mitte(l.map((x) => x.punkte))} (${Math.min(...l.map((x) => x.punkte))}–${Math.max(...l.map((x) => x.punkte))})  Runde ${mitte(l.map((x) => Math.round(x.zeit)))} s (${Math.round(Math.min(...l.map((x) => x.zeit)))}–${Math.round(Math.max(...l.map((x) => x.zeit)))})${l.some((x) => !x.ende) ? "  endet nicht immer" : ""}`);
     }
-    console.log("Gut: Das kleine Kind hält mindestens 20 s durch und punktet, der Erwachsene kommt deutlich weiter, keiner spielt ewig."); if (fehler.length) console.log("Fehler:", fehler[0]);
+    console.log("Gut: Auch wer nur wild tippt, spielt mindestens 20 s, bevor er verliert, und sieht warum. Das kleine Kind hält mindestens 20 s durch und punktet, der Erwachsene kommt deutlich weiter, keiner spielt ewig."); if (fehler.length) console.log("Fehler:", fehler[0]);
     await b.close(); srv.close(); process.exit(fehler.length ? 1 : 0);
   }
   // Zufallsfinger wie ein Kind: tippt und wischt, damit die Bilder echte Spielmomente zeigen. ?seed=7 macht sie wiederholbar.

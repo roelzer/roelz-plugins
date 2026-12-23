@@ -31,7 +31,7 @@ Dazu ein Merk-Satz: Was erzählt man abends davon?
 **3. `spiel.js` in einem Zug schreiben.** Alles gleich richtig, nicht erst Kästchen:
 - **Bild:** höchstens fünf Farben aus der Welt des Themas. Kulisse mit drei Tiefen (`Zeichnen.kulisse`: fern und blass, Mitte, vorn dunkel und angeschnitten), eine Lichtrichtung. Figuren groß (ein Sechstel der Breite), eigene Umrisse aus Kurven mit `Zeichnen.koerper`, Augen, die dem Geschehen folgen, Bodenschatten. Nichts steht still: atmen, blinzeln, schwanken, in Bewegung strecken und stauchen. Emojis, nackte Kreise und ein Verlauf als Himmel sind Platzhalter.
 - **Gefühl:** jede Handlung antwortet im selben Moment (`S.feedback`, Partikel in Form und Farbe der Sache, steigende Tonhöhe bei Serien). Ankündigen, dann zuschlagen.
-- **Fair:** Die Geste startet überall auf der Fläche, Treffer sind großzügig, ein Fehlgriff kostet wenig. Was zählt, unterscheidet sich in der Form, nicht nur in der Farbe. Man kann gewinnen **und** verlieren; eine Runde dauert 40 bis 120 Sekunden.
+- **Fair:** Die Geste startet überall auf der Fläche, Treffer sind großzügig, ein Fehlgriff kostet wenig. Was zählt, unterscheidet sich in der Form, nicht nur in der Farbe. In den ersten 20 Sekunden verliert niemand, auch wer nur wild tippt; ein Fehler zeigt sofort, was falsch war, und die Endkarte sagt warum (`S.ende("Titel", "Warum")`). Man kann gewinnen **und** verlieren; eine Runde dauert 40 bis 120 Sekunden.
 - **Erste Minute:** kein Regeltext, nur `hinweis` mit einer Zeile. Die erste Berührung ist schon ein Spielzug.
 - **`tune`** mit mindestens drei Werten, **`bot(S)`** mit dem, was ein aufmerksamer Mensch täte (macht Schritt 4 möglich).
 

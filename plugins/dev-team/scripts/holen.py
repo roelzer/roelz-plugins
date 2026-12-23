@@ -3,13 +3,15 @@
 Lizenzvermerk und einem Übersichtsblatt zum Ansehen. Für Website, Logo, Spiel und Video.
 
   holen.py <ziel> --schrift "Fraunces" "Work Sans"  --foto "honeycomb frame" "beekeeper smoke"  --ort "barn" "workshop"
-           --material "oak planks"
+           --material "oak planks"  --ding "wooden barrel" "coffee cup@30,60"
            --vorbild https://a.example https://b.example
   holen.py <ziel> --ausschnitt <ort-id> --blick 120 --neigung -5 --weite 70 [--groesse 1920x1080] [--als held.jpg]
 
 Schriften: Fontsource (OFL u. a.), als woff2 und ttf mit schriften.css. Fotos: Openverse, Wikimedia Commons, iNaturalist (Tiere,
 Pflanzen); Suchbegriffe englisch, zwei Wörter. Orte: Poly Haven, echte 360-Grad-Aufnahmen (CC0) von Werkstätten, Höfen, Wäldern,
-Hallen; daraus schneidet --ausschnitt ein normales Foto in jeder Blickrichtung. Orte gehen auch, wenn die Fotosuche gesperrt ist.
+Hallen; daraus schneidet --ausschnitt ein normales Foto in jeder Blickrichtung. Dinge: echte, fotografisch erfasste Gegenstände (CC0, etwa 400: Möbel, Werkzeug,
+Essen, Pflanzen, Geschirr, Lampen …) freigestellt mit durchsichtigem Grund, @azimut,höhe wählt den Blick; etwa 15 s je Stück.
+Orte, Dinge und Material gehen auch, wenn die Fotosuche gesperrt ist.
 Schreibt <ziel>/blatt.jpg, <ziel>/quellen.md. Exit 0, wenn etwas da ist; sagt je Quelle ehrlich, was fehlt.
 """
 import argparse, json, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
@@ -186,20 +188,26 @@ def ausschnitt(pano, blick, neigung, weite, breite, hoehe):
 _LISTE = None
 
 
-def orte(begriff, ziel, je=2):
-    from PIL import Image
-    Image.MAX_IMAGE_PIXELS = None
+def finde(liste, begriff):
+    """Passende Einträge bei Poly Haven, beste zuerst: ganze Wörter, Treffer im Namen zählen doppelt."""
     worte = [w for w in re.split(r"\W+", begriff.lower()) if w]
     wertung = []
-    for k, d in _LISTE.items():
+    for k, d in liste.items():
         felder = " ".join([k.replace("_", " "), d.get("name", ""), *d.get("tags", []), *d.get("categories", [])]).lower()
         n = sum(2 if re.search(rf"\b{re.escape(w)}s?\b", k.replace("_", " ")) else 1 if re.search(rf"\b{re.escape(w)}s?\b", felder) else 0 for w in worte)
         if n:
             wertung.append((n, d.get("download_count", 0), k))
+    return sorted(wertung, reverse=True)
+
+
+def orte(begriff, ziel, je=2):
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    wertung = finde(_LISTE, begriff)
     if not wertung:
         return {"fehler": f"Ort „{begriff}“: keiner bei Poly Haven (andere Wörter: barn, workshop, garage, forest, field, hall, street, kitchen, courtyard)"}
     bilder, quelle = [], []
-    for _, _, k in sorted(wertung, reverse=True)[:je]:
+    for _, _, k in wertung[:je]:
         try:
             klein = Image.open(panorama(k, ziel)).convert("RGB")
         except Exception as e:
@@ -219,19 +227,13 @@ _STOFFE = None
 
 def material(begriff, ziel):
     """Echte Oberfläche von oben (Holz, Stein, Leinen …), CC0: Unterlage für Karten und Etiketten, Textur für Seiten."""
-    worte = [w for w in re.split(r"\W+", begriff.lower()) if w]
-    treffer = []
-    for k, d in _STOFFE.items():
-        felder = " ".join([k.replace("_", " "), d.get("name", ""), *d.get("tags", []), *d.get("categories", [])]).lower()
-        n = sum(2 if re.search(rf"\b{re.escape(w)}s?\b", k.replace("_", " ")) else 1 if re.search(rf"\b{re.escape(w)}s?\b", felder) else 0 for w in worte)
-        if n:
-            treffer.append((n, d.get("download_count", 0), k))
+    treffer = finde(_STOFFE, begriff)
     if not treffer:
         return {"fehler": f"Material „{begriff}“: keins (andere Wörter: wood, planks, concrete, linen, leather, slate, plaster, brick)"}
     bilder, quelle = [], []
     ordner = ziel / "material"
     ordner.mkdir(parents=True, exist_ok=True)
-    for _, _, k in sorted(treffer, reverse=True)[:3]:
+    for _, _, k in treffer[:3]:
         for name in ("diff", "col", "col_1", "color"):
             try:
                 speichere(f"https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/{k}/{k}_{name}_2k.jpg", ordner / f"{k}.jpg")
@@ -241,6 +243,50 @@ def material(begriff, ziel):
             quelle.append(f"- Material {k} · {', '.join(_STOFFE[k].get('authors', {}))} · CC0 · polyhaven.com/a/{k}")
             break
     return {"bilder": bilder, "quelle": "\n".join(quelle)} if bilder else {"fehler": f"Material „{begriff}“: nicht ladbar"}
+
+
+# ---------- Gegenstände
+_DINGE = None
+
+
+def ding(begriff, ziel):
+    """Echter fotografierter Gegenstand (3D-Modell, CC0) als freigestelltes PNG; begriff darf „name@azimut,höhe“ tragen."""
+    from PIL import Image
+    begriff, _, blick = begriff.partition("@")
+    treffer = finde(_DINGE, begriff)
+    if not treffer:
+        return {"fehler": f"Ding „{begriff}“: kein Modell bei Poly Haven (einfaches englisches Hauptwort versuchen)"}
+    k = begriff if begriff in _DINGE else treffer[0][2]
+    video = HIER.parent / "fach/video/scripts"
+    modelle = ziel / "modelle"
+    p = subprocess.run([sys.executable, str(video / "polyhaven.py"), "modell", k, "--ziel", str(modelle), "--aufloesung", "1k"], capture_output=True, text=True, timeout=120)
+    gltf = next((modelle / k).rglob("*.gltf"), None)
+    if p.returncode or not gltf:
+        return {"fehler": f"Ding „{k}“: nicht ladbar"}
+    aus = ziel / "dinge" / f"{k}{'-' + re.sub(r'[^0-9-]+', '_', blick) if blick else ''}.png"
+    aus.parent.mkdir(parents=True, exist_ok=True)
+    p = subprocess.run(["bash", str(video / "blender.sh"), "ding", str(gltf), str(aus), *(blick.split(",") if re.fullmatch(r"-?\d+,-?\d+", blick) else [])], capture_output=True, text=True, timeout=240)
+    if p.returncode or not aus.exists():
+        return {"fehler": f"Ding „{k}“: nicht gerendert ({p.stderr.strip()[-160:]})"}
+    im = Image.open(aus).convert("RGBA")
+    im = im.crop(im.getbbox())
+    im.save(aus)
+    bilder = [(aus, k)]
+    try:   # Besteht das Modell aus mehreren Stücken (Geschirr, Fässer), gibt es die größten auch einzeln
+        import numpy as np
+        from scipy import ndimage
+        marken, n = ndimage.label(np.asarray(im)[..., 3] > 30)
+        stuecke = sorted((((s[0].stop - s[0].start) * (s[1].stop - s[1].start), i + 1, s) for i, s in enumerate(ndimage.find_objects(marken))), reverse=True) if n > 1 else []
+        for nr, (_, i, s) in enumerate([q for q in stuecke if q[0] > .02 * im.width * im.height][:4]):
+            roh = np.asarray(im)[s].copy()
+            roh[..., 3] = np.where(marken[s] == i, roh[..., 3], 0)
+            teil = aus.with_name(f"{aus.stem}-teil{nr + 1}.png")
+            Image.fromarray(roh).save(teil)
+            bilder.append((teil, teil.stem))
+    except ImportError:
+        pass
+    andere = ", ".join(x for _, _, x in treffer[1:5] if x != k)
+    return {"bilder": bilder, "quelle": f"- Ding {k} · {', '.join(_DINGE[k].get('authors', {}))} · CC0 · polyhaven.com/a/{k}" + (f" (ähnlich: {andere})" if andere else "")}
 
 
 # ---------- Vorbilder
@@ -266,7 +312,10 @@ def blatt(bilder, pfad, breite=480, spalten=4):
     for n, (p, text) in enumerate(bilder):
         x, y = n % spalten * breite, n // spalten * (hoehe + rand)
         try:
-            b.paste(ImageOps.contain(Image.open(p).convert("RGB"), (breite - 8, hoehe - 4)), (x + 4, y + rand))
+            im = ImageOps.contain(Image.open(p).convert("RGBA"), (breite - 8, hoehe - 4))
+            grund = Image.new("RGBA", im.size, "#dfe3e1")
+            grund.alpha_composite(im)
+            b.paste(grund.convert("RGB"), (x + 4, y + rand))
         except Exception:
             pass
         z.text((x + 6, y + 3), text[:52], fill="black", font=schrift_)
@@ -274,10 +323,10 @@ def blatt(bilder, pfad, breite=480, spalten=4):
 
 
 def main():
-    global _LISTE, _STOFFE
+    global _LISTE, _STOFFE, _DINGE
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("ziel")
-    for f in ("schrift", "foto", "ort", "material", "vorbild"):
+    for f in ("schrift", "foto", "ding", "ort", "material", "vorbild"):
         a.add_argument(f"--{f}", nargs="+", default=[])
     a.add_argument("--ausschnitt")
     a.add_argument("--blick", type=float, default=0)
@@ -306,8 +355,14 @@ def main():
         except Exception as e:
             print(f"Material nicht erreichbar: {e}")
             o.material = []
-    with ThreadPoolExecutor(8) as p:
-        lauf = [(art, p.submit(fn, w, ziel)) for art, fn, liste in (("schrift", schrift, o.schrift), ("vorbild", vorbild, o.vorbild), ("foto", fotos, o.foto), ("ort", orte, o.ort), ("material", material, o.material)) for w in liste]
+    if o.ding:
+        try:
+            _DINGE = daten("https://api.polyhaven.com/assets?t=models")
+        except Exception as e:
+            print(f"Gegenstände nicht erreichbar: {e}")
+            o.ding = []
+    with ThreadPoolExecutor(8) as p, ThreadPoolExecutor(2) as wenig:   # höchstens zwei Renderläufe zugleich
+        lauf = [("ding", wenig.submit(ding, w, ziel)) for w in o.ding] + [(art, p.submit(fn, w, ziel)) for art, fn, liste in (("schrift", schrift, o.schrift), ("vorbild", vorbild, o.vorbild), ("foto", fotos, o.foto), ("ort", orte, o.ort), ("material", material, o.material)) for w in liste]
         erg = []
         for art, l in lauf:
             try:

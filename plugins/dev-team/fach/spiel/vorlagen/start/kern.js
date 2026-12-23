@@ -6,7 +6,7 @@
 // spiel.js ruft einmal Spiel({...}) auf:
 //   name, hinweis (eine Zeile, bis zur ersten Berührung sichtbar), tune {…{value,min,max,step,name}}, breite (Spiel-Einheiten, Standard 400)
 //   neu(S)               Runde aufsetzen (S.welt = {...})
-//   schritt(S, dt)       Logik, dt immer 1/60 s. S.punkte, S.ende("Titel") beendet die Runde
+//   schritt(S, dt)       Logik, dt immer 1/60 s. S.punkte, S.ende("Titel", "Warum, mit Tipp") beendet die Runde
 //   zeichne(g, S, z)     g = Canvas 2D in Spiel-Einheiten; z = Sekunden seit Start der Seite (für Leerlauf-Bewegung)
 //   druck/zug/los(S, p)  Finger auf, bewegt, ab. p = {x,y,sx,sy,dx,dy,vx,vy,dauer}: s = Startpunkt, d = Weg seit Start, v = Tempo je s
 //   bot(S)               was ein aufmerksamer Mensch jetzt täte: {x,y} tippen, {x,y,x2,y2} wischen, {x,y,halt:true} halten, null warten.
@@ -61,7 +61,7 @@ function Spiel(def) {
     <div id="oben"><div class="schild" id="stand" aria-live="off">0</div><div class="schild" id="extra" hidden></div><div class="luecke"></div>
     <button id="ruhe" aria-label="Wackeln und Blitze" aria-pressed="true"><svg viewBox="0 0 24 24"><path class="an" d="M3 12h3l2-6 4 12 3-9 2 3h4"/><path class="aus" d="M3 12h18"/></svg></button>
     <button id="tonknopf" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="an" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="aus" d="M16 9.5l5 5m0-5l-5 5"/></svg></button></div>
-    <div id="hinweis"></div><div id="ende" role="dialog" aria-label="Runde vorbei"><div class="karte"><div class="titel"></div><div class="zahl"></div><div class="best"></div><button>Nochmal</button><div class="klein">Bestwert nur auf diesem Gerät.</div></div></div></main>`);
+    <div id="hinweis"></div><div id="ende" role="dialog" aria-label="Runde vorbei"><div class="karte"><div class="titel"></div><div class="warum"></div><div class="zahl"></div><div class="best"></div><button>Nochmal</button><div class="klein">Bestwert nur auf diesem Gerät.</div></div></div></main>`);
   const $ = (q) => document.querySelector(q), feld = $("#feld"), g = feld.getContext("2d"), hinweis = $("#hinweis"), karte = $("#ende");
   const merk = { lies(k, s) { try { return JSON.parse(localStorage.getItem(`${def.name}:${k}`)) ?? s; } catch { return s; } }, setze(k, v) { try { localStorage.setItem(`${def.name}:${k}`, JSON.stringify(v)); } catch {} } };
   let zufall = saat, uhr = 0, stopp = 0, wackel = 0, letzte = 0, rest = 0, angehalten = false, spaeter = [], teile = [], texte = [], endeSeit = 0, tonAn = merk.lies("ton", true), effekte = merk.lies("effekte", !matchMedia("(prefers-reduced-motion:reduce)").matches);
@@ -104,9 +104,9 @@ function Spiel(def) {
   // ---------- Runde
   function neueRunde() { S.modus = "spiel"; S.punkte = 0; S.zeit = 0; S.extra = ""; spaeter = []; teile = []; texte = []; stopp = wackel = 0; karte.classList.remove("da"); def.neu(S); }
   function los() { neueRunde(); ton("start"); feld.focus({ preventScroll: true }); }
-  function ende(titel = "Runde vorbei") {
+  function ende(titel = "Runde vorbei", warum = "") {
     if (S.modus !== "spiel") return; S.modus = "ende"; endeSeit = performance.now(); const rekord = S.punkte > S.best; if (rekord) { S.best = S.punkte; merk.setze("best", S.best); navigator.storage?.persist?.().catch(() => {}); }
-    ton(rekord ? "super" : "ende"); karte.querySelector(".titel").textContent = titel; karte.querySelector(".zahl").textContent = S.punkte; karte.querySelector(".best").textContent = rekord ? "Neuer Bestwert!" : `Bestwert ${S.best}`; karte.classList.add("da");
+    ton(rekord ? "super" : "ende"); karte.querySelector(".titel").textContent = titel; karte.querySelector(".warum").textContent = warum; karte.querySelector(".zahl").textContent = S.punkte; karte.querySelector(".best").textContent = rekord ? "Neuer Bestwert!" : `Bestwert ${S.best}`; karte.classList.add("da");
   }
   function schritt() {
     if (S.modus !== "spiel") return; S.zeit += DT;
@@ -147,8 +147,8 @@ function Spiel(def) {
   const TASTEN = { ArrowLeft: "links", a: "links", ArrowRight: "rechts", d: "rechts", ArrowUp: "hoch", w: "hoch", ArrowDown: "runter", s: "runter", " ": "tipp", Enter: "tipp" };
   addEventListener("keydown", (e) => { const t = TASTEN[e.key]; if (!t || e.target.closest?.("button,input")) return; e.preventDefault(); beginn(); if (S.modus === "ende") { if (t === "tipp" && !e.repeat && performance.now() - endeSeit > 300) los(); return; } S.taste[t] = true; if (!e.repeat) def.taste?.(S, t); });
   addEventListener("keyup", (e) => { const t = TASTEN[e.key]; if (t) S.taste[t] = false; });
-  // Ein Tipper irgendwo startet neu; 300 ms Schutz, damit der letzte Spielzug nicht gleich die Karte wegtippt.
-  karte.addEventListener("click", () => { wach(); if (performance.now() - endeSeit > 300) los(); });
+  // Der Knopf startet nach 300 ms neu, ein Tipper daneben erst nach 0,7 s: Wer wild tippt, sieht noch, warum es vorbei war.
+  karte.addEventListener("click", (e) => { wach(); if (performance.now() - endeSeit > (e.target.closest("button") ? 300 : 700)) los(); });
   const knopf = (id, wert, tun) => { const k = $(id); k.setAttribute("aria-pressed", wert); k.onclick = () => { const n = k.getAttribute("aria-pressed") !== "true"; k.setAttribute("aria-pressed", n); tun(n); }; };
   knopf("#tonknopf", tonAn, (n) => { tonAn = n; merk.setze("ton", n); wach(); if (laut) laut.gain.value = n ? .5 : 0; }); knopf("#ruhe", effekte, (n) => { effekte = n; merk.setze("effekte", n); });
   document.addEventListener("visibilitychange", () => { angehalten = document.hidden; finger = null; S.taste = {}; if (ohr) document.hidden ? ohr.suspend() : ohr.resume(); });
@@ -157,13 +157,13 @@ function Spiel(def) {
   // ---------- Prüf-Schnittstelle (spielpruefen.mjs) und Start
   window.game = { step(ms) { for (let i = Math.max(1, Math.round(ms / 1000 / DT)); i-- > 0;) schritt(); effektSchritt(Math.min(.1, ms / 1000)); male(); }, zustand: S, spielflaeche: () => { const r = feld.getBoundingClientRect(); return { w: r.width, h: r.height }; } };
   // Runden im Zeitraffer mit einem Spieler, der spät reagiert (s) und daneben greift (Spiel-Einheiten)
-  window.game.probe = ({ runden = 12, reaktion = .5, zittern = 14, grenze = 240 } = {}) => {
+  window.game.probe = ({ runden = 12, reaktion = .5, zittern = 14, grenze = 240, wild = false } = {}) => {
     const liste = [], [tonVorher, bestVorher] = [tonAn, S.best]; tonAn = false; angehalten = true;
     const q = (a, x, y) => ({ x, y, sx: a.x, sy: a.y, dx: x - a.x, dy: y - a.y, vx: (x - a.x) / .14, vy: (y - a.y) / .14, dauer: .14 });
     for (let n = 0; n < runden; n++) {
       zufall = 1000 + n * 77; neueRunde(); let warte = reaktion, halten = null; const w = () => (S.r() + S.r() - 1) * zittern;
       while (S.modus === "spiel" && S.zeit < grenze) {
-        schritt(); if ((warte -= DT) > 0) continue; warte = reaktion * (.7 + S.r() * .6); const z = def.bot(S);
+        schritt(); if ((warte -= DT) > 0) continue; warte = reaktion * (.7 + S.r() * .6); const z = wild ? { x: S.r() * S.b, y: S.h * (.2 + S.r() * .7), ...(S.r() < .5 ? { x2: S.r() * S.b, y2: S.h * (.2 + S.r() * .7) } : {}) } : def.bot(S);
         if (halten && !z?.halt) { def.los?.(S, q(halten, halten.x, halten.y)); halten = null; } if (!z) continue;
         const a = { x: z.x + w(), y: z.y + w() };
         if (z.halt) { if (halten) def.zug?.(S, q(halten, a.x, a.y)); else def.druck?.(S, q(a, a.x, a.y)); halten = a; continue; }

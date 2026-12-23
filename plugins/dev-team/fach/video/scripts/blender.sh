@@ -23,6 +23,8 @@ if [ "${1:-pruefen}" = "pruefen" ]; then
   "$UMGEBUNG/bin/python" -c "import bpy; print('Blender', bpy.app.version_string, 'bereit')"
   exit 0
 fi
+# Freigestellter Gegenstand für holen.py --ding: festes Skript aus dem Plugin, nur Dateien als Angaben.
+if [ "$1" = "ding" ]; then shift; exec "$UMGEBUNG/bin/python" "$(dirname "$(realpath "$0")")/../../../scripts/ding_bild.py" "$@"; fi
 # Nur Szenen-Skripte aus einem Video-Ordner – keine Python-Schalter (-c, -m …), kein beliebiger Code (Reviewer 3.80).
 SKRIPT="$1"; shift
 case "$SKRIPT" in -*) echo "blender.sh nimmt nur ein Szenen-Skript (.py), keine Python-Schalter." >&2; exit 2;; esac
