@@ -1,6 +1,6 @@
 # Änderungsprotokoll Dev-Team
 
-## 3.92.0 – Fertige Bausteine statt alles neu bauen; Logo, Website, Spiel und Video schneller
+## 3.93.0 – Fertige Bausteine statt alles neu bauen; Logo, Website, Spiel und Video schneller
 Anlass: Simon, 22.12.2026: „Wir brauchen viel zu lange mit viel zu viel Aufwand“ und „ohne wissensverlust das is auch wichtig“. Verglichen mit starken Skills auf GitHub: Die bringen ein lauffähiges Startprojekt und fertige Skripte mit, das Modell schreibt nur eine Datei. Unsere ließen es Kamera, Licht, Prüfung und Ausgabe jedes Mal neu schreiben.
 - **Holen in einem Befehl** (`scripts/holen.py`): Schriften, Fotos, 3D-Orte, Oberflächen, Vorbild-Aufnahmen und freigestellte Gegenstände (`--ding`, echte freie Modelle von Poly Haven als Bild) zugleich, Lizenzen werden mitgeschrieben.
 - **Spiel:** Starter `fach/spiel/vorlagen/start/` (Handy, Ton, Pause, Neustart, Speichern fertig) und `fach/spiel/scripts/spiel.mjs` (neu, foto, probe, datei). Neue Regeln: eine Geste, die jeder kann; das Bild ändert sich sichtbar; wer verliert, erfährt warum.
@@ -10,6 +10,12 @@ Anlass: Simon, 22.12.2026: „Wir brauchen viel zu lange mit viel zu viel Aufwan
 - **Kein Wissen gestrichen:** Die alten Wege stehen ganz unter `fach/spiel/wissen/gruendlicher-weg.md`, `fach/video/wissen/schneller-weg-von-hand.md`, `fach/ci/wissen/handwerk.md` („Von Hand“) und `fach/website/wissen/bilder.md`. Ein Satzvergleich alt gegen neu fand nur geänderte Pfade und Umformulierungen, keine verlorene Regel.
 - Neue Tests `tests/test_bausteine.py`.
 - **Gemessen** (gleiche Alltagssätze, je zwei blinde Urteile nach Standbildern, je Stand nur ein Lauf): @@MESSUNG@@
+
+## 3.92.0 – Nach main nur mit Merge-Commit (Squash und Rebase gesperrt)
+Anlass: 22.12.2026, in einem Projekt wurden sieben Pull Requests nacheinander per Squash zusammengeführt; der Prüflauf auf `main` war sieben Mal rot („HEAD ist kein Merge-Commit“), obwohl alle Tests grün waren. Die Regel „immer `merge_method=merge`“ stand im Text, die Veröffentlichen-Sperre ließ Squash aber bei grünem PR-Lauf durch.
+- `scripts/deploy_sperre.py` (`merge_art_sperre`): sperrt in jedem Dev-Team-Projekt `gh pr merge` mit Squash oder Rebase (auch `--squash=true`, `-sd`), Zusammenführen über die GitHub-Schnittstelle ohne ausdrückliches `merge_method=merge` (squash/rebase, fehlend, Variable, `--input`, GraphQL `mergeMethod`) und `git merge` auf dem Hauptzweig ohne `--no-ff` – auch bei grünem Prüflauf und ohne GitHub-Repo. Texte in Anführungszeichen (Titel, Nachricht) lösen keinen Alarm aus. `git merge` in Arbeitszweige unverändert; die übrigen Sperren bleiben bestehen.
+- 4 neue Tests in `tests/test_nachweis.py` (vorher rot), nach zwei Review-Runden um 16 Umgehungen (auch Auto-Merge über GraphQL, Abfrage aus Datei, PR-Nummer als Variable, ; in Texten; der Vorfilter `deploy-sperre.sh` reicht jetzt auch `graphql` weiter) und 6 Fehlalarm-Fälle erweitert. GraphQL-Anfragen aus Datei, Befehlsersetzung oder Variable sperrt sie immer (auch harmlose: strenger statt lockerer). Ehrlich: Eine Befehls-Sperre fängt bekannte Schreibweisen, keine Umwege über eigene Programme. Offen und bewusst nicht gesperrt: `git pull --ff-only` auf main (normales Abgleichen), `merge_method` als Wort in einem Titel sperrt fälschlich (strenger, nicht lockerer).
+- Grenze (ehrlich): Die Sperre fängt Befehle in Bash/PowerShell, nicht den Knopf auf github.com. Dafür hilft nur die Repo-Einstellung „Allow squash merging“ aus.
 
 ## 3.91.1 – Messfall „drei Stufen“ passt zum schnellen Weg
 Anlass: Seit 3.90 ist die schnelle Fassung Standard (Simon, 22.12.2026), der Messfall `video-drei-stufen` erwartete aber weiter bei jedem Auftrag drei Stufen und stand bei 0 von 2.

@@ -133,7 +133,7 @@ if (bilder) {
   const datei = "file://" + path.resolve(ziel);
   const befunde = [];
   const gleich = (a, c) => fs.readFileSync(a).equals(fs.readFileSync(c));
-  // Laptop, Handy und die Abschnitte warten fast nur: gleichzeitig statt nacheinander (3.92)
+  // Laptop, Handy und die Abschnitte warten fast nur: gleichzeitig statt nacheinander (3.93)
   await Promise.all([...[["laptop", 1280, 860], ["handy", 390, 760]].map(async ([n, w, h]) => {
     const p = await b.newPage({ viewport: { width: w, height: h } });
     const fehler = []; p.on("pageerror", (e) => fehler.push(e.message));

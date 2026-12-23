@@ -1,4 +1,4 @@
-"""Bausteine der Fach-Skills (3.92): holen.py, spiel.mjs, logo_bauen.py, fertig.mjs, szene_kern.py, schnitt.py – ohne Netz."""
+"""Bausteine der Fach-Skills (3.93): holen.py, spiel.mjs, logo_bauen.py, fertig.mjs, szene_kern.py, schnitt.py – ohne Netz."""
 import json
 import os
 import re

@@ -121,7 +121,7 @@ def main(argv=None):
     for o in ordner.values():
         os.makedirs(o, exist_ok=True)
     zahl, lauf = 0, []
-    # Jede Datei ist ein eigener Inkscape-Aufruf: vier zugleich statt nacheinander (3.92, vorher 19 s)
+    # Jede Datei ist ein eigener Inkscape-Aufruf: vier zugleich statt nacheinander (3.93, vorher 19 s)
     with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as reihe:
         for v, svg in master.items():
             for fassung, text in (("farbig", svg), ("schwarz", umfaerben(svg, a.schwarz)), ("weiss", umfaerben(svg, "#ffffff"))):

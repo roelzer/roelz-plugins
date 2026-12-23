@@ -35,6 +35,7 @@ Ehrlich: Eine Befehls-Sperre fängt bekannte Befehle, keine Umwege über eigene 
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 
@@ -228,7 +229,7 @@ def _git_merges_auf_main(befehl, ordner, w):
                 n = _unquote(teile[i + 1])
                 if n in quellen:
                     quellen.remove(n)
-        treffer.append((ziel, zweig.stdout.strip() if zweig else "main", quellen))
+        treffer.append((ziel, zweig.stdout.strip() if zweig else "main", quellen, teile))
     return treffer
 
 
@@ -241,7 +242,7 @@ def rote_befunde_sperre(befehl, ordner):
     if not os.path.isfile(os.path.join(w, ".claude", "dev-team.json")):
         return None
     pruefen_fuer = []   # (ordner, kopf des Zweigs, der nach main kommt – None, wenn unbekannt)
-    for ziel, _, quellen in _git_merges_auf_main(befehl, ordner, w):
+    for ziel, _, quellen, _t in _git_merges_auf_main(befehl, ordner, w):
         for q in quellen:
             sha = git(ziel, "rev-parse", "--verify", "-q", q + "^{commit}") if "$" not in q and "`" not in q else None
             pruefen_fuer.append((ziel, sha.stdout.strip() if sha and sha.returncode == 0 else None))
@@ -270,7 +271,7 @@ def merge_sperre(befehl, ordner):
     if not repo:
         return None   # ohne GitHub kein Nachweis von außen; lokale Schranke gilt (Lücke S12 dort offen, ehrlich)
     gruende = []
-    for ziel, zweig, quellen in _git_merges_auf_main(befehl, ordner, w):
+    for ziel, zweig, quellen, _t in _git_merges_auf_main(befehl, ordner, w):
         if not quellen:
             gruende.append("git merge auf %s ohne erkennbaren Zweig – Zweig ausschreiben." % zweig)
             continue
@@ -310,6 +311,87 @@ def merge_sperre(befehl, ordner):
         return None
     return ("deny", "Zusammenführen nach main nur mit grünem Prüflauf auf GitHub (Nachweis, den kein Agent schreiben "
                     "kann): " + " ".join(gruende))
+
+
+GH_SQUASH = re.compile(r"^(--squash|--rebase|-[a-zA-Z]*[sr][a-zA-Z]*)(=.*)?$")
+METHODE = re.compile(r"merge_?method\W{0,4}(\$?\w+)", re.I)
+
+
+def _woerter(text):
+    """Wörter wie die Shell sie sieht (Anführungszeichen beachtet); bei kaputtem Quoting grob nach Leerzeichen."""
+    try:
+        return shlex.split(text, posix=True)
+    except ValueError:
+        return text.split()
+
+
+def _optionen(woerter):
+    """Nur Optionen, nicht ihre Werte: nach -m/-b/-t/--subject/--body/-F … gehört das nächste Wort dem Text."""
+    mit_wert = {"-m", "-F", "-b", "-t", "--subject", "--body", "--body-file", "--author-email", "--match-head-commit",
+                "--file", "-X", "--strategy", "--strategy-option", "-s"}
+    raus, i = [], 0
+    while i < len(woerter):
+        w = woerter[i]
+        if w.startswith("-"):
+            raus.append(w)
+            if w in mit_wert and i + 1 < len(woerter):
+                i += 1
+        i += 1
+    return raus
+
+
+API_PFAD = re.compile(r"pulls/[^/\s'\"]+/merge\b")
+
+
+def _befehlswoerter(rest):
+    """Wörter eines Befehls bis zum ersten ; | & außerhalb von Anführungszeichen."""
+    lex = shlex.shlex(rest, posix=True, punctuation_chars=";&|")
+    lex.whitespace_split = True
+    woerter = []
+    try:
+        for t in lex:
+            if t and set(t) <= set(";&|"):
+                break
+            woerter.append(t)
+    except ValueError:
+        woerter = rest.split()
+    return woerter
+
+
+def merge_art_sperre(befehl, ordner):
+    """Seit 3.92 (Einsatz 22.12.2026: sieben PRs per Squash, main sieben Mal rot): nach main nur mit Merge-Commit.
+    Squash, Rebase und Vorspulen verlieren die Paketgrenze, die die Schranke auf main prüft. Gilt in jedem
+    Dev-Team-Projekt, auch ohne GitHub-Repo und auch bei grünem Prüflauf. None = kein Einwand.
+    API: nur ausdrücklich merge_method=merge (fehlt sie, über --input oder als Variable → gesperrt)."""
+    graphql_datei = re.search(r"\bgraphql\b", befehl) and re.search(r"=@|--input|\$\(|`|=\"?\$\w", befehl)
+    if "merge" not in befehl.lower() and not graphql_datei:
+        return None
+    w = wurzel(ordner) or ordner
+    if not os.path.isfile(os.path.join(w, ".claude", "dev-team.json")):
+        return None
+    gruende = []
+    flach = befehl.replace("\\\n", " ")
+    for m in re.finditer(r"\bgh\s+pr\s+merge\b", flach):
+        # Texte in Anführungszeichen (-t, -b) sind ein Wort und beginnen nicht mit „-“: kein Fehlalarm;
+        # ; | & in Anführungszeichen beenden den Befehl nicht.
+        if any(GH_SQUASH.match(t) for t in _befehlswoerter(flach[m.end():]) if t.startswith("-")):
+            gruende.append("gh pr merge mit Squash oder Rebase – nimm --merge.")
+    graphql = re.search(r"\bgraphql\b", flach) and re.search(
+        r"mergePullRequest|enablePullRequestAutoMerge|mergeMethod|query=@|--input", flach)
+    if API_PFAD.search(flach) or graphql or graphql_datei:
+        methoden = [x.lower() for x in METHODE.findall(flach)]
+        if graphql:
+            methoden += [x.lower() for x in re.findall(r"mergeMethod\W{0,4}(\$?\w+)", flach)]
+        if graphql_datei or "--input" in flach or "=@" in flach or not methoden or any(x != "merge" for x in methoden):
+            gruende.append("Zusammenführen über die GitHub-Schnittstelle nur mit ausdrücklich merge_method=merge "
+                           "(nicht squash/rebase, nicht über --input oder eine Variable).")
+    for _, _, _, teile in _git_merges_auf_main(flach, ordner, w):
+        opts = _optionen(_woerter(" ".join(teile)))
+        if any(t in ("--squash", "--ff-only", "--ff") for t in opts) or "--no-ff" not in opts:
+            gruende.append("git merge auf main nur mit --no-ff (nie --squash/--ff).")
+    if not gruende:
+        return None
+    return ("deny", "Nach main nur mit Merge-Commit (sonst wird der Prüflauf auf main rot): " + " ".join(gruende))
 
 
 # --- Fach-Ordner (website/, spiele/, ci/) -------------------------------------------------------------------------
@@ -469,7 +551,8 @@ def entscheiden(daten):
         return None
     befehl = ohne_heredoc_text(befehl_aus_eingabe(daten))
     ordner = projektordner(daten)
-    return zusammen([dev_team(befehl, ordner), merge_sperre(befehl, ordner), rote_befunde_sperre(befehl, ordner),
+    return zusammen([dev_team(befehl, ordner), merge_sperre(befehl, ordner), merge_art_sperre(befehl, ordner),
+                     rote_befunde_sperre(befehl, ordner),
                      fach(befehl, ordner)])
 
 

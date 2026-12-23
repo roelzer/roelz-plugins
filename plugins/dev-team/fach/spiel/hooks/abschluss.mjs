@@ -34,7 +34,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     // Erst Entwurf, dann bauen – auch bei „mach einfach“ (Simon, 10.12.2026): ein neues Spiel (arbeit/idee.md in den letzten
     // 6 Stunden geschrieben) hat die Skizze. Reparaturen älterer Spiele berühren idee.md nicht und bleiben frei (Review 3.75).
     const idee = join(spiel, "arbeit", "idee.md");
-    // Schneller Weg (3.92): „umfang: schnell“ zeigt statt der Ideen-Skizze das Blatt mit echten Spielbildern (spiel.mjs foto).
+    // Schneller Weg (3.93): „umfang: schnell“ zeigt statt der Ideen-Skizze das Blatt mit echten Spielbildern (spiel.mjs foto).
     let schnell = false;
     try { const u = readFileSync(join(spiel, "arbeit", "umfang.md"), "utf8"); schnell = /^\s*umfang:\s*schnell/im.test(u) && !/^\s*umfang:\s*(gr(ü|ue)ndlich|voll)/im.test(u); } catch {}
     if (schnell && !existsSync(join(spiel, "arbeit", "fotos", "blatt.jpg")))

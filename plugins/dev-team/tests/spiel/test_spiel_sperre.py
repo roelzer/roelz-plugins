@@ -130,7 +130,7 @@ class Abschluss(unittest.TestCase):
         self.assertIsNone(hook("abschluss.mjs", {"cwd": self.ws}))
 
     def test_schneller_weg_verlangt_blatt_statt_skizze(self):
-        # 3.92: umfang schnell → echte Spielbilder (spiel.mjs foto) statt Ideen-Skizze
+        # 3.93: umfang schnell → echte Spielbilder (spiel.mjs foto) statt Ideen-Skizze
         open(os.path.join(self.spiel, "arbeit", "idee.md"), "w").close()
         with open(os.path.join(self.spiel, "arbeit", "umfang.md"), "w") as f:
             f.write("umfang: schnell\n")

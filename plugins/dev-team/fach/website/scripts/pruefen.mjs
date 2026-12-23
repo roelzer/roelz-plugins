@@ -274,7 +274,7 @@ let stilInfo = null;
 let ruhe = null, fokus = null, telefon = null;
 const textBestaende = {};
 
-// Die Läufe warten fast nur (Einblendungen, Scrollstellen), darum mehrere zugleich (3.92: 72 → 30 s). Seiten mit WebGL oder Bildfolge
+// Die Läufe warten fast nur (Einblendungen, Scrollstellen), darum mehrere zugleich (3.93: 72 → 30 s). Seiten mit WebGL oder Bildfolge
 // rechnen ohne Grafikkarte zu schwer dafür und laufen wie bisher nacheinander, sonst wären Bildrate und Fotos verfälscht.
 const laeufe = [];
 for (const [name, breite, hoehe] of GERAETE) laeufe.push(async () => {

@@ -72,7 +72,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
     for (const l of rechtLuecken(site, { streng: false })) offen.push(`${relative(cwd, site)} (${l} – recht.md Abschnitt 3, Prüfung: node <Plugin>/fach/website/scripts/recht.mjs ${relative(cwd, site)})`);
     // Pflichtschritte, die im Probelauf übersprungen wurden: Vorbilder wirklich angesehen, Kritiker gerufen
     // foto.mjs --folge legt kleine JPEGs ab, auch in Unterordnern je Vorbild (Café/Praxis-Training 30.11.2026)
-    // holen.py (3.92) legt sie nach arbeit/material/vorbilder
+    // holen.py (3.93) legt sie nach arbeit/material/vorbilder
     const vorbilder = [["vorbilder"], ["material", "vorbilder"]].reduce((n, o) => n + finde(join(wurzel, name, "arbeit", ...o), (f) => /\.(png|jpe?g|webp)$/i.test(f)).length, 0);
     if (vorbilder < 3) offen.push(`${relative(cwd, site)} (weniger als 3 Vorbild-Bildschirmfotos in arbeit/vorbilder – node <Plugin>/fach/website/scripts/foto.mjs <adresse> <ziel> --folge)`);
     // Schneller Weg (3.90, Simon 22.12.2026: „die zeit, des is ja unfassbar“): kein Kritiker, keine drei Richtungen, kein

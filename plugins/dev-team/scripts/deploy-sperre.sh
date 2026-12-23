@@ -3,7 +3,7 @@
 # veröffentlichen, hochladen oder nach main zusammenführen könnten (seit 3.59 auch merge: grüner Prüflauf auf GitHub). Ohne Python: durchlassen (die Schranke selbst meldet das).
 IFS= read -r -d '' eingabe || true
 case "$eingabe" in
-  *wrangler*|*vercel*|*netlify*|*firebase*|*gh-pages*|*surge*|*butler*|*deploy*|*publish*|*"git push"*|*rsync*|*scp*|*sftp*|*lftp*|*veroeffentlichen*|*merge*) ;;
+  *wrangler*|*vercel*|*netlify*|*firebase*|*gh-pages*|*surge*|*butler*|*deploy*|*publish*|*"git push"*|*rsync*|*scp*|*sftp*|*lftp*|*veroeffentlichen*|*merge*|*graphql*) ;;
   *) exit 0 ;;
 esac
 for py in python3 python py; do
