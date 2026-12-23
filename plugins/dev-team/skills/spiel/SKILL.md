@@ -14,7 +14,7 @@ Ziel ist **ein Spiel, das man nach dem Verlieren sofort noch einmal spielt** und
 
 ## Welcher Weg?
 - **Schnell ist der Standard: spielbar mit erstem Bild nach 5, fertig nach etwa 10 Minuten** (Simon, 22.12.2026, zur Dauer: „unfassbar wie viel länger“; der alte Ablauf brauchte 19). Alles unten.
-- **Nur eine Idee gewünscht oder kein Thema genannt** („mach mir mal ein cooles Spiel“): erst 2 bis 3 Ideen zeigen und auf die Wahl warten, noch keine `index.html` (`wissen/gruendlicher-weg.md` 1). Bei „mach einfach“ oder „ohne Rückfragen“ wählst du selbst.
+- **Nur eine Idee gewünscht, kein Thema genannt** („mach mir mal ein cooles Spiel“) **oder neues Projekt über `/dev-team:auftrag` ohne „mach einfach“:** erst 2 bis 3 Ideen zeigen und auf die Wahl warten, noch keine `index.html` (`wissen/gruendlicher-weg.md` 1). Bei „mach einfach“ oder „ohne Rückfragen“ wählst du selbst.
 - **Gründlich** nur auf Simons Wort („gründlich“, „nimm dir Zeit“, 3D, mehrere Level mit Geschichte): `wissen/gruendlicher-weg.md` ganz, dazu `arbeit/umfang.md` mit `umfang: gründlich` und `quelle: <sein Satz>`.
 - **Vorhandenes Spiel** ändern oder reparieren: nur die Stelle ändern. „Ruckelt“ heißt erst messen, dann ändern, dann wieder messen, beide Zahlen nennen (`wissen/gruendlicher-weg.md` 5, `wissen/technik.md` „Häufige Ruckel-Ursachen“).
 

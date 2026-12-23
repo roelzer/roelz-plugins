@@ -8,6 +8,7 @@ Anlass: Simon, 22.12.2026: „Wir brauchen viel zu lange mit viel zu viel Aufwan
 - **Website:** `fertig.mjs` macht Prüfung, Vorschau und Aufnahmen in einem Schritt. Neue Regeln: Die Idee läuft durch die ganze Seite, eine Machart, Kontaktweg immer da.
 - **Video:** `szene_kern.py` (Material, Licht, Kamera, Aufdecken, Bäume, nur der geänderte Ausschnitt wird fein gerechnet) und `schnitt.py` (Film aus einem Drehbuch, sauberer Bildwechsel, Texte nie übereinander).
 - **Kein Wissen gestrichen:** Die alten Wege stehen ganz unter `fach/spiel/wissen/gruendlicher-weg.md`, `fach/video/wissen/schneller-weg-von-hand.md`, `fach/ci/wissen/handwerk.md` („Von Hand“) und `fach/website/wissen/bilder.md`. Ein Satzvergleich alt gegen neu fand nur geänderte Pfade und Umformulierungen, keine verlorene Regel.
+- **Erst zeigen gilt weiter:** Neues Spiel über `/dev-team:auftrag` ohne „mach einfach“ beginnt mit der Skizze `ideen.html`, sonst mit dem Startprojekt und ersten Bildern nach etwa 5 Minuten (Messfall `entwurf-zuerst` war mit der ersten Fassung rot, jetzt 3 von 3).
 - Neue Tests `tests/test_bausteine.py`.
 - **Gemessen** (gleiche Alltagssätze, je zwei blinde Urteile nach Standbildern, je Stand nur ein Lauf): 
   - Logo: Fahrradwerkstatt 8/7,5 in 7 min, ohne Skill 6/6 in 3 min. Hofkäserei 8/7,5 in 8 min, ohne 6,5/6,5 in 3 min, 3.91.1 7,5/8,5 in 9 min.

@@ -69,6 +69,14 @@ def ist_software(text):
     return bool((SOFTWARE_HART if VIDEO_WORT.search(text or "") else SOFTWARE).search(text or ""))
 
 
+# Über /dev-team:auftrag und ohne „mach einfach“ gilt weiter: erst die Skizze, dann bauen (Messfall entwurf-zuerst, 3.93:
+# mit dem Startprojekt baute das Modell sonst gleich alles und zeigte 7 Minuten lang nichts).
+SPIEL_SKIZZE = (" – bei einem neuen Spiel ist der erste Schritt ein Mini-Entwurf: `spiele/<name>/arbeit/ideen.html` mit den 2–3 Ideen"
+                " als anklickbarer Skizze der ersten Minute, im Chat nur Dateiname, die Wahl mit Empfehlung und höchstens 4 kurze"
+                " Fragen, keine Agenten")
+EINFACH = re.compile(r"mach\w* einfach|einfach (machen|fertig)|ohne r[üu]ckfrag|komplett fertig|entscheide? selbst", re.I)
+
+
 def weiche(prompt):
     """Fach-Auftrag → Hinweis auf den Fach-Skill und seinen Prüfer, sonst None."""
     text = re.sub(r"^\s*/dev-team:auftrag\b", "", prompt or "")
@@ -76,11 +84,14 @@ def weiche(prompt):
         return None
     for name, muster, skill, pruefer, zusatz in FAECHER:
         if muster.search(text):
+            entwurf = ENTWURF.get(name, "")
+            if name == "Spiel" and not EINFACH.search(text):
+                zusatz, entwurf = SPIEL_SKIZZE, " Erst zeigen, dann bauen; gebaut wird danach mit `spiel.mjs neu`."
             return ("FACH-WEICHE (Dev-Team): Das ist ein %s-Auftrag. Er läuft nicht über das Team-Verfahren – kein "
                     "Entwurf-zuerst, kein Lastenheft, kein Teamplan, kein Architekt, Entwickler, Tester oder Reviewer. "
                     "Lade sofort den Skill `%s` (Skill-Werkzeug) und folge ihm%s; sein Prüfer, der Agent `%s`, ist der "
                     "einzige Prüfer. Ist es doch eine Anwendung mit Logik (Login, Datenbank, Geschäftsregeln), sag das "
-                    "in einem Satz und arbeite normal weiter.%s" % (name, skill, zusatz, pruefer, ENTWURF.get(name, "")))
+                    "in einem Satz und arbeite normal weiter.%s" % (name, skill, zusatz, pruefer, entwurf))
     return None
 
 
