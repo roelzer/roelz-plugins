@@ -169,7 +169,12 @@ class Merge(Basis):
                   "M=squash; gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=$M",
                   "gh api -X PUT repos/probe/projekt/pulls/5/merge",
                   "gh api graphql -f query='mutation{mergePullRequest(input:{pullRequestId:\"x\",mergeMethod:SQUASH}){clientMutationId}}'",
-                  "git merge p1", "git -c merge.ff=only merge p1", "git merge -m 'x' p1"):
+                  "git merge p1", "git -c merge.ff=only merge p1", "git merge -m 'x' p1",
+                  # Nachprüfung: Text mit ; oder |, Nummer als Variable, Auto-Merge über GraphQL, Abfrage aus Datei
+                  "gh pr merge 5 -b 'a;b' --squash", "gh pr merge 5 -t \"x|y\" --rebase",
+                  "N=5; gh api -X PUT repos/probe/projekt/pulls/$N/merge -f merge_method=squash",
+                  "gh api graphql -f query='mutation{enablePullRequestAutoMerge(input:{pullRequestId:\"x\",mergeMethod:SQUASH}){clientMutationId}}'",
+                  "gh api graphql -F query=@merge.graphql"):
             u = self.urteil(b)
             self.assertIsNotNone(u, b)
             self.assertEqual(u[0], "deny", b)
@@ -184,7 +189,7 @@ class Merge(Basis):
         self.setze([lauf()])
         for b in ("gh pr merge 5 --merge", "gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=merge",
                   "gh pr merge 5 --merge --subject 'squash später'", "gh pr merge 5 --merge -b 'nicht -s nutzen'",
-                  "gh pr merge 5 --merge -t 'rebase -r'",
+                  "gh pr merge 5 --merge -t 'rebase -r'", "gh pr merge 5 --merge -b 'a;b -s'",
                   "gh api -X PUT repos/probe/projekt/pulls/5/merge -f merge_method=merge -f commit_title='squash weg'",
                   "curl -X PUT https://api.github.com/repos/probe/projekt/pulls/5/merge -d '{\"merge_method\":\"merge\"}'"):
             self.assertIsNone(self.urteil(b), b)

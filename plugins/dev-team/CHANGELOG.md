@@ -3,7 +3,7 @@
 ## 3.92.0 – Nach main nur mit Merge-Commit (Squash und Rebase gesperrt)
 Anlass: 22.12.2026, in einem Projekt wurden sieben Pull Requests nacheinander per Squash zusammengeführt; der Prüflauf auf `main` war sieben Mal rot („HEAD ist kein Merge-Commit“), obwohl alle Tests grün waren. Die Regel „immer `merge_method=merge`“ stand im Text, die Veröffentlichen-Sperre ließ Squash aber bei grünem PR-Lauf durch.
 - `scripts/deploy_sperre.py` (`merge_art_sperre`): sperrt in jedem Dev-Team-Projekt `gh pr merge` mit Squash oder Rebase (auch `--squash=true`, `-sd`), Zusammenführen über die GitHub-Schnittstelle ohne ausdrückliches `merge_method=merge` (squash/rebase, fehlend, Variable, `--input`, GraphQL `mergeMethod`) und `git merge` auf dem Hauptzweig ohne `--no-ff` – auch bei grünem Prüflauf und ohne GitHub-Repo. Texte in Anführungszeichen (Titel, Nachricht) lösen keinen Alarm aus. `git merge` in Arbeitszweige unverändert; die übrigen Sperren bleiben bestehen.
-- 3 neue Tests in `tests/test_nachweis.py` (2 vorher rot), nach dem Review um 11 Umgehungen und 5 Fehlalarm-Fälle erweitert.
+- 3 neue Tests in `tests/test_nachweis.py` (2 vorher rot), nach zwei Review-Runden um 16 Umgehungen (auch Auto-Merge über GraphQL, PR-Nummer als Variable, ; in Texten) und 6 Fehlalarm-Fälle erweitert. Offen und bewusst nicht gesperrt: `git pull --ff-only` auf main (normales Abgleichen), `merge_method` als Wort in einem Titel sperrt fälschlich (strenger, nicht lockerer).
 - Grenze (ehrlich): Die Sperre fängt Befehle in Bash/PowerShell, nicht den Knopf auf github.com. Dafür hilft nur die Repo-Einstellung „Allow squash merging“ aus.
 
 ## 3.91.1 – Messfall „drei Stufen“ passt zum schnellen Weg

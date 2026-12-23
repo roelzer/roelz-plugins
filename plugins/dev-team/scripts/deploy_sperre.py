@@ -340,6 +340,24 @@ def _optionen(woerter):
     return raus
 
 
+API_PFAD = re.compile(r"pulls/[^/\s'\"]+/merge\b")
+
+
+def _befehlswoerter(rest):
+    """Wörter eines Befehls bis zum ersten ; | & außerhalb von Anführungszeichen."""
+    lex = shlex.shlex(rest, posix=True, punctuation_chars=";&|")
+    lex.whitespace_split = True
+    woerter = []
+    try:
+        for t in lex:
+            if t and set(t) <= set(";&|"):
+                break
+            woerter.append(t)
+    except ValueError:
+        woerter = rest.split()
+    return woerter
+
+
 def merge_art_sperre(befehl, ordner):
     """Seit 3.92 (Einsatz 22.12.2026: sieben PRs per Squash, main sieben Mal rot): nach main nur mit Merge-Commit.
     Squash, Rebase und Vorspulen verlieren die Paketgrenze, die die Schranke auf main prüft. Gilt in jedem
@@ -352,15 +370,18 @@ def merge_art_sperre(befehl, ordner):
         return None
     gruende = []
     flach = befehl.replace("\\\n", " ")
-    for m in GH_PR_MERGE.finditer(flach):
-        # Texte in Anführungszeichen (-t, -b) sind ein Wort und beginnen nicht mit „-“: kein Fehlalarm.
-        if any(GH_SQUASH.match(t) for t in _woerter(m.group(1)) if t.startswith("-")):
+    for m in re.finditer(r"\bgh\s+pr\s+merge\b", flach):
+        # Texte in Anführungszeichen (-t, -b) sind ein Wort und beginnen nicht mit „-“: kein Fehlalarm;
+        # ; | & in Anführungszeichen beenden den Befehl nicht.
+        if any(GH_SQUASH.match(t) for t in _befehlswoerter(flach[m.end():]) if t.startswith("-")):
             gruende.append("gh pr merge mit Squash oder Rebase – nimm --merge.")
-    if API_MERGE.search(flach) or re.search(r"\bmergePullRequest\b", flach):
+    graphql = re.search(r"\bgraphql\b", flach) and re.search(
+        r"mergePullRequest|enablePullRequestAutoMerge|mergeMethod|query=@|--input", flach)
+    if API_PFAD.search(flach) or graphql:
         methoden = [x.lower() for x in METHODE.findall(flach)]
-        if re.search(r"\bmergePullRequest\b", flach):
+        if graphql:
             methoden += [x.lower() for x in re.findall(r"mergeMethod\W{0,4}(\$?\w+)", flach)]
-        if "--input" in flach or not methoden or any(x != "merge" for x in methoden):
+        if "--input" in flach or "=@" in flach or not methoden or any(x != "merge" for x in methoden):
             gruende.append("Zusammenführen über die GitHub-Schnittstelle nur mit ausdrücklich merge_method=merge "
                            "(nicht squash/rebase, nicht über --input oder eine Variable).")
     for _, _, _, teile in _git_merges_auf_main(flach, ordner, w):
