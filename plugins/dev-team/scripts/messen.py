@@ -11,21 +11,28 @@ Aufruf aus dem Repo-Hauptordner:
   python3 plugins/dev-team/scripts/messen.py --speichern  # Ergebnis als neuen Stand ablegen
   python3 plugins/dev-team/scripts/messen.py --regeln --json e.json  # dazu die Messfälle aus wissen/regeln.json
       (je --regel-runs Lauf, bei Scheitern ein zweiter), Quoten nach e.json für regel_waechter.py --ergebnis
+  python3 plugins/dev-team/scripts/messen.py --ohne --faelle werkzeug-schnell,entwurf-zuerst --runs 3
+      # gleicher Fall mit und ohne Plugin, gleichzeitig: Quote, Dauer, Kosten je mit Streuung und ein Urteil.
+      # Prüfungen mit `with_only` zählen dabei nicht; ohne --faelle laufen die Kern-Fälle.
 
 Exit 0 = kein Rückschritt, 1 = Rückschritt, 2 = Messung nicht möglich (z. B. bubblewrap/socat fehlen).
 Rückschritt heißt: Ein Fall, der im Stand mindestens 75 % bestand, scheitert jetzt zweimal hintereinander.
 Kostet Abo-Kontingent (etwa 0,20–0,60 $ je Lauf).
 """
 import argparse
+import concurrent.futures
 import json
 import os
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
 
 SCHWELLE = 0.75
+MIN_LAEUFE = 3      # --ohne: darunter kein Urteil
+MEHRKOSTEN = 0.10   # --ohne: gleiche Quote und mehr als 10 % teurer oder langsamer = kein Gewinn
 
 
 def faelle(evals, alle):
@@ -103,6 +110,70 @@ def laufen(plugin, fall, runs):
             return None
 
 
+def kennzahlen(laeufe):
+    """Läufe eines Arms (aus `claude plugin eval`) -> Quote, Dauer und Kosten als (Mittel, Streuung)."""
+    def mittel(feld):
+        werte = [float(r[feld]) for r in laeufe if r.get(feld) is not None]
+        if not werte:
+            return None
+        return statistics.mean(werte), statistics.stdev(werte) if len(werte) > 1 else 0.0
+    return {"n": len(laeufe), "quote": sum(1 for r in laeufe if r.get("passed")) / len(laeufe) if laeufe else None,
+            "dauer": mittel("durationSeconds"), "kosten": mittel("costUsd")}
+
+
+def urteil_ohne(mit, ohne):
+    """Gewinnt der Fall mit Plugin gegen „ohne Plugin“? Zuerst zählt die Quote, bei Gleichstand Kosten und Dauer."""
+    if min(mit["n"], ohne["n"]) < MIN_LAEUFE:
+        return "zu wenig Läufe"
+    if mit["quote"] > ohne["quote"]:
+        return "hilft"
+    if mit["quote"] < ohne["quote"]:
+        return "SCHADET"
+    for feld in ("kosten", "dauer"):
+        if mit[feld] and ohne[feld] and mit[feld][0] > ohne[feld][0] * (1 + MEHRKOSTEN):
+            return "KEIN GEWINN (gleiche Quote, mehr Aufwand)"
+    return "gleichwertig"
+
+
+def laufen_ohne(plugin, fall, runs):
+    """Misst einen Fall mit und ohne Plugin gleichzeitig; liefert {"mit": …, "ohne": …} oder None."""
+    with tempfile.TemporaryDirectory() as tmp:
+        ziel = os.path.join(tmp, "ergebnis.json")
+        befehl = ["claude", "plugin", "eval", plugin, "--allow-tools", "Bash", "Write", "Edit", "Skill",
+                  "Agent", "--scaffold", "--trust-plugin", "--case", fall, "--runs", str(runs),
+                  "--ablation", "with-without", "-j", "2", "--no-publish", "--threshold", "0",
+                  "--json", ziel, "--output-dir", os.path.join(tmp, "aus")]
+        try:
+            subprocess.run(befehl, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3600 * runs)
+            fall_daten = json.load(open(ziel, encoding="utf-8"))["cases"][0]
+            if abgebrochen(fall_daten):
+                return None
+            return {"mit": kennzahlen(fall_daten["arms"]["with"]), "ohne": kennzahlen(fall_daten["arms"]["without"])}
+        except (OSError, ValueError, KeyError, IndexError, subprocess.TimeoutExpired):
+            return None
+
+
+def zeile_ohne(fall, r):
+    def z(wert, form):
+        return "–" if wert is None else (form + " ± " + form) % wert
+    m, o = r["mit"], r["ohne"]
+    return "| %s | %d/%d | %d %% | %d %% | %s | %s | %s | %s | %s |" % (
+        fall, m["n"], o["n"], round(m["quote"] * 100), round(o["quote"] * 100), z(m["dauer"], "%.0f"),
+        z(o["dauer"], "%.0f"), z(m["kosten"], "%.2f"), z(o["kosten"], "%.2f"), urteil_ohne(m, o))
+
+
+def messen_ohne(plugin, liste, runs, gleichzeitig, json_ziel=None):
+    with concurrent.futures.ThreadPoolExecutor(gleichzeitig) as pool:
+        ergebnisse = dict(zip(liste, pool.map(lambda f: laufen_ohne(plugin, f, runs), liste)))
+    print("| Fall | Läufe mit/ohne | Quote mit | Quote ohne | Dauer s mit | Dauer s ohne | Kosten $ mit | Kosten $ ohne | Urteil |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    for fall, r in ergebnisse.items():
+        print(zeile_ohne(fall, r) if r else "| %s | – | – | – | – | – | – | – | Messung fehlgeschlagen |" % fall)
+    if json_ziel:
+        json.dump(ergebnisse, open(json_ziel, "w", encoding="utf-8"), indent=2, sort_keys=True)
+    return 0 if any(ergebnisse.values()) else 2
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--plugin", default="plugins/dev-team")
@@ -113,6 +184,9 @@ def main():
     ap.add_argument("--regeln", action="store_true", help="auch die Messfälle aus wissen/regeln.json")
     ap.add_argument("--regel-runs", type=int, default=1)
     ap.add_argument("--json", help="Quoten {fall: quote} in diese Datei schreiben")
+    ap.add_argument("--ohne", action="store_true", help="mit gegen ohne Plugin messen (mindestens --runs 3 für ein Urteil)")
+    ap.add_argument("--faelle", help="nur diese Fälle, durch Komma getrennt")
+    ap.add_argument("--gleichzeitig", type=int, default=2, help="bei --ohne: so viele Fälle zugleich (je 2 Läufe)")
     a = ap.parse_args()
     evals = os.path.join(a.plugin, "evals")
     standdatei = os.path.join(evals, "stand.json")
@@ -120,12 +194,20 @@ def main():
     liste = faelle(evals, a.alle)
     nur_regel = [f for f in regel_faelle(a.plugin) if f not in liste] if a.regeln else []
     liste += nur_regel
+    if a.faelle:
+        liste = [f.strip() for f in a.faelle.split(",") if f.strip()]
+        fehlt = [f for f in liste if not os.path.isfile(os.path.join(evals, f, "prompt.md"))]
+        if fehlt:
+            print("Unbekannte Messfälle: %s" % ", ".join(fehlt))
+            return 2
     if a.trocken:
         print("Würde messen (%d Fälle, je %d Lauf): %s" % (len(liste), a.runs, ", ".join(liste)))
         return 0
     if not (shutil.which("bwrap") and shutil.which("socat")):
         print("Messung nicht möglich: bubblewrap und socat fehlen (apt-get install -y bubblewrap socat).")
         return 2
+    if a.ohne:
+        return messen_ohne(a.plugin, liste, a.runs, a.gleichzeitig, a.json)
     neu, tempo, ausfall = {}, {}, []
     for fall in liste:
         runs = a.regel_runs if fall in nur_regel else a.runs
