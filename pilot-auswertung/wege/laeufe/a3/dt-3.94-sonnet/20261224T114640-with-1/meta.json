@@ -1,0 +1,32 @@
+{
+  "auftrag": "a3",
+  "arm": "dt-3.94-sonnet",
+  "eval_arm": "with",
+  "lauf": "20261224T114640-with-1",
+  "gestartet": "2026-12-24T11:46:40.187Z",
+  "kosten_usd": 0.6691096,
+  "dauer_s": 151,
+  "zuege": 20,
+  "agentenlaeufe": 1,
+  "agent_aufrufe": 1,
+  "skills": [],
+  "rollen": {
+    "reviewer": 1
+  },
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "dev-team",
+      "version": "3.94.0",
+      "path": "/tmp/claude-0/-home-user/fff8ad80-2893-5a35-b984-1b58cc0ec679/scratchpad/roh-so/dt-3.94-sonnet-20261224T114639/plugin"
+    }
+  ],
+  "claude_version": "2.1.358",
+  "quelle": "/tmp/claude-0/-home-user/fff8ad80-2893-5a35-b984-1b58cc0ec679/scratchpad/roh-so/dt-3.94-sonnet-20261224T114639/ergebnis.json",
+  "modell": "claude-sonnet-5-6",
+  "modelle_benutzt": [
+    "claude-sonnet-5-6"
+  ]
+}

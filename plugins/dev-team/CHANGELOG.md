@@ -1,11 +1,9 @@
 # Änderungsprotokoll Dev-Team
 
-## 3.97.0 – Design-Skill nimmt fertige Stile statt zu erfinden
-Anlass: Simon, 24.12.2026: Die Design-Ergebnisse waren mit und ohne Skill schlecht; der Skill soll „nehmen, was es schon gibt, dass man flott sich Referenzen holt“.
-- **Zwölf fertige Stile** (`wissen/design/stile/`) mit Übersichtsbild und Auswahlhilfe: Farben, Schriftpaare, Flächen, Knöpfe, alle mit denselben Namen und geprüftem Kontrast. Werte nach Hallmark (MIT, Vermerk liegt bei), Schriften frei von Fontsource; keine Bilder von dort.
-- **Ein Befehl für drei Fassungen:** `scripts/stile.py richtungen` zeigt dieselbe Seite in drei Stilen.
-- **Design-Skill mit zwei Wegen:** Apps und Werkzeuge nehmen einen Stil und leihen den Aufbau von ein bis zwei Vorbildern, danach eine Verbesserungsrunde. Websites, Logos, Spiele und Videos bleiben beim bisherigen Weg. Der `designer` arbeitet genauso.
-- **Schriften mit Sonderzeichen:** `holen.py` lädt auch Zeichen wie in Kovač oder Yıldız.
+## 3.96.1 – Messen: mit gegen ohne Plugin
+Anlass: Simon, 24.12.2026: über Weihnachten alles prüfen, auch die Struktur. Regeln und Agenten sind unverändert.
+- `scripts/messen.py --ohne [--faelle a,b] --runs 3`: gleicher Messfall mit und ohne Plugin, gleichzeitig, mit Quote, Dauer, Kosten, Streuung und Urteil.
+- `pilot-auswertung/wege.py`: Dev-Team, großes Team, Fremd-Plugin, Sonnet und „ohne Plugin“ auf denselben eingefrorenen Aufgaben. Ergebnis: `pilot-auswertung/wege/README.md`.
 
 ## 3.96.0 – Veraltete und widersprüchliche Regeln bereinigt
 Anlass: Simon, 24.12.2026: „Würde /doctor bei uns was bringen“. Die Prüfung auf veraltete Regeln fand Sätze, die für ältere Modelle geschrieben waren oder sich widersprachen. Grenzen und Freigaben sind unverändert.
