@@ -22,6 +22,15 @@ Anlass (Simon, 24.12.2026): „wo die mit Blender ultra krasse Sachen gebaut hab
 5. **Rechnen setzt fort:** Fertige Bilder werden übersprungen. Das Wichtigste zuerst. Nach den ersten Bildern eines ganz ansehen.
 6. **Ton trägt die Hälfte:** Klick genau auf das Bild, Raumklang, ein tiefer Ton (`wissen/ton.md`).
 
+## Fahrzeug oder Gerät im Regen (Probebild 24.12.2026, neben Simons Maßstab gelegt)
+- **Fertiges freies Modell, nie selbst gebaut:** Auto „BMW27“ (CC0, Blender-Beispieldatei, download.blender.org/demo/test), sonst Poly Haven. Firmenzeichen und Kennzeichen löschen. Lack: dunkel, `Coat Weight` 1, Rauheit .24.
+- **Nasser Boden ist die halbe Wirkung:** Rauschen teilt die Straße in Pfütze (Rauheit .03, glatt) und feuchten Asphalt (.26, mit Struktur). Spiegelndes Licht braucht etwas Helles darüber: lange, schmale Flächenlampe.
+- Dazu `K.tropfen` auf Lack und Glas (30.000), Regen als dünne lange Stäbe, die nach Zeit fallen, kleine Spritzer, Tannen und Farn von Poly Haven über `K.Schwarm`, `K.dunst_auf` auf alle Materialien, Kamera auf 40 cm Höhe mit 50 bis 85 mm.
+- **Kosten:** 1280×720 mit 32 Proben 3 bis 4 Minuten je Bild ohne Grafikkarte. Als Standbild gut, als Film nur mit Grafikkarte. Das sagen, bevor man anfängt.
+
+## Mensch in Nahaufnahme (Probebild 24.12.2026)
+MakeHuman-Figuren (`mensch.py`) wirkten nur wegen Material und Haar wie ein Computerspiel. Mit `K.haut_material`, `K.straehnen` für Haar und Bart (Haar-Netz ausblenden), glänzenden Augen (Rauheit .04, `Coat` 1), Stoffstruktur und Seitenlicht mit kaltem Kantenlicht trägt auch das Porträt. Kopf gerade richten, 85 mm, Hintergrund unscharf. Kurze Haare gelingen, lange und Pferdeschwanz noch nicht. Nur erfundene Figuren; ein echter Mensch nur mit seiner Zustimmung und auf Simons Wort.
+
 ## Wenn Simon den Look der bezahlten Reels will
 Ehrlich sagen, was woher kommt: Fotoechte Menschen, Tiere und echte Straßen malt dort die Video-KI. Die kostet Geld und kann Einzelheiten verändern, also nur nach seinem Ja mit Betrag. Der kostenlose Teil ist derselbe wie hier: Kamera und Klötzchen in Blender. Fremde Marken und Firmenzeichen aus Reels übernehmen wir nicht.
 Sculta (GPL, für KI gebaut) ist stark bei genauen Bauteilen und CAD-Dateien, seine Bilder sind einfache Vorschauen: Bauteil dort, Bild in Blender.

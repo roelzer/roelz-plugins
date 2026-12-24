@@ -140,6 +140,14 @@ def teile_material(name="teile", dunst=None, nah=False, rau=.2):
     return m
 
 
+def dunst_auf(material, dunst):
+    """Luftperspektive auf ein fremdes Material legen (geladenes Modell)."""
+    if not material or not material.use_nodes: return
+    N, L = material.node_tree.nodes, material.node_tree.links
+    a = next((n for n in N if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None)
+    if a and a.inputs["Surface"].links: _dunst(N, L, a.inputs["Surface"].links[0].from_socket, a, dunst)
+
+
 def _dunst(N, L, quelle, aus, dunst):
     farbe, ab, weite = dunst
     c, r = N.new("ShaderNodeCameraData"), N.new("ShaderNodeLightPath")
@@ -252,7 +260,7 @@ def entwickeln(ein, aus, nr=0, hof=.35, korn=.011):
 def rechnen(s, name, ordner, bilder, breite=640, proben=16, blende=.5, hof=.35, fortsetzen=True):
     """Rechnet die Bilder: <ordner>/roh_<name>/0000.png und <ordner>/<name>/0000.png. Fertige werden übersprungen."""
     takt(FPS); r, c = s.render, s.cycles
-    r.resolution_x, r.resolution_y = breite, breite * 9 // 16; r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16"
+    r.resolution_x, r.resolution_y = breite, breite * 9 // 16; r.resolution_percentage = 100; r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16"
     r.use_motion_blur = blende > 0; r.motion_blur_shutter = blende or .5
     c.samples = proben; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"
     c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 2; c.sample_clamp_indirect = 4
@@ -264,3 +272,74 @@ def rechnen(s, name, ordner, bilder, breite=640, proben=16, blende=.5, hof=.35, 
         if fortsetzen and os.path.exists(ziel): continue
         t = time.time(); s.frame_set(f); r.filepath = os.path.join(roh, "%04d.png" % f); bpy.ops.render.render(write_still=True)
         entwickeln(r.filepath, ziel, f, hof); print("BILD %s %d %.1fs" % (name, f, time.time() - t), flush=True)
+
+
+def flaeche(o):
+    """Ecken (Weltmaß) und Dreiecke eines Körpers, so wie er gerade verformt ist."""
+    e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.to_mesh(); me.calc_loop_triangles()
+    v = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", v); m = np.array(o.matrix_world); v = v.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+    t = np.empty(len(me.loop_triangles) * 3, int); me.loop_triangles.foreach_get("vertices", t); e.to_mesh_clear(); return v, t.reshape(-1, 3)
+
+
+def verteile(v, t, n, rng, gewicht=None):
+    """n Punkte gleichmäßig auf der Fläche, dazu die Richtung der Fläche. gewicht(mitte, normale): wo mehr, wo nichts."""
+    a = v[t]; nn = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); f = np.linalg.norm(nn, axis=1); nn = nn / (f[:, None] + 1e-12)
+    if gewicht is not None: f = f * gewicht(a.mean(1), nn)
+    i = rng.choice(len(t), n, p=f / f.sum()); r1, r2 = np.sqrt(rng.random(n)), rng.random(n); a = a[i]
+    return a[:, 0] * (1 - r1)[:, None] + a[:, 1] * (r1 * (1 - r2))[:, None] + a[:, 2] * (r1 * r2)[:, None], nn[i]
+
+
+def tropfen(koerper, n, rng, groesse=.0025):
+    """Regentropfen auf einem Körper (Lack, Glas, Metall), oben mehr als seitlich."""
+    # Durchsichtig mit Glanz statt echter Lichtbrechung: Bei wenigen Lichtsprüngen würden Glastropfen schwarz
+    m = bpy.data.materials.new("tropfen"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links
+    fr, tr, gl, mi = (N.new("ShaderNode" + k) for k in ("Fresnel", "BsdfTransparent", "BsdfAnisotropic", "MixShader"))
+    fr.inputs["IOR"].default_value = 1.5; tr.inputs[0].default_value = (.86, .88, .9, 1); gl.inputs["Roughness"].default_value = .02
+    L.new(fr.outputs[0], mi.inputs[0]); L.new(tr.outputs[0], mi.inputs[1]); L.new(gl.outputs[0], mi.inputs[2]); L.new(mi.outputs[0], N["Material Output"].inputs[0])
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=12, ring_count=8, location=(0, 0, -5000)); o = bpy.context.object; o.data.materials.append(m)
+    for f in o.data.polygons: f.use_smooth = True
+    v, t = flaeche(koerper); mitte = v.mean(0)
+    def gew(c, nn): s_ = np.sign((nn * (c - mitte)).sum(1)); return np.clip(nn[:, 2] * s_ + .25, .05, 1)
+    ort, nn = verteile(v, t, n, rng, gew); nn = nn * np.sign((nn * (ort - mitte)).sum(1))[:, None]
+    dreh = np.array([Vector(x).to_track_quat("Z", "Y").to_euler() for x in nn]); g = np.clip(rng.lognormal(math.log(groesse), .5, n), groesse / 3, groesse * 2.6)
+    return Schwarm("tropfen", o, ort, dreh, np.c_[g, g * rng.uniform(.8, 1.4, n), g * .5])
+
+
+def straehnen(name, haut, wurzeln, laenge, kamm, rng, steil=.4, kraus=.2, dicke=.00005, melanin=.95, rot=.1, grau=.1, glieder=7):
+    """Echte einzelne Haare oder Bartstoppeln. wurzeln n×3 (nah an der Haut), laenge n in Metern, kamm(ort) → Kämmrichtung.
+
+    Haupthaar: Punkte auf dem Haar-Netz der Figur verteilen (gibt den Haaransatz), 85.000 Stück, 2 bis 4 cm, Netz ausblenden.
+    Bart: Punkte auf dem unteren Gesicht, 26.000 Stück, 2 bis 5 mm. melanin 1 schwarz, .8 braun, .3 blond.
+    """
+    from mathutils.bvhtree import BVHTree
+    v, t = flaeche(haut); baum = BVHTree.FromPolygons([tuple(x) for x in v], [tuple(int(i) for i in d) for d in t])
+    treffer = [baum.find_nearest(Vector(w)) for w in wurzeln]; w = np.array([x[0] for x in treffer]); nn = np.array([x[1] for x in treffer]); n = len(w)
+    laenge = np.broadcast_to(laenge, n)[:, None]; k = kamm(w); k = k - (k * nn).sum(1, keepdims=True) * nn; k = k / (np.linalg.norm(k, axis=1, keepdims=True) + 1e-9)
+    k = k + np.sin(w @ rng.normal(0, 150, (3, 6)) + rng.uniform(0, 6, 6)) @ rng.normal(0, .4, (6, 3)) * kraus + rng.normal(0, kraus * .5, (n, 3))
+    d = nn * steil + k * (1 - steil); punkte = [w - nn * .0008]
+    for _ in range(1, glieder):
+        d = d / np.linalg.norm(d, axis=1, keepdims=True); punkte.append(punkte[-1] + d * laenge / (glieder - 1)); d = d + k * .28 + [0, 0, -.1] + rng.normal(0, .05, (n, 3))
+    h = bpy.data.hair_curves.new(name); h.add_curves([glieder] * n); h.points.foreach_set("position", np.stack(punkte, 1).astype(np.float32).ravel())
+    h.points.foreach_set("radius", (np.tile(np.linspace(1, .25, glieder), n) * dicke * np.repeat(rng.uniform(.7, 1.2, n), glieder)).astype(np.float32))
+    m = bpy.data.materials.new(name); m.use_nodes = True; q = m.node_tree.nodes.new("ShaderNodeBsdfHairPrincipled"); q.model = "CHIANG"; q.parametrization = "MELANIN"
+    for feld, wert in (("Melanin", melanin), ("Melanin Redness", rot), ("Roughness", .32), ("Radial Roughness", .4), ("Random Color", .35 + grau), ("Random Roughness", .2)): q.inputs[feld].default_value = wert
+    m.node_tree.links.new(q.outputs[0], m.node_tree.nodes["Material Output"].inputs[0]); h.materials.append(m)
+    o = bpy.data.objects.new(name, h); bpy.context.scene.collection.objects.link(o); return o
+
+
+def haut_material(bild):
+    """Haut aus der Hautfarbe (Bild): Licht scheint durch, Poren, wechselnder Glanz. Maße in Metern."""
+    m = bpy.data.materials.new("haut"); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; p = N["Principled BSDF"]
+    def knoten(art, **w):
+        k = N.new("ShaderNode" + art)
+        for a, x in w.items(): k.inputs[a.replace("_", " ")].default_value = x
+        return k
+    t = N.new("ShaderNodeTexImage"); t.image = bild; ko = N.new("ShaderNodeTexCoord"); hs = knoten("HueSaturation", Saturation=.92, Value=.9)
+    fl = knoten("TexNoise", Scale=38, Detail=5); fein = knoten("TexNoise", Scale=260, Detail=4); po = knoten("TexVoronoi", Scale=900)
+    for k in (fl, fein, po): L.new(ko.outputs["Object"], k.inputs["Vector"])
+    mx = N.new("ShaderNodeMixRGB"); mx.blend_type = "OVERLAY"; mx.inputs[0].default_value = .22
+    L.new(t.outputs[0], hs.inputs["Color"]); L.new(hs.outputs[0], mx.inputs[1]); L.new(fl.outputs["Color"], mx.inputs[2]); L.new(mx.outputs[0], p.inputs["Base Color"])
+    p.inputs["Subsurface Weight"].default_value = 1; p.inputs["Subsurface Radius"].default_value = (1, .36, .2); p.inputs["Subsurface Scale"].default_value = .0065; p.inputs["IOR"].default_value = 1.4
+    r = N.new("ShaderNodeMapRange"); r.inputs["To Min"].default_value = .33; r.inputs["To Max"].default_value = .55; L.new(fl.outputs["Fac"], r.inputs["Value"]); L.new(r.outputs[0], p.inputs["Roughness"])
+    a = N.new("ShaderNodeMath"); bu = knoten("Bump", Strength=.32, Distance=.0006); L.new(po.outputs["Distance"], a.inputs[0]); L.new(fein.outputs["Fac"], a.inputs[1])
+    L.new(a.outputs[0], bu.inputs["Height"]); L.new(bu.outputs[0], p.inputs["Normal"]); return m
