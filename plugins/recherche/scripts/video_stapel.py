@@ -2,16 +2,18 @@
 """Viele Videos nacheinander ansehen: Links aus dem Chat oder die Export-Datei von Instagram ("Gespeichert").
 
 Aufruf:
-  python3 video_stapel.py <zielordner> <link-oder-datei> [...] [--max 25] [--pause 20] [--nur-liste] [--behalten]
-                          [weitere Schalter für video_ansehen.py: --bilder, --modell, --sprache, --ohne-ton]
+  python3 video_stapel.py <zielordner> <link-oder-datei> [...] [--max 25] [--pause 20] [--nur-liste] [--fehler-nochmal]
+                          [--behalten] [weitere für video_ansehen.py: --bilder, --modell, --sprache, --ohne-ton]
 
 - Quellen: Links, Textdateien, JSON/HTML oder die ZIP-Datei aus dem Export. Aus einer ZIP werden nur die Dateien
   mit gespeicherten Beiträgen gelesen, nie Nachrichten oder andere private Teile.
 - Jedes Video bekommt einen Ordner mit bericht.md und blatt.jpg (Arbeit macht video_ansehen.py).
 - Der Stand liegt in stapel.json. Derselbe Aufruf macht dort weiter und wiederholt nichts Fertiges.
-- Zwischen zwei Videos liegt eine Pause. Bremst die Seite (429), wartet das Skript zweimal und hört dann auf.
+- Zwischen zwei Videos liegt eine Pause. Bremst die Seite (429), wartet das Skript zweimal und stellt den
+  Link ans Ende; beim zweiten gebremsten Link hintereinander hört es auf. Nach drei Läufen gilt er als nicht ladbar.
+- Fehlt ein Werkzeug oder das Netz, bricht es ab und lässt alles offen.
 - Ohne Anmeldung, ohne Cookies: private und gelöschte Videos werden übersprungen und in der Übersicht genannt.
-Ergebnis: uebersicht.md. Rückgabe 0 = alles abgearbeitet, 4 = es ist noch etwas offen, 2 = falsche Eingabe.
+Ergebnis: uebersicht.md. Rückgabe 0 = alles abgearbeitet, 3 = Werkzeug oder Netz fehlt, 4 = es ist noch etwas offen, 2 = falsche Eingabe.
 """
 import argparse
 import html
@@ -31,6 +33,8 @@ LINK = re.compile(
     r"|https?://(?:www\.|m\.)?tiktok\.com/@(?P<tkname>[\w.-]+)/video/(?P<tk>\d+)"
     r"|https?://(?P<tkkurz>vm|vt)\.tiktok\.com/(?P<tkk>\w+)", re.I)
 BREMSE = re.compile(r"\b429\b|too many requests|rate.?limit", re.I)
+UMGEBUNG = re.compile(r"(ffmpeg|yt-dlp) fehlt|failed to resolve|name resolution|getaddrinfo|network is unreachable|"
+                      r"unable to connect to proxy|connection refused", re.I)
 KEIN_VIDEO = re.compile(r"no video in this post|there is no video|no video formats", re.I)
 
 
@@ -72,7 +76,7 @@ def text_aus_quelle(quelle):
 
 
 def ansehen(link, ordner, schalter):
-    """Ein Video auswerten. Gibt (stand, hinweis) zurück; stand: fertig, bremse, kein_video, fehler."""
+    """Ein Video auswerten. Gibt (stand, hinweis) zurück; stand: fertig, bremse, umgebung, kein_video, fehler."""
     try:
         erg = subprocess.run([sys.executable, ANSEHEN, link, ordner, *schalter],
                              capture_output=True, text=True, timeout=1800)
@@ -82,11 +86,13 @@ def ansehen(link, ordner, schalter):
         return "fertig", ""
     zeilen = [z for z in (erg.stdout + "\n" + erg.stderr).splitlines() if z.strip()]
     meldung = " ".join(zeilen)
+    if UMGEBUNG.search(meldung):
+        return "umgebung", meldung[:300]
     if BREMSE.search(meldung):
         return "bremse", "Seite bremst (429)"
     if KEIN_VIDEO.search(meldung):
         return "kein_video", "Beitrag ohne Video (Bild)"
-    return "fehler", meldung[-300:] or f"Abbruch mit Code {erg.returncode}"
+    return "fehler", meldung[:300] or f"Abbruch mit Code {erg.returncode}"
 
 
 def videodatei_weg(ordner):
@@ -120,8 +126,9 @@ def main(argv=None, warten=time.sleep):
     ap.add_argument("ziel")
     ap.add_argument("quellen", nargs="*", help="Links oder Dateien; ohne Angabe geht der vorhandene Stapel weiter")
     ap.add_argument("--max", type=int, default=25, help="höchstens so viele Videos in diesem Lauf")
-    ap.add_argument("--pause", type=float, default=20, help="Sekunden zwischen zwei Videos")
+    ap.add_argument("--pause", type=int, default=20, help="ganze Sekunden zwischen zwei Videos")
     ap.add_argument("--nur-liste", action="store_true", help="nur Links zählen, nichts laden")
+    ap.add_argument("--fehler-nochmal", action="store_true", help="nicht Ladbares noch einmal versuchen")
     ap.add_argument("--behalten", action="store_true", help="Videodateien nicht löschen")
     ap.add_argument("--bilder")
     ap.add_argument("--modell")
@@ -147,8 +154,13 @@ def main(argv=None, warten=time.sleep):
     if not stand:
         print("FEHLER: Keine Instagram- oder TikTok-Links gefunden.")
         return 2
+    if a.fehler_nochmal:
+        for e in stand.values():
+            if e["stand"] == "fehler":
+                e.update(stand="offen", hinweis="", bremsen=0)
     speichern(pfad, stand)
 
+    gebremst = 0
     offen = [k for k, e in stand.items() if e["stand"] == "offen"]
     if not a.nur_liste:
         for nr, k in enumerate(offen[:max(0, a.max)]):
@@ -162,9 +174,23 @@ def main(argv=None, warten=time.sleep):
                 warten(wartezeit)
             if not a.behalten:
                 videodatei_weg(ordner)
+            if ergebnis == "umgebung":
+                print(f"FEHLER: {hinweis}")
+                uebersicht(a.ziel, stand)
+                return 3
             if ergebnis == "bremse":
-                print("Die Seite bremst. Später mit demselben Aufruf weitermachen.")
-                break
+                gebremst += 1
+                eintrag = stand.pop(k)          # ans Ende, damit ein einzelner Link nicht alle anderen aufhält
+                eintrag["bremsen"] = eintrag.get("bremsen", 0) + 1
+                if eintrag["bremsen"] >= 3:
+                    eintrag.update(stand="fehler", hinweis="dreimal gebremst, vermutlich nur angemeldet sichtbar")
+                stand[k] = eintrag
+                speichern(pfad, stand)
+                if gebremst >= 2:
+                    print("Die Seite bremst. Später mit demselben Aufruf weitermachen.")
+                    break
+                continue
+            gebremst = 0
             stand[k].update(stand=ergebnis, hinweis=hinweis)
             speichern(pfad, stand)
             print(f"{ergebnis}: {stand[k]['link']}", flush=True)

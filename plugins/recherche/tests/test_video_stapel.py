@@ -2,7 +2,10 @@
 import importlib.util
 import json
 import os
+import types
 import zipfile
+
+import pytest
 
 SKRIPT = os.path.join(os.path.dirname(__file__), "..", "scripts", "video_stapel.py")
 spec = importlib.util.spec_from_file_location("video_stapel", SKRIPT)
@@ -66,12 +69,53 @@ def test_weitermachen_ohne_wiederholung(tmp_path, monkeypatch):
     assert not (tmp_path / "ig-AAA" / "video.mp4").exists() and (tmp_path / "ig-AAA" / "bericht.md").exists()
 
 
-def test_bremse_wartet_und_laesst_offen(tmp_path, monkeypatch):
-    rufe = ersatz(monkeypatch, [("bremse", "")] * 3)
+def test_bremse_stoppt_beim_zweiten_link(tmp_path, monkeypatch):
+    rufe = ersatz(monkeypatch, [("bremse", "")] * 6)
     pausen = []
-    assert vs.main([str(tmp_path), A, B], pausen.append) == 4
-    assert rufe == [A] * 3 and pausen == [60, 180]
-    assert stand(tmp_path) == {"ig-AAA": "offen", "ig-B-b_1": "offen"}
+    assert vs.main([str(tmp_path), A, B, C], pausen.append) == 4
+    assert rufe == [A] * 3 + [B] * 3 and pausen == [60, 180, 20, 60, 180]
+    assert list(stand(tmp_path)) == ["ig-CCC", "ig-AAA", "ig-B-b_1"]
+    assert set(stand(tmp_path).values()) == {"offen"}
+
+
+def test_ein_gebremster_link_haelt_andere_nicht_auf(tmp_path, monkeypatch):
+    ersatz(monkeypatch, [("bremse", "")] * 3 + [("fertig", "")] + [("bremse", "")] * 6)
+    assert vs.main([str(tmp_path), A, B], lambda s: None) == 4
+    assert stand(tmp_path) == {"ig-B-b_1": "fertig", "ig-AAA": "offen"}
+    assert vs.main([str(tmp_path)], lambda s: None) == 4
+    assert vs.main([str(tmp_path)], lambda s: None) == 0
+    assert stand(tmp_path)["ig-AAA"] == "fehler"
+
+
+def test_umgebung_bricht_ab_und_laesst_offen(tmp_path, monkeypatch):
+    ersatz(monkeypatch, [("umgebung", "ffmpeg fehlt")])
+    assert vs.main([str(tmp_path), A, B], lambda s: None) == 3
+    assert set(stand(tmp_path).values()) == {"offen"}
+
+
+def test_fehler_nochmal(tmp_path, monkeypatch):
+    ersatz(monkeypatch, [("fehler", "x")])
+    assert vs.main([str(tmp_path), A], lambda s: None) == 0
+    assert vs.main([str(tmp_path), "--fehler-nochmal"], lambda s: None) == 0
+    assert stand(tmp_path) == {"ig-AAA": "fertig"}
+
+
+@pytest.mark.parametrize("code, aus, erwartet", [
+    (0, "OK", "fertig"),
+    (3, "FEHLER: HTTP Error 429: Too Many Requests", "bremse"),
+    (3, "FEHLER: There is no video in this post", "kein_video"),
+    (2, "FEHLER: ffmpeg fehlt", "umgebung"),
+    (3, "FEHLER: yt-dlp fehlt: `pip install yt-dlp`", "umgebung"),
+    (3, "FEHLER: Failed to resolve 'www.instagram.com'", "umgebung"),
+    (3, "FEHLER: This video is private", "fehler")])
+def test_einordnung(monkeypatch, code, aus, erwartet):
+    monkeypatch.setattr(vs.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=code, stdout=aus, stderr=""))
+    assert vs.ansehen(A, "x", [])[0] == erwartet
+
+
+def test_pause_nur_ganze_sekunden(tmp_path):
+    with pytest.raises(SystemExit):
+        vs.main([str(tmp_path), A, "--pause", "1.000"])
 
 
 def test_nicht_ladbares_haelt_nicht_an(tmp_path, monkeypatch):
