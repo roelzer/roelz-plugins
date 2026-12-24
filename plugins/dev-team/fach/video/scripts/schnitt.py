@@ -90,7 +90,7 @@ def farbe(b, satt):
 class Station:
     def __init__(self, d, st, basis, fein, W, H):
         self.d, self.st, self.W, self.H = d, st, W, H; o = basis / "bilder" / ("fein" if fein else "grob"); n = st["bild"]
-        g = o / "grund.json"; self.grund = (json.loads(g.read_text()) if g.exists() else {}).get(n)      # nur Häuser: Farbe des Grundes, Farben kommen dort schon kräftig an
+        g = o / "grund.json"; self.ordner, self.alle = o, json.loads(g.read_text()) if g.exists() else {}; self.grund = self.alle.get(n)      # nur Häuser: Farbe des Grundes, Farben kommen dort schon kräftig an
         lade = lambda z: farbe(np.asarray(Image.open(o / f"{n}-{z}.png").convert("RGB").resize((W, H), Image.LANCZOS)).astype("f4"), d.get("satt", 1.0 if self.grund else 1.18))
         if not (o / f"{n}-aus.png").exists():
             sys.exit(f"Bild fehlt: {o / (n + '-aus.png')} – erst szene.py {'fein' if fein else 'grob'} rendern.")
@@ -112,15 +112,30 @@ class Station:
                 unruhig = False
                 for b in (self.aus, self.an):
                     if b is not None:
-                        f = b[int(H * .28):int(H * .74), int(W * .05):int(W * .37)] if seite == "links" else b[int(H * .28):int(H * .74), int(W * .63):int(W * .95)]
-                        g = f.mean(2); unruhig |= bool(np.abs(np.diff(g, axis=1)).max(1).mean() > 9 or g.std() > 22)
+                        br = .32 if self.grund else .37; f = b[int(H * .28):int(H * .74), int(W * .05):int(W * br)] if seite == "links" else b[int(H * .28):int(H * .74), int(W * (1 - br)):int(W * .95)]
+                        g = f.mean(2); unruhig |= bool(np.abs(np.diff(g, axis=1)).max(1).mean() > 9 or (g.std(1).max() if self.grund else g.std()) > 22)      # der Himmel über dem Haus verläuft von oben nach unten und ist trotzdem ruhig
                 if unruhig:
                     ecke = np.median(self.aus[int(H * .55):int(H * .75), :max(4, int(W * .03))] if seite == "links" else self.aus[int(H * .55):int(H * .75), -max(4, int(W * .03)):], axis=(0, 1))
                     x = np.linspace(0, 1, W) if seite == "links" else np.linspace(1, 0, W); a = (1 - weich((x - .33) / .13)) * .96
-                    v = np.zeros((H, W, 4), "u1"); v[..., :3] = ecke; a = a[None, :] * (weich((np.linspace(0, 1, H) - .06) / .16)[:, None] if self.grund else 1); v[..., 3] = (a * 255).astype("u1"); self._sl = Image.fromarray(v, "RGBA")
+                    v = np.zeros((H, W, 4), "u1"); v[..., :3] = ecke; a = np.broadcast_to(a[None, :] / .96 if self.grund else a[None, :], (H, W)); v[..., 3] = (a * 255).astype("u1"); self._sl = Image.fromarray(v, "RGBA")
         if self._sl is not None and self.grund:      # Tag und Nacht: Der Verlauf geht mit
-            ton = Image.new("RGBA", self._sl.size, tuple(int(v) for v in self.grundton(p)) + (255,)); ton.putalpha(self._sl.getchannel("A")); return ton
+            a, b = (self.himmel(self.grund.get(z, self.grund["aus"])) for z in ("aus", "an"))
+            ton = Image.fromarray(np.broadcast_to((a + (b - a) * p)[:, None], (self.H, self.W, 3)).astype("u1").copy(), "RGB").convert("RGBA"); ton.putalpha(self._sl.getchannel("A")); return ton
         return self._sl
+
+    def himmel(self, farbe_):
+        """Farbverlauf des Himmels bei diesem Licht, abgenommen am ruhigen Rand einer Hausansicht: Nahaufnahmen laufen in denselben Himmel aus. Gibt es keine, gilt die Grundfarbe."""
+        for name, stand in self.alle.items():
+            for z in ("aus", "an"):
+                pfad = self.ordner / f"{name}-{z}.png"
+                if stand.get(z) != farbe_ or not pfad.exists():
+                    continue
+                b = np.asarray(Image.open(pfad).convert("RGB").resize((self.W, self.H), Image.LANCZOS)).astype("f4")
+                rand = b[:, :int(self.W * .1)] if self.d.get("seite", "links") == "links" else b[:, -int(self.W * .1):]
+                if np.percentile(rand.mean(2).std(1), 95) < 5:
+                    n = max(3, self.H // 14); s = np.median(rand, axis=1); s = np.pad(s, ((n, n), (0, 0)), "edge"); k = np.hanning(2 * n + 1); k /= k.sum()
+                    return np.stack([np.convolve(s[:, c], k, "valid") for c in range(3)], 1)
+        return np.repeat(np.array(farbe_, "f4")[None], self.H, 0)
 
     def grundton(self, p):
         a = np.array(self.grund["aus"], "f4"); return a + (np.array(self.grund.get("an", self.grund["aus"]), "f4") - a) * p
@@ -220,7 +235,7 @@ def gleicher_blick(a, b):
 
 def wischen(a, b, p):
     """Weiche Kante wandert von links nach rechts und bringt das neue Bild mit."""
-    rand = .16; x = np.linspace(0, 1, a.width); w = weich((p * (1 + rand) - x) / rand)
+    rand = .4; x = np.linspace(0, 1, a.width); w = weich((p * (1 + rand) - x) / rand)
     return Image.composite(b, a, Image.fromarray(np.broadcast_to((w * 255).astype("u1"), (a.height, a.width)).copy(), "L"))
 
 

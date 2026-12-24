@@ -267,6 +267,8 @@ def _runden(punkte, bogen):
 
 
 def rohr(punkte, radius, mat, bogen=.06, ecken=20):
+    if _szene is not None and _szene.haus and mat.name.startswith("leuchten"):
+        radius = min(radius, .016)      # dicke Leuchtrohre im Haus wirken wie Spielzeug (sechs von sechs blinden Urteilen)
     p = _runden(punkte, bogen); laenge = [0.0]
     for a, b in zip(p, p[1:]):
         laenge.append(laenge[-1] + (b - a).length)
@@ -285,6 +287,8 @@ def rohr(punkte, radius, mat, bogen=.06, ecken=20):
     f = [(i * ecken + j, i * ecken + (j + 1) % ecken, (i + 1) * ecken + (j + 1) % ecken, (i + 1) * ecken + j) for i in range(len(q) - 1) for j in range(ecken)]
     f += [tuple(reversed(range(ecken))), tuple((len(q) - 1) * ecken + j for j in range(ecken))]
     o = _netz("rohr", v, f, mat, laenge=wert)
+    if _szene is not None and _szene.haus and mat.name.startswith("leuchten"):
+        _szene.adern.append((o, np.repeat(np.array(q, "f4"), ecken, 0), np.array(v, "f4"), radius))
     for poly in list(o.data.polygons)[-2:]:
         poly.use_smooth = False
     return o
@@ -539,22 +543,23 @@ LICHT = {  # Umgebung (Farbe, Stärke), Hauptlicht (Farbe, Stärke), Bodenton
 # Himmel von oben blau nach unten hell. Spiegelungen sehen nur den ruhigen Grund. Nach Nyxera0x/blueprint, MIT, © 2026 Nyxera0x.
 HAUSLICHT = {  # Sonne (Farbe, Stärke, Azimut, Höhe), Himmel (Zenit, Horizont, Stärke), Grund (Farbton, Faktor), Belichtung
     "tag": (("#ffe9cb", 4.0, -80, 38), ("#b4cdec", "#f6f3ec", .85), ("#ffffff", 1.0), .0),
-    "abend": (("#ffc596", 3.3, -70, 27), ("#a3aed0", "#f0dccb", .5), ("#fbeee4", .86), .05),
+    "abend": (("#ffc596", 3.3, -70, 27), ("#a3aed0", "#f0dccb", .5), ("#f8efe6", .88), .05),
     "nacht": (("#8fa8e6", .8, -150, 42), ("#6f7fa8", "#94a1c2", .2), ("#8b99bf", .10), .3),
     "regen": (("#e6ebf0", .9, -72, 55), ("#b4bfca", "#dfe4e8", .75), ("#dfe6ec", .78), .1),
 }
 
 
-KULISSE = {"tag": "#a9cbe8", "abend": "#eab08c", "nacht": "#070d26", "regen": "#8495a4"}      # Himmel hinter dem Haus, oben im Bild
+KULISSE = {"tag": "#a9cbe8", "abend": "#e3bfa6", "nacht": "#070d26", "regen": "#8495a4"}      # Himmel hinter dem Haus, oben im Bild
 
 
 class Szene:
     haus = False
+    adern = ()            # leuchtende Leitungen: im Bild überall gleich breit, in der Totalen gut zu sehen und nah nicht klobig
     lampen_haus = ()      # Zimmerlampen aus haus.py: brennen nur, wo eine Station sie nennt
 
     def __init__(self, skript, grund="#e9e4da", tag=True, textseite="links"):
         global _szene
-        _szene = self
+        _szene = self; self.adern = []
         self.arbeit = Path(skript).resolve().parent
         if self.arbeit.name != "arbeit":
             self.arbeit = self.arbeit / "arbeit"
@@ -700,6 +705,12 @@ class Szene:
         if b - a > .05 and d - c > .05 and (b - a) * (d - c) < .7:
             r = sc.render; r.use_border, r.use_crop_to_border = True, False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = a, b, c, d
 
+    def _adern(self, s):
+        """Leuchtende Leitungen im Haus für diese Kamera breiter oder schmaler machen."""
+        soll = .0024 * (self.cam.location - self.mitte).length / (s["f"] / 36)
+        for o, mitte, aussen, radius in self.adern:
+            o.data.vertices.foreach_set("co", (mitte + (aussen - mitte) * (min(max(soll, .011), .045) / radius)).ravel()); o.data.update()
+
     def _zustand(self, s, z):
         for o in self.lampen_haus:
             for x in _alle(o):
@@ -786,7 +797,7 @@ class Szene:
         if not liste:
             sys.exit("Station unbekannt. Es gibt: " + ", ".join(s["name"] for s in self.stationen))
         for s in liste:
-            t = time.time(); self._kamera(s); self._anschnitt(s)
+            t = time.time(); self._kamera(s); self._adern(s); self._anschnitt(s)
             for z in ("aus", "an"):
                 if z == "an" and not s["an"] and not s["aus"] and s["licht_aus"] == s["licht_an"]:
                     (ziel / f"{s['name']}-an.png").unlink(missing_ok=True); continue
