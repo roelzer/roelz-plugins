@@ -8,6 +8,7 @@ Aufruf:
 - Quellen: Links, Textdateien, JSON/HTML oder die ZIP-Datei aus dem Export. Aus einer ZIP werden nur die Dateien
   mit gespeicherten Beiträgen gelesen, nie Nachrichten oder andere private Teile.
 - Jedes Video bekommt einen Ordner mit bericht.md und blatt.jpg (Arbeit macht video_ansehen.py).
+  Bilderbeiträge von Instagram bekommen bericht.md und blatt_1.jpg … (insta_bilder.py).
 - Der Stand liegt in stapel.json. Derselbe Aufruf macht dort weiter und wiederholt nichts Fertiges.
 - Zwischen zwei Videos liegt eine Pause. Bremst die Seite (429), wartet das Skript zweimal und stellt den
   Link ans Ende; beim zweiten gebremsten Link hintereinander hört es auf. Nach drei Läufen gilt er als nicht ladbar.
@@ -26,6 +27,7 @@ import time
 import zipfile
 
 ANSEHEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "video_ansehen.py")
+BILDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "insta_bilder.py")
 MAX_DATEI = 50 * 1024 * 1024
 LINK = re.compile(
     r"https?://(?:www\.|m\.)?instagram\.com/(?:(?!share/)[\w.]+/)?(?P<art>reels?|p|tv)/(?P<ig>[\w-]+)"
@@ -91,8 +93,22 @@ def ansehen(link, ordner, schalter):
     if BREMSE.search(meldung):
         return "bremse", "Seite bremst (429)"
     if KEIN_VIDEO.search(meldung):
-        return "kein_video", "Beitrag ohne Video (Bild)"
+        return bilder_ansehen(link, ordner)
     return "fehler", meldung[:300] or f"Abbruch mit Code {erg.returncode}"
+
+
+def bilder_ansehen(link, ordner):
+    """Beitrag ohne Video: bei Instagram die Bilder holen."""
+    if "instagram.com" not in link:
+        return "kein_video", "Beitrag ohne Video (Bild)"
+    try:
+        erg = subprocess.run([sys.executable, BILDER, link, ordner], capture_output=True, text=True, timeout=600)
+    except subprocess.TimeoutExpired:
+        return "kein_video", "Bilder: Zeit überschritten"
+    if erg.returncode == 0:
+        return "fertig", "Bilderbeitrag"
+    meldung = (erg.stdout + erg.stderr).strip()
+    return ("bremse", "Seite bremst (429)") if BREMSE.search(meldung) else ("kein_video", meldung[:300])
 
 
 def videodatei_weg(ordner):
@@ -156,7 +172,7 @@ def main(argv=None, warten=time.sleep):
         return 2
     if a.fehler_nochmal:
         for e in stand.values():
-            if e["stand"] == "fehler":
+            if e["stand"] in ("fehler", "kein_video"):
                 e.update(stand="offen", hinweis="", bremsen=0)
     speichern(pfad, stand)
 
