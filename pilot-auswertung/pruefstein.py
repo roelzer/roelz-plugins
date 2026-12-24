@@ -111,6 +111,9 @@ def cmd_erzeugen(a):
     nutzer = (f"Kennung dieser Aufgabe: {a.kennung}.\n"
               + ("Schon vergebene Themen (wähle ein deutlich anderes Thema und andere Fallen):\n" + "\n".join(themen)
                  if themen else "Es ist die erste von drei Aufgaben.") + "\n")
+    thema = os.path.join(PS, "themen", a.kennung + ".md")  # nur bei schwer.py: Thema vorgegeben, Fallen wählt Gemini
+    if os.path.exists(thema):
+        nutzer = f"Kennung dieser Aufgabe: {a.kennung}.\n{vg.lies(thema)}\n"
     nachrichten = [{"role": "system", "content": system}, {"role": "user", "content": nutzer}]
     if a.rueckmeldung:
         runde = 2

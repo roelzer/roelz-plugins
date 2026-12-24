@@ -1,0 +1,83 @@
+{
+  "s1": {
+    "ordner": "s1-waermeleitung",
+    "kurzname": "Auslegung von Wärmeleitungen",
+    "skript": "s1_waermeleitung.py",
+    "programm": "rohrrechner.py",
+    "fallen": [
+      "Hin- und Rücklauf (2 × Trassenlänge) beim Abschnittsdruckverlust: In Trassenlisten steht nur die einfache Länge, gerechnet werden muss aber die doppelte Rohrlänge.",
+      "Unsortierte Rohrliste: Katalogdateien aus Excel sind oft nicht nach Durchmesser sortiert; wer das erste passende Rohr statt des kleinsten wählt, legt falsch aus.",
+      "Grenzwertprüfung auf ungerundete Werte (v = 1,503 m/s rundet auf 1,50 m/s): Wer erst rundet oder konstante Wasserdichte annimmt, wählt still ein unzulässig kleines Rohr.",
+      "Zwei gleichzeitige Grenzwerte (R ≤ 250 Pa/m bei kleinen, v ≤ 1,50 m/s bei großen Leitungen) mit realen Dezimal-Innendurchmessern: Wer nur eine Grenze prüft oder Durchmesser als Ganzzahl liest, liegt falsch.",
+      "Hohe Rohrrauheit (k = 0,5 mm) in Colebrook-White: Wer Blasius/glattes Rohr nutzt, ln statt Zehnerlogarithmus lg rechnet oder k hartkodiert, unterschätzt R und wählt ein zu kleines Rohr.",
+      "Laminare Strömung (Re < 2300) bei kleiner Heizlast: Wer blind Colebrook-White statt λ = 64/Re nutzt, berechnet den Druckverlust um über 50 % falsch.",
+      "Kombination aus glattem Rohr (k = 0,0 mm) und linearer Temperaturinterpolation bei Tm = 88 °C: Wer k = 0 ablehnt, konstant bei 60 °C/40 °C rechnet oder den nächsten Tabellenwert (80 °C) nimmt, überspringt die 250-Pa/m-Grenze.",
+      "Kombination aus überlastetem Abschnitt (KEIN_ROHR), normalen Abschnitten und unsortierter Rohrliste: Es darf weder still das größte Rohr gewählt noch abgebrochen werden; Gesamtergebnis muss NICHT_OK sein.",
+      "Kombination aus vertauschten Spalten, Zusatz-/Notizspalte, Leerzeichen, Leerzeilen und Umlauten: Typische Eigenheiten realer Excel-CSV-Exporte im Planungsbüro.",
+      "Randtemperaturen (exakt 40 °C und 100 °C erlaubt) sowie physikalisch/formal ungültige Eingaben (Vorlauf ≤ Rücklauf statt abs(ΔT), Tm außerhalb 40–100 °C statt Extrapolation/Klemmen, negative Werte, fehlende Spalten, Text statt Zahl, leere Rohrliste)."
+    ],
+    "modell": "gemini-4-helium"
+  },
+  "s2": {
+    "ordner": "s2-auftrag-schnittstelle",
+    "kurzname": "Auftrags-Export Schnittstelle",
+    "skript": "s2_auftrag_schnittstelle.py",
+    "programm": "uebertrag.py",
+    "fallen": [
+      "Halb übertragener Auftrag: Ein Auftrag hat gültige Positionen vor einer fehlerhaften Position (unbekannter Artikel, Menge 0, Rabatt 105 %); Programm B darf weder Kopfsatz noch irgendeine Position erhalten.",
+      "Kombifalle Faktor, Dezimalmenge, kaufmännische Rundung und Kopfsumme: 1,5 × 0,30 € mit 50 % Rabatt (= 0,225 €) und 1 × 0,25 € mit 50 % Rabatt (= 0,125 €) prüfen Decimal mit ROUND_HALF_UP (gegen float und ROUND_HALF_EVEN), Nicht-Doppelmultiplikation mit dem Faktor sowie Summe der gerundeten Positionen (25,36 € statt 25,35 €).",
+      "Kombifalle CSV-Semikolon in Anführungszeichen, Umlaut-Ersetzung vor dem Abschneiden und führende Nullen: Name mit Semikolon und Umlauten/ß über 25 Zeichen, PLZ 01067, Ort Großräschen-Süd über 12 Zeichen sowie die zwei verschiedenen Aufträge 00450 und 450.",
+      "Fehlerhafter Auftrag darf nicht in die Statusdatei: Fehlt am ersten Tag ein Artikel in der Zuordnung, muss der Auftrag am zweiten Tag nach Ergänzung der Zuordnung doch noch übertragen werden.",
+      "Geänderter, bereits übertragener Auftrag mit Leerzeichen um die Auftragsnummer: Darf beim erneuten Lauf auf keinen Fall doppelt in die Importdatei gelangen.",
+      "Schreibabbruch auf der Ausgabedatei (Ausgabepfad ist ein vorhandener Ordner): Das Programm muss mit Rückgabewert ungleich 0 abbrechen und darf die Statusdatei nicht aktualisieren, damit beim nächsten Lauf kein Auftrag still verloren geht.",
+      "Verwaiste Position ohne Auftrag und Auftrag ohne Positionen: Keiner von beiden darf als halber oder leerer Satz in der Importdatei landen.",
+      "Unmögliche Kalenderdaten (29.02.2025, 31.04.2025) und negativer Rabatt neben gültigem Rabatt mit Prozentzeichen (10%).",
+      "Widersprüchliche doppelte Artikel-Zuordnung: Ein Artikel in A zeigt auf zwei verschiedene Artikel in B; es darf keine still zufällige Zuordnung übertragen werden.",
+      "Zweistellige unsortierte Positionsnummern (10, 2, 20 müssen numerisch als 2, 10, 20 sortiert werden) und doppelte widersprüchliche Auftragsnummer in der Auftragsdatei.",
+      "CRLF-Zeilenenden, Leerzeilen zwischen Datensätzen, 100 % Rabatt (Gratis-Position mit 0,00 €) und exakt 25- bzw. 12-stellige Texte ohne Abschneidefehler."
+    ],
+    "modell": "gemini-4-helium"
+  },
+  "s3": {
+    "ordner": "s3-baustellen-excel",
+    "kurzname": "Baustellen-Auswertung aus Excel",
+    "skript": "s3_baustellen_excel.py",
+    "programm": "baustellen.py",
+    "fallen": [
+      "Formelzelle in Gesamt ohne gespeichertes Ergebnis mit Rabatt/Aufschlag (=E3*F3*0.9, =E4*F4+15): openpyxl liefert bei data_only=True None, das darf weder still als 0 noch blind durch Menge*Einzelpreis ersetzt werden.",
+      "Eigenständige Formelzelle ohne gespeichertes Ergebnis (=120+80, =E4*65) bei leerer Menge oder leerem Einzelpreis: typisch für von Werkzeugen erzeugte oder nicht neu in Excel gespeicherte Mappen.",
+      "Gespeicherte Formelwerte in Gesamt mit Abweichung zu Menge*Einzelpreis (Rabatt/Aufschlag): wer Gesamt ignoriert und immer neu multipliziert, rechnet still falsch.",
+      "Verbundene Zellen (Merged Cells) für Baustelle und Datum über mehrere Zeilen: in openpyxl sind Folgezeilen leer (None), was in handgepflegten Tabellen häufig vorkommt.",
+      "Ausgeblendete Blätter (hidden und veryHidden), ausgeblendete gestrichene Zeilen sowie sichtbare Nicht-Buchungsblätter (Notizen, Baustellenliste): dürfen weder mitgezählt werden noch zum Absturz führen.",
+      "Zwischensummen- und Summenzeilen mit festem Wert sowie gecachten und ungecachten =SUM(...)-Formeln: werden in Monatsblättern fast immer direkt unter die Buchungen geschrieben und dürfen nicht doppelt gezählt werden.",
+      "Kombifalle 1 – verbundene Baustellenzelle mit Nachbuchung aus dem Vormonat auf dem falschen Monatsblatt, deutschen Textdaten (28.01.2025, 12.2.2025), ausgeblendeter Stornozeile und negativer Rückgabe.",
+      "Kombifalle 2 – Überschriftenzeilen über der Tabelle, vertauschte Spaltenreihenfolge, Zusatzspalten (Belegnr, Mitarbeiter), Beträge als deutscher Text mit € und geschütztem Leerzeichen, gecachte Aufschlagsformel, auf zwei Blätter verteilter Monat und Summenzeile.",
+      "Baustellennamen mit abweichenden Leerzeichen, geschütztem Leerzeichen (NBSP) und Groß-/Kleinschreibung sowie Gutschrift, durch die der Materialwert eines Monats negativ wird.",
+      "Echter Excel-Fehlerwert (#REF! mit data_type 'e') in einer Buchungszeile: darf nicht still als 0 behandelt oder übersprungen werden.",
+      "Ungültiges Kalenderdatum (30.02.2025) als Text in einer Buchungszeile: muss mit verständlicher Meldung abgelehnt werden.",
+      "Kaufmännisches Runden je Zeile (5,005 -> 5,01 € und 41,625 -> 41,63 €): Python-float/Banker's Rounding ergibt hier still zu niedrige Centbeträge."
+    ],
+    "modell": "gemini-4-helium"
+  },
+  "s4": {
+    "ordner": "s4-dxf-laengenauszug",
+    "kurzname": "DXF-Leitungsplan Längenauszug",
+    "skript": "s4_dxf_laengenauszug.py",
+    "programm": "laengenauszug.py",
+    "fallen": [
+      "Einheit Zentimeter ($INSUNITS=5) kombiniert mit geschlossener LWPOLYLINE und kombinierter Flag-Bitmaske (70=129): Im Alltag speichern Pläne in cm und setzen das PLINEGEN-Bit zusätzlich zum Geschlossen-Bit; falsche Bit-Prüfung (== 1) oder ignorierte Einheit liefert still falsche Meter.",
+      "LWPOLYLINE mit positiven und negativen Bögen (Bulge 42), 90°-Bogen, Schlussbogen auf dem letzten Punkt einer geschlossenen Polylinie sowie ignoriertem Schluss-Bulge bei offener Polylinie: Verlegte Rohre und Kabel mit Radien werden sonst als gerade Sehnen zu kurz berechnet.",
+      "Kreisbögen (ARC) über den 0°/360°-Übergang (z. B. 300° bis 60° gegen den Uhrzeigersinn = 120°): Ein naives abs(Ende - Start) liefert 240° und damit das Doppelte der wahren Länge.",
+      "3D-Steigleitungen (LINE mit Z-Koordinaten 30/31): In Elektro- und Sanitärplänen laufen Leitungen senkrecht zwischen Geschossen; reine 2D-Berechnung verliert diese Meter komplett.",
+      "Klassische POLYLINE mit VERTEX (inkl. 3D-Flag 70=8/32) und SEQEND: Ältere CAD-Exporte nutzen diese Schreibweise statt LWPOLYLINE; ignorieren oder falsches Weiterlesen nach SEQEND verfälscht die Summe.",
+      "Unbenutzte Blockdefinitionen in BLOCKS (inkl. AutoCAD-Bemaßungsblock *D1): Wer die Datei zeilenweise ohne Abschnittstrennung liest, zählt Vorlagen und Bemaßungslinien fälschlich als Leitungen.",
+      "Layer-Zustände in TABLES/LAYER (ausgeschaltet durch negative Farbe 62=-1, gefroren durch Bit 1 in Flag 70=1 bzw. 70=5, aktiv obwohl gesperrt 70=4) kombiniert mit Millimetern ($INSUNITS=4): Alte Varianten-Layer dürfen nicht mitgerechnet werden.",
+      "Papierbereich (67=1) kombiniert mit führenden Leerzeichen bei Gruppencodes und Schlüsselwörtern (LINE, ENDSEC, EOF) in Textinhalten: Echte AutoCAD-DXF-Dateien enthalten Druck-Layouts und rücken Gruppencodes rechtsbündig ein; naive Textsuche bricht ab oder zählt Rahmenlinien mit.",
+      "Skaliert und gedreht eingefügter Block (INSERT) mit Vererbung von Layer 0 auf den Layer des INSERT: Wird im Alltag für wiederkehrende Baugruppen genutzt; stilles Ignorieren oder fehlende Skalierung führt zu falschen Meterwerten (saubere Ablehnung ist zulässig).",
+      "Groß-/Kleinschreibung und Umlaute bei Layernamen sowie Layer ohne Geometrie: Identische Leitungsarten dürfen nicht doppelt aufgelistet werden.",
+      "Nicht unterstützte Freiformkurve (SPLINE) auf einem Leitungslayer: Stilles Weglassen unterschlägt Meterwerte; korrektes Berechnen oder klares Ablehnen ist zulässig.",
+      "Fehlende Zeichnungseinheit (muss Meter sein) und Zoll-Zeichnung ($INSUNITS=1): Internationale Vorlagen nutzen oft Zoll; unbemerkte Behandlung als Meter verfehlt die Länge um den Faktor 39,37 (saubere Ablehnung ist zulässig)."
+    ],
+    "modell": "gemini-4-helium"
+  }
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Vier Wege im Vergleich (Dev-Team 4.0): gleiche eingefrorene Aufgaben, gleiches Modell, gleichzeitig.
 
-Nutzt Aufgaben und verdeckte Abnahme von `vergleich.py` (a1–a6) und `pruefstein.py` (p1–p3) unverändert; neu sind nur die
+Nutzt Aufgaben und verdeckte Abnahme von `vergleich.py` (a1–a6) und `pruefstein.py` (p1–p3) und `schwer.py` (s1–s4) unverändert; neu sind nur die
 Wege (Arme). Ein Weg ist ein Plugin-Ordner plus ein Vorsatz vor dem Auftrag. Ergebnisse liegen getrennt unter
 `wege/laeufe/<aufgabe>/<weg>/`, die alten Messungen bleiben unberührt.
 
@@ -53,10 +53,12 @@ def _lade(name):
 vg = _lade("vergleich")
 ps = _lade("pruefstein")  # eigene Kopie von vergleich.py, auf den Prüfstein umgelenkt
 ps.umbiegen()
+sw = _lade("schwer").ps  # schwerere Aufgaben s1–s4, ebenfalls mit eigener Kopie
+sw.umbiegen()
 
 
 def modul(kennung):
-    m = ps.vg if kennung.startswith("p") else vg
+    m = {"p": ps.vg, "s": sw.vg}.get(kennung[0], vg)
     if kennung not in m.AUFTRAG:
         raise vg.Fehler("unbekannte Aufgabe " + kennung)
     m.ALLE_ARME = {**m.ALLE_ARME, "ohne": vg.ARME["ohne"]}  # der Prüfstein kennt nur pruef und devteam
@@ -110,8 +112,8 @@ def benutzte_modelle(trace):
 
 
 def cmd_laufen(a):
-    ps.verlange_eingefroren()
-    vg.verlange_eingefroren()
+    for m in (ps, vg, sw):
+        m.verlange_eingefroren()
     aufgaben = a.aufgaben.split(",")
     name = a.name or a.weg
     stempel = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S")
@@ -162,8 +164,8 @@ def alle(laeufe=None):
 
 
 def cmd_abnahme(a):
-    ps.verlange_eingefroren()
-    vg.verlange_eingefroren()
+    for m in (ps, vg, sw):
+        m.verlange_eingefroren()
     for ordner, meta in alle():
         ziel = os.path.join(ordner, "abnahme.json")
         if os.path.exists(ziel) and not a.neu:
