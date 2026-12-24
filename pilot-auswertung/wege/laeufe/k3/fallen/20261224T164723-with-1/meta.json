@@ -1,0 +1,30 @@
+{
+  "auftrag": "k3",
+  "arm": "fallen",
+  "eval_arm": "with",
+  "lauf": "20261224T164723-with-1",
+  "gestartet": "2026-12-24T16:47:23.354Z",
+  "kosten_usd": 0.7950200000000001,
+  "dauer_s": 193,
+  "zuege": 8,
+  "agentenlaeufe": 0,
+  "agent_aufrufe": 0,
+  "skills": [],
+  "rollen": {},
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "vergleich-leer",
+      "version": "1.0.0",
+      "path": "/tmp/wege-roh/fallen-20261224T164723/plugin"
+    }
+  ],
+  "claude_version": "2.1.358",
+  "quelle": "/tmp/wege-roh/fallen-20261224T164723/ergebnis.json",
+  "modell": "claude-opus-5-6",
+  "modelle_benutzt": [
+    "claude-opus-5-6"
+  ]
+}
