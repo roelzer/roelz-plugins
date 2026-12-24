@@ -4,8 +4,8 @@
 Anlass: Simon, 24.12.2026: „alles nur schlechter mit noch mehr Programmen“. Die Messung gab ihm recht: Auf vier kurzen Laien-Aufträgen kostete Dev-Team 3.96.1 gut das Doppelte und war nicht besser als Claude ohne Plugin.
 - **Skill `auftrag` von 14 auf 6 KB, drei Wege:** Leicht (Normalfall), Standard (große App), Risiko (Kundendaten, Anmeldung, Schlüssel, Zahlungen, verbindliche Geld- oder Fachwerte, Datenmigration, `kunde`, `voll`).
 - **Fallenliste** `wissen/fallen.md`: was Laien-Aufträge nicht sagen. Im Weg Leicht vor jedem Bau Pflicht.
-- **Prüfer:** vor jedem Merge nach `main` weiterhin genau einer, die Schranken sind unverändert. Neu: Eine lose Datei ohne Merge und ohne Risiko läuft ohne Agent; der Bericht sagt dann „ohne unabhängige Prüfung“.
-- **Gemessen** (Opus 5.6, 5 Läufe): kein echter Fehler (3.96.1: 3 von 6). Dauer im Mittel 4,4 Minuten. Ohne Prüfer 0,92 bis 1,56 $ je Aufgabe, mit zwei Prüfern (k2) 2,24 $, also dort teurer als vorher. Weiter teurer als ohne Plugin (0,47 bis 0,83 $). Vorbehalt: wenige Läufe, und die Regeln zu Excel-Mappen stammen aus derselben Aufgabe k3. Einzelheiten: `pilot-auswertung/kurz/README.md`.
+- **Prüfer:** vor jedem Merge nach `main` weiterhin genau einer, die Schranken sind unverändert. Ohne Agent läuft nur ein kleines Programm in einem Ordner ohne Git-Repo, das weder mit Geld oder Fachwerten rechnet noch Dateien löscht oder überschreibt; der Bericht sagt dann „ohne unabhängige Prüfung“.
+- **Gemessen** (Opus 5.6, Endfassung, 4 Läufe): kein echter Fehler (3.96.1: 3 von 6 Läufen, ohne Plugin 3 von 9, alle an der Excel-Mappe k3). **Nicht billiger:** im Mittel 1,67 $ und 5,8 Minuten je Aufgabe, etwa wie 3.96.1 und gut das Doppelte von „ohne Plugin“. Vorbehalt: wenige Läufe, und die Regeln zu Excel-Mappen stammen aus derselben Aufgabe. Einzelheiten: `pilot-auswertung/kurz/README.md`.
 
 | Alte Stelle im Skill `auftrag` | Neuer Ort |
 |---|---|

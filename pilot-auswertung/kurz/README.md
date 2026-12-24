@@ -80,13 +80,17 @@ Echte Fehler gab es nur noch bei k3 (handgepflegte Excel-Mappe), k1, k2 und k4 w
 - **Grenzen:** 1 bis 3 Läufe je Zelle, eine einzige trennende Aufgabe, und der Autor der Liste kannte s3. Belegt ist nur: Hier
   bringt der Ablauf nichts Messbares. Nicht belegt: dass die Liste bei fremden Aufgaben hilft oder der Prüfer nie nützt.
 
-## Dritter Block: Dev-Team 4.0 (24.12.2026, Opus 5.6, 9 Läufe)
+## Dritter Block: Dev-Team 4.0 (24.12.2026, Opus 5.6, 13 Läufe)
 
 | Fassung | Läufe | echte Fehler | Kosten $ (Mittel) | Dauer min (Mittel) | Agenten je Lauf |
 |---|---|---|---|---|---|
 | `dt-4.0`: kurzer Skill, Fallenliste, immer ein Prüfer | 4 | 1 (k3 r1) | 1,50 | 6,4 | 1,0 |
-| `dt-4.0b`: ohne Merge und Risiko kein Prüfer, Liste nennt bei Formeln das WAS | 5 | 0 | 1,44 | 4,4 | 0,4 |
+| `dt-4.0b`: ohne Merge kein Prüfer, Liste nennt bei Formeln das WAS (k3 zweimal) | 5 | 0 | 1,44 | 4,4 | 0,4 |
+| `dt-4.0c`: **Endfassung**, Prüfer bei Geld, Fachwerten, Löschen und vor jedem Merge | 4 | 0 | 1,67 | 5,8 | 1,2 |
 
-- Den Skill zu kürzen sparte allein **nichts**. Gespart hat nur der weggelassene Prüfer: k1 0,92 statt 1,26 $, k3 1,43 statt 1,62 $, k4 1,16 statt 1,67 $ (jeweils gegen 3.96.1). k2 holte zwei Prüfer und kostete 2,24 statt 1,44 $.
-- k3 r4 (Ausgeblendetes) ist in allen drei k3-Läufen behoben, r1 in beiden Läufen von `dt-4.0b`. Beide Regeln wurden **nach** den Fehlern aus k3 geschrieben. Das zeigt, dass die Liste wirkt, nicht dass sie bei fremden Aufgaben hilft.
-- Weiter teurer als `ohne` (im Mittel etwa 0,6 $) und als die nackte Fallenliste. Der Rest sind Startkontext und mehr eigene Tests.
+- **Billiger ist 4.0 nicht.** Ziel war deutlich unter 3.96.1 (1,26 bis 1,67 $ je Aufgabe), das ist verfehlt. Den Skill zu kürzen
+  sparte nichts. Ohne Prüfer (`dt-4.0b`) waren k1, k3 und k4 billiger als 3.96.1; die Ausnahme wurde nach dem Review eng gefasst,
+  weil diese Aufgaben mit Geld und Fachwerten rechnen.
+- **k3 wurde besser:** r4 (Ausgeblendetes) ist in allen vier k3-Läufen behoben, r1 in den drei Läufen nach der Ergänzung. Beide
+  Regeln wurden **nach** den Fehlern aus k3 geschrieben. Das zeigt, dass die Liste wirkt, nicht dass sie bei fremden Aufgaben hilft.
+- `ohne` kostet im Mittel etwa 0,6 $ je Aufgabe. Der Abstand entsteht durch Startkontext, Prüfer und mehr eigene Tests.
