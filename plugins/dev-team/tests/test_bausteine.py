@@ -73,11 +73,27 @@ class Bausteine(unittest.TestCase):
         self.assertEqual(open(os.path.join(s, "datenschutz.html")).read(), "alt")
 
     def test_python_bausteine_erklaeren_sich(self):
-        for n in ("scripts/holen.py", "fach/ci/scripts/logo_bauen.py", "fach/video/scripts/schnitt.py", "fach/video/scripts/szene_kern.py"):
+        for n in ("scripts/holen.py", "fach/ci/scripts/logo_bauen.py", "fach/video/scripts/schnitt.py", "fach/video/scripts/szene_kern.py", "fach/video/scripts/haus.py"):
             with open(os.path.join(W, n), encoding="utf-8") as f:
                 q = f.read()
             compile(q, n, "exec")
             self.assertGreater(len(q.split('"""')[1]), 400, n)
+
+    def test_haus_kopf_stimmt_mit_dem_bau(self):
+        # Das Modell liest nur den Kopf: Was dort steht, muss es geben, und das Beispiel darf nichts anderes benutzen
+        import ast
+        q = open(os.path.join(W, "fach/video/scripts/haus.py"), encoding="utf-8").read()
+        kopf, baum = q.split('"""')[1], ast.parse(q)
+        klasse = next(k for k in baum.body if isinstance(k, ast.ClassDef) and k.name == "Haus")
+        bau = next(k for k in klasse.body if getattr(k, "name", "") == "__init__")
+        angaben = {a.arg for a in bau.args.args} - {"self"}
+        for name in re.findall(r"(\w+)=", kopf.split("h = Haus(")[1].split("\n         Oben")[0]):
+            self.assertIn(name, angaben)
+        eigen = {k.name for k in klasse.body if isinstance(k, ast.FunctionDef)} | {k.attr for k in ast.walk(klasse) if isinstance(k, ast.Attribute) and isinstance(k.value, ast.Name) and k.value.id == "self"}
+        beispiel = open(os.path.join(W, "fach/video/vorlagen/start/haus.py"), encoding="utf-8").read()
+        for name in re.findall(r"\bh\.(\w+)", kopf + beispiel):
+            self.assertIn(name, eigen)
+        self.assertIn("MIT, © 2026 Nyxera0x", kopf)
 
     @unittest.skipUnless(da("PIL") and da("numpy") and da("scipy") and shutil.which("ffmpeg"), "braucht pillow, numpy, scipy, ffmpeg")
     def test_schnitt_deckt_entlang_der_karte_auf(self):

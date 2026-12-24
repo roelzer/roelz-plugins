@@ -90,7 +90,8 @@ def farbe(b, satt):
 class Station:
     def __init__(self, d, st, basis, fein, W, H):
         self.d, self.st, self.W, self.H = d, st, W, H; o = basis / "bilder" / ("fein" if fein else "grob"); n = st["bild"]
-        lade = lambda z: farbe(np.asarray(Image.open(o / f"{n}-{z}.png").convert("RGB").resize((W, H), Image.LANCZOS)).astype("f4"), d.get("satt", 1.18))
+        g = o / "grund.json"; self.grund = (json.loads(g.read_text()) if g.exists() else {}).get(n)      # nur Häuser: Farbe des Grundes, Farben kommen dort schon kräftig an
+        lade = lambda z: farbe(np.asarray(Image.open(o / f"{n}-{z}.png").convert("RGB").resize((W, H), Image.LANCZOS)).astype("f4"), d.get("satt", 1.0 if self.grund else 1.18))
         if not (o / f"{n}-aus.png").exists():
             sys.exit(f"Bild fehlt: {o / (n + '-aus.png')} – erst szene.py {'fein' if fein else 'grob'} rendern.")
         self.aus = lade("aus"); self.an = lade("an") if (o / f"{n}-an.png").exists() else None; self.an2 = lade("an2") if (o / f"{n}-an2.png").exists() else None
@@ -103,7 +104,7 @@ class Station:
 
     spaeter, sicht = 0.0, 1.0   # Text wartet die Überblendung ab, geht vor der nächsten
 
-    def schleier(self):
+    def schleier(self, p=0.0):
         """Ragt das Modell in den Textplatz, liegt darunter ein weicher Verlauf in der Farbe des Grundes: Text bleibt auf ruhiger Fläche."""
         if not hasattr(self, "_sl"):
             self._sl = None; seite = self.d.get("seite", "links"); W, H = self.W, self.H
@@ -117,7 +118,12 @@ class Station:
                     ecke = np.median(self.aus[int(H * .55):int(H * .75), :max(4, int(W * .03))] if seite == "links" else self.aus[int(H * .55):int(H * .75), -max(4, int(W * .03)):], axis=(0, 1))
                     x = np.linspace(0, 1, W) if seite == "links" else np.linspace(1, 0, W); a = (1 - weich((x - .33) / .13)) * .96
                     v = np.zeros((H, W, 4), "u1"); v[..., :3] = ecke; v[..., 3] = (a * 255).astype("u1"); self._sl = Image.fromarray(v, "RGBA")
+        if self._sl is not None and self.grund:      # Tag und Nacht: Der Verlauf geht mit
+            ton = Image.new("RGBA", self._sl.size, tuple(int(v) for v in self.grundton(p)) + (255,)); ton.putalpha(self._sl.getchannel("A")); return ton
         return self._sl
+
+    def grundton(self, p):
+        a = np.array(self.grund["aus"], "f4"); return a + (np.array(self.grund.get("an", self.grund["aus"]), "f4") - a) * p
 
     def stand(self, t):
         a = self.st.get("ablauf") or [0.8, max(1.6, self.st["dauer"] - 1.4)]
@@ -140,7 +146,10 @@ class Station:
             if self.karte is None:
                 b = self.aus + (an - self.aus) * p
             else:
-                rand = .05; w = weich((p * (1 + rand) - self.karte) / rand); b = self.aus + (an - self.aus) * w[..., None]
+                rand = .05; w = weich((p * (1 + rand) - self.karte) / rand)
+                if self.grund and self.grund.get("an", self.grund["aus"]) != self.grund["aus"]:      # Tag wird Nacht: weit weg von dem, was sich ändert, blendet das Licht gleichmäßig
+                    w = w * self.nah + float(weich(p)) * (1 - self.nah)
+                b = self.aus + (an - self.aus) * w[..., None]
                 if tempo:
                     welle = np.maximum(0, np.sin(self.karte * 20 - t * 5 * tempo)) ** 6 * self.nah * w
                     b = b + (255 - b) * (.26 * welle)[..., None]
@@ -153,7 +162,15 @@ class Station:
         return self.text(im, t, p)
 
     def text(self, im, t, p):
-        st, W, H, F = self.st, self.W, self.H, self.farben; seite = self.d.get("seite", "links")
+        st, W, H, F = self.st, self.W, self.H, self.farben
+        rgb = lambda h: tuple(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+        if self.grund:      # Schrift, die auf dem Grund nicht zu lesen wäre, wird hell oder dunkel
+            hell = lambda c: float(((np.array(c) / 255) ** 2.2) @ np.array([.2126, .7152, .0722])); g = hell(self.grundton(p))
+            for k, (h_, d_) in {"text": ("#ffffff", "#1d2524"), "leise": ("#d5dcec", "#46514f"), "akzent": ("#ffcf6b", "#a8480f")}.items():
+                x = hell(rgb(F[k]))
+                if (max(x, g) + .05) / (min(x, g) + .05) < (4.5 if k != "akzent" else 2.6):
+                    F = {**F, k: h_ if g < .18 else d_}
+        seite = self.d.get("seite", "links")
         ebene = Image.new("RGBA", (W, H), (0, 0, 0, 0)); z = ImageDraw.Draw(ebene)
         breite = W * (.29 if seite != "unten" else .8); x0 = {"links": .055, "rechts": .66, "unten": .1}[seite] * W
         f_t, f_z, f_n = schrift(self.f1, H * .066), schrift(self.f2, H * .046), schrift(self.f1, H * .036)
@@ -164,7 +181,6 @@ class Station:
 
         def ein(ab):
             a = float(weich((t - ab - self.spaeter * .7) / .5)); return a * self.sicht, (1 - a) * H * .018
-        rgb = lambda h: tuple(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
         if st.get("nr"):
             a, dy = ein(.15); z.text((x0, y + dy), str(st["nr"]), font=f_n, fill=(*rgb(F["akzent"]), int(255 * a)))
             z.line([(x0 + f_n.getlength(str(st["nr"])) + H * .018, y + dy + H * .021), (x0 + f_n.getlength(str(st["nr"])) + H * .018 + a * W * .045, y + dy + H * .021)], fill=(*rgb(F["akzent"]), int(255 * a)), width=max(2, int(H / 360)))
@@ -187,8 +203,9 @@ class Station:
             z.text((x0 + l + H * .02, y + dy + H * .048), w.get("einheit", ""), font=f_z, fill=(*rgb(F["akzent"]), int(255 * a)))
             z.text((x0, y + dy + H * .112), w.get("name", ""), font=schrift(self.f2, H * .034), fill=(*rgb(F["leise"]), int(255 * a)))
         im = im.convert("RGBA")
-        if self.schleier():
-            im.alpha_composite(self._sl)
+        sl = self.schleier(p)
+        if sl:
+            im.alpha_composite(sl)
         im.alpha_composite(ebene)
         return im.convert("RGB")
 

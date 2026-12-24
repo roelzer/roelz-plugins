@@ -11,6 +11,10 @@ Nach juliobsz/skills, Skill „awwwards“ (MIT), gekürzt und auf unseren schne
 7. **Eine Steuergröße.** Ein Wert (Scrollweite, Uhrzeit, Zeiger) treibt alles, was die Idee trägt, statt vieler einzelner Effekte.
 8. **Am Handy neu setzen statt schrumpfen:** eigener Anschnitt, eigene Reihenfolge, Bedienung mit dem Daumen.
 
+**Feinheiten, die man spürt** (nur, wo sie ohnehin gebraucht werden, nichts extra bauen):
+- Innerer Eckenradius = äußerer Radius minus Abstand. Strichstärke der Symbole passt zur Schriftstärke. Rahmen halbdurchsichtig statt grau. `100dvh` statt `100vh`. Auf dunklem Grund entsteht Tiefe durch hellere Flächen, nicht durch Schatten. Eine Bilderreihe läuft am Rand weich aus.
+- Bewegungen, die etwas sagen: Zahlen rollen wie ein Kilometerzähler, wenn sich ein Preis ändert; ein Haken zeichnet sich nach dem Absenden; ein Symbol wechselt mit kurzer Unschärfe; ein Farbwechsel breitet sich vom Knopf kreisförmig aus. Höchstens zwei davon, und nur, wenn sie zum Bewegungswort passen.
+
 **Sofort verdächtig,** weil es jede KI-Seite hat: Creme mit Serifen und Terrakotta · fast Schwarz mit einem grellen Ton · Zeitungslinien · gleich große Karten · gesperrte kleine Zeile über jeder Überschrift · ein kursives Wort als einzige Idee.
 
 Nicht übernommen: Baukästen wie Next.js, Ladebildschirm, 3D als Pflicht, zwei Prüfrunden (zu lang für den schnellen Weg).

@@ -17,6 +17,9 @@ MASSE    Vorn (y klein) ist aufgeschnitten, First läuft von vorn nach hinten, E
 TEILE    h.solar(spalten=4, reihen=3, seite=-1)       Module auf dem Dach (bleiben immer dunkel)
          h.licht["wohnen"]                            Lampe AN mit echtem Licht: in station(an=[…]) geben; das Gehäuse steht immer da
          h.lampen_an()                                alle auf einmal
+         h.zur_lampe(x, z, "schlafen")                Punkte einer Leitung vom Gerät (x, z an der Rückwand der Technik) bis zur Lampe des Zimmers
+         h.vom_dach(x, z)                             Punkte vom Solarfeld an der Rückwand hinunter bis zum Gerät
+                                                      je einmal grau und dünn, einmal leuchtend: h.leitung(p, grau) und weg(h.leitung(p, leuchten("#ffc400", 1.5), .02), "laenge", 0, .6)
          h.leitung([…Punkte…], mat)                   dünne Leitung (1,2 cm Radius) mit engen Bögen; an der Rückwand führen, damit man sie sieht
          aussengeraet(ort, drehung=0)                 Wärmepumpe oder Klimagerät mit Lüftergitter (dreht nach vorn)
          schrank(ort, (b,t,h), farbe, anzeige="#…")   Wandgerät oder Standgerät mit Fuge, Griff, Anzeige: Wechselrichter, Verteiler, Speicherturm
@@ -344,6 +347,17 @@ class Haus:
     def leitung(self, punkte, mat, radius=.012):
         return rohr(punkte, radius, mat, .05, 12)
 
+    def zur_lampe(self, x, z, name):
+        r = self.raum[name]; y = self.yh - .05; lx, ly = r.xm, (r.vorn + r.hinten) / 2 + .2; hoch = min(r.hoch - .12, r.boden + 2.75) if r.geschoss == "og" else r.decke - .06
+        t = next(q for q in self.raum.values() if q.x0 <= x <= q.x1 and q.boden <= z <= q.decke)
+        if t.geschoss == r.geschoss:
+            return [(x, y, z), (x, y, hoch), (lx, y, hoch), (lx, ly, hoch), (lx, ly, hoch - .2)]
+        return [(x, y, z), (x, y, self.zog + .3 if r.geschoss == "og" else r.boden + .3)] + ([(x, y, hoch)] if hoch < self._dachinnen(x) - .1 else [(lx, y, self.zog + .3)]) + [(lx, y, hoch), (lx, ly, hoch), (lx, ly, r.hoch - .3)]
+
+    def vom_dach(self, x, z, seite=-1, u=.42):
+        o = self.dach(u, .985, seite, .14); y = self.yh - .05; sx = o.x - seite * .1; sz = self._dachinnen(sx) - .15
+        return [tuple(self.dach(u, .06, seite, .14)), tuple(o), (sx, y, sz), (sx, y, self.zog + .16), (x, y, self.zog + .16), (x, y, z)]
+
     def lampen_an(self):
         return list(self.licht.values())
 
@@ -441,7 +455,9 @@ class Haus:
             pl = stoff("#cfc8bb", rau=.85); dv = t / 2 - y - self.t / 2
             q += [kasten((self.b * .1 + i * .82 - 1.6, -self.t / 2 - dv / 2 + .03, o + .06), (.79, dv - .12, .06), pl, .012) for i in range(6)]
         hx = b2 + (b / 2 - b2) * .82; hinten = y + t / 2
-        q += [baum((-hx * .98, hinten - .5, o), 6.2, 3.0, saat=3, farbe="#8aa35c"), baum((hx * .98, hinten - .5, o), 5.6, 2.7, saat=5, farbe="#98ae66"), baum((-b2 * .3, hinten - .1, o), 7.4, 3.4, saat=8, farbe="#90a862"), busch((0, hinten - .32, o), 1.15, self.b * .95, .55, saat=2, farbe="#557f3a"), busch((-b2 - .55, -.2, o), .6, .75, saat=4), busch((-b2 - .5, 1.9, o), .8, .85, saat=7, farbe="#7b8f3f"), busch((hx, .3, o), .7, .8, saat=9), busch((hx * .96, -1.2, o), .5, .65, saat=11, farbe="#8aa04a")]
+        if K._szene.textseite != "links":      # sonst steht der Baum im Text
+            q.append(baum((-hx * .98, hinten - .5, o), 6.2, 3.0, saat=3, farbe="#8aa35c"))
+        q += [baum((hx * .98, hinten - .5, o), 5.6, 2.7, saat=5, farbe="#98ae66"), baum((-b2 * .3, hinten - .1, o), 7.4, 3.4, saat=8, farbe="#90a862"), busch((0, hinten - .32, o), 1.15, self.b * .95, .55, saat=2, farbe="#557f3a"), busch((-b2 - .55, -.2, o), .6, .75, saat=4), busch((-b2 - .5, 1.9, o), .8, .85, saat=7, farbe="#7b8f3f"), busch((hx, .3, o), .7, .8, saat=9), busch((hx * .96, -1.2, o), .5, .65, saat=11, farbe="#8aa04a")]
         return _teil("garten", *q, *steine)
 
 

@@ -38,7 +38,7 @@ STATION  S.station("1-sammeln", zeigt=[obj, …], aus=[…], an=[…], blick=(az
          licht_aus / licht_an = "tag" | "abend" | "nacht" | "regen"  (Vorgabe wie Szene)
 ENDE     S.los()
 """
-import math, os, re, shutil, subprocess, sys, time
+import json, math, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 import bpy          # vor bmesh: das Modul kommt aus bpy
@@ -571,8 +571,8 @@ class Szene:
     def _kamera(self, s):
         az, el = (math.radians(v) for v in s["blick"]); r = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
         lo, hi = _grenzen(s["zeigt"]); m = (lo + hi) / 2; ecken = [v - m for v in _punkte(s["zeigt"])]
-        if self.haus and hi.z - lo.z < 3.1:      # Nahaufnahme im Haus: ein ganzes Geschoss bleibt im Bild, sonst sieht man nur kahle Wand
-            zu = (3.1 - hi.z + lo.z) / 2; ecken += [Vector((0, 0, z)) for z in ((lo.z - m.z) - zu * .7, (hi.z - m.z) + zu * 1.3)]
+        if self.haus and hi.z - lo.z < 2.8:      # Nahaufnahme im Haus: ein ganzes Geschoss bleibt im Bild, sonst sieht man nur kahle Wand
+            zu = (2.8 - hi.z + lo.z) / 2; ecken += [Vector((0, 0, z)) for z in ((lo.z - m.z) - zu * .7, (hi.z - m.z) + zu * 1.3)]
         rechts = Vector((-math.sin(az), math.cos(az), 0)); oben = r.cross(rechts)
         k = s["f"] / 36.0; feld_b, feld_h, versatz = (.60, .86, .16) if self.textseite == "links" else (.60, .86, -.16) if self.textseite == "rechts" else (.86, .72, 0)
         u, o = .01, 200.0
@@ -652,7 +652,8 @@ class Szene:
             self.himmel.inputs[6].default_value, self.himmel.inputs[7].default_value = _lin(unten), _lin(oben); self.w_licht.inputs[1].default_value = hs
             self.fern.inputs[0].default_value = self.w_bild.inputs[0].default_value = tuple(v * k * f for v, k in zip(self.grundfarbe[:3], _lin(ton))) + (1,)
             bpy.context.scene.view_settings.exposure = bel
-            return
+            anzeige = lambda v: 255 * (12.92 * v if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055)      # Farbe des Grundes im fertigen Bild: darauf legt schnitt.py den Text
+            return [round(anzeige(min(1, v * 2 ** bel))) for v in self.fern.inputs[0].default_value[:3]]
         (uf, us), (hf, hs), ton = LICHT[art]
         self.w_licht.inputs[0].default_value = _lin(uf); self.w_licht.inputs[1].default_value = us
         self.w_bild.inputs[0].default_value = tuple(v * ton * (.9 if art == "tag" else us) for v in self.grundfarbe[:3]) + (1,); self.w_bild.inputs[1].default_value = 1
@@ -758,7 +759,9 @@ class Szene:
             for z in ("aus", "an"):
                 if z == "an" and not s["an"] and not s["aus"] and s["licht_aus"] == s["licht_an"]:
                     (ziel / f"{s['name']}-an.png").unlink(missing_ok=True); continue
-                self._zustand(s, z); self._stimmung(s["licht_" + z])
+                self._zustand(s, z); grund = self._stimmung(s["licht_" + z])
+                if grund:
+                    datei_ = ziel / "grund.json"; alle = json.loads(datei_.read_text()) if datei_.exists() else {}; alle.setdefault(s["name"], {})[z] = grund; datei_.write_text(json.dumps(alle))
                 # Fein und bei gleichem Licht wird nachher nur gerechnet, was sich ändert, samt Schatten ringsum
                 wandel = [o for o in s["aus"] + s["an"] if (o in s["aus"]) != (o in s["an"])]
                 if fein and z == "an" and s["licht_aus"] == s["licht_an"] and wandel:
