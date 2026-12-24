@@ -7,7 +7,8 @@ Anlass: Simon, 24.12.2026: „Würde /doctor bei uns was bringen“. Die Prüfun
 - **Eine Zeitangabe für Werkzeuge:** Ziel 15 Minuten, überall gleich.
 - **Stiller Durchlauf und „alle 30 Minuten etwas Sichtbares“** widersprachen sich: jetzt spätestens alle 30 Minuten ein Satz mit Link, sonst Ruhe.
 - **Folgeauftrag zum selben Thema** bleibt in derselben Sitzung (statt „eine Aufgabe pro Sitzung“).
-- **Rollen über die Untergrenzen hinaus** nur bei einem benennbaren Risiko, nicht mehr „im Zweifel“. Planprüfung bei Risiko Hoch: nur `vorsitz` und `angreifer`.
+- **Rollen über die Untergrenzen hinaus** nur bei einem benennbaren Risiko, nicht mehr „im Zweifel“.
+- **Denkaufwand „hoch“** ist in der Anleitung jetzt so beschrieben, wie er wirklich eingestellt ist (nur `vorsitz` und `angreifer`).
 
 ## 3.94.0 – Sichern auf einem Arbeitszweig fragt Simon nicht mehr
 Anlass: Simon, 24.12.2026: „Ich muss andauernd [Allow] tippen und drum hängst du, das darf nicht sein“. In zwei Threads kamen alle drei gefundenen Abfragen (23.12.2026) von unserer eigenen Veröffentlichen-Sperre, zusammen fast 11 Stunden Stillstand. Gefragt wurde bei `git push` auf einen Zweig `claude/…`, weil der Arbeitsordner oder der Befehl zu `website/` oder `ci/` gehörte. Live geht dabei nichts.

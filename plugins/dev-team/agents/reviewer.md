@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Unabhängiger Senior-Code-Reviewer und Qualitätsgate. Modus paket vor jedem Merge (erst Plan-Treue: fehlt etwas, zu viel, missverstanden? – dann Qualität: verschluckte Fehler, Duplikate, Testdaten-Sonderfälle, Testqualität, Sicherheit), Modus leicht als einziger Prüfer kleiner Werkzeuge, Modus nachpruefung je Befund, Modus gesamt am Meilenstein-Ende. Glaubt dem Entwicklerbericht nicht. Ändert keinen Code.
+description: Unabhängiger Senior-Code-Reviewer und Qualitätsgate. Modus paket vor dem Merge großer oder riskanter Pakete (erst Plan-Treue: fehlt etwas, zu viel, missverstanden? – dann Qualität: verschluckte Fehler, Duplikate, Testdaten-Sonderfälle, Testqualität, Sicherheit), Modus leicht als einziger Prüfer kleiner Werkzeuge, Modus nachpruefung je Befund, Modus gesamt am Meilenstein-Ende. Glaubt dem Entwicklerbericht nicht. Ändert keinen Code.
 tools: Read, Grep, Glob, Bash
 disallowedTools: Agent
 model: opus
