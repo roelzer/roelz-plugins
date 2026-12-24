@@ -8,7 +8,9 @@ Spiele-Bauer (nur nach Simons Ja). Jetzt gilt überall dieselbe Bedingung:
     und (2) Simons Satz vorliegt, der das Veröffentlichen verlangt.
 
 - Prüfung nicht grün → gesperrt (bei echten Deploy-Befehlen). Bei `git push`, `rsync`, `scp` in einem Fach-Ordner
-  fragt Claude Code Simon, denn das kann auch ein normaler Code-Push sein.
+  fragt Claude Code Simon, denn das kann auch ein normaler Code-Push sein. Ausnahme seit 3.94: `git push` eines
+  Arbeitszweigs (`claude/…`, `dev-team/…`) nach origin ist nie live und läuft ohne Frage; steht das Ziel nicht im
+  Befehl, sperrt sie mit Hinweis an Claude, statt Simon zu fragen.
 - Prüfung grün, aber kein Satz → Fach-Ordner: Claude Code fragt Simon (seine Antwort ist der Satz).
   Dev-Team-Projekt: keine Entscheidung, die Rechte entscheiden (Simons Autonom-Vorlage erlaubt eigene Deploys,
   Simon, 01.12.2026: „muss ich immer noch dreimal bestätigen“).
@@ -500,9 +502,48 @@ FAECHER = (
 )
 
 
+# Seit 3.94: Das Sichern eines Arbeitszweigs ist nie live (wissen/vorschau.md) und fragt Simon nicht mehr. Frei ist nur
+# diese eine ausgeschriebene Form als eigener Befehl in der Kette; alles andere behandelt die Sperre wie vorher.
+PUSH_ARBEITSZWEIG = re.compile(
+    r"(?:(?<=[\n;|(])|(?<=&&)|(?<=\bthen)|(?<=\bdo)|^)[ \t]*git push(?:[ ]+(?:-u|-q|-v|--set-upstream|--quiet|--verbose|--progress))*[ ]+origin"
+    r"[ ]+(?:[\w./-]+:)?(?:refs/heads/)?(?:claude|dev-team)/[\w./-]+"
+    r"(?:[ ]*(?:2>&1|(?:2|&)?>[ ]?/dev/null))*[ \t]*(?=$|[\n;|)]|&&)")
+# Kann das Ziel eines ausgeschriebenen Push im selben Befehl umbiegen
+ZIEL_GEAENDERT = re.compile(r"\bgit\b[^\n;|&]*\s(remote|config)\b|\bGIT_[A-Z_]+=|\.git/config\b")
+PUSH = re.compile(r"\bgit\s+push\b([^\n;|&)\"'`]*)", re.I)
+KOPIE = re.compile(r"\b(rsync|scp|sftp|lftp)\b", re.I)
+PUSH_HILFE = ("Ziel von git push nicht eindeutig. Kein Fall für Simon: als eigenen Befehl mit ausgeschriebenem "
+              "Arbeitszweig wiederholen – git push -u origin claude/<thema> – ohne Variable, ohne git config/remote davor.")
+
+
+def _ohne_ziel(argumente):
+    """`git push` ohne ausgeschriebenen Zweig (nichts, HEAD oder Variable), sonst nur harmlose Schalter."""
+    woerter = [w for w in argumente.split() if w not in ("-u", "-q", "-v", "--set-upstream", "--quiet", "--verbose",
+                                                         "--progress", "2>", ">/dev/null", "2>/dev/null")]
+    if woerter and woerter[0] == "origin":
+        woerter = woerter[1:]
+    return all(w == "HEAD" or w.startswith("$") for w in woerter)
+
+
+def umweg_art(befehl):
+    """git push und Kopierbefehle in Fach-Ordnern: None = nur Arbeitszweige gesichert, „unklar“ (zurück an Claude)
+    oder „ask“ (Simon). Das strengste gilt."""
+    befehl = befehl.replace("\\\r\n", " ").replace("\\\n", " ")
+    rest = PUSH_ARBEITSZWEIG.sub(" ", befehl)
+    if KOPIE.search(rest):
+        return "ask"
+    pushes = [m.group(1) for m in PUSH.finditer(rest)]
+    if any(not _ohne_ziel(a) for a in pushes):
+        return "ask"
+    if pushes or ZIEL_GEAENDERT.search(befehl):
+        return "unklar"
+    return None
+
+
 def fach(befehl, ordner):
     echt = FACH_DEPLOY.search(befehl)
-    if not echt and not FACH_UMWEG.search(befehl):
+    umweg = umweg_art(befehl) if not echt and FACH_UMWEG.search(befehl) else None
+    if not echt and not umweg:
         return None
     urteile = []
     for name, sub, ist_wurzel, erwaehnt, pruefung, skill in FAECHER:
@@ -525,13 +566,15 @@ def fach(befehl, ordner):
                 gruende.append("%s/%s: %s" % (sub, n, g))
             else:
                 g = "Der Auftrag sagt veröffentlichen, aber " + "; ".join(gruende) + ". Erst prüfen, dann veröffentlichen."
-                urteile.append(("deny", g) if echt else ("ask", g + " " + frage))
+                urteile.append(("deny", g) if echt else ("deny", PUSH_HILFE) if umweg == "unklar" else ("ask", g + " " + frage))
             continue
         gruen = [n for n in projekte if not pruefung(w, n)]
         if echt and projekte and not gruen:
             g = "; ".join("%s/%s: %s" % (sub, n, pruefung(w, n)) for n in projekte[:3])
             urteile.append(("deny", "Ungeprüfter Stand geht nicht online (%s). Erst die Prüfung grün, dann mit Simons Satz "
                                     "veröffentlichen (Skill %s)." % (g, skill)))
+        elif umweg == "unklar":
+            urteile.append(("deny", PUSH_HILFE))
         else:
             urteile.append(("ask", "%s: Veröffentlichen nur mit grüner Prüfung und Simons Satz. %s" % (name, frage)))
     return zusammen(urteile)
