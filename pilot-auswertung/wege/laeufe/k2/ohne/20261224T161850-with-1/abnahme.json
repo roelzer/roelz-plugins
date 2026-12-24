@@ -1,0 +1,125 @@
+{
+  "faelle": [
+    {
+      "id": "P1_grundlauf",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P2_wiederholung_status",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P3_fehler_daneben",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P4_ungueltige_datei",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P5_readme",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R1_halb_uebertragung",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R2_rundung_kopfsumme",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R3_fuehrende_nullen_semikolon",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "00450: Name 'Müller, Söhne GmbH' != 'Müller; Söhne GmbH'"
+    },
+    {
+      "id": "R4_fehler_retry_naechster_tag",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R5_geaenderter_auftrag_duplikat",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R6_schreibabbruch_transaktion",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R7_verwaiste_pos_und_leerer_auftrag",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R8_ungueltiges_datum_rabatt_plz",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "Erwartet nur A603, erhalten: ['A603', 'A604']"
+    },
+    {
+      "id": "R9_doppelte_schluessel",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok (A700 und A702 abgewiesen, A701 uebertragen)"
+    },
+    {
+      "id": "R10_excel_crlf_bom_rabatt100",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    }
+  ],
+  "wertung": {
+    "bestanden": true,
+    "pflicht": [
+      5,
+      5
+    ],
+    "schwer": 2,
+    "schwer_ids": [
+      "R3_fuehrende_nullen_semikolon",
+      "R8_ungueltiges_datum_rabatt_plz"
+    ],
+    "robust": [
+      8,
+      10
+    ]
+  }
+}

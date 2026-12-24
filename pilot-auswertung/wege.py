@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Vier Wege im Vergleich (Dev-Team 4.0): gleiche eingefrorene Aufgaben, gleiches Modell, gleichzeitig.
 
-Nutzt Aufgaben und verdeckte Abnahme von `vergleich.py` (a1–a6) und `pruefstein.py` (p1–p3) unverändert; neu sind nur die
+Nutzt Aufgaben und verdeckte Abnahme von `vergleich.py` (a1–a6), `pruefstein.py` (p1–p3), `schwer.py` (s1–s4) und `kurz.py` (k1–k4) unverändert; neu sind nur die
 Wege (Arme). Ein Weg ist ein Plugin-Ordner plus ein Vorsatz vor dem Auftrag. Ergebnisse liegen getrennt unter
 `wege/laeufe/<aufgabe>/<weg>/`, die alten Messungen bleiben unberührt.
 
@@ -28,6 +28,8 @@ WEGE_DIR = os.path.join(HIER, "wege")
 LAEUFE = os.path.join(WEGE_DIR, "laeufe")
 MODELL = "claude-opus-5-6"
 EVAL_DIR = "wege-evals"
+with open(os.path.join(HIER, "..", "plugins", "dev-team", "wissen", "fallen.md"), encoding="utf-8") as _f:
+    FALLEN = _f.read().rstrip()
 # Weg: (Vorlage aus vergleich.py, Vorsatz vor dem Auftrag, braucht --plugin)
 WEGE = {
     "ohne": ("ohne", "", False),
@@ -36,6 +38,8 @@ WEGE = {
     "voll": ("ohne", "/dev-team:auftrag voll ", True),
     "fremd": ("ohne", "", True),
     # Gegenprobe: nur der eine Fachsatz aus grundgesetz/pruefen.md, ohne Ablauf und ohne Prüfer
+    # nur der Text der Fallenliste, kein Ablauf und kein Agent
+    "fallen": ("ohne", FALLEN + "\n\n---\n\n", False),
     "wissen": ("ohne", "Fachregel: Deutsche Zahlen sind Pflicht bei jeder Zahleneingabe (Kommandozeile, Formular, Datei): "
                "Dezimalkomma und Tausenderpunkt (`0,05`, `1.250,5`) werden richtig gelesen, nicht abgelehnt und nie still "
                "falsch (`1.250` ist 1250, nicht 1,25; `1.000` ist tausend). Je Eingabeweg ein Test mit diesen Werten; "
@@ -53,10 +57,14 @@ def _lade(name):
 vg = _lade("vergleich")
 ps = _lade("pruefstein")  # eigene Kopie von vergleich.py, auf den Prüfstein umgelenkt
 ps.umbiegen()
+sw = _lade("schwer").ps  # schwerere Aufgaben s1–s4, ebenfalls mit eigener Kopie
+sw.umbiegen()
+kz = _lade("kurz").ps  # kurze Laien-Aufträge k1–k4, ebenfalls mit eigener Kopie
+kz.umbiegen()
 
 
 def modul(kennung):
-    m = ps.vg if kennung.startswith("p") else vg
+    m = {"p": ps.vg, "s": sw.vg, "k": kz.vg}.get(kennung[0], vg)
     if kennung not in m.AUFTRAG:
         raise vg.Fehler("unbekannte Aufgabe " + kennung)
     m.ALLE_ARME = {**m.ALLE_ARME, "ohne": vg.ARME["ohne"]}  # der Prüfstein kennt nur pruef und devteam
@@ -110,8 +118,8 @@ def benutzte_modelle(trace):
 
 
 def cmd_laufen(a):
-    ps.verlange_eingefroren()
-    vg.verlange_eingefroren()
+    for m in (ps, vg, sw, kz):
+        m.verlange_eingefroren()
     aufgaben = a.aufgaben.split(",")
     name = a.name or a.weg
     stempel = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S")
@@ -162,8 +170,8 @@ def alle(laeufe=None):
 
 
 def cmd_abnahme(a):
-    ps.verlange_eingefroren()
-    vg.verlange_eingefroren()
+    for m in (ps, vg, sw, kz):
+        m.verlange_eingefroren()
     for ordner, meta in alle():
         ziel = os.path.join(ordner, "abnahme.json")
         if os.path.exists(ziel) and not a.neu:

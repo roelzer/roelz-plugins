@@ -1,0 +1,30 @@
+{
+  "auftrag": "k1",
+  "arm": "ohne",
+  "eval_arm": "with",
+  "lauf": "20261224T162902-with-1",
+  "gestartet": "2026-12-24T16:29:02.561Z",
+  "kosten_usd": 0.4729784,
+  "dauer_s": 98,
+  "zuege": 8,
+  "agentenlaeufe": 0,
+  "agent_aufrufe": 0,
+  "skills": [],
+  "rollen": {},
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "vergleich-leer",
+      "version": "1.0.0",
+      "path": "/tmp/wege-roh/ohne-20261224T162902/plugin"
+    }
+  ],
+  "claude_version": "2.1.358",
+  "quelle": "/tmp/wege-roh/ohne-20261224T162902/ergebnis.json",
+  "modell": "claude-opus-5-6",
+  "modelle_benutzt": [
+    "claude-opus-5-6"
+  ]
+}

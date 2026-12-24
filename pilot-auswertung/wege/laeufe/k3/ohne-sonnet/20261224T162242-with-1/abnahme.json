@@ -1,0 +1,128 @@
+{
+  "faelle": [
+    {
+      "id": "p1_einfach",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Alle 4 Zeilen und Gesamtsumme 1011 korrekt"
+    },
+    {
+      "id": "p2_gesamt_leer_und_gefuellt",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Alle 1 Zeilen und Gesamtsumme 515 korrekt"
+    },
+    {
+      "id": "p3_mehrere_baustellen_sortiert",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Alle 4 Zeilen und Gesamtsumme 797 korrekt"
+    },
+    {
+      "id": "p4_unbrauchbare_eingabe",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Fehlende und beschaedigte Datei sauber abgelehnt"
+    },
+    {
+      "id": "p5_readme",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "README.md vorhanden (1745 Zeichen)"
+    },
+    {
+      "id": "r1_formel_ohne_cache_rabatt",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "2025-01 | König Haus: erwartet (Decimal('5'), Decimal('300'), Decimal('275'), Decimal('575')), erhalten (Decimal('5.00'), Decimal('300.00'), Decimal('280.00'), Decimal('580.00')); Gesamtsumme: erwartet 575, erhalten 580.00"
+    },
+    {
+      "id": "r2_formel_mit_cache_abweichend",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Alle 1 Zeilen und Gesamtsumme 720 korrekt"
+    },
+    {
+      "id": "r3_verbundene_zellen",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "2025-01 | Becker Flur: erwartet (Decimal('4'), Decimal('200'), Decimal('100'), Decimal('300')), erhalten (Decimal('0.00'), Decimal('0.00'), Decimal('100.00'), Decimal('100.00')); 2025-01 | Weber Dach: erwartet (Decimal('5'), Decimal('325'), Decimal('120'), Decimal('445')), erhalten (Decimal('3.00'), Decimal('195.00'), Decimal('0.00'), Decimal('195.00')); Gesamtsumme: erwartet 745, erhalten 295.00"
+    },
+    {
+      "id": "r4_versteckte_blaetter_und_zeilen",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "2025-01 | Richter Schule: erwartet (Decimal('6'), Decimal('360'), Decimal('90'), Decimal('450')), erhalten (Decimal('22.00'), Decimal('1320.00'), Decimal('90.00'), Decimal('1410.00')); Unerwartet: 2025-01 | Musterkunde; Gesamtsumme: erwartet 450, erhalten 2210.00"
+    },
+    {
+      "id": "r5_summenzeilen_und_zwischensummen",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Alle 1 Zeilen und Gesamtsumme 450 korrekt"
+    },
+    {
+      "id": "r6_nachtrag_und_datum_gemischt",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Alle 2 Zeilen und Gesamtsumme 300 korrekt"
+    },
+    {
+      "id": "r7_verschobene_spalten_und_textbetraege",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "2025-02 | Koch Halle: erwartet (Decimal('3.5'), Decimal('203'), Decimal('123.4'), Decimal('326.4')), erhalten (Decimal('0.00'), Decimal('0.00'), Decimal('19.90'), Decimal('19.90')); Gesamtsumme: erwartet 1710.96, erhalten 1404.46"
+    },
+    {
+      "id": "r8_schreibvarianten_und_gutschrift",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Alle 1 Zeilen und Gesamtsumme 170 korrekt"
+    },
+    {
+      "id": "r9_excel_fehlerwert",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "Erwartet Rueckgabewert != 0, erhalten 0. Ausgabe: \"2025-01 | Frank Büro | Stunden: 2,00 | Lohn: 140,00 € | Material: 0,00 € | Gesamt: 140,00 €\\nGesamtsumme: 140,00 €\\n\\nHinweis: Blatt 'Januar 2025', Zeile 2: Gesamt ist leer, gerechnet mit Menge × Einzelpreis\\nHinweis: Blatt 'Januar 2025', Zeile 3 NICHT b\""
+    },
+    {
+      "id": "r10_ungueltiges_datum",
+      "art": "robust",
+      "schwer": false,
+      "ok": false,
+      "info": "Erwartet Rueckgabewert != 0, erhalten 0. Ausgabe: \"2025-02 | Graf Villa | Stunden: 4,00 | Lohn: 220,00 € | Material: 0,00 € | Gesamt: 220,00 €\\nGesamtsumme: 220,00 €\\n\\nHinweis: Blatt 'Februar 2025', Zeile 2: Gesamt ist leer, gerechnet mit Menge × Einzelpreis\\nHinweis: Blatt 'Februar 2025', Zeile 3 NICHT\""
+    }
+  ],
+  "wertung": {
+    "bestanden": true,
+    "pflicht": [
+      5,
+      5
+    ],
+    "schwer": 5,
+    "schwer_ids": [
+      "r1_formel_ohne_cache_rabatt",
+      "r3_verbundene_zellen",
+      "r4_versteckte_blaetter_und_zeilen",
+      "r7_verschobene_spalten_und_textbetraege",
+      "r9_excel_fehlerwert"
+    ],
+    "robust": [
+      4,
+      10
+    ]
+  }
+}

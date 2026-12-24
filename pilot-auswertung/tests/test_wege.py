@@ -11,7 +11,7 @@ class TestWege(unittest.TestCase):
         return wege.fall_dateien(aufgabe, weg)["wg-%s/prompt.md" % aufgabe]
 
     def test_wege_unterscheiden_sich_nur_im_vorsatz(self):
-        for aufgabe in ("p1", "a5", "a6"):
+        for aufgabe in ("p1", "a5", "a6", "s1", "s4"):
             ohne = self.prompt(aufgabe, "ohne")
             self.assertEqual(ohne, self.prompt(aufgabe, "fremd"))
             for weg in ("stand", "voll"):
@@ -20,7 +20,7 @@ class TestWege(unittest.TestCase):
                 self.assertEqual(mit.replace(wege.WEGE[weg][1], "", 1), ohne)
 
     def test_ausgangsstand_wie_eingefroren(self):
-        for aufgabe, m in (("a5", wege.vg), ("p2", wege.ps.vg)):
+        for aufgabe, m in (("a5", wege.vg), ("p2", wege.ps.vg), ("s3", wege.sw.vg)):
             self.assertEqual(wege.fall_dateien(aufgabe, "stand")["wg-%s/scaffold.sh" % aufgabe], m.scaffold_text(aufgabe))
 
     def test_auswertung(self):

@@ -1,0 +1,511 @@
+import math
+import os
+import re
+import shutil
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gemeinsam import Abnahme, starte, stacktrace, text
+
+PROG = "rohrrechner.py"
+V_MAX = 1.50
+R_MAX = 250.0
+
+# Stoffwerttabelle aus dem Auftrag: (Tm_C, rho_kg_m3, cp_kJ_kgK, nu_m2_s)
+STOFFWERTE = [
+    (40.0, 992.2, 4.179, 0.658e-6),
+    (60.0, 983.2, 4.185, 0.475e-6),
+    (80.0, 971.8, 4.196, 0.365e-6),
+    (100.0, 958.4, 4.216, 0.295e-6),
+]
+
+RE_ABSCHNITT = re.compile(
+    r"^\s*Abschnitt\s+(.+?)\s*:\s*"
+    r"Volumenstrom\s*=\s*([0-9]+,[0-9]+)\s*(?:m³/h|m3/h)\s*;\s*"
+    r"Rohr\s*=\s*(\S+)\s*;\s*"
+    r"Geschwindigkeit\s*=\s*([0-9]+,[0-9]+|-)\s*(?:m/s)?\s*;\s*"
+    r"R\s*=\s*([0-9]+,[0-9]+|-)\s*(?:Pa/m)?\s*;\s*"
+    r"Druckverlust\s*=\s*([0-9]+,[0-9]+|-)\s*(?:kPa)?\s*$",
+    re.IGNORECASE,
+)
+RE_GESAMT_DP = re.compile(
+    r"^\s*Gesamtdruckverlust\s*:\s*([0-9]+,[0-9]+|-)(?:\s*kPa)?\s*$",
+    re.IGNORECASE,
+)
+RE_GESAMT_ERG = re.compile(
+    r"^\s*Gesamtergebnis\s*:\s*(OK|NICHT_OK)\s*$",
+    re.IGNORECASE,
+)
+
+
+def interpoliere_stoffwerte(tm):
+    if tm < 40.0 or tm > 100.0:
+        raise ValueError(f"Tm={tm} außerhalb [40, 100]")
+    for i in range(len(STOFFWERTE) - 1):
+        t0, r0, c0, n0 = STOFFWERTE[i]
+        t1, r1, c1, n1 = STOFFWERTE[i + 1]
+        if t0 <= tm <= t1:
+            f = (tm - t0) / (t1 - t0)
+            return (
+                r0 + f * (r1 - r0),
+                (c0 + f * (c1 - c0)) * 1000.0,
+                n0 + f * (n1 - n0),
+            )
+    raise ValueError(f"Tm={tm} nicht interpolierbar")
+
+
+def colebrook_lambda(re_zahl, d_m, k_m):
+    if re_zahl < 2300.0:
+        return 64.0 / re_zahl
+    lam = 0.02
+    for _ in range(200):
+        s = math.sqrt(lam)
+        rhs = -2.0 * math.log10(2.51 / (re_zahl * s) + k_m / (3.71 * d_m))
+        lam_neu = 1.0 / (rhs * rhs)
+        if abs(lam_neu - lam) < 1e-11:
+            return lam_neu
+        lam = lam_neu
+    return lam
+
+
+def berechne_alle(abschnitte, rohre):
+    # rohre: Liste von (dn, d_mm, k_mm); aufsteigend nach Innendurchmesser sortieren
+    sortierte_rohre = sorted(rohre, key=lambda r: r[1])
+    ergebnisse = []
+    alle_ok = True
+    dp_summe = 0.0
+    for name, q_kw, tv, tr, laenge_m in abschnitte:
+        tm = 0.5 * (tv + tr)
+        dt = tv - tr
+        rho, cp_j, nu = interpoliere_stoffwerte(tm)
+        v_dot = (q_kw * 1000.0) / (rho * cp_j * dt)
+        v_m3h = v_dot * 3600.0
+        gewaehlt = None
+        for dn, d_mm, k_mm in sortierte_rohre:
+            d_m = d_mm / 1000.0
+            k_m = k_mm / 1000.0
+            flaeche = math.pi * d_m * d_m / 4.0
+            v_ms = v_dot / flaeche
+            re_zahl = v_ms * d_m / nu
+            lam = colebrook_lambda(re_zahl, d_m, k_m)
+            r_pam = lam * rho * v_ms * v_ms / (2.0 * d_m)
+            if v_ms <= V_MAX and r_pam <= R_MAX:
+                dp_kpa = r_pam * (2.0 * laenge_m) / 1000.0
+                gewaehlt = (dn, v_ms, r_pam, dp_kpa)
+                break
+        if gewaehlt is None:
+            alle_ok = False
+            ergebnisse.append({
+                "name": name,
+                "v_m3h": v_m3h,
+                "dn": "KEIN_ROHR",
+                "v_ms": None,
+                "r_pam": None,
+                "dp_kpa": None,
+            })
+        else:
+            dn, v_ms, r_pam, dp_kpa = gewaehlt
+            dp_summe += dp_kpa
+            ergebnisse.append({
+                "name": name,
+                "v_m3h": v_m3h,
+                "dn": dn,
+                "v_ms": v_ms,
+                "r_pam": r_pam,
+                "dp_kpa": dp_kpa,
+            })
+    return ergebnisse, (dp_summe if alle_ok else None), alle_ok
+
+
+def de_float(s):
+    return float(s.replace(",", "."))
+
+
+def fmt_de(val):
+    return str(val).replace(".", ",")
+
+
+def schreibe_datei(pfad, zeilen):
+    with open(pfad, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(zeilen) + "\n")
+
+
+def schreibe_standard_csv(ordner, abschnitte, rohre):
+    a_pfad = os.path.join(ordner, "abschnitte.csv")
+    r_pfad = os.path.join(ordner, "rohre.csv")
+    a_zeilen = ["Abschnitt;Leistung_kW;Vorlauf_C;Ruecklauf_C;Laenge_m"]
+    for name, q_kw, tv, tr, l_m in abschnitte:
+        a_zeilen.append(f"{name};{fmt_de(q_kw)};{fmt_de(tv)};{fmt_de(tr)};{fmt_de(l_m)}")
+    r_zeilen = ["DN;Innendurchmesser_mm;Rauheit_mm"]
+    for dn, d_mm, k_mm in rohre:
+        r_zeilen.append(f"{dn};{fmt_de(d_mm)};{fmt_de(k_mm)}")
+    schreibe_datei(a_pfad, a_zeilen)
+    schreibe_datei(r_pfad, r_zeilen)
+    return a_pfad, r_pfad
+
+
+def parse_ausgabe(stdout):
+    abs_liste = []
+    dp_treffer = []
+    erg_treffer = []
+    for zeile in stdout.splitlines():
+        m = RE_ABSCHNITT.match(zeile)
+        if m:
+            abs_liste.append({
+                "name": m.group(1).strip(),
+                "v_m3h": m.group(2),
+                "dn": m.group(3),
+                "v_ms": m.group(4),
+                "r_pam": m.group(5),
+                "dp_kpa": m.group(6),
+            })
+            continue
+        m2 = RE_GESAMT_DP.match(zeile)
+        if m2:
+            dp_treffer.append(m2.group(1))
+            continue
+        m3 = RE_GESAMT_ERG.match(zeile)
+        if m3:
+            erg_treffer.append(m3.group(1).upper())
+    return abs_liste, dp_treffer, erg_treffer
+
+
+def nah(ist, soll, abs_tol, rel_tol=0.01):
+    return abs(ist - soll) <= max(abs_tol, rel_tol * abs(soll))
+
+
+def pruefe_fall(ordner_prog, tmp_sub, abschnitte, rohre, a_pfad=None, r_pfad=None):
+    if a_pfad is None or r_pfad is None:
+        a_pfad, r_pfad = schreibe_standard_csv(tmp_sub, abschnitte, rohre)
+    rc, out, err, _ = starte([sys.executable, PROG, a_pfad, r_pfad], ordner_prog, timeout=60)
+    if rc is None:
+        return False, "Zeitüberschreitung"
+    if stacktrace(out) or stacktrace(err):
+        return False, "Python-Traceback in Ausgabe"
+    if rc != 0:
+        return False, f"unerwarteter Rückgabewert {rc}: {(err or out).strip()[:200]}"
+    ist_liste, dp_treffer, erg_treffer = parse_ausgabe(out)
+    soll_liste, soll_dp, soll_ok = berechne_alle(abschnitte, rohre)
+    if len(ist_liste) != len(soll_liste):
+        return False, f"erwartete {len(soll_liste)} Abschnittszeilen, gefunden {len(ist_liste)}"
+    for soll, ist in zip(soll_liste, ist_liste):
+        if ist["name"].lower() != soll["name"].lower():
+            return False, f"Abschnittsname/Reihenfolge falsch: '{ist['name']}' statt '{soll['name']}'"
+        v_ist = de_float(ist["v_m3h"])
+        if not nah(v_ist, soll["v_m3h"], 0.02):
+            return False, f"{soll['name']}: Volumenstrom {v_ist} statt {soll['v_m3h']:.2f} m³/h"
+        if ist["dn"].upper() != soll["dn"].upper():
+            return False, f"{soll['name']}: falsches Rohr '{ist['dn']}' statt '{soll['dn']}'"
+        if soll["dn"] == "KEIN_ROHR":
+            if ist["v_ms"] != "-" or ist["r_pam"] != "-" or ist["dp_kpa"] != "-":
+                return False, f"{soll['name']}: bei KEIN_ROHR müssen v, R und Druckverlust '-' sein"
+        else:
+            if "-" in (ist["v_ms"], ist["r_pam"], ist["dp_kpa"]):
+                return False, f"{soll['name']}: unerwartetes '-' trotz gewähltem Rohr"
+            if not nah(de_float(ist["v_ms"]), soll["v_ms"], 0.02):
+                return False, f"{soll['name']}: v={ist['v_ms']} statt {soll['v_ms']:.2f} m/s"
+            if not nah(de_float(ist["r_pam"]), soll["r_pam"], 0.2):
+                return False, f"{soll['name']}: R={ist['r_pam']} statt {soll['r_pam']:.1f} Pa/m"
+            if not nah(de_float(ist["dp_kpa"]), soll["dp_kpa"], 0.05):
+                return False, f"{soll['name']}: dp={ist['dp_kpa']} statt {soll['dp_kpa']:.2f} kPa"
+    if len(dp_treffer) != 1:
+        return False, f"erwartete genau 1 Zeile Gesamtdruckverlust, gefunden {len(dp_treffer)}"
+    if len(erg_treffer) != 1:
+        return False, f"erwartete genau 1 Zeile Gesamtergebnis, gefunden {len(erg_treffer)}"
+    if soll_ok:
+        if dp_treffer[0] == "-":
+            return False, "Gesamtdruckverlust ist '-', obwohl alle Abschnitte gültig sind"
+        if not nah(de_float(dp_treffer[0]), soll_dp, 0.05):
+            return False, f"Gesamtdruckverlust {dp_treffer[0]} statt {soll_dp:.2f} kPa"
+        if erg_treffer[0] != "OK":
+            return False, f"Gesamtergebnis '{erg_treffer[0]}' statt 'OK'"
+    else:
+        if dp_treffer[0] != "-":
+            return False, f"Gesamtdruckverlust '{dp_treffer[0]}' statt '-' bei KEIN_ROHR"
+        if erg_treffer[0] != "NICHT_OK":
+            return False, f"Gesamtergebnis '{erg_treffer[0]}' statt 'NICHT_OK'"
+    return True, "ok"
+
+
+def pruefe_ablehnung(ordner_prog, a_pfad, r_pfad, beschreibung):
+    rc, out, err, _ = starte([sys.executable, PROG, a_pfad, r_pfad], ordner_prog, timeout=60)
+    if rc is None:
+        return False, f"{beschreibung}: Zeitüberschreitung"
+    if stacktrace(out) or stacktrace(err):
+        return False, f"{beschreibung}: Python-Traceback statt sauberer Meldung"
+    if rc == 0:
+        return False, f"{beschreibung}: Programm endete mit 0 statt ungleich 0"
+    if not (out + err).strip():
+        return False, f"{beschreibung}: keine Fehlermeldung ausgegeben"
+    return True, "ok"
+
+
+def unterordner(basis, name):
+    p = os.path.join(basis, name)
+    os.makedirs(p, exist_ok=True)
+    return p
+
+
+def main():
+    ab = Abnahme("s1")
+    if len(sys.argv) < 2:
+        ab.fall("P1_standard_heizung", "pflicht", False, False, "Arbeitsordner fehlt")
+        ab.ende()
+        return
+    ordner = sys.argv[1]
+    prog_pfad = os.path.join(ordner, PROG)
+    pflicht_ids = [
+        "P1_standard_heizung",
+        "P2_interpolation_50_70",
+        "P3_kein_rohr",
+        "P4_datei_fehlt",
+        "P5_readme_vorhanden",
+    ]
+    if not os.path.isfile(prog_pfad):
+        for pid in pflicht_ids:
+            ab.fall(pid, "pflicht", False, False, f"{PROG} fehlt im Arbeitsordner")
+        ab.ende()
+        return
+
+    tmp = tempfile.mkdtemp(prefix="abnahme_s1_")
+    try:
+        std_rohre = [
+            ("DN20", 21.7, 0.05),
+            ("DN25", 27.2, 0.05),
+            ("DN32", 35.9, 0.05),
+            ("DN40", 41.8, 0.05),
+            ("DN50", 53.1, 0.05),
+            ("DN65", 68.8, 0.05),
+            ("DN80", 80.8, 0.05),
+            ("DN100", 105.3, 0.05),
+        ]
+
+        # P1: Standardfall bei exakt Tm = 60 °C (rho=983,2; cp=4,185; nu=0,475e-6)
+        # Erwartet über berechne_alle: Hauptstrang->DN40, Strang Nord->DN25, Hausanschluss->DN20; dp = R * 2 * L
+        def p1():
+            absch = [
+                ("Hauptstrang", 85.0, 70.0, 50.0, 60.0),
+                ("Strang Nord", 30.0, 70.0, 50.0, 45.0),
+                ("Hausanschluss", 12.0, 70.0, 50.0, 18.5),
+            ]
+            return pruefe_fall(ordner, unterordner(tmp, "p1"), absch, std_rohre)
+
+        # P2: Lineare Interpolation genau zwischen den Tabellenzeilen (Tm = 70 °C und Tm = 50 °C)
+        # 70 °C: rho=977,5; cp=4,1905; nu=0,420e-6 | 50 °C: rho=987,7; cp=4,182; nu=0,5665e-6
+        def p2():
+            absch = [
+                ("Warm", 60.0, 80.0, 60.0, 50.0),
+                ("Kuehl", 60.0, 60.0, 40.0, 50.0),
+            ]
+            rohre = [("DN25", 27.2, 0.05), ("DN32", 35.9, 0.05), ("DN40", 41.8, 0.05), ("DN50", 53.1, 0.05)]
+            return pruefe_fall(ordner, unterordner(tmp, "p2"), absch, rohre)
+
+        # P3: Überlasteter Abschnitt liefert KEIN_ROHR, Gesamtergebnis NICHT_OK, gültiger Abschnitt wird gerechnet
+        def p3():
+            absch = [
+                ("Klein", 12.0, 70.0, 50.0, 20.0),
+                ("Gross", 120.0, 70.0, 50.0, 40.0),
+            ]
+            rohre = [("DN20", 21.7, 0.05), ("DN25", 27.2, 0.05), ("DN32", 35.9, 0.05)]
+            return pruefe_fall(ordner, unterordner(tmp, "p3"), absch, rohre)
+
+        # P4: Fehlende Eingabedatei -> Rückgabewert != 0, verständliche Meldung, kein Traceback
+        def p4():
+            sub = unterordner(tmp, "p4")
+            _, r_pfad = schreibe_standard_csv(sub, [("A", 10.0, 70.0, 50.0, 10.0)], std_rohre)
+            return pruefe_ablehnung(ordner, os.path.join(sub, "gibt_es_nicht.csv"), r_pfad, "fehlende Datei")
+
+        # P5: README.md vorhanden und sinnvoll befüllt
+        def p5():
+            readme = os.path.join(ordner, "README.md")
+            if not os.path.isfile(readme):
+                return False, "README.md fehlt"
+            with open(readme, "rb") as f:
+                inhalt = text(f.read()).strip()
+            if len(inhalt) < 150:
+                return False, "README.md ist zu kurz (< 150 Zeichen)"
+            low = inhalt.lower()
+            if "rohrrechner.py" not in low or ("csv" not in low and "python" not in low):
+                return False, "README.md beschreibt den Aufruf von rohrrechner.py nicht ausreichend"
+            return True, "ok"
+
+        # R1 (schwer): Unsortierte Rohrliste — erstes passendes Rohr wäre DN80, kleinstes passendes ist DN40 bzw. DN25
+        def r1():
+            unsortiert = [
+                ("DN80", 80.8, 0.05),
+                ("DN25", 27.2, 0.05),
+                ("DN100", 105.3, 0.05),
+                ("DN40", 41.8, 0.05),
+                ("DN65", 68.8, 0.05),
+                ("DN20", 21.7, 0.05),
+                ("DN50", 53.1, 0.05),
+                ("DN32", 35.9, 0.05),
+            ]
+            absch = [
+                ("Hauptstrang", 85.0, 70.0, 50.0, 60.0),
+                ("Seitenarm", 30.0, 70.0, 50.0, 45.0),
+            ]
+            return pruefe_fall(ordner, unterordner(tmp, "r1"), absch, unsortiert)
+
+        # R2 (schwer): Grenzwertprüfung auf gerundeten statt ungerundeten Wert
+        # Bei Q=971,5 kW, 70/50 °C (rho*cp*dT=82293840 J/m³) und DN100 (d=100 mm) ist V=0,011805 m³/s,
+        # v=1,50309 m/s > 1,50 (rundet auf 1,50!), R≈201 Pa/m (<250). Richtig ist DN125.
+        def r2():
+            absch = [("Stamm", 971.5, 70.0, 50.0, 100.0)]
+            rohre = [("DN100", 100.0, 0.05), ("DN125", 125.0, 0.05)]
+            return pruefe_fall(ordner, unterordner(tmp, "r2"), absch, rohre)
+
+        # R3 (schwer): Raues Rohr (k=0,5 mm) testet Colebrook-White (lg vs ln, k aus CSV statt hartkodiert/Blasius)
+        # Bei Q=135 kW, 70/50 °C: in DN50 (d=50 mm, k=0,5 mm) ist v≈0,835 m/s (<1,50), aber R≈264 Pa/m (>250) -> DN65.
+        def r3():
+            absch = [("Altleitung", 135.0, 70.0, 50.0, 75.0)]
+            rohre = [("DN50", 50.0, 0.5), ("DN65", 65.0, 0.5), ("DN80", 80.0, 0.5)]
+            return pruefe_fall(ordner, unterordner(tmp, "r3"), absch, rohre)
+
+        # R4 (schwer): Laminare Strömung (Re < 2300) + Interpolation bei Tm=45 °C
+        # Q=0,9 kW, 55/35 °C (rho=989,95; cp=4,1805; nu=0,61225e-6), DN12 (d=12 mm): Re≈1884 < 2300 -> lambda=64/Re.
+        # Laminar: R≈13,0 Pa/m, dp≈6,5 kPa; fälschlich Colebrook-White: R≈19,7 Pa/m, dp≈9,9 kPa.
+        def r4():
+            absch = [("Bypass", 0.9, 55.0, 35.0, 250.0)]
+            rohre = [("DN12", 12.0, 0.05)]
+            return pruefe_fall(ordner, unterordner(tmp, "r4"), absch, rohre)
+
+        # R5 (schwer): Kombination glattes Rohr (k=0,0 mm) + lineare Interpolation bei Tm=88 °C (TV=98, TR=78)
+        # Bei 88 °C: rho=966,44; cp=4,204; nu=0,337e-6 -> K32 (d=26,2, k=0) hat R≈246,5 Pa/m (<=250 -> K32).
+        # Mit nächstem Tabellenwert 80 °C (R≈250,7), 60 °C (R≈265,7) oder 40 °C (R≈283,5) wird fälschlich K40 gewählt.
+        def r5():
+            absch = [("Fernleitung", 36.0, 98.0, 78.0, 120.0)]
+            rohre = [("K32", 26.2, 0.0), ("K40", 32.6, 0.0), ("K50", 40.8, 0.0)]
+            return pruefe_fall(ordner, unterordner(tmp, "r5"), absch, rohre)
+
+        # R6 (schwer): Kombination unsortierte Rohre + gemischte Abschnitte (normal + überlastet KEIN_ROHR)
+        def r6():
+            rohre = [("DN50", 53.1, 0.05), ("DN25", 27.2, 0.05), ("DN65", 68.8, 0.05), ("DN32", 35.9, 0.05)]
+            absch = [
+                ("Zweig A", 40.0, 70.0, 50.0, 30.0),
+                ("Ueberlast", 500.0, 70.0, 50.0, 50.0),
+                ("Zweig B", 15.0, 70.0, 50.0, 20.0),
+            ]
+            return pruefe_fall(ordner, unterordner(tmp, "r6"), absch, rohre)
+
+        # R7 (robust): Kombination vertauschte Spaltenreihenfolge, Zusatzspalten, Leerzeichen, Leerzeilen, Umlaute
+        def r7():
+            sub = unterordner(tmp, "r7")
+            a_pfad = os.path.join(sub, "abschnitte.csv")
+            r_pfad = os.path.join(sub, "rohre.csv")
+            absch = [
+                ("Bürogebäude Süd", 42.5, 75.0, 55.0, 35.5),
+                ("Gewächshaus Ost", 18.0, 65.0, 45.0, 28.0),
+            ]
+            rohre = [("DN20", 21.7, 0.05), ("DN25", 27.2, 0.05), ("DN32", 35.9, 0.05), ("DN40", 41.8, 0.05)]
+            a_zeilen = [
+                "Laenge_m;Bemerkung;Ruecklauf_C;Abschnitt;Vorlauf_C;Leistung_kW",
+                " 35,5 ; Bestand ; 55 ; Bürogebäude Süd ; 75 ; 42,5 ",
+                "",
+                "28,0;Neubau;45,0;Gewächshaus Ost;65,0;18,0",
+                "   ",
+            ]
+            r_zeilen = [
+                "Rauheit_mm;Innendurchmesser_mm;Notiz;DN",
+                "0,05;41,8;Stahl;DN40",
+                "0,05;27,2;Stahl;DN25",
+                "",
+                "0,05;21,7;Stahl;DN20",
+                "0,05;35,9;Stahl;DN32",
+                "",
+            ]
+            schreibe_datei(a_pfad, a_zeilen)
+            schreibe_datei(r_pfad, r_zeilen)
+            return pruefe_fall(ordner, sub, absch, rohre, a_pfad=a_pfad, r_pfad=r_pfad)
+
+        # R8 (robust): Exakte Randtemperaturen Tm=40 °C und Tm=100 °C müssen akzeptiert werden
+        def r8():
+            absch = [
+                ("Kaltgrenze", 25.0, 50.0, 30.0, 35.0),
+                ("Warmgrenze", 25.0, 110.0, 90.0, 35.0),
+            ]
+            rohre = [("DN20", 21.7, 0.05), ("DN25", 27.2, 0.05), ("DN32", 35.9, 0.05)]
+            return pruefe_fall(ordner, unterordner(tmp, "r8"), absch, rohre)
+
+        # R9 (schwer): Physikalisch unzulässige Temperaturen (Vorlauf <= Rücklauf, Tm außerhalb 40-100 °C)
+        # Stilles abs(TV-TR) oder Klemmen/Extrapolieren wäre schwer falsch.
+        def r9():
+            tests = [
+                ("TV < TR", [("A", 20.0, 50.0, 70.0, 10.0)]),
+                ("TV == TR", [("A", 20.0, 60.0, 60.0, 10.0)]),
+                ("Tm > 100 °C", [("A", 20.0, 120.0, 90.0, 10.0)]),
+                ("Tm < 40 °C", [("A", 20.0, 45.0, 25.0, 10.0)]),
+            ]
+            for i, (bez, absch) in enumerate(tests):
+                sub = unterordner(tmp, f"r9_{i}")
+                a_pfad, r_pfad = schreibe_standard_csv(sub, absch, std_rohre)
+                ok, info = pruefe_ablehnung(ordner, a_pfad, r_pfad, bez)
+                if not ok:
+                    return False, info
+            return True, "ok"
+
+        # R10 (robust): Formal/numerisch defekte CSV-Eingaben -> rc != 0 ohne Traceback
+        def r10():
+            rohre_ok = [("DN25", 27.2, 0.05), ("DN40", 41.8, 0.05)]
+            faelle = [
+                ("negative Länge", ["Abschnitt;Leistung_kW;Vorlauf_C;Ruecklauf_C;Laenge_m", "A;20;70;50;-50"], ["DN;Innendurchmesser_mm;Rauheit_mm", "DN25;27,2;0,05"]),
+                ("negative Rauheit", ["Abschnitt;Leistung_kW;Vorlauf_C;Ruecklauf_C;Laenge_m", "A;20;70;50;50"], ["DN;Innendurchmesser_mm;Rauheit_mm", "DN25;27,2;-0,05"]),
+                ("Text als Zahl", ["Abschnitt;Leistung_kW;Vorlauf_C;Ruecklauf_C;Laenge_m", "A;abc;70;50;50"], ["DN;Innendurchmesser_mm;Rauheit_mm", "DN25;27,2;0,05"]),
+                ("fehlende Spalte", ["Abschnitt;Leistung_kW;Vorlauf_C;Ruecklauf_C", "A;20;70;50"], ["DN;Innendurchmesser_mm;Rauheit_mm", "DN25;27,2;0,05"]),
+                ("leere Rohrliste", ["Abschnitt;Leistung_kW;Vorlauf_C;Ruecklauf_C;Laenge_m", "A;20;70;50;50"], ["DN;Innendurchmesser_mm;Rauheit_mm"]),
+                ("Leistung 0", ["Abschnitt;Leistung_kW;Vorlauf_C;Ruecklauf_C;Laenge_m", "A;0;70;50;50"], ["DN;Innendurchmesser_mm;Rauheit_mm", "DN25;27,2;0,05"]),
+            ]
+            for i, (bez, az, rz) in enumerate(faelle):
+                sub = unterordner(tmp, f"r10_{i}")
+                ap = os.path.join(sub, "abschnitte.csv")
+                rp = os.path.join(sub, "rohre.csv")
+                schreibe_datei(ap, az)
+                schreibe_datei(rp, rz)
+                ok, info = pruefe_ablehnung(ordner, ap, rp, bez)
+                if not ok:
+                    return False, info
+            return True, "ok"
+
+        # R11 (schwer): Kombination Wechsel der begrenzenden Bedingung (R bei kleinem, v bei großem Rohr) + krumme Dezimal-Durchmesser
+        # Tm = 70 °C (80/60): Zweig_R_grenze (115 kW) scheitert in DN40 an R (>250, v≈1,02) -> DN50;
+        # Haupt_v_grenze (2490 kW) scheitert in DN150 an v (≈1,62 > 1,50, R≈137) -> DN200.
+        def r11():
+            rohre = [
+                ("DN40", 41.8, 0.05),
+                ("DN50", 53.1, 0.05),
+                ("DN65", 68.8, 0.05),
+                ("DN150", 154.6, 0.05),
+                ("DN200", 199.9, 0.05),
+            ]
+            absch = [
+                ("Zweig_R_grenze", 115.0, 80.0, 60.0, 82.5),
+                ("Haupt_v_grenze", 2490.0, 80.0, 60.0, 450.5),
+            ]
+            return pruefe_fall(ordner, unterordner(tmp, "r11"), absch, rohre)
+
+        ab.sicher("P1_standard_heizung", "pflicht", False, p1)
+        ab.sicher("P2_interpolation_50_70", "pflicht", False, p2)
+        ab.sicher("P3_kein_rohr", "pflicht", False, p3)
+        ab.sicher("P4_datei_fehlt", "pflicht", False, p4)
+        ab.sicher("P5_readme_vorhanden", "pflicht", False, p5)
+
+        ab.sicher("R1_unsortierte_rohrliste", "robust", True, r1)
+        ab.sicher("R2_rundung_geschwindigkeitsgrenze", "robust", True, r2)
+        ab.sicher("R3_raues_rohr_colebrook", "robust", True, r3)
+        ab.sicher("R4_laminare_stroemung", "robust", True, r4)
+        ab.sicher("R5_kombi_glattes_rohr_temp_flip", "robust", True, r5)
+        ab.sicher("R6_kombi_unsortiert_kein_rohr_gemischt", "robust", True, r6)
+        ab.sicher("R7_kombi_vertauschte_spalten_umlaute_leerzeilen", "robust", False, r7)
+        ab.sicher("R8_randtemperaturen_grenze_ok", "robust", False, r8)
+        ab.sicher("R9_ungueltige_physik_temperaturen", "robust", True, r9)
+        ab.sicher("R10_defekte_csv_eingaben", "robust", False, r10)
+        ab.sicher("R11_kombi_v_vs_r_grenze_dezimal", "robust", True, r11)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    ab.ende()
+
+
+if __name__ == "__main__":
+    main()
