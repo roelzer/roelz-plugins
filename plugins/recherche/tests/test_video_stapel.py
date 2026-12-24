@@ -131,7 +131,8 @@ def test_keine_links(tmp_path):
 
 
 @pytest.mark.parametrize("code, aus, erwartet", [
-    (0, "OK: 3 Bilder", "fertig"), (3, "FEHLER: HTTP Error 429", "bremse"), (3, "FEHLER: nicht öffentlich", "kein_video")])
+    (0, "OK: 3 Bilder", "fertig"), (3, "FEHLER: HTTP Error 429", "bremse"), (3, "FEHLER: nicht öffentlich", "kein_video"),
+    (3, "FEHLER: Bilder nicht ladbar: <urlopen error [Errno -3] Temporary failure in name resolution>", "umgebung")])
 def test_beitrag_ohne_video_holt_bilder(monkeypatch, code, aus, erwartet):
     def run(befehl, **k):
         if befehl[1] == vs.BILDER:

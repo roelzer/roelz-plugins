@@ -1,5 +1,6 @@
 """Tests für scripts/insta_bilder.py ohne Netz: Seite lesen, fremde Server ablehnen, Ablauf."""
 import importlib.util
+import http.client
 import json
 import os
 import urllib.error
@@ -56,3 +57,24 @@ def test_nicht_ladbar(tmp_path, monkeypatch):
     monkeypatch.setattr(ib, "holen", kaputt)
     assert ib.main(["https://www.instagram.com/p/AB/", str(tmp_path)]) == 3
     assert ib.main(["https://example.com/p/AB/", str(tmp_path)]) == 2
+
+
+def test_abgebrochener_download_ist_meldung(tmp_path, monkeypatch):
+    def ab(*a):
+        raise http.client.IncompleteRead(b"")
+    monkeypatch.setattr(ib, "holen", ab)
+    assert ib.main(["https://www.instagram.com/p/AB/", str(tmp_path)]) == 3
+
+
+def test_weiterleitung_nur_zu_instagram():
+    with pytest.raises(ValueError):
+        ib.Weiter().redirect_request(None, None, 302, "", {}, "http://169.254.169.254/")
+
+
+def test_teilen_link_wird_aufgeloest(tmp_path, monkeypatch):
+    monkeypatch.setattr(ib, "endadresse", lambda u: "https://www.instagram.com/p/ECHT/?x=1")
+    monkeypatch.setattr(ib, "holen", lambda u, *a: seite({"display_url": CDN + "a.jpg"}).encode() if "ECHT" in u else b"b")
+    monkeypatch.setattr(ib, "blaetter", lambda p, z: [])
+    assert ib.main(["https://www.instagram.com/share/p/KURZ/", str(tmp_path)]) == 0
+    monkeypatch.setattr(ib, "endadresse", lambda u: "https://www.instagram.com/accounts/login/")
+    assert ib.main(["https://www.instagram.com/share/p/KURZ/", str(tmp_path)]) == 3

@@ -108,6 +108,8 @@ def bilder_ansehen(link, ordner):
     if erg.returncode == 0:
         return "fertig", "Bilderbeitrag"
     meldung = (erg.stdout + erg.stderr).strip()
+    if UMGEBUNG.search(meldung):
+        return "umgebung", meldung[:300]
     return ("bremse", "Seite bremst (429)") if BREMSE.search(meldung) else ("kein_video", meldung[:300])
 
 
