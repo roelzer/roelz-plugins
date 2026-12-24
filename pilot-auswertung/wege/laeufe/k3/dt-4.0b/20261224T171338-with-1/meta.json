@@ -1,0 +1,30 @@
+{
+  "auftrag": "k3",
+  "arm": "dt-4.0b",
+  "eval_arm": "with",
+  "lauf": "20261224T171338-with-1",
+  "gestartet": "2026-12-24T17:13:38.685Z",
+  "kosten_usd": 1.557817,
+  "dauer_s": 321,
+  "zuege": 15,
+  "agentenlaeufe": 0,
+  "agent_aufrufe": 0,
+  "skills": [],
+  "rollen": {},
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "dev-team",
+      "version": "3.98.0",
+      "path": "/tmp/wege-roh/k1,k2,k3,k4/dt-4.0b-20261224T171338/plugin"
+    }
+  ],
+  "claude_version": "2.1.358",
+  "quelle": "/tmp/wege-roh/k1,k2,k3,k4/dt-4.0b-20261224T171338/ergebnis.json",
+  "modell": "claude-opus-5-6",
+  "modelle_benutzt": [
+    "claude-opus-5-6"
+  ]
+}

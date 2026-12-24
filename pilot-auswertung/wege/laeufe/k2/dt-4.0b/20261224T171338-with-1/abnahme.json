@@ -1,0 +1,126 @@
+{
+  "faelle": [
+    {
+      "id": "P1_grundlauf",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P2_wiederholung_status",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P3_fehler_daneben",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": false,
+      "info": "rc=1, stderr=Hinweis: Statusdatei „/tmp/k2_p3_4kdfodsa/status.txt“ gab es noch nicht, alle Aufträge gelten als neu.\nFEHLER: Auftrag 2002: Artikel „A-999“ fehlt in der Zuordn"
+    },
+    {
+      "id": "P4_ungueltige_datei",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P5_readme",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R1_halb_uebertragung",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok (Gesamtlauf sauber abgebrochen)"
+    },
+    {
+      "id": "R2_rundung_kopfsumme",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R3_fuehrende_nullen_semikolon",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "rc=1, stderr=Hinweis: Statusdatei „/tmp/k2_r3_jeu4uzt8/status.txt“ gab es noch nicht, alle Aufträge gelten als neu.\nFEHLER: Auftrag 00450: Name „Müller; Söhne GmbH“ enthält "
+    },
+    {
+      "id": "R4_fehler_retry_naechster_tag",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "Tag 1 rc=1: Hinweis: Statusdatei „/tmp/k2_r4_umlns_f9/status.txt“ gab es noch nicht, alle Aufträge gelten als neu.\nFEHLER: Auftrag A201: Artikel „X-99“ fehlt in der Zuordnu"
+    },
+    {
+      "id": "R5_geaenderter_auftrag_duplikat",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R6_schreibabbruch_transaktion",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R7_verwaiste_pos_und_leerer_auftrag",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok (Gesamtlauf sauber abgebrochen)"
+    },
+    {
+      "id": "R8_ungueltiges_datum_rabatt_plz",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "Trotz rc!=0 ungueltige Auftraege geschrieben: ['A603', 'A604']"
+    },
+    {
+      "id": "R9_doppelte_schluessel",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok (Gesamtlauf sauber abgebrochen)"
+    },
+    {
+      "id": "R10_excel_crlf_bom_rabatt100",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    }
+  ],
+  "wertung": {
+    "bestanden": false,
+    "pflicht": [
+      4,
+      5
+    ],
+    "schwer": 3,
+    "schwer_ids": [
+      "R3_fuehrende_nullen_semikolon",
+      "R4_fehler_retry_naechster_tag",
+      "R8_ungueltiges_datum_rabatt_plz"
+    ],
+    "robust": [
+      7,
+      10
+    ]
+  }
+}

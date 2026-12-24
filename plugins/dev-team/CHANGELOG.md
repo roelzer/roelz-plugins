@@ -1,5 +1,22 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.0.0 – Selbst bauen ist der Normalfall
+Anlass: Simon, 24.12.2026: „alles nur schlechter mit noch mehr Programmen“. Die Messung gab ihm recht: Auf vier kurzen Laien-Aufträgen kostete Dev-Team 3.96.1 gut das Doppelte und war nicht besser als Claude ohne Plugin.
+- **Skill `auftrag` von 14 auf 6 KB, drei Wege:** Leicht (Normalfall), Standard (große App), Risiko (Kundendaten, Anmeldung, Schlüssel, Zahlungen, verbindliche Geld- oder Fachwerte, Datenmigration, `kunde`, `voll`).
+- **Fallenliste** `wissen/fallen.md`: was Laien-Aufträge nicht sagen. Im Weg Leicht vor jedem Bau Pflicht.
+- **Prüfer:** vor jedem Merge nach `main` weiterhin genau einer, die Schranken sind unverändert. Neu: Eine lose Datei ohne Merge und ohne Risiko läuft ohne Agent; der Bericht sagt dann „ohne unabhängige Prüfung“.
+- **Gemessen** (Opus 5.6, 5 Läufe): kein echter Fehler (3.96.1: 3 von 6). Dauer im Mittel 4,4 Minuten. Ohne Prüfer 0,92 bis 1,56 $ je Aufgabe, mit zwei Prüfern (k2) 2,24 $, also dort teurer als vorher. Weiter teurer als ohne Plugin (0,47 bis 0,83 $). Vorbehalt: wenige Läufe, und die Regeln zu Excel-Mappen stammen aus derselben Aufgabe k3. Einzelheiten: `pilot-auswertung/kurz/README.md`.
+
+| Alte Stelle im Skill `auftrag` | Neuer Ort |
+|---|---|
+| Zu Beginn, Budget, Status, Cloud-Sitzung | `abschnitte/standard.md` „Zu Beginn“ (wörtlich) |
+| Teamplan | `abschnitte/standard.md` „Teamplan“ (wörtlich) |
+| Schritt 0 (Kurz-Planung, Prototyp) | `abschnitte/standard.md`; der Mini-Entwurf steht im Weg Leicht |
+| Phase A – Aufbau | `abschnitte/standard.md` (wörtlich) |
+| Deutsche Zahlen im Weg Leicht | `wissen/fallen.md`, dazu die Pflichtprobe des Reviewers |
+| „Volles Team nur bei …“ | Tabelle der Wege, Zeilen 2 und 3 |
+| Phasen 1–9, `kunde`, `voll` | unverändert in `abschnitte/`, nur noch Nachschlagewerk |
+
 ## 3.98.0 – Design-Skill: ein Satz, ein Ding, ein Knopf
 Anlass: Simon, 24.12.2026: Design-Ergebnisse waren nicht herausragend, notfalls nehme er die Skills der anderen. Darum bauten fünf fremde Skills (Hallmark, Impeccable, Taste, Oil-UI, Anthropic frontend-design; nur Anleitungen, ohne ihre Programme), unserer und Claude ohne Skill denselben Startbildschirm, je ein Lauf.
 - **Ergebnis im Blindurteil:** unser Skill knapp vor Oil-UI, dann Impeccable, ohne Skill, Hallmark, Taste, Anthropic. Kein fremder Skill wird übernommen. Ein Lauf je Skill, daher Tendenz, kein Beweis.
