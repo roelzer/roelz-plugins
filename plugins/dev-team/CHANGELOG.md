@@ -17,6 +17,16 @@ Anlass: Simon, 24.12.2026: „alles nur schlechter mit noch mehr Programmen“. 
 | „Volles Team nur bei …“ | Tabelle der Wege, Zeilen 2 und 3 |
 | Phasen 1–9, `kunde`, `voll` | unverändert in `abschnitte/`, nur noch Nachschlagewerk |
 
+## 3.99.0 – Kinobilder aus Blender, ohne Grafikkarte und ohne Bezahldienst
+Anlass: Simon, 24.12.2026: „wo die mit Blender ultra krasse Sachen gebaut haben, das is noch sooooo weit von uns weg“. Nachgesehen: In zwei der Reels kommt aus Blender nur ein graues Klötzchen-Modell, den Look malt eine bezahlte Video-KI. Ein drittes (Sportwagen im Regen) ist laut Beschreibung Blender. Uns fehlte nicht das Werkzeug, sondern das Vorgehen.
+- **`fach/video/scripts/kino_kern.py`:** Zehntausende einzeln bewegte Teile, Kamerafahrt mit Bewegungsunschärfe, Nachthimmel, Luftperspektive, Regentropfen, echte einzelne Haare, Haut, Entwicklung (Lichthof, Korn), Film rechnen mit Fortsetzen nach Abbruch (nur Bilder mit gleicher Größe und unverändertem Skript).
+- **`fach/video/scripts/kino_ton.py`:** Klicks, Geprassel, Meer, tiefer Ton und Horn aus Code; fügt Bilder und Ton zum Film und meldet fehlende oder gemischte Bilder.
+- **`fach/video/vorlagen/start/kino_schiff.py`:** ganzer Beispielfilm zum Umbauen. **`fach/video/wissen/kino.md`:** Vorgehen, Zeiten, Grenzen; `skills/video/SKILL.md` verweist mit einer Zeile darauf.
+- **Gemessene Rechenzeit** (4 Kerne, 1280×720): Schiff aus rund 45.000 Steinen etwa 25 s je Bild, Auto im Regen 220 s je Bild. Letzteres taugt ohne Grafikkarte nur als Standbild.
+- Gelernt aus Prithvi-Web/cinematic-city-blender und maskaads/promptosaur-3d (beide MIT), nichts kopiert.
+- **Blindvergleich** unseres Schiff-Films mit dem Reel, das Simon als Vorbild geschickt hat (ein Urteil, je vier Standbilder): 7 gegen 6. Bewegung und Ton wurden nicht verglichen; Schwächen bei uns sind der unruhige Aufbau und der Rumpf, der wie Rohre wirkt.
+- Kern-Messung (vor der Übernahme von 3.98.0): kein Rückschritt.
+
 ## 3.98.0 – Design-Skill: ein Satz, ein Ding, ein Knopf
 Anlass: Simon, 24.12.2026: Design-Ergebnisse waren nicht herausragend, notfalls nehme er die Skills der anderen. Darum bauten fünf fremde Skills (Hallmark, Impeccable, Taste, Oil-UI, Anthropic frontend-design; nur Anleitungen, ohne ihre Programme), unserer und Claude ohne Skill denselben Startbildschirm, je ein Lauf.
 - **Ergebnis im Blindurteil:** unser Skill knapp vor Oil-UI, dann Impeccable, ohne Skill, Hallmark, Taste, Anthropic. Kein fremder Skill wird übernommen. Ein Lauf je Skill, daher Tendenz, kein Beweis.
