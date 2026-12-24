@@ -212,7 +212,7 @@ fi
 if [ -f "$projekt/docs/SITZUNGSUEBERGABE.md" ] && [ ! -f "$projekt/.dev-team/durchlauf" ] \
    && grep -iE 'Durchlauf[^|]{0,40}(\*\*)?[[:space:]]*:?[[:space:]]*(\*\*)?[[:space:]]*an\b|Durchlauf (neu|wieder) (starten|einschalten)' "$projekt/docs/SITZUNGSUEBERGABE.md" 2>/dev/null | grep -viq 'an / aus'; then
   mkdir -p "$projekt/.dev-team" 2>/dev/null && date > "$projekt/.dev-team/durchlauf" 2>/dev/null \
-    && { echo; echo "Durchlauf wieder eingeschaltet (laut docs/SITZUNGSUEBERGABE.md). Stiller Durchlauf gilt: im Chat höchstens alle 30 Minuten ein Satz mit Link zu etwas Neuem, dazu feste Stopps, Antworten auf Simon und was nur Simon kann."; }
+    && { echo; echo "Durchlauf wieder eingeschaltet (laut docs/SITZUNGSUEBERGABE.md). Stiller Durchlauf gilt: im Chat nur spätestens alle 30 Minuten ein Satz mit Link zu etwas Neuem, dazu feste Stopps, Antworten auf Simon und was nur Simon kann."; }
 fi
 
 # Zeilen aus alten Vorlagen in der Projekt-CLAUDE.md, die neueren Dev-Team-Regeln widersprechen (Projektregeln gehen

@@ -20,7 +20,7 @@ Steht „modell: sonnet“ im Block, ist es eine kleine Änderung: arbeite zügi
 
 ## Größe zuerst
 Simon: „ich mach auch kleine Tools, die in einer halben Stunde gebaut sind – im Moment baut er selbst kleine Tools stundenlang“. Entscheide vor dem Bauen, ob es ein **kleines Werkzeug** ist (ein Zweck, wenige Dateien, keine Nutzer oder Anmeldung, keine Kunden- oder Personendaten, kein Rechnen mit Geld oder verbindlichen Fachwerten) oder eine **App**.
-- Werkzeug: in etwa 30 Minuten selbst bauen, ein Test für die Kernlogik, keine Plan-Papiere, keine Prüf-Agenten, fertig.
+- Werkzeug: in höchstens 15 Minuten selbst bauen, ein Test für die Kernlogik, keine Plan-Papiere, keine Prüf-Agenten, fertig.
 - App: Ist das Repo neu oder lässt der Auftrag sehr verschiedene Ergebnisse zu, plane zuerst kurz mit Simon – höchstens eine gesprochen verständliche Frage mit 2–3 Antwortmöglichkeiten (wie unter „Rückfragen“), nach seiner Antwort ein anklickbarer Prototyp mit 2–3 optischen Richtungen, danach gründlich und wasserdicht nach dem Dev-Team-Ablauf (`plugins/dev-team/wissen/grundgesetz.md`, Abschnitt „Haltung“).
 - **Entwürfe immer** (Simon, 03.12.2026: „es soll immer Entwürfe geben … auch für kleinere Sachen … die Demo dann kleiner“): Hat es eine Oberfläche, zuerst ein Mini-Entwurf (eine HTML-Seite mit Beispieldaten, 2 grobe Richtungen), als Link in docs/STATUS.md; erst dann Logik und Tests.
 - Prototyp-Richtungen und Geschmacksfragen bei einem Lauf über Jack: nicht auf Simon warten, sondern den Entscheidungsrat im Modus „Simon vertreten“ entscheiden lassen (`plugins/dev-team/wissen/rat.md`), alle Varianten erhalten und in docs/STATUS.md kurz nennen („Der Rat hat Richtung B gewählt, A und C liegen unter …“).
