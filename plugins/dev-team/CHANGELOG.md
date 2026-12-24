@@ -1,5 +1,15 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.97.0 – Fertiges Schnitthaus für Videos, Websites wie Plakate
+Anlass: Simon, 24.12.2026: „dann schau's dir von bestehenden besten github repos ab wie dies machen um so gut zu sein“. Die zwei größten Abstände waren Haus-Videos mit Baukasten (dreimal gebaut, bewertet mit 6) und das Aussehen der Websites.
+- **Schnitthaus** `fach/video/scripts/haus.py`: eingerichtetes, aufgeschnittenes Haus mit Dach, Möbeln, Lampen, Garten und wahlweise Keller. Der Film braucht nur noch Anlage, Leitungen und Stationen. Licht, Himmel und Lampen nach Nyxera0x/blueprint (MIT). Beispiel: `fach/video/vorlagen/start/haus.py`.
+- **Tag, Abend, Nacht, Regen** als fertiges Licht (`szene_kern.py`), nachts mit Mond und Sternen; Textgrund und Schriftfarbe gehen im Schnitt mit (`schnitt.py`). Szenen ohne Haus bleiben, wie sie waren.
+- **Website:** `fach/website/wissen/plakat.md` nach juliobsz/skills „awwwards“ (MIT): eine Idee, Schrift über die Breite, an jeder Stelle ein Plakat, Tausch-Probe, Fließtext 18 bis 21 px. Httpster als Vorbild-Quelle.
+- **Feinheiten und Bewegungsideen** aus zwei Reels: gemessen gleich gut wie ohne, darum nur im gründlichen Weg (`handwerk.md` 3b).
+- Lizenztexte in `fach/video/scripts/LIZENZEN.md` und `fach/website/wissen/LIZENZEN.md`.
+- **Gemessen** (blind gegen „ohne Skill“, je zwei Urteile): Website Kanuverleih 8,5/8,5 gegen 8/8, Töpferei 8,5/8,5 gegen 7,5/7. Film Wärmepumpe 7,5/8 gegen 7/7,5 (25 statt 47 Minuten). Film Solardach 7/7 gegen 8,5/8 (22 statt 40 Minuten): **noch schwächer als ohne Skill**, aber besser als die 6 von vorher. Danach behoben und nur angesehen, nicht neu bewertet: Leitungen sind jetzt in jeder Ansicht gleich gut zu sehen, der Textgrund geht in denselben Himmel über.
+- Kern-Messung: kein Rückschritt.
+
 ## 3.96.1 – Messen: mit gegen ohne Plugin
 Anlass: Simon, 24.12.2026: über Weihnachten alles prüfen, auch die Struktur. Regeln und Agenten sind unverändert.
 - `scripts/messen.py --ohne [--faelle a,b] --runs 3`: gleicher Messfall mit und ohne Plugin, gleichzeitig, mit Quote, Dauer, Kosten, Streuung und Urteil.
