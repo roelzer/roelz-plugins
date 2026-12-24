@@ -8,7 +8,7 @@ ANFANG   from haus import *      (bringt szene_kern mit)
                   eg=[("technik", .36), ("wohnen", .64)], og=[("schlafen", .5), ("buero", .5)], ug=[("technik", .4), ("lager", .6)])
          Oben ist alles ein offener Raum, damit man die Möbel sieht; trennwand=True zieht Wände ein. schichten=True zeigt Dämmung und Mauerwerk im Schnitt.
          Zimmer von links nach rechts mit Anteil an der Breite. Einrichtung: wohnen kueche essen schlafen kinder buero bad flur technik lager leer
-         (technik ist leer bis auf Boden und Licht: dort steht deine Anlage). garten=True: Rasenblock mit Erde, Weg, Hecke, Bäume, Terrasse.
+         (technik ist leer bis auf Licht und ein Regal rechts: an die Rückwand kommt deine Anlage). garten=True: Rasenblock mit Erde, Weg, Hecke, Bäume, Terrasse.
 MASSE    Vorn (y klein) ist aufgeschnitten, First läuft von vorn nach hinten, Erdgeschoss-Boden z = 0, Garten rechts und links.
          r = h.raum["technik"]   r.x0 r.x1 r.xm (Mitte) · r.vorn r.hinten (y) · r.boden r.decke (z)   Anlage an die Rückwand: y = r.hinten - .3
          r.frei  ab diesem x sieht die Kamera die Rückwand (links davon verdeckt sie die Wand): Geräte zwischen r.frei und r.x1 stellen
@@ -26,6 +26,7 @@ TEILE    h.solar(spalten=4, reihen=3, seite=-1)       Module auf dem Dach (bleib
          h.bodenschlange("wohnen", mat)               Fußbodenheizung: Rohrschlange auf offenem Boden
 STATION  Vorgabe blick=(-106, 16): linke Dachfläche, linke Wand und Schnitt sind zu sehen, Sonne scheint in die Zimmer. zeigt=[h.alles] für das ganze Haus,
          zeigt=[Gerät, Gerät, …] für die Nahaufnahme (nicht das ganze Zimmer, sonst ist das halbe Bild leerer Boden). Abends licht_aus/licht_an="nacht" mit an=h.lampen_an().
+         Spielt eine Nahaufnahme nachts, steht dort auch licht_aus="nacht" und da=h.lampen_an(), sonst ist es im Technikraum plötzlich Tag. Um 22 Uhr brennt Licht in jedem Zimmer.
          Ein Kellerraum ist ohne Lampe dunkel: da=[h.licht["technik"]]. Die Stationen „ganz“ füllen das Bild erst, wenn das Haus niedrig bleibt: Keller nur, wenn der Film ihn braucht.
 """
 from types import SimpleNamespace
@@ -133,7 +134,7 @@ def _sofa(x, y, z, b, farbe, drehung=0):
 
 
 def _bett(x, y, z, b, decke):
-    holz = textur("wood_table_001", 1.2, hell=2.2); weiss = stoff("#f2eee6", rau=.95); d = stoff(decke, rau=.95)
+    holz = textur("oak_veneer_01", 1.2, hell=1.35); weiss = stoff("#f2eee6", rau=.95); d = stoff(decke, rau=.95)
     t = [_polster((x, y, z + .2), (b + .08, 2.06, .2), holz, .02), _polster((x, y, z + .39), (b, 2, .2), weiss), kasten((x, y + 1.02, z + .55), (b + .1, .06, .95), holz, .015)]
     t += [drehe(_polster((x + q * b * .25, y + .7, z + .58), (b * .44, .5, .16), weiss, .07), x=14) for q in (-1, 1)]
     n = 40; u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n), indexing="ij")
@@ -164,11 +165,13 @@ def _buecher(x, y, z, b, saat=1):
     return t
 
 
-def _regal(x, y, z, b, hh, saat=1):
-    holz = textur("wood_table_001", 1.2, hell=2.2); n = max(2, round(hh / .36)); t = [kasten((x + q * b / 2, y, z + hh / 2), (.025, .28, hh), holz, .003) for q in (-1, 1)]
+def _regal(x, y, z, b, hh, saat=1, inhalt="buecher"):
+    holz = textur("oak_veneer_01", 1.2, hell=1.35); n = max(2, round(hh / .36)); t = [kasten((x + q * b / 2, y, z + hh / 2), (.025, .28, hh), holz, .003) for q in (-1, 1)]
     for i in range(n + 1):
         t.append(kasten((x, y, z + .02 + (hh - .04) * i / n), (b, .28, .025), holz, .003))
-        if i < n:
+        if i < n and inhalt == "kisten":
+            q = b / 3; t += [_polster((x - b / 2 + q * (k + .5), y, z + .035 + (hh - .04) * i / n + h_ / 2), (q * .84, .24, h_), stoff(("#c9a878", "#e3ded2", "#6f8791", "#a9b3a0")[(i * 2 + k + saat) % 4], rau=.8), .012) for k, h_ in enumerate(((.24, .2, .26), (.2, .26, .16))[i % 2])]
+        elif i < n:
             t += _buecher(x + (.06 if i % 2 else -.05), y, z + .035 + (hh - .04) * i / n, b * (.86 if i % 2 else .7), saat * 10 + i)
     return _teil("regal", *t)
 
@@ -178,7 +181,7 @@ def _fernseher(x, y, z, b=1.25):
 
 
 def _kuechenzeile(x, y, z, b, front="#4d6a62"):
-    f, pl, gr = lack(front, rau=.5), textur("wood_table_001", 1.2, hell=2.2), metall("#c9b58a", rau=.3); n = max(2, round(b / .6)); s = b / n; t = []
+    f, pl, gr = lack(front, rau=.5), textur("oak_veneer_01", 1.2, hell=1.35), metall("#c9b58a", rau=.3); n = max(2, round(b / .6)); s = b / n; t = []
     t += [kasten((x, y + .02, z + .05), (b, .5, .1), lack("#23282a"), .003), kasten((x, y, z + .885), (b + .02, .64, .04), pl, .004), kasten((x, y + .3, z + 1.15), (b, .015, .5), stoff("#e9e4d8", rau=.3), .001)]
     for i in range(n):
         xx = x - b / 2 + s * (i + .5); t += [kasten((xx, y, z + .48), (s - .006, .6, .75), f, .004), kasten((xx, y - .31, z + .8), (s * .4, .014, .012), gr, .003)]
@@ -192,7 +195,7 @@ def _kuechenzeile(x, y, z, b, front="#4d6a62"):
 
 def _bad(x0, x1, y, z):
     w = lack("#f7f6f2", rau=.12); c = metall("#d8dadb", rau=.12); xw = x0 + .55; xb = x1 - .75
-    becken = [_polster((xw, y - .24, z + .8), (.75, .46, .14), w, .05), _polster((xw, y - .24, z + .5), (.7, .42, .42), textur("wood_table_001", 1.2, hell=2.2), .01), rohr([(xw, y - .08, z + .87), (xw, y - .08, z + 1.05), (xw, y - .24, z + 1.05), (xw, y - .24, z + 1.0)], .012, c, .05),
+    becken = [_polster((xw, y - .24, z + .8), (.75, .46, .14), w, .05), _polster((xw, y - .24, z + .5), (.7, .42, .42), textur("oak_veneer_01", 1.2, hell=1.35), .01), rohr([(xw, y - .08, z + .87), (xw, y - .08, z + 1.05), (xw, y - .24, z + 1.05), (xw, y - .24, z + 1.0)], .012, c, .05),
               kasten((xw, y - .012, z + 1.55), (.7, .02, .85), metall("#dfe6e8", rau=.03), .003)]
     bw = max(.9, min(1.6, x1 - x0 - 2.0)); xk = x0 + 1.45
     if x1 - x0 > 2.7:      # WC mit Spülkasten: r.wc in der Zimmerbeschreibung
@@ -210,7 +213,7 @@ class Haus:
         K._szene.haus = True
         self.b, self.t = breite, tiefe; b2, t2 = breite / 2, tiefe / 2; self.wd = .36; self.decke = .26
         self.links, self.rechts, self.vorn, self.hinten = -b2, b2, -t2, t2; self.tan = math.tan(math.radians(neigung)); self.neig = math.radians(neigung)
-        self.raum, self.licht, self.zimmer, self._lampen = {}, {}, {}, []
+        self.raum, self.licht, self.zimmer, self._klein = {}, {}, {}, {}
         self.zeg, self.zog = 0.0, hoehe + self.decke; self.zug = -(2.3 + self.decke); self.drempel = drempel
         self.keller = keller; zt = self.zog + drempel; self.first = zt + b2 * self.tan; self.traufe = zt
         weiss, innen = _wand_farbe("#f4f0e7"), .012
@@ -356,13 +359,19 @@ class Haus:
             z = max(z, r.boden + 1.75); t = [rohr([(x, y, oben), (x, y, z + .16)], .005, gummi(), 0, 8), drehkoerper([(.03, .17), (.17, .02), (.18, 0), (.165, .0), (.025, .155), (.03, .17)], schirm, (x, y, z))]; birne = kugel((x, y, z + .045), .05, stoff("#d8d2c4", rau=.4)); an = kugel((x, y, z + .045), .052, leuchten("#ffd48a", 14)); pl = lichtpunkt((x, y, z - .08), watt)
         else:
             t = [zylinder((x, y, z), .16, .05, schirm, .01)]; birne = zylinder((x, y, z - .012), .14, .012, stoff("#e8e2d4", rau=.4), .002); an = zylinder((x, y, z - .014), .142, .012, leuchten("#ffd48a", 10), .002); pl = lichtpunkt((x, y, z - .16), watt)
-        _teil("lampe", *t, birne); self.licht[name] = _teil("licht_" + name, an, pl)
+        _teil("lampe", *t, birne); self.licht[name] = _teil("licht_" + name, an, pl, *self._klein.get(name, []))
+
+    def _kleinlicht(self, name, ort, hoehe):
+        """Steh- oder Tischlampe mit Stoffschirm: Gehäuse immer da, Schein gehört zu h.licht[name]."""
+        x, y, z = ort; r = .17 if hoehe > 1 else .12; u = z + hoehe - r * 1.5; fuss = lack("#2d3336", rau=.5); schirm = [(r, 0), (r * .8, r * 1.5), (r * .78, r * 1.5), (r * .97, 0), (r, 0)]
+        self._klein.setdefault(name, []).extend([drehkoerper([(a + .002, b) for a, b in schirm], leuchten("#ffdca6", 2.2), (x, y, u)), lichtpunkt((x, y, u + r * .6), 9 if hoehe > 1 else 5)])
+        return _teil("lampe", zylinder((x, y, z), r * .7, .02, fuss, .004), zylinder((x, y, z), .009, hoehe - r, fuss, 0), drehkoerper(schirm, stoff("#efe6d3", rau=.9), (x, y, u)))
 
     def _einrichten(self, name, r):
         a, x0, x1, xm, yb, yv, z = r.art, r.x0, r.x1, r.xm, r.hinten, r.vorn, r.boden; w = x1 - x0; t = []; vor = set(bpy.data.objects); nass = a in ("bad", "technik", "lager")
         if a not in EINRICHTUNG:
             sys.exit(f"Einrichtung „{a}“ gibt es nicht: {' '.join(EINRICHTUNG)}")
-        belag = textur("concrete_floor_01", 1.4, farbe="#e6e6e8", hell=3.2) if a in ("technik", "lager") else stoff("#cfd6d3", rau=.25) if a == "bad" else textur("herringbone_parquet", 1.3, hell=1.9) if a in ("wohnen", "essen", "kueche", "flur") else textur("wood_floor", 1.6, hell=2.0)
+        belag = stoff("#c6c9c6", rau=.4) if a in ("technik", "lager") else stoff("#cfd6d3", rau=.25) if a == "bad" else textur("herringbone_parquet", 1.3, farbe="#d3dde8", hell=2.3) if a in ("wohnen", "essen", "kueche", "flur") else textur("wood_floor", 1.6, farbe="#d6dee6", hell=2.4)
         t.append(kasten((xm, (yv + yb) / 2, z - .012), (w, yb - yv, .024), belag, .002))
         farbe = {"wohnen": "#a9bbae", "schlafen": "#a9b6c0", "kinder": "#e0b56a", "buero": "#dcbfa3", "bad": "#8fb3b0", "essen": "#d8c7a4", "kueche": "#e7dcc6", "technik": "#dfe2df", "lager": "#dcd9d1"}.get(a)
         oben = lambda x: (self._dachinnen(x) if r.geschoss == "og" else r.decke)
@@ -373,7 +382,8 @@ class Haus:
         yb -= .01
         if a == "wohnen":
             t += [_teppich(xm + .1, yb - 1.75, z, min(2.6, w * .62), 1.7, "#dcd2bd"), _sofa(xm + .1, yb - .55, z, min(2.3, w * .55), "#3f5f63"), modell("coffee_table_round_01", (xm + .1, yb - 1.75, z + .02), hoehe=.4), modell("mid_century_lounge_chair", (x1 - .75, yb - 1.9, z), hoehe=1.0, drehung=-65),
-                  _bild(xm - .25, yb, z + 1.65, .75, .55, ("#d79a3f", "#b5523a", "#2f4f55")), _bild(xm + .5, yb, z + 1.7, .42, .55, ("#2f5d62", "#d9a441", "#e0c9a6")), modell("potted_plant_01", (x0 + .4, yb - .4, z), hoehe=1.35), modell("modern_wooden_cabinet", (x1 - .3, yb - 3.2, z), breite=1.5, drehung=-90) if yb - yv > 4.4 else None]
+                  _bild(xm - .25, yb, z + 1.65, .75, .55, ("#d79a3f", "#b5523a", "#2f4f55")), _bild(xm + .5, yb, z + 1.7, .42, .55, ("#2f5d62", "#d9a441", "#e0c9a6")), modell("potted_plant_01", (x0 + .4, yb - .9, z), hoehe=1.25), modell("modern_wooden_cabinet", (x1 - .3, yb - 3.2, z), breite=1.5, drehung=-90) if yb - yv > 4.4 else None]
+            t.append(self._kleinlicht(name, (xm + .1 - min(2.3, w * .55) / 2 - .3, yb - .35, z), 1.5))
             if w > 3.8:
                 t.append(_regal(x1 - .5, yb - .16, z, .85, 1.9, 3))
         elif a in ("kueche", "essen"):
@@ -381,17 +391,18 @@ class Haus:
                 t.append(_kuechenzeile(xm - w * .06, yb - .33, z, min(3.0, w * .84)))
             else:
                 t += [_bild(xm, yb, z + 1.6, .95, .6, ("#b5523a", "#d9a441", "#2f5d62")), modell("potted_plant_02", (x1 - .4, yb - .4, z), hoehe=.95)]
-            tx, ty = xm, yb - 2.1; holz = textur("wood_table_001", 1.2, hell=2.2); tb = min(1.7, w * .55)
+            tx, ty = xm, yb - 2.1; holz = textur("oak_veneer_01", 1.2, hell=1.35); tb = min(1.7, w * .55)
             t += [_polster((tx, ty, z + .74), (tb, .85, .04), holz, .01)] + [zylinder((tx + p * (tb / 2 - .1), ty + q * .33, z), .025, .72, holz, .003) for p in (-1, 1) for q in (-1, 1)]
             t += [modell("dining_chair_02", (tx + p * tb * .23, ty + q * .62, z), hoehe=.92, drehung=0 if q > 0 else 180) for p in (-1, 1) for q in (-1, 1)] + [modell("potted_plant_04", (tx, ty, z + .76), hoehe=.24)]
         elif a in ("schlafen", "kinder"):
             bb = 1.6 if a == "schlafen" and w > 2.7 else .95; xb = xm if a == "schlafen" else xm - w * .12
             t += [_teppich(xb, yb - 1.5, z, bb + 1.0, 1.7, "#e3d6c0"), _bett(xb, yb - 1.1, z, bb, "#5d7a8c" if a == "schlafen" else "#c9573d"), _bild(xb, yb, z + 1.5, .8, .5, ("#5d7a8c", "#d9a441", "#b5523a"))]
             t += [modell("side_table_01", (xb + q * (bb / 2 + .35), yb - .3, z), hoehe=.48) for q in ((-1, 1) if a == "schlafen" and w > 3 else (1,))] + [modell("potted_plant_04", (xb + bb / 2 + .35, yb - .3, z + .48), hoehe=.26)]
+            t.append(self._kleinlicht(name, (xb + (bb / 2 + .35) * (-1 if a == "schlafen" and w > 3 else 1), yb - .3 - (0 if a == "schlafen" and w > 3 else .1), z + .48), .42))
             if a == "kinder":
                 t.append(_regal(xb + bb / 2 + 1.05, yb - .16, z, .7, 1.1, 5) if w > 3 else None)
         elif a == "buero":
-            holz = textur("wood_table_001", 1.2, hell=2.2); tx = xm - .1; tb = min(1.6, w * .55)
+            holz = textur("oak_veneer_01", 1.2, hell=1.35); tx = xm - .1; tb = min(1.6, w * .55)
             t += [_polster((tx, yb - .42, z + .73), (tb, .75, .035), holz, .008)] + [kasten((tx + q * (tb / 2 - .05), yb - .42, z + .36), (.04, .65, .71), lack("#2d3336"), .004) for q in (-1, 1)]
             t += [_fernseher(tx - .1, yb - .2, z + 1.08, .72), kasten((tx - .1, yb - .22, z + .8), (.05, .05, .16), lack("#2d3336"), .004), kasten((tx - .1, yb - .58, z + .757), (.42, .13, .016), lack("#e8e6e0"), .004), modell("mid_century_lounge_chair", (tx + .05, yb - 1.25, z), hoehe=1.05, drehung=165), modell("potted_plant_02", (x0 + .45, yb - .5, z), hoehe=.95),
                   _teppich(tx, yb - 1.3, z, 1.9, 1.5, "#d9cbb2"), _bild(tx + tb * .32, yb, z + 1.6, .45, .55, ("#2f5d62", "#d9a441", "#b5523a"))]
@@ -399,14 +410,17 @@ class Haus:
             t.append(_bad(x0, x1, yb, z)); t.append(modell("potted_plant_04", (x0 + .28, yb - .2, z + .88), hoehe=.24))
         elif a == "flur":
             t += [modell("side_table_01", (xm, yb - .3, z), hoehe=.7), _bild(xm, yb, z + 1.55, .6, .8, ("#d79a3f", "#2f5d62", "#b5523a"))]
+        elif a == "technik" and w > 1.8:      # Regal an der rechten Wand, damit der Raum benutzt aussieht; die Rückwand bleibt frei
+            t.append(drehe_um(_regal(x1 - .16, yb - .95, z, 1.2, 1.9, 6, "kisten"), (x1 - .16, yb - .95, z), -90))
         elif a == "lager":
             t.append(_regal(xm, yb - .16, z, min(1.8, w * .6), 1.7, 8))
-        self._lampe(name, r, haengt=not nass and r.geschoss != "ug", watt=max(60, 32 * w))
+        self._lampe(name, r, haengt=not nass and r.geschoss != "ug", watt=max(34, 19 * w))
         # Mitte hinten im Zimmer: worauf die Nahaufnahme zielt
         self.zimmer[name] = _teil("zimmer_" + name, *[o for o in t if o is not None])
 
     def _garten(self, art, terrasse):
-        b, t = self.b + 4.6, self.t + 3.4; tief = (-self.zug + .55) if self.keller else 1.0; y = .55; b, t, y = (self.b + 3.4, self.t + 2.2, 1.1) if self.keller else (b, t, y); erde = textur("brown_mud_dry", 1.6, farbe="#9c7a5e"); gras = _bsdf("grund-gras", Base_Color=_lin("#4d6f2c"), Roughness=.95)
+        b, t = self.b + 4.6, self.t + 3.4; tief = (-self.zug + .55) if self.keller else .38; y = .55; b, t, y = (self.b + 3.4, self.t + 2.2, 1.1) if self.keller else (b, t, y); erde = textur("brown_mud_dry", 1.6, farbe="#c9b096", hell=1.7); gras = _bsdf("grund-gras", Base_Color=_lin("#6d7f48"), Roughness=.95)
+        erde = erde if self.keller else stoff("#dcd8cf", rau=.8)      # ohne Keller eine schlichte helle Platte wie im Architekturmodell
         q = []; b2 = self.b / 2; o = -.12
         if self.keller:      # Erde rings um den Keller, vorn bündig mit dem Schnitt
             q = [block((s * (b / 4 + b2 / 2 + .0), y, o - tief), (b / 2 - b2, t, tief), erde, gras, .012) for s in (-1, 1)]
@@ -415,19 +429,19 @@ class Haus:
         else:
             q = [block((0, y, o - tief), (b, t, tief), erde, gras, .012)]
         q = [x for x in q if x is not None]; rnd = np.random.default_rng(4)
-        steine = [kugel((rnd.uniform(-b / 2 + .3, b / 2 - .3), y - t / 2 + rnd.uniform(-.02, .05), o - rnd.uniform(.25, max(.3, tief - .15))), rnd.uniform(.04, .13), stoff(f, rau=.9)) for f in ("#a39a8c", "#8b8377", "#b9afa0") for _ in range(9 if not self.keller else 6)]
+        steine = [kugel((rnd.uniform(-b / 2 + .3, b / 2 - .3), y - t / 2 + rnd.uniform(-.02, .05), o - rnd.uniform(.25, max(.3, tief - .15))), rnd.uniform(.04, .13), stoff(f, rau=.9)) for f in ("#a39a8c", "#8b8377", "#b9afa0") for _ in range(0 if not self.keller else 6)]
         if self.keller:
             for k in [k for k in steine if abs(k.location.x) < b2 + .15]:
                 steine.remove(k); bpy.data.objects.remove(k)
         flaeche = [(-(b2 + b / 2) / 2, y, b / 2 - b2, t), ((b2 + b / 2) / 2, y, b / 2 - b2, t), (0, (self.t / 2 + y + t / 2) / 2, self.b, y + t / 2 - self.t / 2)] + ([] if self.keller else [(0, (y - t / 2 - self.t / 2) / 2, self.b, self.t / 2 + y - t / 2 if self.t / 2 + y - t / 2 > 0 else t / 2 - y - self.t / 2)])
         for fx, fy, fb, ft in flaeche:
             if fb > .1 and ft > .1:
-                q.append(rasen((fx, fy, o + .01), (fb - .03, ft - .03), .075, min(2600, 60000 / (fb * ft)), "#6f9a3a"))
+                q.append(rasen((fx, fy, o + .01), (fb - .03, ft - .03), .075, min(2600, 60000 / (fb * ft)), "#8ba35c"))
         if terrasse and not self.keller:
             pl = stoff("#cfc8bb", rau=.85); dv = t / 2 - y - self.t / 2
             q += [kasten((self.b * .1 + i * .82 - 1.6, -self.t / 2 - dv / 2 + .03, o + .06), (.79, dv - .12, .06), pl, .012) for i in range(6)]
         hx = b2 + (b / 2 - b2) * .82; hinten = y + t / 2
-        q += [baum((-hx * .98, hinten - .5, o), 6.0, saat=3, farbe="#7da04a"), baum((hx * .98, hinten - .5, o), 5.4, saat=5, farbe="#90ac55"), baum((-b2 * .3, hinten - .1, o), 7.2, saat=8, farbe="#86a64e"), busch((0, hinten - .32, o), 1.15, self.b * .95, .55, saat=2, farbe="#557f3a"), busch((-b2 - .55, -.2, o), .6, .75, saat=4), busch((-b2 - .5, 1.9, o), .8, .85, saat=7, farbe="#7b8f3f"), busch((hx, .3, o), .7, .8, saat=9), busch((hx * .96, -1.2, o), .5, .65, saat=11, farbe="#8aa04a")]
+        q += [baum((-hx * .98, hinten - .5, o), 6.2, 3.0, saat=3, farbe="#8aa35c"), baum((hx * .98, hinten - .5, o), 5.6, 2.7, saat=5, farbe="#98ae66"), baum((-b2 * .3, hinten - .1, o), 7.4, 3.4, saat=8, farbe="#90a862"), busch((0, hinten - .32, o), 1.15, self.b * .95, .55, saat=2, farbe="#557f3a"), busch((-b2 - .55, -.2, o), .6, .75, saat=4), busch((-b2 - .5, 1.9, o), .8, .85, saat=7, farbe="#7b8f3f"), busch((hx, .3, o), .7, .8, saat=9), busch((hx * .96, -1.2, o), .5, .65, saat=11, farbe="#8aa04a")]
         return _teil("garten", *q, *steine)
 
 

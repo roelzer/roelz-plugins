@@ -539,8 +539,8 @@ LICHT = {  # Umgebung (Farbe, Stärke), Hauptlicht (Farbe, Stärke), Bodenton
 # Himmel von oben blau nach unten hell. Spiegelungen sehen nur den ruhigen Grund. Nach Nyxera0x/blueprint, MIT, © 2026 Nyxera0x.
 HAUSLICHT = {  # Sonne (Farbe, Stärke, Azimut, Höhe), Himmel (Zenit, Horizont, Stärke), Grund (Farbton, Faktor), Belichtung
     "tag": (("#ffe9cb", 4.0, -80, 38), ("#b4cdec", "#f6f3ec", .85), ("#ffffff", 1.0), .0),
-    "abend": (("#ffc596", 2.4, -68, 20), ("#a3aed0", "#f0dccb", .5), ("#f3ded0", .72), .05),
-    "nacht": (("#8fa8e6", .35, -150, 40), ("#5a6a94", "#7f8db4", .11), ("#7485b4", .075), .45),
+    "abend": (("#ffc596", 3.3, -70, 27), ("#a3aed0", "#f0dccb", .5), ("#fbeee4", .86), .05),
+    "nacht": (("#8fa8e6", .8, -150, 42), ("#6f7fa8", "#94a1c2", .2), ("#8b99bf", .10), .3),
     "regen": (("#e6ebf0", .9, -72, 55), ("#b4bfca", "#dfe4e8", .75), ("#dfe6ec", .78), .1),
 }
 
@@ -571,6 +571,8 @@ class Szene:
     def _kamera(self, s):
         az, el = (math.radians(v) for v in s["blick"]); r = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
         lo, hi = _grenzen(s["zeigt"]); m = (lo + hi) / 2; ecken = [v - m for v in _punkte(s["zeigt"])]
+        if self.haus and hi.z - lo.z < 3.1:      # Nahaufnahme im Haus: ein ganzes Geschoss bleibt im Bild, sonst sieht man nur kahle Wand
+            zu = (3.1 - hi.z + lo.z) / 2; ecken += [Vector((0, 0, z)) for z in ((lo.z - m.z) - zu * .7, (hi.z - m.z) + zu * 1.3)]
         rechts = Vector((-math.sin(az), math.cos(az), 0)); oben = r.cross(rechts)
         k = s["f"] / 36.0; feld_b, feld_h, versatz = (.60, .86, .16) if self.textseite == "links" else (.60, .86, -.16) if self.textseite == "rechts" else (.86, .72, 0)
         u, o = .01, 200.0
