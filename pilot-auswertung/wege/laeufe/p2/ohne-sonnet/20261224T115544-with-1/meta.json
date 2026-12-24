@@ -1,0 +1,30 @@
+{
+  "auftrag": "p2",
+  "arm": "ohne-sonnet",
+  "eval_arm": "with",
+  "lauf": "20261224T115544-with-1",
+  "gestartet": "2026-12-24T11:55:44.696Z",
+  "kosten_usd": 0.1553305,
+  "dauer_s": 42,
+  "zuege": 8,
+  "agentenlaeufe": 0,
+  "agent_aufrufe": 0,
+  "skills": [],
+  "rollen": {},
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "vergleich-leer",
+      "version": "1.0.0",
+      "path": "/tmp/claude-0/-home-user/fff8ad80-2893-5a35-b984-1b58cc0ec679/scratchpad/roh-so/ohne-sonnet-20261224T114639/plugin"
+    }
+  ],
+  "claude_version": "2.1.358",
+  "quelle": "/tmp/claude-0/-home-user/fff8ad80-2893-5a35-b984-1b58cc0ec679/scratchpad/roh-so/ohne-sonnet-20261224T114639/ergebnis.json",
+  "modell": "claude-sonnet-5-6",
+  "modelle_benutzt": [
+    "claude-sonnet-5-6"
+  ]
+}
