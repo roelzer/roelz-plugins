@@ -1,0 +1,25 @@
+/* Stil beton · Schriften: Oswald, Archivo · nach Hallmark (MIT, LIZENZ-hallmark.txt) */
+:root{
+  --titel:"Oswald",system-ui,sans-serif;--schrift:"Archivo",system-ui,sans-serif;
+  --grund:oklch(78% .008 80);
+  --text:oklch(18% .005 270);
+  --leise:oklch(31% .008 80);
+  --linie:oklch(62% .01 80);
+  --flaeche:oklch(86% .007 80);
+  --held:oklch(18% .005 270);
+  --held-text:oklch(95% .006 80);
+  --held-knopf:oklch(68% .21 38);
+  --held-knopf-text:oklch(18% .005 270);
+  --akzent:oklch(18% .005 270);
+  --akzent-text:oklch(95% .006 80);
+  --dringend:oklch(68% .21 38);
+  --dringend-text:oklch(18% .005 270);
+  --rahmen:2px solid oklch(18% .005 270);
+  --rund:0;
+  --rund-knopf:0;
+  --schatten:6px 6px 0 oklch(18% .005 270);
+  --titel-dicke:700;
+  --titel-eng:-.005em;
+  --titel-gross:uppercase;
+}
+.held{--leise:oklch(82% .008 80);--linie:oklch(38% .006 80);--zahl-farbe:oklch(74% .19 42);box-shadow:none}

@@ -1,0 +1,23 @@
+/* Stil raster · Schriften: Radio Canada Big, Radio Canada · nach Hallmark (MIT, LIZENZ-hallmark.txt) */
+:root{
+  --titel:"Radio Canada Big",system-ui,sans-serif;--schrift:"Radio Canada",system-ui,sans-serif;
+  --grund:oklch(97.5% .005 90);
+  --text:oklch(19% .022 266);
+  --leise:oklch(45% .016 266);
+  --linie:oklch(85% .008 90);
+  --flaeche:oklch(94.2% .006 90);
+  --held:oklch(55% .215 29);
+  --held-text:#fff;
+  --held-knopf:oklch(19% .022 266);
+  --held-knopf-text:#fff;
+  --akzent:oklch(44% .2 266);
+  --akzent-text:#fff;
+  --dringend:oklch(19% .022 266);
+  --dringend-text:#fff;
+  --rund:0;
+  --rund-knopf:0;
+  --titel-dicke:700;
+  --titel-eng:-.045em;
+  --titel-zeile:.95;
+}
+.held{--leise:oklch(97% .02 29);--linie:oklch(75% .12 29);--zahl-farbe:#fff}

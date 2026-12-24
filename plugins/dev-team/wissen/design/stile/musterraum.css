@@ -1,0 +1,22 @@
+/* Stil musterraum · Schriften: Syne, Onest · nach Hallmark (MIT, LIZENZ-hallmark.txt) */
+:root{
+  --titel:"Syne",system-ui,sans-serif;--schrift:"Onest",system-ui,sans-serif;
+  --grund:oklch(96% .009 82);
+  --text:oklch(16% .006 60);
+  --leise:oklch(43% .01 60);
+  --linie:oklch(81% .012 80);
+  --flaeche:oklch(99.5% .003 82);
+  --held:oklch(91% .05 50);
+  --held-text:oklch(16% .006 60);
+  --akzent:oklch(50% .15 38);
+  --akzent-text:#fff;
+  --dringend:oklch(50% .15 38);
+  --dringend-text:#fff;
+  --rahmen:2px solid oklch(16% .006 60);
+  --rund:0;
+  --rund-knopf:0;
+  --schatten:10px 10px 0 oklch(87% .016 80);
+  --titel-dicke:700;
+  --titel-eng:-.03em;
+}
+.held{--leise:oklch(35% .03 45);--linie:oklch(76% .05 50)}

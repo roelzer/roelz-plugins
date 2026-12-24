@@ -1,0 +1,21 @@
+/* Stil werkgruen · Schriften: Gabarito, Manrope · nach Hallmark (MIT, LIZENZ-hallmark.txt) */
+:root{
+  --titel:"Gabarito",system-ui,sans-serif;--schrift:"Manrope",system-ui,sans-serif;
+  --grund:oklch(38% .095 154);
+  --text:oklch(99% .005 90);
+  --leise:oklch(91% .03 150);
+  --linie:oklch(53% .1 154);
+  --flaeche:oklch(43% .1 154);
+  --held:oklch(97% .012 85);
+  --held-text:oklch(24% .05 160);
+  --akzent:oklch(83% .115 56);
+  --akzent-text:oklch(28% .07 40);
+  --dringend:oklch(52% .19 29);
+  --dringend-text:#fff;
+  --rund:24px;
+  --rund-knopf:16px;
+  --text-dicke:500;
+  --titel-dicke:800;
+  --titel-eng:-.028em;
+}
+.held{--leise:oklch(42% .04 160);--linie:oklch(85% .02 100);--zahl-farbe:var(--held-text);box-shadow:0 14px 32px -16px oklch(22% .05 160/.5);--fokus:oklch(24% .05 160)}

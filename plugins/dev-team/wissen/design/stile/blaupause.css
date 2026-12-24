@@ -1,0 +1,23 @@
+/* Stil blaupause · Schriften: Chakra Petch, IBM Plex Sans · nach Hallmark (MIT, LIZENZ-hallmark.txt) */
+:root{
+  --titel:"Chakra Petch",system-ui,sans-serif;--schrift:"IBM Plex Sans",system-ui,sans-serif;
+  --grund:oklch(35% .105 256);
+  --text:oklch(97% .012 240);
+  --leise:oklch(84% .04 244);
+  --linie:oklch(93% .02 240/.32);
+  --flaeche:oklch(31% .1 257);
+  --held:oklch(97% .012 240);
+  --held-text:oklch(28% .1 256);
+  --held-knopf:oklch(33% .105 256);
+  --held-knopf-text:#fff;
+  --akzent:oklch(97% .012 240);
+  --akzent-text:oklch(33% .105 256);
+  --dringend:oklch(80% .16 75);
+  --dringend-text:oklch(22% .05 60);
+  --rahmen:1px solid oklch(93% .02 240/.85);
+  --rund:0;
+  --rund-knopf:0;
+  --titel-dicke:700;
+  --titel-eng:-.02em;
+}
+.held{--leise:oklch(42% .07 256);--linie:oklch(75% .05 256);--zahl-farbe:var(--held-text)}

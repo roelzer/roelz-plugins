@@ -1,0 +1,24 @@
+/* Stil piste · Schriften: Barlow Condensed, Barlow · nach Hallmark (MIT, LIZENZ-hallmark.txt) */
+:root{
+  --titel:"Barlow Condensed",system-ui,sans-serif;--schrift:"Barlow",system-ui,sans-serif;
+  --grund:oklch(98.5% .005 260);
+  --text:oklch(16% .012 260);
+  --leise:oklch(45% .016 260);
+  --linie:oklch(85% .01 260);
+  --flaeche:oklch(95.5% .008 260);
+  --held:oklch(50% .25 265);
+  --held-text:#fff;
+  --held-knopf:#fff;
+  --held-knopf-text:oklch(16% .012 260);
+  --akzent:oklch(50% .25 265);
+  --akzent-text:#fff;
+  --dringend:oklch(54% .22 29);
+  --dringend-text:#fff;
+  --rund:0;
+  --rund-knopf:0;
+  --titel-dicke:900;
+  --titel-eng:-.01em;
+  --titel-gross:uppercase;
+  --titel-zeile:.9;
+}
+.held{--leise:oklch(93% .03 265);--linie:oklch(75% .12 265);--zahl-farbe:#fff}

@@ -1,0 +1,24 @@
+/* Stil startnummer · Schriften: Saira Condensed, Albert Sans · nach Hallmark (MIT, LIZENZ-hallmark.txt) */
+:root{
+  --titel:"Saira Condensed",system-ui,sans-serif;--schrift:"Albert Sans",system-ui,sans-serif;
+  --grund:oklch(98% .005 250);
+  --text:oklch(16% .08 260);
+  --leise:oklch(45% .03 255);
+  --linie:oklch(80% .01 250);
+  --flaeche:oklch(94.5% .007 250);
+  --held:oklch(88% .2 120);
+  --held-text:oklch(16% .08 260);
+  --held-knopf:oklch(16% .08 260);
+  --held-knopf-text:#fff;
+  --akzent:oklch(16% .08 260);
+  --akzent-text:#fff;
+  --dringend:oklch(16% .08 260);
+  --dringend-text:oklch(88% .2 120);
+  --rund:4px;
+  --rund-knopf:4px;
+  --titel-dicke:800;
+  --titel-eng:-.015em;
+  --titel-gross:uppercase;
+  --titel-zeile:.92;
+}
+.held{--leise:oklch(28% .07 200);--linie:oklch(68% .15 122)}

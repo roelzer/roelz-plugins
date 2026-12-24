@@ -1,0 +1,25 @@
+/* Stil feldbuch · Schriften: Red Hat Display, Red Hat Text · nach Hallmark (MIT, LIZENZ-hallmark.txt) */
+:root{
+  --titel:"Red Hat Display",system-ui,sans-serif;--schrift:"Red Hat Text",system-ui,sans-serif;
+  --grund:oklch(96% .011 85);
+  --text:oklch(18% .006 60);
+  --leise:oklch(43% .012 60);
+  --linie:oklch(86% .014 85);
+  --flaeche:oklch(99.5% .005 85);
+  --held:oklch(70% .19 40);
+  --held-text:oklch(18% .006 60);
+  --held-knopf:oklch(18% .006 60);
+  --held-knopf-text:#fff;
+  --akzent:oklch(18% .006 60);
+  --akzent-text:oklch(99.5% .005 85);
+  --dringend:oklch(18% .006 60);
+  --dringend-text:oklch(99.5% .005 85);
+  --gut:oklch(48% .11 150);
+  --zahl-farbe:var(--text);
+  --rund:14px;
+  --rund-knopf:6px;
+  --schatten:0 1px 2px oklch(18% .006 60/.08),0 14px 28px -16px oklch(18% .006 60/.28);
+  --titel-dicke:700;
+  --titel-eng:-.035em;
+}
+.held{--leise:oklch(27% .03 45);--linie:oklch(56% .15 40)}

@@ -1,0 +1,16 @@
+/* Gemeinsame Namen aller Stile. Ein Stil setzt nur Werte, der Aufbau kommt vom Projekt. */
+*{box-sizing:border-box;margin:0}
+body{background:var(--grund);color:var(--text);font:var(--text-dicke,400) 1rem/1.45 var(--schrift);font-variant-numeric:lining-nums}
+a{color:inherit}
+h1,h2,h3,.gross{font-family:var(--titel);font-weight:var(--titel-dicke);letter-spacing:var(--titel-eng);text-transform:var(--titel-gross,none);line-height:var(--titel-zeile,1);text-wrap:balance}
+.zahl{font-family:var(--zahl,var(--titel));font-weight:var(--zahl-dicke,var(--titel-dicke));color:var(--zahl-farbe,var(--akzent));letter-spacing:var(--titel-eng);line-height:1}
+td,.spalte{font-variant-numeric:lining-nums tabular-nums}
+.leise{color:var(--leise)}
+.linie{border-top:1px solid var(--linie)}
+.flaeche{background:var(--flaeche);color:var(--flaeche-text,var(--text));border:var(--rahmen,0);border-radius:var(--rund);box-shadow:var(--schatten,none)}
+.held{background:var(--held);color:var(--held-text);border:var(--rahmen,0);border-radius:var(--rund);box-shadow:var(--schatten,none)}
+.meldung{display:inline-flex;align-items:center;padding:.4rem .85rem;background:var(--dringend);color:var(--dringend-text);border-radius:var(--rund-knopf);font-weight:700}
+.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.65rem 1.3rem;background:var(--akzent);color:var(--akzent-text);border:2px solid transparent;border-radius:var(--rund-knopf);font:700 1rem/1.2 var(--schrift);text-decoration:none;cursor:pointer}
+.knopf.zweit{background:transparent;color:inherit;border-color:currentColor}
+.held .knopf{background:var(--held-knopf,var(--akzent));color:var(--held-knopf-text,var(--akzent-text))}
+:focus-visible{outline:3px solid var(--fokus,currentColor);outline-offset:3px}

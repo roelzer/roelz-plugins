@@ -1,0 +1,26 @@
+/* Stil tafel · Schriften: Chivo Mono · nach Hallmark (MIT, LIZENZ-hallmark.txt) */
+:root{
+  --titel:"Chivo Mono",ui-monospace,monospace;--schrift:"Chivo Mono",ui-monospace,monospace;
+  --grund:oklch(95.5% .006 250);
+  --text:oklch(16% .014 262);
+  --leise:oklch(45% .016 260);
+  --linie:oklch(80% .011 250);
+  --flaeche:oklch(16% .014 262);
+  --flaeche-text:oklch(98% .003 250);
+  --held:oklch(83% .16 82);
+  --held-text:oklch(16% .014 262);
+  --held-knopf:oklch(16% .014 262);
+  --held-knopf-text:#fff;
+  --akzent:oklch(51% .22 264);
+  --akzent-text:#fff;
+  --dringend:oklch(16% .014 262);
+  --dringend-text:oklch(83% .16 82);
+  --zahl-farbe:var(--akzent);
+  --rahmen:2px solid oklch(16% .014 262);
+  --rund:0;
+  --rund-knopf:0;
+  --titel-dicke:800;
+  --titel-eng:-.055em;
+}
+.flaeche{--leise:oklch(82% .01 260);--linie:oklch(34% .014 262);--zahl-farbe:oklch(83% .16 82)}
+.held{--leise:oklch(30% .03 80);--zahl-farbe:var(--text)}

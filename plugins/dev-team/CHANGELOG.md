@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.97.0 – Design-Skill nimmt fertige Stile statt zu erfinden
+Anlass: Simon, 24.12.2026: Die Design-Ergebnisse waren mit und ohne Skill schlecht; der Skill soll „nehmen, was es schon gibt, dass man flott sich Referenzen holt“.
+- **Zwölf fertige Stile** (`wissen/design/stile/`) mit Übersichtsbild und Auswahlhilfe: Farben, Schriftpaare, Flächen, Knöpfe, alle mit denselben Namen und geprüftem Kontrast. Werte nach Hallmark (MIT, Vermerk liegt bei), Schriften frei von Fontsource; keine Bilder von dort.
+- **Ein Befehl für drei Fassungen:** `scripts/stile.py richtungen` zeigt dieselbe Seite in drei Stilen.
+- **Design-Skill mit zwei Wegen:** Apps und Werkzeuge nehmen einen Stil und leihen den Aufbau von ein bis zwei Vorbildern, danach eine Verbesserungsrunde. Websites, Logos, Spiele und Videos bleiben beim bisherigen Weg. Der `designer` arbeitet genauso.
+- **Schriften mit Sonderzeichen:** `holen.py` lädt auch Zeichen wie in Kovač oder Yıldız.
+
 ## 3.96.0 – Veraltete und widersprüchliche Regeln bereinigt
 Anlass: Simon, 24.12.2026: „Würde /doctor bei uns was bringen“. Die Prüfung auf veraltete Regeln fand Sätze, die für ältere Modelle geschrieben waren oder sich widersprachen. Grenzen und Freigaben sind unverändert.
 - **Prüfer verschweigen nichts mehr:** Befunde mit einer Sicherheit unter 80 stehen immer unter „Unsichere Beobachtungen“; bisher durften sie wegfallen. Der Satz „Schlechte Arbeit ist schlimmer als keine“ ist aus den Agenten entfernt.
