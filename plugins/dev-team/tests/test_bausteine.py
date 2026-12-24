@@ -96,6 +96,21 @@ class Bausteine(unittest.TestCase):
         self.assertIn("MIT, Lizenztext in LIZENZEN.md", kopf)
         self.assertIn("(c) 2026 Nyxera0x", open(os.path.join(W, "fach/video/scripts/LIZENZEN.md"), encoding="utf-8").read())
 
+    @unittest.skipUnless(da("PIL") and da("numpy"), "braucht pillow und numpy")
+    def test_himmel_nimmt_nie_den_schwarzen_ausschnitt(self):
+        from pathlib import Path
+        import numpy as np
+        from PIL import Image
+        sys.path.insert(0, os.path.join(W, "fach/video/scripts"))
+        import schnitt
+        with tempfile.TemporaryDirectory() as t:
+            unruhig = (np.random.default_rng(1).integers(0, 255, (90, 160, 3))).astype("u1"); Image.fromarray(unruhig).save(os.path.join(t, "nah-aus.png"))
+            Image.fromarray(np.zeros((90, 160, 3), "u1")).save(os.path.join(t, "nah-an.png"))      # fein: nur der Ausschnitt gerechnet
+            st = object.__new__(schnitt.Station); st.W, st.H, st.d, st.ordner = 160, 90, {}, Path(t); st.alle = {"nah": {"aus": [220, 230, 234], "an": [220, 230, 234]}}
+            self.assertEqual(st.himmel([220, 230, 234])[0].tolist(), [220, 230, 234])      # keine Hausansicht: Grundfarbe
+            Image.fromarray(np.full((90, 160, 3), (180, 200, 230), "u1")).save(os.path.join(t, "ganz-aus.png")); st._himmel = {}; st.alle["ganz"] = {"aus": [220, 230, 234]}
+            self.assertEqual(st.himmel([220, 230, 234])[45].round().tolist(), [180, 200, 230])
+
     @unittest.skipUnless(da("PIL") and da("numpy") and da("scipy") and shutil.which("ffmpeg"), "braucht pillow, numpy, scipy, ffmpeg")
     def test_schnitt_deckt_entlang_der_karte_auf(self):
         import numpy as np

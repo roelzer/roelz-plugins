@@ -124,11 +124,17 @@ class Station:
         return self._sl
 
     def himmel(self, farbe_):
+        merk = self.__dict__.setdefault("_himmel", {}); k = tuple(farbe_)
+        if k not in merk:
+            merk[k] = self._himmel_suchen(farbe_)
+        return merk[k]
+
+    def _himmel_suchen(self, farbe_):
         """Farbverlauf des Himmels bei diesem Licht, abgenommen am ruhigen Rand einer Hausansicht: Nahaufnahmen laufen in denselben Himmel aus. Gibt es keine, gilt die Grundfarbe."""
         for name, stand in self.alle.items():
             for z in ("aus", "an"):
                 pfad = self.ordner / f"{name}-{z}.png"
-                if stand.get(z) != farbe_ or not pfad.exists():
+                if stand.get(z) != farbe_ or (z == "an" and stand.get("aus") == farbe_) or not pfad.exists():      # „an“ bei gleichem Licht ist fein nur ein Ausschnitt, der Rest schwarz
                     continue
                 b = np.asarray(Image.open(pfad).convert("RGB").resize((self.W, self.H), Image.LANCZOS)).astype("f4")
                 rand = b[:, :int(self.W * .1)] if self.d.get("seite", "links") == "links" else b[:, -int(self.W * .1):]
@@ -233,9 +239,9 @@ def gleicher_blick(a, b):
     return float((x * y).sum() / max(1e-6, np.sqrt((x * x).sum() * (y * y).sum()))) > .5
 
 
-def wischen(a, b, p):
+def wischen(a, b, p, rand=.16):
     """Weiche Kante wandert von links nach rechts und bringt das neue Bild mit."""
-    rand = .4; x = np.linspace(0, 1, a.width); w = weich((p * (1 + rand) - x) / rand)
+    x = np.linspace(0, 1, a.width); w = weich((p * (1 + rand) - x) / rand)
     return Image.composite(b, a, Image.fromarray(np.broadcast_to((w * 255).astype("u1"), (a.height, a.width)).copy(), "L"))
 
 
@@ -270,7 +276,7 @@ def _stueck(a):
                 im = n; continue
             if i not in _s["art"]:
                 _s["art"][i] = st.st.get("wechsel") or ("blende" if gleicher_blick(im, n) else "wisch")
-            im = wischen(im, n, p_) if _s["art"][i] == "wisch" else Image.blend(im, n, p_)
+            im = wischen(im, n, p_, .4 if st.grund else .16) if _s["art"][i] == "wisch" else Image.blend(im, n, p_)
         p.stdin.write(im.tobytes())
     p.stdin.close()
     return p.wait()
