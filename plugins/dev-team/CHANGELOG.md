@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.97.0 – Kinobilder aus Blender, ohne Grafikkarte und ohne Bezahldienst
+Anlass: Simon, 24.12.2026: „wo die mit Blender ultra krasse Sachen gebaut haben, das is noch sooooo weit von uns weg“. Nachgesehen: In zwei der Reels kommt aus Blender nur ein graues Klötzchen-Modell, den Look malt eine bezahlte Video-KI. Ein drittes (Sportwagen im Regen) ist laut Beschreibung Blender. Uns fehlte nicht das Werkzeug, sondern das Vorgehen.
+- **`fach/video/scripts/kino_kern.py`:** Zehntausende einzeln bewegte Teile, Kamerafahrt mit Bewegungsunschärfe, Nachthimmel, Luftperspektive, Regentropfen, echte einzelne Haare, Haut, Entwicklung (Lichthof, Korn), Film rechnen mit Fortsetzen nach Abbruch.
+- **`fach/video/scripts/kino_ton.py`:** Klicks, Geprassel, Meer, tiefer Ton und Horn aus Code.
+- **`fach/video/vorlagen/start/kino_schiff.py`:** ganzer Beispielfilm zum Umbauen. **`fach/video/wissen/kino.md`:** Vorgehen, Zeiten, Grenzen; `skills/video/SKILL.md` verweist mit einer Zeile darauf.
+- **Gemessene Rechenzeit** (4 Kerne, 1280×720): Schiff aus rund 45.000 Steinen etwa 25 s je Bild, Auto im Regen 220 s je Bild. Letzteres taugt ohne Grafikkarte nur als Standbild.
+- Gelernt aus Prithvi-Web/cinematic-city-blender und maskaads/promptosaur-3d (beide MIT), nichts kopiert.
+
 ## 3.96.0 – Veraltete und widersprüchliche Regeln bereinigt
 Anlass: Simon, 24.12.2026: „Würde /doctor bei uns was bringen“. Die Prüfung auf veraltete Regeln fand Sätze, die für ältere Modelle geschrieben waren oder sich widersprachen. Grenzen und Freigaben sind unverändert.
 - **Prüfer verschweigen nichts mehr:** Befunde mit einer Sicherheit unter 80 stehen immer unter „Unsichere Beobachtungen“; bisher durften sie wegfallen. Der Satz „Schlechte Arbeit ist schlimmer als keine“ ist aus den Agenten entfernt.
