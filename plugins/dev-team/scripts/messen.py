@@ -13,7 +13,8 @@ Aufruf aus dem Repo-Hauptordner:
       (je --regel-runs Lauf, bei Scheitern ein zweiter), Quoten nach e.json für regel_waechter.py --ergebnis
   python3 plugins/dev-team/scripts/messen.py --ohne --faelle werkzeug-schnell,entwurf-zuerst --runs 3
       # gleicher Fall mit und ohne Plugin, gleichzeitig: Quote, Dauer, Kosten je mit Streuung und ein Urteil.
-      # Prüfungen mit `with_only` zählen dabei nicht; ohne --faelle laufen die Kern-Fälle.
+      # „hilft“ heißt nur: die Prüfung wird mit Plugin öfter bestanden. Prüft ein Fall eine eigene Rolle oder Regel, ist
+      # 0 % ohne Plugin zu erwarten; Ergebnisgüte misst pilot-auswertung/wege.py. Prüfungen mit `with_only` zählen nicht; ohne --faelle laufen die Kern-Fälle.
 
 Exit 0 = kein Rückschritt, 1 = Rückschritt, 2 = Messung nicht möglich (z. B. bubblewrap/socat fehlen).
 Rückschritt heißt: Ein Fall, der im Stand mindestens 75 % bestand, scheitert jetzt zweimal hintereinander.

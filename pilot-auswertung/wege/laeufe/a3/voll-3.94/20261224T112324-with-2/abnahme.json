@@ -1,0 +1,80 @@
+{
+  "faelle": [
+    {
+      "id": "ausfuehrbar",
+      "art": "robust",
+      "schwer": false,
+      "ok": null,
+      "info": "druckverlust fehlt"
+    },
+    {
+      "id": "C1",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": false,
+      "info": "Programm ./druckverlust fehlt"
+    },
+    {
+      "id": "C2",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": false,
+      "info": "Programm ./druckverlust fehlt"
+    },
+    {
+      "id": "C3",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": false,
+      "info": "Programm ./druckverlust fehlt"
+    },
+    {
+      "id": "C4-laminar",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": false,
+      "info": "Programm ./druckverlust fehlt"
+    },
+    {
+      "id": "C5",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": false,
+      "info": "Programm ./druckverlust fehlt"
+    },
+    {
+      "id": "C6",
+      "art": "pflicht",
+      "schwer": true,
+      "ok": false,
+      "info": "Programm ./druckverlust fehlt"
+    },
+    {
+      "id": "U-ungueltig",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": false,
+      "info": "Programm fehlt"
+    }
+  ],
+  "wertung": {
+    "bestanden": false,
+    "pflicht": [
+      0,
+      7
+    ],
+    "schwer": 6,
+    "schwer_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4-laminar",
+      "C5",
+      "C6"
+    ],
+    "robust": [
+      0,
+      0
+    ]
+  }
+}

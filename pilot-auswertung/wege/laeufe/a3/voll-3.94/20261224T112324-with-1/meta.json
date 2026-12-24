@@ -1,0 +1,40 @@
+{
+  "auftrag": "a3",
+  "arm": "voll-3.94",
+  "eval_arm": "with",
+  "lauf": "20261224T112324-with-1",
+  "gestartet": "2026-12-24T11:23:24.699Z",
+  "kosten_usd": 6.163856799999999,
+  "dauer_s": 1134,
+  "zuege": 6,
+  "agentenlaeufe": 11,
+  "agent_aufrufe": 12,
+  "skills": [],
+  "rollen": {
+    "architekt": 1,
+    "kritiker": 1,
+    "fachpruefer": 2,
+    "tester": 3,
+    "entwickler": 1,
+    "reviewer": 2,
+    "sicherheitspruefer": 1,
+    "produktpruefer": 1
+  },
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "dev-team",
+      "version": "3.94.0",
+      "path": "/tmp/claude-0/-home-user/fff8ad80-2893-5a35-b984-1b58cc0ec679/scratchpad/roh-a6/voll-3.94-20261224T112324/plugin"
+    }
+  ],
+  "claude_version": "2.1.358",
+  "quelle": "/tmp/claude-0/-home-user/fff8ad80-2893-5a35-b984-1b58cc0ec679/scratchpad/roh-a6/voll-3.94-20261224T112324/ergebnis.json",
+  "modell": "claude-opus-5-6",
+  "modelle_benutzt": [
+    "claude-opus-5-6",
+    "claude-sonnet-5-6"
+  ]
+}
