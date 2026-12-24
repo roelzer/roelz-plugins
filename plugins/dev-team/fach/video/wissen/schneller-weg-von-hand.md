@@ -1,6 +1,6 @@
 # Schneller Weg von Hand
 
-**Gilt für:** Häuser und Gebäude mit Innenleben (gemessen besser als mit Baukasten), Orte, Menschen, Software, vorhandenes Material. Gebäude: eingerichtet und bewohnt, zwei verschiedene Wandmaterialien, Bäume, Hecke und Weg; einzelne Helfer aus `scripts/szene_kern.py` (`baum`, `busch`, `textur`, `modell`) darfst du nutzen.
+**Gilt für:** Gebäude, die nicht als Schnitthaus aus `scripts/haus.py` gehen (Halle, Werk, Hochhaus), Orte, Menschen, Software, vorhandenes Material. Gebäude: eingerichtet und bewohnt, zwei verschiedene Wandmaterialien, Bäume, Hecke und Weg; einzelne Helfer aus `scripts/szene_kern.py` (`baum`, `busch`, `textur`, `modell`) darfst du nutzen.
 
 Bis 3.91 der Standard, hier unverändert. Er gilt weiter, wenn der Baukasten (`szene_kern.py`, `schnitt.py`) nicht passt: eine Szene mit Ort oder Menschen, Szenen aus einer Website, eigenes Material. Verweise auf „Schritt 5“ und „Erklären“ meinen `skills/video/SKILL.md`.
 

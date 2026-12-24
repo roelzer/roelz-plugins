@@ -1,12 +1,32 @@
 # Änderungsprotokoll Dev-Team
 
-## 3.97.0 – Kinobilder aus Blender, ohne Grafikkarte und ohne Bezahldienst
+## 3.99.0 – Kinobilder aus Blender, ohne Grafikkarte und ohne Bezahldienst
 Anlass: Simon, 24.12.2026: „wo die mit Blender ultra krasse Sachen gebaut haben, das is noch sooooo weit von uns weg“. Nachgesehen: In zwei der Reels kommt aus Blender nur ein graues Klötzchen-Modell, den Look malt eine bezahlte Video-KI. Ein drittes (Sportwagen im Regen) ist laut Beschreibung Blender. Uns fehlte nicht das Werkzeug, sondern das Vorgehen.
-- **`fach/video/scripts/kino_kern.py`:** Zehntausende einzeln bewegte Teile, Kamerafahrt mit Bewegungsunschärfe, Nachthimmel, Luftperspektive, Regentropfen, echte einzelne Haare, Haut, Entwicklung (Lichthof, Korn), Film rechnen mit Fortsetzen nach Abbruch.
-- **`fach/video/scripts/kino_ton.py`:** Klicks, Geprassel, Meer, tiefer Ton und Horn aus Code.
+- **`fach/video/scripts/kino_kern.py`:** Zehntausende einzeln bewegte Teile, Kamerafahrt mit Bewegungsunschärfe, Nachthimmel, Luftperspektive, Regentropfen, echte einzelne Haare, Haut, Entwicklung (Lichthof, Korn), Film rechnen mit Fortsetzen nach Abbruch (nur Bilder mit gleicher Größe und unverändertem Skript).
+- **`fach/video/scripts/kino_ton.py`:** Klicks, Geprassel, Meer, tiefer Ton und Horn aus Code; fügt Bilder und Ton zum Film und meldet fehlende oder gemischte Bilder.
 - **`fach/video/vorlagen/start/kino_schiff.py`:** ganzer Beispielfilm zum Umbauen. **`fach/video/wissen/kino.md`:** Vorgehen, Zeiten, Grenzen; `skills/video/SKILL.md` verweist mit einer Zeile darauf.
 - **Gemessene Rechenzeit** (4 Kerne, 1280×720): Schiff aus rund 45.000 Steinen etwa 25 s je Bild, Auto im Regen 220 s je Bild. Letzteres taugt ohne Grafikkarte nur als Standbild.
 - Gelernt aus Prithvi-Web/cinematic-city-blender und maskaads/promptosaur-3d (beide MIT), nichts kopiert.
+- **Blindvergleich** unseres Schiff-Films mit dem Reel, das Simon als Vorbild geschickt hat (ein Urteil, je vier Standbilder): 7 gegen 6. Bewegung und Ton wurden nicht verglichen; Schwächen bei uns sind der unruhige Aufbau und der Rumpf, der wie Rohre wirkt.
+- Kern-Messung (vor der Übernahme von 3.98.0): kein Rückschritt.
+
+## 3.98.0 – Design-Skill: ein Satz, ein Ding, ein Knopf
+Anlass: Simon, 24.12.2026: Design-Ergebnisse waren nicht herausragend, notfalls nehme er die Skills der anderen. Darum bauten fünf fremde Skills (Hallmark, Impeccable, Taste, Oil-UI, Anthropic frontend-design; nur Anleitungen, ohne ihre Programme), unserer und Claude ohne Skill denselben Startbildschirm, je ein Lauf.
+- **Ergebnis im Blindurteil:** unser Skill knapp vor Oil-UI, dann Impeccable, ohne Skill, Hallmark, Taste, Anthropic. Kein fremder Skill wird übernommen. Ein Lauf je Skill, daher Tendenz, kein Beweis.
+- **Rezept der zwei Besten** steht jetzt im Skill: ein riesiger Satz zum Stand, ein einziges gerendertes Ding, das ihn zeigt, ein Knopf, der Rest leise.
+- **Schneller:** Alle sechs Läufe mit Skill überschritten 40 Minuten. Bei App-Bildschirmen gelten jetzt 25 Minuten, zwei Runden, drei Vorbilder und immer zuerst eine vollständige Fassung mit grobem Bild. Das Rezept ist aus dem Vergleich abgelesen; Gegenprobe siehe unten.
+- **Gegenprobe Leitwarte eines Wärmenetzes** (je ein Lauf): neuer Skill 23 Minuten, ohne Skill 20. Blindurteil knapp für den Skill (Wirkung 9 gegen 7), ohne Skill etwas schneller erfassbar (9 gegen 8), weil die Adresse in der Überschrift stand. Das steht jetzt auch im Rezept.
+- **Schriften mit Sonderzeichen:** `holen.py` lädt auch Zeichen wie in Kovač oder Yıldız.
+
+## 3.97.0 – Fertiges Schnitthaus für Videos, Websites wie Plakate
+Anlass: Simon, 24.12.2026: „dann schau's dir von bestehenden besten github repos ab wie dies machen um so gut zu sein“. Die zwei größten Abstände waren Haus-Videos mit Baukasten (dreimal gebaut, bewertet mit 6) und das Aussehen der Websites.
+- **Schnitthaus** `fach/video/scripts/haus.py`: eingerichtetes, aufgeschnittenes Haus mit Dach, Möbeln, Lampen, Garten und wahlweise Keller. Der Film braucht nur noch Anlage, Leitungen und Stationen. Licht, Himmel und Lampen nach Nyxera0x/blueprint (MIT). Beispiel: `fach/video/vorlagen/start/haus.py`.
+- **Tag, Abend, Nacht, Regen** als fertiges Licht (`szene_kern.py`), nachts mit Mond und Sternen; Textgrund und Schriftfarbe gehen im Schnitt mit (`schnitt.py`). Szenen ohne Haus bleiben, wie sie waren.
+- **Website:** `fach/website/wissen/plakat.md` nach juliobsz/skills „awwwards“ (MIT): eine Idee, Schrift über die Breite, an jeder Stelle ein Plakat, Tausch-Probe, Fließtext 18 bis 21 px. Httpster als Vorbild-Quelle.
+- **Feinheiten und Bewegungsideen** aus zwei Reels: gemessen gleich gut wie ohne, darum nur im gründlichen Weg (`handwerk.md` 3b).
+- Lizenztexte in `fach/video/scripts/LIZENZEN.md` und `fach/website/wissen/LIZENZEN.md`.
+- **Gemessen** (blind gegen „ohne Skill“, je zwei Urteile): Website Kanuverleih 8,5/8,5 gegen 8/8, Töpferei 8,5/8,5 gegen 7,5/7. Film Wärmepumpe 7,5/8 gegen 7/7,5 (25 statt 47 Minuten). Film Solardach 7/7 gegen 8,5/8 (22 statt 40 Minuten): **noch schwächer als ohne Skill**, aber besser als die 6 von vorher. Danach behoben und nur angesehen, nicht neu bewertet: Leitungen sind jetzt in jeder Ansicht gleich gut zu sehen, der Textgrund geht in denselben Himmel über.
+- Kern-Messung: kein Rückschritt.
 
 ## 3.96.1 – Messen: mit gegen ohne Plugin
 Anlass: Simon, 24.12.2026: über Weihnachten alles prüfen, auch die Struktur. Regeln und Agenten sind unverändert.

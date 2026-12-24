@@ -142,11 +142,43 @@ assert len(h.data.curves) == 200; assert K.tropfen(k, 50, r).n == 50; K.dunst_au
         self.assertEqual(open(os.path.join(s, "datenschutz.html")).read(), "alt")
 
     def test_python_bausteine_erklaeren_sich(self):
-        for n in ("scripts/holen.py", "fach/ci/scripts/logo_bauen.py", "fach/video/scripts/schnitt.py", "fach/video/scripts/szene_kern.py", "fach/video/scripts/kino_kern.py", "fach/video/vorlagen/start/kino_schiff.py"):
+        for n in ("scripts/holen.py", "fach/ci/scripts/logo_bauen.py", "fach/video/scripts/schnitt.py", "fach/video/scripts/szene_kern.py", "fach/video/scripts/haus.py", "fach/video/scripts/kino_kern.py", "fach/video/scripts/kino_ton.py", "fach/video/vorlagen/start/kino_schiff.py"):
             with open(os.path.join(W, n), encoding="utf-8") as f:
                 q = f.read()
             compile(q, n, "exec")
             self.assertGreater(len(q.split('"""')[1]), 400, n)
+
+    def test_haus_kopf_stimmt_mit_dem_bau(self):
+        # Das Modell liest nur den Kopf: Was dort steht, muss es geben, und das Beispiel darf nichts anderes benutzen
+        import ast
+        q = open(os.path.join(W, "fach/video/scripts/haus.py"), encoding="utf-8").read()
+        kopf, baum = q.split('"""')[1], ast.parse(q)
+        klasse = next(k for k in baum.body if isinstance(k, ast.ClassDef) and k.name == "Haus")
+        bau = next(k for k in klasse.body if getattr(k, "name", "") == "__init__")
+        angaben = {a.arg for a in bau.args.args} - {"self"}
+        for name in re.findall(r"(\w+)=", kopf.split("h = Haus(")[1].split("\n         Oben")[0]):
+            self.assertIn(name, angaben)
+        eigen = {k.name for k in klasse.body if isinstance(k, ast.FunctionDef)} | {k.attr for k in ast.walk(klasse) if isinstance(k, ast.Attribute) and isinstance(k.value, ast.Name) and k.value.id == "self"}
+        beispiel = open(os.path.join(W, "fach/video/vorlagen/start/haus.py"), encoding="utf-8").read()
+        for name in re.findall(r"\bh\.(\w+)", kopf + beispiel):
+            self.assertIn(name, eigen)
+        self.assertIn("MIT, Lizenztext in LIZENZEN.md", kopf)
+        self.assertIn("(c) 2026 Nyxera0x", open(os.path.join(W, "fach/video/scripts/LIZENZEN.md"), encoding="utf-8").read())
+
+    @unittest.skipUnless(da("PIL") and da("numpy"), "braucht pillow und numpy")
+    def test_himmel_nimmt_nie_den_schwarzen_ausschnitt(self):
+        from pathlib import Path
+        import numpy as np
+        from PIL import Image
+        sys.path.insert(0, os.path.join(W, "fach/video/scripts"))
+        import schnitt
+        with tempfile.TemporaryDirectory() as t:
+            unruhig = (np.random.default_rng(1).integers(0, 255, (90, 160, 3))).astype("u1"); Image.fromarray(unruhig).save(os.path.join(t, "nah-aus.png"))
+            Image.fromarray(np.zeros((90, 160, 3), "u1")).save(os.path.join(t, "nah-an.png"))      # fein: nur der Ausschnitt gerechnet
+            st = object.__new__(schnitt.Station); st.W, st.H, st.d, st.ordner = 160, 90, {}, Path(t); st.alle = {"nah": {"aus": [220, 230, 234], "an": [220, 230, 234]}}
+            self.assertEqual(st.himmel([220, 230, 234])[0].tolist(), [220, 230, 234])      # keine Hausansicht: Grundfarbe
+            Image.fromarray(np.full((90, 160, 3), (180, 200, 230), "u1")).save(os.path.join(t, "ganz-aus.png")); st._himmel = {}; st.alle["ganz"] = {"aus": [220, 230, 234]}
+            self.assertEqual(st.himmel([220, 230, 234])[45].round().tolist(), [180, 200, 230])
 
     @unittest.skipUnless(da("PIL") and da("numpy") and da("scipy") and shutil.which("ffmpeg"), "braucht pillow, numpy, scipy, ffmpeg")
     def test_schnitt_deckt_entlang_der_karte_auf(self):

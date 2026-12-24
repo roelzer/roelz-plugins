@@ -88,6 +88,11 @@ Quelle: Anthropic-Skill `frontend-design` (2026), Impeccable, Anthropic Cookbook
 - **Bilder:** selbst gezeichnete Szenen, Maskottchen, Emoji statt Symbolen, Glas-Effekte als Deko.
 Gegenmittel ist nicht „das Gegenteil“, sondern die Herleitung aus dem Auftraggeber (Abschnitt 1).
 
+## 3b. Feinheiten, die man spürt (aus zwei Reels, 24.12.2026)
+Nur, wo sie ohnehin gebraucht werden, nichts extra bauen. Auf dem schnellen Weg gemessen: blind gleich gut wie ohne (8,25 gegen 8), darum stehen sie nur hier.
+- Innerer Eckenradius = äußerer Radius minus Abstand. Strichstärke der Symbole passt zur Schriftstärke. Rahmen halbdurchsichtig statt grau. `100dvh` statt `100vh`. Auf dunklem Grund entsteht Tiefe durch hellere Flächen, nicht durch Schatten. Eine Bilderreihe läuft am Rand weich aus.
+- Bewegungen, die etwas sagen: Zahlen rollen wie ein Kilometerzähler, wenn sich ein Preis ändert; ein Haken zeichnet sich nach dem Absenden; ein Symbol wechselt mit kurzer Unschärfe; ein Farbwechsel breitet sich vom Knopf kreisförmig aus. Höchstens zwei davon, und nur, wenn sie zum Bewegungswort passen.
+
 ## 4. Zahlen der Preisträger (gemessen an 11 Awwwards-Tagessiegern 2024–2026)
 - **Rangordnung:** größte Überschrift 4- bis 10-mal so groß wie der Fließtext.
 - **Laufweite:** große Überschriften −0,01 bis −0,05 em; kleine Großbuchstaben-Labels +0,02 bis +0,12 em.
