@@ -18,6 +18,7 @@ Auftrag: `$ARGUMENTS`
 |---|---|
 | jeder gebaute Film | `wissen/handwerk.md` |
 | etwas in 3D | `wissen/3d-modelle.md` 2 bis 4 |
+| Stimmungs-, Produkt- oder Werbefilm, „wie Kino“, „so krass wie das Reel“ | `wissen/kino.md`, gebaut mit `scripts/kino_kern.py` statt Baukasten |
 | Qualitätsauftrag, Frist („bis 8 Uhr, hau mich vom Hocker“), 4K | `wissen/grosse-filme.md` „Frist“, `wissen/3d-modelle.md` 4a und 4b |
 | Simon hat eine Fassung schon gut gefunden | `wissen/grosse-filme.md` „Aufwerten“: nur die Ausführung wird besser, Motive und Szenenfolge bleiben |
 | Software vorführen · Szenen einer Website · Ton | `wissen/software.md` · `wissen/aus-website.md` · `wissen/ton.md` |
