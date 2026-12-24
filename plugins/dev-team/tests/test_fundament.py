@@ -554,6 +554,10 @@ class AuftragSchlank(unittest.TestCase):
         for wort in ("Kunden- oder Personendaten", "Anmeldung", "Schlüssel", "Zahlungen", "Geld- oder Fachwerte", "Datenmigration",
                      "`kunde`", "`voll`", "Untergrenzen", "grundgesetz/team.md"):
             self.assertIn(wort, risiko)
+        ausnahme = next(z for z in k.splitlines() if z.startswith("5. **Prüfen.**"))
+        for wort in ("ohne Git-Repo", "Geld oder Fachwerten", "löscht, überschreibt", "ohne unabhängige Prüfung", "immer vor einem Merge nach `main`"):
+            self.assertIn(wort, ausnahme)
+        self.assertLess(k.index("Mini-Entwurf:**"), k.index("**Selbst bauen**"))
 
     def test_landkarte_vollstaendig(self):
         karte = self.kern().split("## Landkarte", 1)[1]

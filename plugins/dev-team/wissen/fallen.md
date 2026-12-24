@@ -4,6 +4,8 @@ Vor dem Bauen lesen. Ein kurzer Auftrag schweigt über das, was für den Auftrag
 
 **Oberste Regel:** Lieber deutlich ablehnen als still falsch. Was das Programm nicht sicher deuten kann, meldet es mit Zeile und Wert; ein weggelassener Posten steht sichtbar in der Ausgabe. Eine getroffene Annahme steht im Bericht und in der Anleitung.
 
+**Immer, wenn Zahlen eingelesen werden** (zählt nicht zu den drei bis fünf): je Eingabeweg (Kommandozeile, Datei, Formular) ein Test mit `1.000` und `1.250,5`.
+
 | Wo | Was schiefgeht |
 |---|---|
 | Zahlen aus Eingabe oder Datei | Deutsche Schreibweise: `0,05`, `1.250,5`, **`1.000` = tausend**; auch `€`, `%`, Leerzeichen, Minus. Wirklich Mehrdeutiges (`1,250`) mit Meldung abbrechen. |
