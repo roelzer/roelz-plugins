@@ -1,5 +1,15 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.96.0 – Veraltete und widersprüchliche Regeln bereinigt
+Anlass: Simon, 24.12.2026: „Würde /doctor bei uns was bringen“. Die Prüfung auf veraltete Regeln fand Sätze, die für ältere Modelle geschrieben waren oder sich widersprachen. Grenzen und Freigaben sind unverändert.
+- **Prüfer verschweigen nichts mehr:** Befunde mit einer Sicherheit unter 80 stehen immer unter „Unsichere Beobachtungen“; bisher durften sie wegfallen. Der Satz „Schlechte Arbeit ist schlimmer als keine“ ist aus den Agenten entfernt.
+- **Reviewer je Paket** nur ab 300 Code-Zeilen, bei Risiko-Auslöser, geändertem Datenmodell oder Schnittstelle oder Stufe Groß; kleinere Pakete prüft er gesammelt im Modus `gesamt`. Ein Reviewer vor jedem Merge nach `main` bleibt Pflicht.
+- **Eine Zeitangabe für Werkzeuge:** Ziel 15 Minuten, überall gleich.
+- **Stiller Durchlauf und „alle 30 Minuten etwas Sichtbares“** widersprachen sich: jetzt spätestens alle 30 Minuten ein Satz mit Link, sonst Ruhe.
+- **Folgeauftrag zum selben Thema** bleibt in derselben Sitzung (statt „eine Aufgabe pro Sitzung“).
+- **Rollen über die Untergrenzen hinaus** nur bei einem benennbaren Risiko, nicht mehr „im Zweifel“.
+- **Denkaufwand „hoch“** ist in der Anleitung jetzt so beschrieben, wie er wirklich eingestellt ist (nur `vorsitz` und `angreifer`).
+
 ## 3.94.0 – Sichern auf einem Arbeitszweig fragt Simon nicht mehr
 Anlass: Simon, 24.12.2026: „Ich muss andauernd [Allow] tippen und drum hängst du, das darf nicht sein“. In zwei Threads kamen alle drei gefundenen Abfragen (23.12.2026) von unserer eigenen Veröffentlichen-Sperre, zusammen fast 11 Stunden Stillstand. Gefragt wurde bei `git push` auf einen Zweig `claude/…`, weil der Arbeitsordner oder der Befehl zu `website/` oder `ci/` gehörte. Live geht dabei nichts.
 - `scripts/deploy_sperre.py`: `git push -u origin claude/<thema>` (auch `dev-team/…`) läuft ohne Frage, aber nur in dieser ausgeschriebenen Form. Steht das Ziel nicht da (bloßes `git push`, Variable, `git config` davor), sperrt sie mit Hinweis an Claude, der es dann ausgeschrieben wiederholt, statt Simon zu fragen.

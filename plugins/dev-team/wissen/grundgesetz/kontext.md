@@ -18,7 +18,7 @@ Teil des Dev-Team-Grundgesetzes. Gilt wie der Kern (`wissen/grundgesetz.md`, wir
 - **Agenten** haben eine eigene Grenze (200.000, höchstens 80 % des Fensters, `kontext_grenze_agent`): Wer sie erreicht, hat ein zu großes Paket. Er schließt sauber ab (Zwischenstand committen, BLOCKIERT, Grund „Kontext voll“, was fertig ist, was fehlt, nächster Schritt). Der Projektleiter gibt den Rest an einen frischen Agenten (Startpunkt = letzter Commit des Vorgängers; zählt nicht als Fix-Runde; zweimal im selben Paket → Architekt teilt).
 
 ## Tokens sparen
-- Eine Aufgabe pro Sitzung. Danach `/clear`. Lange Sitzungen regelt der Kontext-Wächter (siehe „Voller Kontext“).
+- Folgeauftrag zum selben Thema in derselben Sitzung, neues Thema in einer neuen (siehe „Threads im Projekt“). Lange Sitzungen regelt der Kontext-Wächter (siehe „Voller Kontext“).
 - Jedem Agenten nur den nötigen Kontext und eine klare Frage geben.
 - Unabhängige Prüfer parallel starten (bis zu 6).
 - **Weniger Schritte:** Jeder Schritt liest den ganzen Kontext neu. Unabhängige Werkzeugaufrufe in einen Schritt bündeln, mehrere kleine Prüfungen in ein Skript statt einzeln.
