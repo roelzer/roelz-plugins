@@ -7,6 +7,7 @@ ANFANG   from haus import *      (bringt szene_kern mit)
          h = Haus(breite=8.6, tiefe=4.2, neigung=38, keller=False, putz="#f1ece2", seite="holz"|"putz"|"klinker", ziegel="#3b4147",
                   eg=[("technik", .36), ("wohnen", .64)], og=[("schlafen", .5), ("buero", .5)], ug=[("technik", .4), ("lager", .6)])
          Oben ist alles ein offener Raum, damit man die Möbel sieht; trennwand=True zieht Wände ein. schichten=True zeigt Dämmung und Mauerwerk im Schnitt.
+         Kommt eine Einrichtung zweimal vor, heißt die zweite technik2, schlafen2 … (gezählt wird EG, OG, Keller).
          Zimmer von links nach rechts mit Anteil an der Breite. Einrichtung: wohnen kueche essen schlafen kinder buero bad flur technik lager leer
          (technik ist leer bis auf Licht und ein Regal rechts: an die Rückwand kommt deine Anlage). garten=True: Rasenblock mit Erde, Weg, Hecke, Bäume, Terrasse.
 MASSE    Vorn (y klein) ist aufgeschnitten, First läuft von vorn nach hinten, Erdgeschoss-Boden z = 0, Garten rechts und links.
@@ -15,7 +16,7 @@ MASSE    Vorn (y klein) ist aufgeschnitten, First läuft von vorn nach hinten, E
          h.dach(u, v, seite=-1)  Punkt knapp über der Dachfläche: u 0 Traufe … 1 First, v 0 vorn … 1 hinten; seite -1 links, 1 rechts
          h.links, h.rechts       x der Außenwände außen; h.first (z), h.vorn, h.hinten (y)
 TEILE    h.solar(spalten=4, reihen=3, seite=-1)       Module auf dem Dach (bleiben immer dunkel)
-         h.licht["wohnen"]                            Lampe AN mit echtem Licht: in station(an=[…]) geben; das Gehäuse steht immer da
+         h.licht["wohnen"]                            Lampe AN mit echtem Licht: in station(an=[…]) geben; das Gehäuse steht immer da, dunkel, bis eine Station die Lampe nennt
          h.lampen_an()                                alle auf einmal
          h.zur_lampe(x, z, "schlafen")                Punkte einer Leitung vom Gerät (x, z an der Rückwand der Technik) bis zur Lampe des Zimmers
          h.vom_dach(x, z)                             Punkte vom Solarfeld an der Rückwand hinunter bis zum Gerät
@@ -216,10 +217,12 @@ EINRICHTUNG = ("wohnen", "kueche", "essen", "schlafen", "kinder", "buero", "bad"
 class Haus:
     def __init__(self, breite=8.6, tiefe=4.2, neigung=38, keller=False, putz="#f1ece2", seite="holz", ziegel="#3b4147", eg=(("technik", .36), ("wohnen", .64)),
                  og=(("schlafen", .5), ("buero", .5)), ug=(("technik", .4), ("lager", .6)), garten=True, hoehe=2.55, drempel=1.15, terrasse=True, trennwand=False, schichten=False):
+        if K._szene is None:
+            raise SystemExit("Erst S = Szene(__file__, …) anlegen, dann h = Haus(…).")
         K._szene.haus = True
         self.b, self.t = breite, tiefe; b2, t2 = breite / 2, tiefe / 2; self.wd = .36; self.decke = .26
         self.links, self.rechts, self.vorn, self.hinten = -b2, b2, -t2, t2; self.tan = math.tan(math.radians(neigung)); self.neig = math.radians(neigung)
-        self.raum, self.licht, self.zimmer, self._klein = {}, {}, {}, {}
+        self.raum, self.licht, self.zimmer, self._klein = {}, {}, {}, {}; K._szene.lampen_haus = self.licht.values()
         self.zeg, self.zog = 0.0, hoehe + self.decke; self.zug = -(2.3 + self.decke); self.drempel = drempel
         self.keller = keller; zt = self.zog + drempel; self.first = zt + b2 * self.tan; self.traufe = zt
         weiss, innen = _wand_farbe("#f4f0e7"), .012
@@ -262,7 +265,7 @@ class Haus:
             innenb = breite - 2 * self.wd; x = -b2 + self.wd; summe = sum(a for _, a in liste)
             wand_da = lambda i: g != "og" or trennwand or "bad" in (liste[i][0], liste[i + 1][0])
             for i, (art, anteil) in enumerate(liste):
-                bb = innenb * anteil / summe; name = art if art not in self.raum else f"{art}2"
+                bb = innenb * anteil / summe; name = next(n for n in (art, *(f"{art}{k}" for k in range(2, 20))) if n not in self.raum)
                 r = SimpleNamespace(art=art, x0=x + (.05 if i and wand_da(i - 1) else 0), x1=x + bb - (.05 if i < len(liste) - 1 and wand_da(i) else 0), boden=z + .02, vorn=-t2, hinten=self.yh if g != "ug" else t2 - .3, geschoss=g)
                 r.xm = (r.x0 + r.x1) / 2; r.decke = z + hh if hh else min(self._dachinnen(r.x0 + .3), self._dachinnen(r.x1 - .3)); r.hoch = self._dachinnen(r.xm) if not hh else r.decke
                 r.frei = r.x0 + .3 * (tiefe * (1 if not i else .6 if g == "og" else .8) if not i or wand_da(i - 1) else 0)
@@ -294,7 +297,7 @@ class Haus:
     def _dachstuhl(self, ziegel, putz):
         b2 = self.b / 2; ueb = .42; y0, y1 = self.vorn - .12, self.hinten + .18; c, s = math.cos(self.neig), math.sin(self.neig); l = (b2 + ueb) / c; t = []
         holz, daemm = stoff("#d3a066", rau=.65), stoff("#e6cf86", rau=.95); weiss = _wand_farbe("#f4f0e7")
-        m = textur("clay_roof_tiles_02", .8, farbe=ziegel) if False else _ziegelfarbe(ziegel)
+        m = _ziegelfarbe(ziegel)
         for q in (-1, 1):
             def P(u, d):      # u Meter ab Traufe, d Höhe senkrecht zur Fläche
                 x = -(b2 + ueb) + u * c - s * d; return (x if q < 0 else -x, self.traufe - ueb * self.tan + u * s + c * d)
@@ -353,7 +356,9 @@ class Haus:
 
     def zur_lampe(self, x, z, name):
         r = self.raum[name]; y = self.yh - .05; lx, ly = r.xm, (r.vorn + r.hinten) / 2 + .2; hoch = min(r.hoch - .12, r.boden + 2.75) if r.geschoss == "og" else r.decke - .06
-        t = next(q for q in self.raum.values() if q.x0 <= x <= q.x1 and q.boden <= z <= q.decke)
+        t = next((q for q in self.raum.values() if q.x0 - .1 <= x <= q.x1 + .1 and q.boden - .1 <= z <= q.decke + .1), None)
+        if t is None:
+            raise SystemExit(f"zur_lampe({x:.2f}, {z:.2f}): Der Punkt liegt in keinem Zimmer. x und z aus dem Zimmer des Geräts nehmen (r.frei … r.x1, r.boden … r.decke).")
         if t.geschoss == r.geschoss:
             return [(x, y, z), (x, y, hoch), (lx, y, hoch), (lx, ly, hoch), (lx, ly, hoch - .2)]
         return [(x, y, z), (x, y, self.zog + .3 if r.geschoss == "og" else r.boden + .3)] + ([(x, y, hoch)] if hoch < self._dachinnen(x) - .1 else [(lx, y, self.zog + .3)]) + [(lx, y, hoch), (lx, ly, hoch), (lx, ly, r.hoch - .3)]
@@ -443,7 +448,6 @@ class Haus:
         if self.keller:      # Erde rings um den Keller, vorn bündig mit dem Schnitt
             q = [block((s * (b / 4 + b2 / 2 + .0), y, o - tief), (b / 2 - b2, t, tief), erde, gras, .012) for s in (-1, 1)]
             q += [block((0, (self.t / 2 + y + t / 2) / 2, o - tief), (self.b, y + t / 2 - self.t / 2, tief), erde, gras, .012), block((0, 0, o - tief), (self.b, self.t, tief + self.zug - self.decke - o), erde)]
-            q.append(block((0, (y - t / 2 - self.t / 2) / 2, o - tief), (self.b, self.t / 2 - (t / 2 - y), .3), erde)) if False else None
         else:
             q = [block((0, y, o - tief), (b, t, tief), erde, gras, .012)]
         q = [x for x in q if x is not None]; rnd = np.random.default_rng(4)

@@ -550,6 +550,7 @@ KULISSE = {"tag": "#a9cbe8", "abend": "#eab08c", "nacht": "#070d26", "regen": "#
 
 class Szene:
     haus = False
+    lampen_haus = ()      # Zimmerlampen aus haus.py: brennen nur, wo eine Station sie nennt
 
     def __init__(self, skript, grund="#e9e4da", tag=True, textseite="links"):
         global _szene
@@ -700,6 +701,9 @@ class Szene:
             r = sc.render; r.use_border, r.use_crop_to_border = True, False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = a, b, c, d
 
     def _zustand(self, s, z):
+        for o in self.lampen_haus:
+            for x in _alle(o):
+                x.hide_render = True
         for andere in self.stationen:      # was nur in einem Zustand irgendeiner Station vorkommt, ist sonst weg
             for o in andere["aus"] + andere["an"]:
                 for x in _alle(o):
@@ -788,7 +792,7 @@ class Szene:
                     (ziel / f"{s['name']}-an.png").unlink(missing_ok=True); continue
                 self._zustand(s, z); grund = self._stimmung(s["licht_" + z])
                 if grund:
-                    datei_ = ziel / "grund.json"; alle = json.loads(datei_.read_text()) if datei_.exists() else {}; alle.setdefault(s["name"], {})[z] = grund; datei_.write_text(json.dumps(alle))
+                    datei_ = ziel / "grund.json"; alle = json.loads(datei_.read_text()) if datei_.exists() else {}; alle[s["name"]] = {**(alle.get(s["name"], {}) if z == "an" else {}), z: grund}; datei_.write_text(json.dumps(alle))
                 # Fein und bei gleichem Licht wird nachher nur gerechnet, was sich ändert, samt Schatten ringsum
                 wandel = [o for o in s["aus"] + s["an"] if (o in s["aus"]) != (o in s["an"])]
                 if fein and z == "an" and s["licht_aus"] == s["licht_an"] and wandel:

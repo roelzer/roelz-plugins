@@ -1,6 +1,6 @@
 # Lizenzen der Vorlagen für das Website-Wissen
 
-`plakat.md` und Abschnitt 3b in `handwerk.md` kürzen den Skill „awwwards“ aus **juliobsz/skills** (github.com/juliobsz/skills, MIT). Wortlaut abgerufen am 24.12.2026 aus der Datei `LICENSE` des Repos.
+`plakat.md` kürzt den Skill „awwwards“ aus **juliobsz/skills** (github.com/juliobsz/skills, MIT). Wortlaut abgerufen am 24.12.2026 aus der Datei `LICENSE` des Repos.
 
 ```
 MIT License
