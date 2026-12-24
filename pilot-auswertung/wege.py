@@ -9,7 +9,7 @@ Wege (Arme). Ein Weg ist ein Plugin-Ordner plus ein Vorsatz vor dem Auftrag. Erg
   python3 pilot-auswertung/wege.py laufen --weg stand --plugin <Ordner dev-team> --name dt-3.94.0
   python3 pilot-auswertung/wege.py laufen --weg fremd --plugin <Ordner superpowers> --name superpowers
   python3 pilot-auswertung/wege.py abnahme
-  python3 pilot-auswertung/wege.py tabelle [--json]
+  python3 pilot-auswertung/wege.py tabelle
 
 Fremder Code läuft nur in bwrap ohne Netz (claude plugin eval und Abnahme). Limit-gestörte Läufe zählen nicht.
 """

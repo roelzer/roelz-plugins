@@ -33,7 +33,7 @@ Gleiche sechs Aufgaben (p1–p3, a3, a5, a6), je 3 Läufe. `wissen` lief ohne a6
 
 **Was daraus folgt**
 1. Fast alle schweren Fehler gehören zu einer Fehlerklasse: `1.250` still als 1,25 gelesen (a3, a5). Dazu kommt auf a5 eine Rundung (0,475 wird 0,47 statt 0,48), einmal bei `ohne`, sonst nur mit Sonnet. Auf p1–p3 und a6 machte kein Weg einen schweren Fehler.
-2. Den Vorteil des Dev-Teams (1 statt 6 Läufe mit schwerem Fehler) erklärt das Fachwissen, nicht der Ablauf: Der eine Fachsatz allein kam auf 0 von 15, bei etwa halben Kosten und halber Dauer gegenüber `dt-3.94` auf denselben fünf Aufgaben.
+2. Den Vorteil des Dev-Teams (1 statt 6 Läufe mit schwerem Fehler) erklärt bei dieser Fehlerklasse das Fachwissen, nicht der Ablauf: Der eine Fachsatz allein kam auf 0 von 15, bei etwa halben Kosten (die Dauer war ebenfalls kürzer, lief aber später und bei weniger Last) gegenüber `dt-3.94` auf denselben fünf Aufgaben.
 3. Ein allgemeiner Prüfer ohne dieses Wissen (`pruef`) und das Fremd-Plugin verhinderten keinen einzigen dieser Fehler.
 4. Das große Team brachte keinen messbaren Gewinn: auf a3 rund sechsfache Kosten (5,81 gegen 1,01 $) und 17 statt 3 Minuten, auf a6 rund dreifache Kosten und 42 statt 17 Minuten. Ein a3-Lauf zählt als schwerer Fehler, weil kein Programm im Ordner lag: Er endete, während er noch auf Agenten im Hintergrund wartete. Das kann an der Messumgebung liegen (sie weckt nicht wieder auf) und ist deshalb kein Beleg gegen die Güte.
 5. Sonnet als Hauptmodell machte ohne Plugin gleich viele schwere Fehler wie Opus, für rund ein Drittel der Kosten. Mit Dev-Team las Sonnet deutsche Zahlen immer richtig, rundete aber in 2 von 3 a5-Läufen falsch (Opus mit Dev-Team: 1 Lauf mit falsch gelesener Zahl). Bei dieser Zahl von Läufen nicht zu unterscheiden.
@@ -100,9 +100,11 @@ Gleiche sechs Aufgaben (p1–p3, a3, a5, a6), je 3 Läufe. `wissen` lief ohne a6
 | p3 | superpowers | 3 | 3 | 0 | 100 % | 0.52 ± 0.02 | 1.4 ± 0.0 | 0.0 |
 | p3 | wissen | 3 | 3 | 0 | 100 % | 0.47 ± 0.06 | 1.6 ± 0.2 | 0.0 |
 
+`robust` lässt bei `voll-3.94` den Lauf ohne Programm weg.
+
 ## Kern-Messfälle mit gegen ohne Plugin (`messen.py --ohne --runs 3`, Dev-Team 3.94.0)
 
-Die meisten Fälle prüfen, ob sich Claude an eine Regel des Dev-Teams hält oder eine seiner Rollen nutzt. Ohne Plugin gibt es die nicht, 0 % ist dort zu erwarten. „hilft“ heißt hier: Die Regel wirkt. Es heißt nicht: Das Ergebnis wird besser.
+Die meisten Fälle prüfen, ob sich Claude an eine Regel des Dev-Teams hält oder eine seiner Rollen nutzt. Ohne Plugin gibt es die nicht, 0 % ist dort zu erwarten. „hilft“ heißt hier: Die Regel wirkt. Es heißt nicht: Das Ergebnis wird besser. Kennzahlen: `kern-ohne-3.94.json`.
 
 | Fall | Läufe mit/ohne | Quote mit | Quote ohne | Dauer s mit | Dauer s ohne | Kosten $ mit | Kosten $ ohne | Urteil |
 |---|---|---|---|---|---|---|---|---|

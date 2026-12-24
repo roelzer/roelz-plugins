@@ -32,6 +32,8 @@ import sys
 import tempfile
 
 SCHWELLE = 0.75
+# Fehler vom Nutzungslimit: Der Lauf sagt nichts über das Plugin, auch wenn er schon einige Züge gemacht hat.
+LIMIT = re.compile(r"hit your .*limit|usage limit|rate limit|limit · resets|overloaded|529", re.I)
 MIN_LAEUFE = 3      # --ohne: darunter kein Urteil
 MEHRKOSTEN = 0.10   # --ohne: gleiche Quote und mehr als 10 % teurer oder langsamer = kein Gewinn
 
@@ -112,7 +114,9 @@ def laufen(plugin, fall, runs):
 
 
 def kennzahlen(laeufe):
-    """Läufe eines Arms (aus `claude plugin eval`) -> Quote, Dauer und Kosten als (Mittel, Streuung)."""
+    """Läufe eines Arms (aus `claude plugin eval`) -> Quote, Dauer und Kosten als (Mittel, Streuung).
+    Limit-gestörte Läufe zählen nicht; fehlen dadurch zu viele, gibt es kein Urteil."""
+    laeufe = [r for r in laeufe if not LIMIT.search(str(r.get("error") or ""))]
     def mittel(feld):
         werte = [float(r[feld]) for r in laeufe if r.get(feld) is not None]
         if not werte:
@@ -158,8 +162,10 @@ def zeile_ohne(fall, r):
     def z(wert, form):
         return "–" if wert is None else (form + " ± " + form) % wert
     m, o = r["mit"], r["ohne"]
-    return "| %s | %d/%d | %d %% | %d %% | %s | %s | %s | %s | %s |" % (
-        fall, m["n"], o["n"], round(m["quote"] * 100), round(o["quote"] * 100), z(m["dauer"], "%.0f"),
+    def q(k):
+        return "–" if k["quote"] is None else "%d %%" % round(k["quote"] * 100)
+    return "| %s | %d/%d | %s | %s | %s | %s | %s | %s | %s |" % (
+        fall, m["n"], o["n"], q(m), q(o), z(m["dauer"], "%.0f"),
         z(o["dauer"], "%.0f"), z(m["kosten"], "%.2f"), z(o["kosten"], "%.2f"), urteil_ohne(m, o))
 
 

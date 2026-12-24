@@ -62,6 +62,17 @@ class TestOhnePlugin(unittest.TestCase):
     def test_unter_drei_laeufen_kein_urteil(self):
         self.assertEqual(messen.urteil_ohne(self.arm([True] * 2, 0.1), self.arm([False] * 3, 0.1)), "zu wenig Läufe")
 
+    def test_limit_abbruch_zaehlt_nicht_als_durchgefallen(self):
+        limit = {"passed": False, "turns": 5, "costUsd": 0.1, "error": "You've hit your session limit"}
+        gut = {"passed": True, "turns": 5, "costUsd": 0.1, "error": None}
+        ohne = messen.kennzahlen([gut, limit, limit])
+        self.assertEqual((ohne["n"], ohne["quote"]), (1, 1.0))
+        self.assertEqual(messen.urteil_ohne(self.arm([True] * 3, 0.1), ohne), "zu wenig Läufe")
+
+    def test_leere_seite_stuerzt_nicht_ab(self):
+        z = messen.zeile_ohne("x", {"mit": self.arm([True] * 3, 0.3), "ohne": messen.kennzahlen([])})
+        self.assertIn("zu wenig Läufe", z)
+
     def test_zeile_nennt_beide_seiten(self):
         z = messen.zeile_ohne("x", {"mit": self.arm([True] * 3, 0.3), "ohne": self.arm([False] * 3, 0.1)})
         self.assertIn("| 100 % | 0 % |", z)
