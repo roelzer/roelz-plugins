@@ -4,7 +4,8 @@
 Anlass: Simon, 24.12.2026: Design-Ergebnisse waren nicht herausragend, notfalls nehme er die Skills der anderen. Darum bauten fünf fremde Skills (Hallmark, Impeccable, Taste, Oil-UI, Anthropic frontend-design; nur Anleitungen, ohne ihre Programme), unserer und Claude ohne Skill denselben Startbildschirm, je ein Lauf.
 - **Ergebnis im Blindurteil:** unser Skill knapp vor Oil-UI, dann Impeccable, ohne Skill, Hallmark, Taste, Anthropic. Kein fremder Skill wird übernommen. Ein Lauf je Skill, daher Tendenz, kein Beweis.
 - **Rezept der zwei Besten** steht jetzt im Skill: ein riesiger Satz zum Stand, ein einziges gerendertes Ding, das ihn zeigt, ein Knopf, der Rest leise.
-- **Schneller:** Alle sechs Läufe mit Skill überschritten 40 Minuten. Bei App-Bildschirmen gelten jetzt 25 Minuten, zwei Runden, drei Vorbilder und immer zuerst eine vollständige Fassung mit grobem Bild.
+- **Schneller:** Alle sechs Läufe mit Skill überschritten 40 Minuten. Bei App-Bildschirmen gelten jetzt 25 Minuten, zwei Runden, drei Vorbilder und immer zuerst eine vollständige Fassung mit grobem Bild. Das Rezept ist aus dem Vergleich abgelesen; Gegenprobe siehe unten.
+- **Gegenprobe Leitwarte eines Wärmenetzes** (je ein Lauf): neuer Skill 23 Minuten, ohne Skill 20. Blindurteil knapp für den Skill (Wirkung 9 gegen 7), ohne Skill etwas schneller erfassbar (9 gegen 8), weil die Adresse in der Überschrift stand. Das steht jetzt auch im Rezept.
 - **Schriften mit Sonderzeichen:** `holen.py` lädt auch Zeichen wie in Kovač oder Yıldız.
 
 ## 3.96.1 – Messen: mit gegen ohne Plugin
