@@ -103,7 +103,6 @@ def test_fehler_nochmal(tmp_path, monkeypatch):
 @pytest.mark.parametrize("code, aus, erwartet", [
     (0, "OK", "fertig"),
     (3, "FEHLER: HTTP Error 429: Too Many Requests", "bremse"),
-    (3, "FEHLER: There is no video in this post", "kein_video"),
     (2, "FEHLER: ffmpeg fehlt", "umgebung"),
     (3, "FEHLER: yt-dlp fehlt: `pip install yt-dlp`", "umgebung"),
     (3, "FEHLER: Failed to resolve 'www.instagram.com'", "umgebung"),
@@ -129,3 +128,16 @@ def test_keine_links(tmp_path):
     q = tmp_path / "leer.txt"
     q.write_text("nichts", encoding="utf-8")
     assert vs.main([str(tmp_path / "z"), str(q)]) == 2
+
+
+@pytest.mark.parametrize("code, aus, erwartet", [
+    (0, "OK: 3 Bilder", "fertig"), (3, "FEHLER: HTTP Error 429", "bremse"), (3, "FEHLER: nicht öffentlich", "kein_video"),
+    (3, "FEHLER: Bilder nicht ladbar: <urlopen error [Errno -3] Temporary failure in name resolution>", "umgebung")])
+def test_beitrag_ohne_video_holt_bilder(monkeypatch, code, aus, erwartet):
+    def run(befehl, **k):
+        if befehl[1] == vs.BILDER:
+            return types.SimpleNamespace(returncode=code, stdout=aus, stderr="")
+        return types.SimpleNamespace(returncode=3, stdout="FEHLER: There is no video in this post", stderr="")
+    monkeypatch.setattr(vs.subprocess, "run", run)
+    assert vs.ansehen(A, "x", [])[0] == erwartet
+    assert vs.ansehen("https://vm.tiktok.com/x/", "x", [])[0] == "kein_video"

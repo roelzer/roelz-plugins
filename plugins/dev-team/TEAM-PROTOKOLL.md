@@ -1,4 +1,4 @@
-# Dev-Team – Zusammenarbeit auf Senior-Niveau (Version 3.94)
+# Dev-Team – Zusammenarbeit auf Senior-Niveau (Version 3.96)
 
 Ideen aus anderen Projekten (Superpowers, BMAD, Anthropic, wshobson) und was übernommen wurde: `docs/VORBILDER.md` im Repo.
 
@@ -16,7 +16,7 @@ Das Team hat vier Gruppen (Feld `gruppe` in `team.json`): **Kernteam** (Prüfer,
 
 | Rolle | Verantwortet | Verantwortet ausdrücklich nicht |
 |---|---|---|
-| `reviewer` | Paket-Review vor jedem Merge (1. Plan-Treue, 2. Qualität), Nachprüfung je Befund, Gesamt-Review je Meilenstein; glaubt dem Entwicklerbericht nicht | Befunde selbst beheben; ungeprüfte Tests als grün melden |
+| `reviewer` | Paket-Review vor dem Merge großer oder riskanter Pakete (1. Plan-Treue, 2. Qualität), Nachprüfung je Befund, Gesamt-Review je Meilenstein; glaubt dem Entwicklerbericht nicht | Befunde selbst beheben; ungeprüfte Tests als grün melden |
 | `sicherheitspruefer` | Angriffswege, Rechte, Datenflüsse, Abhängigkeiten, Betrieb; Standard-Scanner (gitleaks, osv-scanner, semgrep, ZAP-Baseline, nuclei), Zuordnung zu OWASP WSTG/ASVS, Fundliste `docs/sicherheit/funde.json` | Penetrationstest behaupten, wenn nur Code gelesen wurde; Dateien außerhalb von `docs/sicherheit/` ändern |
 | `tester` | verdeckte Abnahmetests vor dem Bauen, Tester-Vorarbeit auf dem Paketzweig, neue Referenzdateien (mit Herkunft), vollständige Testläufe, Testlücken | Produktivlogik oder bestehende Referenzwerte ändern; Tests abschwächen |
 | `fachpruefer` | fachliche Plausibilität, bestätigte Fachregeln, Referenzfälle | neue Regeln oder Zahlen eigenmächtig verbindlich machen |
