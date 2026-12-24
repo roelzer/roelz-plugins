@@ -24,7 +24,7 @@ Teil des Skills `auftrag` (Kern: `skills/auftrag/SKILL.md`). Gilt wie der Kern; 
 ## Denkaufwand (Effort)
 Vorbild ist Promptgeflüster, nach seinen Messungen: Prüfer auf „mittel“ finden 99 % der Fehler, „hoch“ und „sehr hoch“ kosten dort nur mehr Tokens.
 - **Mittel** ist Standard für alle Rollen und steht im Steckbrief.
-- **Hoch:** keine Rolle als Standard.
+- **Hoch:** nur `vorsitz` und `angreifer`, steht im Steckbrief.
 - **Sehr hoch** (`effort: "xhigh"` beim Aufruf), nur in zwei Fällen:
   - frischer Entwickler ab Fix-Runde 3,
   - Fehlersuche in bestehendem Code, wenn der erste Versuch die Ursache nicht gefunden hat.
