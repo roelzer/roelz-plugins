@@ -25,7 +25,9 @@ Simon, 01.12.2026: „das Teilen von Insta Videos mit dir wird ein Muss“ – �
 
 **Mehrere Links oder Export-Datei:** `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/video_stapel.py" <zielordner> <links-oder-dateien …> [--max 25] [--pause 20] [--nur-liste]` (nimmt auch `--bilder`, `--modell`, `--sprache`, `--ohne-ton`).
 - Liest aus der Export-ZIP nur „Gespeichert“. Zuerst `--nur-liste`, dann Simon die Zahl nennen und loslegen.
-- Läuft lange: im Hintergrund starten. Derselbe Aufruf ohne Quellen macht bei `stapel.json` weiter; Rückgabe 4 heißt, es ist noch etwas offen, 3 heißt Werkzeug oder Netz fehlt. `--fehler-nochmal` versucht nicht Ladbares erneut. Bei einer Bremse (429) frühestens nach einer Stunde weiter, nicht erzwingen.
+- Bilderbeiträge (`/p/`) laufen mit: `bericht.md` und `blatt_1.jpg` … ansehen. Einzeln: `scripts/insta_bilder.py <link> <zielordner>`.
+- Verschweigt ein Reel den Namen des Werkzeugs („Kommentiere X“), steht er oft im Bild: Einzelbild vergrößern.
+- Rechne mit etwa 1 Minute je Video. Läuft lange: im Hintergrund starten; hält der Container zwischen den Zügen an, im Vordergrund darauf warten. Derselbe Aufruf ohne Quellen macht bei `stapel.json` weiter; Rückgabe 4 heißt, es ist noch etwas offen, 3 heißt Werkzeug oder Netz fehlt. `--fehler-nochmal` versucht nicht Ladbares erneut. Bei einer Bremse (429) frühestens nach einer Stunde weiter, nicht erzwingen.
 - In einem Projekt den Zielordner in den gemeinsamen Projektordner legen, damit der Stand den Container überlebt.
 - Danach `uebersicht.md` und je Video `bericht.md` mit `blatt.jpg` lesen und nach Themen ordnen, das Nützliche zuerst.
 
