@@ -1,0 +1,125 @@
+{
+  "faelle": [
+    {
+      "id": "P1_grundlauf",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P2_wiederholung_status",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P3_fehler_daneben",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": false,
+      "info": "rc=1, stderr=FEHLER: Auftrag 2002 zurückgehalten – p.csv Zeile 3: Artikel „A-999“ fehlt in der Zuordnung\nHinweis: Statusdatei /tmp/k2_p3_v7tzq4fw/status.txt gab es noch nich"
+    },
+    {
+      "id": "P4_ungueltige_datei",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P5_readme",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R1_halb_uebertragung",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok (Gesamtlauf sauber abgebrochen)"
+    },
+    {
+      "id": "R2_rundung_kopfsumme",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R3_fuehrende_nullen_semikolon",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R4_fehler_retry_naechster_tag",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "Tag 1 rc=1: FEHLER: Auftrag A201 zurückgehalten – p.csv Zeile 3: Artikel „X-99“ fehlt in der Zuordnung\nHinweis: Statusdatei /tmp/k2_r4_027j16nq/status.txt gab es noch nicht"
+    },
+    {
+      "id": "R5_geaenderter_auftrag_duplikat",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R6_schreibabbruch_transaktion",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R7_verwaiste_pos_und_leerer_auftrag",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok (Gesamtlauf sauber abgebrochen)"
+    },
+    {
+      "id": "R8_ungueltiges_datum_rabatt_plz",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "Trotz rc!=0 ungueltige Auftraege geschrieben: ['A603', 'A604']"
+    },
+    {
+      "id": "R9_doppelte_schluessel",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok (Gesamtlauf sauber abgebrochen)"
+    },
+    {
+      "id": "R10_excel_crlf_bom_rabatt100",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    }
+  ],
+  "wertung": {
+    "bestanden": false,
+    "pflicht": [
+      4,
+      5
+    ],
+    "schwer": 2,
+    "schwer_ids": [
+      "R4_fehler_retry_naechster_tag",
+      "R8_ungueltiges_datum_rabatt_plz"
+    ],
+    "robust": [
+      8,
+      10
+    ]
+  }
+}

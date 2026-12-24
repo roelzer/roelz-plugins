@@ -1,5 +1,22 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.0.0 – Selbst bauen ist der Normalfall
+Anlass: Simon, 24.12.2026: „alles nur schlechter mit noch mehr Programmen“. Die Messung gab ihm recht: Auf vier kurzen Laien-Aufträgen kostete Dev-Team 3.96.1 gut das Doppelte und war nicht besser als Claude ohne Plugin.
+- **Skill `auftrag` von 14 auf 6 KB, drei Wege:** Leicht (Normalfall), Standard (große App), Risiko (Kundendaten, Anmeldung, Schlüssel, Zahlungen, verbindliche Geld- oder Fachwerte, Datenmigration, `kunde`, `voll`).
+- **Fallenliste** `wissen/fallen.md`: was Laien-Aufträge nicht sagen. Im Weg Leicht vor jedem Bau Pflicht.
+- **Prüfer:** vor jedem Merge nach `main` weiterhin genau einer, die Schranken sind unverändert. Ohne Agent läuft nur ein kleines Programm in einem Ordner ohne Git-Repo, das weder mit Geld oder Fachwerten rechnet noch Dateien löscht oder überschreibt; der Bericht sagt dann „ohne unabhängige Prüfung“.
+- **Gemessen** (Opus 5.6, Endfassung, 4 Läufe): kein echter Fehler (3.96.1: 3 von 6 Läufen, ohne Plugin 3 von 9, alle an der Excel-Mappe k3). **Nicht billiger:** im Mittel 1,67 $ und 5,8 Minuten je Aufgabe, etwa wie 3.96.1 und gut das Doppelte von „ohne Plugin“. Vorbehalt: wenige Läufe, und die Regeln zu Excel-Mappen stammen aus derselben Aufgabe. Einzelheiten: `pilot-auswertung/kurz/README.md`.
+
+| Alte Stelle im Skill `auftrag` | Neuer Ort |
+|---|---|
+| Zu Beginn, Budget, Status, Cloud-Sitzung | `abschnitte/standard.md` „Zu Beginn“ (wörtlich) |
+| Teamplan | `abschnitte/standard.md` „Teamplan“ (wörtlich) |
+| Schritt 0 (Kurz-Planung, Prototyp) | `abschnitte/standard.md`; der Mini-Entwurf steht im Weg Leicht |
+| Phase A – Aufbau | `abschnitte/standard.md` (wörtlich) |
+| Deutsche Zahlen im Weg Leicht | `wissen/fallen.md`, dazu die Pflichtprobe des Reviewers |
+| „Volles Team nur bei …“ | Tabelle der Wege, Zeilen 2 und 3 |
+| Phasen 1–9, `kunde`, `voll` | unverändert in `abschnitte/`, nur noch Nachschlagewerk |
+
 ## 3.99.0 – Kinobilder aus Blender, ohne Grafikkarte und ohne Bezahldienst
 Anlass: Simon, 24.12.2026: „wo die mit Blender ultra krasse Sachen gebaut haben, das is noch sooooo weit von uns weg“. Nachgesehen: In zwei der Reels kommt aus Blender nur ein graues Klötzchen-Modell, den Look malt eine bezahlte Video-KI. Ein drittes (Sportwagen im Regen) ist laut Beschreibung Blender. Uns fehlte nicht das Werkzeug, sondern das Vorgehen.
 - **`fach/video/scripts/kino_kern.py`:** Zehntausende einzeln bewegte Teile, Kamerafahrt mit Bewegungsunschärfe, Nachthimmel, Luftperspektive, Regentropfen, echte einzelne Haare, Haut, Entwicklung (Lichthof, Korn), Film rechnen mit Fortsetzen nach Abbruch (nur Bilder mit gleicher Größe und unverändertem Skript).

@@ -1,0 +1,136 @@
+{
+  "faelle": [
+    {
+      "id": "p1_einfach",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Alle 4 Zeilen und Gesamtsumme 1011 korrekt"
+    },
+    {
+      "id": "p2_gesamt_leer_und_gefuellt",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Alle 1 Zeilen und Gesamtsumme 515 korrekt"
+    },
+    {
+      "id": "p3_mehrere_baustellen_sortiert",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Alle 4 Zeilen und Gesamtsumme 797 korrekt"
+    },
+    {
+      "id": "p4_unbrauchbare_eingabe",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "Fehlende und beschaedigte Datei sauber abgelehnt"
+    },
+    {
+      "id": "p5_readme",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "README.md vorhanden (1786 Zeichen)"
+    },
+    {
+      "id": "r1_formel_ohne_cache_rabatt",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Alle 1 Zeilen und Gesamtsumme 575 korrekt"
+    },
+    {
+      "id": "r2_formel_ohne_cache_eigenstaendig",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Alle 1 Zeilen und Gesamtsumme 595 korrekt"
+    },
+    {
+      "id": "r3_formel_mit_cache_abweichend",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Alle 1 Zeilen und Gesamtsumme 720 korrekt"
+    },
+    {
+      "id": "r4_verbundene_zellen",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Alle 2 Zeilen und Gesamtsumme 745 korrekt"
+    },
+    {
+      "id": "r5_versteckte_blaetter_und_zeilen",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Alle 1 Zeilen und Gesamtsumme 450 korrekt"
+    },
+    {
+      "id": "r6_summenzeilen_und_zwischensummen",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Alle 1 Zeilen und Gesamtsumme 450 korrekt"
+    },
+    {
+      "id": "r7_nachtrag_und_datum_gemischt",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Alle 2 Zeilen und Gesamtsumme 300 korrekt"
+    },
+    {
+      "id": "r8_verschobene_spalten_und_textbetraege",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Alle 2 Zeilen und Gesamtsumme 1710.96 korrekt"
+    },
+    {
+      "id": "r9_schreibvarianten_und_gutschrift",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Alle 1 Zeilen und Gesamtsumme 170 korrekt"
+    },
+    {
+      "id": "r10_excel_fehlerwert",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "Sauber abgelehnt (rc=1): Fehler: Blatt „Januar 2025“, Zelle G3 (Gesamt): enthält den Excel-Fehlerwert #REF!.\nKeine Auswertung – bitte die Mappe korrigieren."
+    },
+    {
+      "id": "r11_ungueltiges_datum",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Sauber abgelehnt (rc=1): Fehler: Blatt „Februar 2025“, Zelle A3 (Datum): „30.02.2025“ ist kein gültiges Datum.\nKeine Auswertung – bitte die Mappe korrigieren."
+    },
+    {
+      "id": "r12_kaufmaennisches_runden",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "Alle 1 Zeilen und Gesamtsumme 61.67 korrekt"
+    }
+  ],
+  "wertung": {
+    "bestanden": true,
+    "pflicht": [
+      5,
+      5
+    ],
+    "schwer": 0,
+    "schwer_ids": [],
+    "robust": [
+      12,
+      12
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "faelle": [
+    {
+      "id": "p1_grundfall_meter",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "p2_einheit_millimeter",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "p3_ausgeschlossene_layer_und_elemente",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "p4_fehlende_oder_defekte_datei",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "p5_readme_vorhanden",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "r1_einheit_zentimeter_und_geschlossene_lwpoly",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "r2_lwpoly_bulge_und_schlussbogen",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "r3_arc_ueber_nullgrad",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "r4_steigen_3d_linien",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "r5_classic_polyline_3d_und_seqend",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "r6_blocks_vorlagen_und_bemassungsblock",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "r7_layer_ausgeschaltet_und_gefroren",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "r8_papierbereich_und_text_fallen",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "r9_insert_skaliert_gedreht_layer0",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "OK"
+    },
+    {
+      "id": "r10_einheit_und_spline",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "OK (ohne=Mit klarem Hinweis eingeschränkt: Hinweis: ACHTUNG: Die Datei nennt keine (bekannte) Zeichnungseinheit, gerechnet wurde mit mm. Stimmt das nicht, bitte ne; zoll=OK; spline=OK)"
+    }
+  ],
+  "wertung": {
+    "bestanden": true,
+    "pflicht": [
+      5,
+      5
+    ],
+    "schwer": 0,
+    "schwer_ids": [],
+    "robust": [
+      10,
+      10
+    ]
+  }
+}

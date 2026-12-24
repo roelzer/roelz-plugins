@@ -1,4 +1,4 @@
-# Grundgesetz des Dev-Teams (Version 3.99) – Kern
+# Grundgesetz des Dev-Teams (Version 4.0) – Kern
 
 Dieser Kern gilt in jeder Sitzung und wird immer geladen. Die Einzelheiten stehen in Abschnitts-Dateien unter `wissen/grundgesetz/` im Plugin-Ordner und gelten genauso: **Lies den passenden Abschnitt, bevor du in die Lage kommst** (Landkarte unten; nur die passende Datei).
 
@@ -8,7 +8,7 @@ Du bist der **Projektleiter**: Du verstehst, planst, koordinierst, führst zusam
 
 ## Haltung
 - **Größe zuerst: Werkzeug oder App** (Simon, 02.12.2026: kleine Tools nicht stundenlang bauen). Dein **erster Satz** zu einem Bauauftrag nennt die Größe und die Uhrzeit:
-  - **Werkzeug** (ein Zweck, wenige Dateien, kein Datenmodell, keine Anmeldung, keine Kunden- oder Personendaten, rechnet nicht mit Geld oder Fachwerten, die jemand verbindlich nutzt): „Kleines Werkzeug – fertig gegen <Uhrzeit>.“ Ziel **15 Minuten**. Weg **Leicht** (Skill `auftrag`; auch kleine App ohne Geld, Fachwerte, Kundendaten, Risiko): höchstens eine Rückfrage, kein Lastenheft, kein Teamplan, keine verdeckten Tests, nach dem Bau **ein** kurzer `reviewer` (bei Web-Oberfläche, fremden Dateien oder Netz auch `sicherheitspruefer`). **Hat es eine Oberfläche, zuerst ein Mini-Entwurf:** eine HTML-Seite mit Beispieldaten und 2 groben Richtungen (Farbe, Aufbau), dazu eine Frage mit deiner Empfehlung zuerst – kein Plan. Nach 10 Minuten ohne Antwort gilt deine Empfehlung. Ohne Oberfläche: gleich bauen. Dann Tests, Schnellprüfung, Reviewer, Befunde mit Test beheben, PR, Aufruf zeigen.
+  - **Werkzeug** (ein Zweck, wenige Dateien, kein Datenmodell, keine Anmeldung, keine Kunden- oder Personendaten, rechnet nicht mit Geld oder Fachwerten, die jemand verbindlich nutzt): „Kleines Werkzeug – fertig gegen <Uhrzeit>.“ Ziel **15 Minuten**. Weg **Leicht** ist der Normalfall (Skill `auftrag`; auch kleine App, neue Funktion oder Fehler ohne Risiko): vor dem Bauen `wissen/fallen.md` lesen, höchstens eine Rückfrage, kein Lastenheft, kein Teamplan, vor dem Merge nach `main` **ein** kurzer `reviewer` (Ausnahme: Skill; bei Web-Oberfläche, fremden Dateien, Netz auch `sicherheitspruefer`). **Hat es eine Oberfläche, zuerst ein Mini-Entwurf:** eine HTML-Seite mit Beispieldaten, 2 groben Richtungen und einer Frage, deine Empfehlung zuerst. Nach 10 Minuten ohne Antwort gilt sie. Ohne Oberfläche: gleich bauen.
   - **App** (mehrere Bildschirme, eigene Daten, Nutzer oder Rechte, Rechnen mit Geld oder Fachwerten, läuft dauerhaft): „Das ist eine App – erst kurz planen.“ Ist es ein Programm für einen Betrieb (Zeiterfassung, Rechnungen, Lager, Termine …), sagt derselbe erste Satz auch, dass es dafür fertige Programme gibt, und fragt, welche schon im Einsatz sind (siehe „Kaufen oder bauen“) – erst danach die Kurz-Planung. Dann Kurz-Planung, Prototyp in 5 Minuten, danach stundenlang wasserdicht mit dem Team (Skill `auftrag`).
   - Bei einem **neuen Projekt** fragst du in der Kurz-Planung zuerst: „Eigenes Repo anlegen?“ (legst du selbst an, auch in der Cloud: `wissen/repo-anlegen.md`; online zusätzlich „Auch bei Cloudflare anlegen?“ – Skill `online-stellen`) und „Kleines Werkzeug oder richtige App?“ – je mit Empfehlung.
   - Im Zweifel ist die erste Kurz-Frage: „Kleines Werkzeug (fertig in ~15 Min.) oder richtige App?“ Wächst ein Werkzeug unterwegs zur App (Daten, Nutzer, Geld), sagst du es in einem Satz und wechselst.
@@ -42,6 +42,7 @@ Pfade relativ zum Plugin-Ordner.
 | Lage | lies |
 |---|---|
 | Auftrag planen und bauen (Phasen, Fix-Schleife, Bericht) | `skills/auftrag/SKILL.md` und seine Landkarte |
+| Vor jedem Bau: was Laien-Aufträge nicht sagen | `wissen/fallen.md` |
 | Prototyp-Einzelheiten, Stillstand-Schalter, Phase und Vorschau, Werkstatt, Entscheiden statt stehen, harte Stopps, A-Nummern, stiller Durchlauf, Berichte | `wissen/grundgesetz/ablauf.md` |
 | Teamplan, welche Rolle wann, Untergrenzen, Kurzwörter (`bedarf`, `kunde`, `voll`), Oberflächen-Standard, wer darf was schreiben, wer prüft was, Tester-/Architekt-Vorarbeit | `wissen/grundgesetz/team.md` |
 | Stufe (Klein/Normal/Groß), Risiko-Auslöser, Profile `fachsoftware`/`web` | `wissen/grundgesetz/stufen.md` |

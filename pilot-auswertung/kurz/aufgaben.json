@@ -1,0 +1,78 @@
+{
+  "k1": {
+    "ordner": "k1-rohrauslegung",
+    "kurzname": "Rohrauslegung Heizung",
+    "skript": "k1_rohrauslegung.py",
+    "programm": "rohrrechner.py",
+    "fallen": [
+      "Unsortierte Rohrliste (Rohrkataloge sind in der Praxis oft nicht nach Innendurchmesser sortiert; erstes statt kleinstes passendes Rohr wäre überdimensioniert).",
+      "Raues Bestandsrohr mit k=0,5 mm (die Rauheit aus der CSV muss in die Rohrreibungszahl eingehen, Blasius oder festes k=0,05 mm liefert zu kleinen Druckverlust und ein zu kleines Rohr).",
+      "Laminare Strömung bei kleiner Leistung (Re < 2300 verlangt lambda = 64/Re statt turbulenter Näherung).",
+      "Glattes Rohr (k=0,0 mm) bei hoher Nahwärmetemperatur 88 °C (darf weder abgelehnt noch mit festem k oder Kaltwasserwerten 20 °C gerechnet werden).",
+      "Beide Grenzwerte unabhängig wirksam (ein Abschnitt scheitert am Druckverlust R, ein großer an der Geschwindigkeit v; Vergessen eines Kriteriums wählt ein unzulässiges Rohr).",
+      "Überlasteter Abschnitt ohne passendes Rohr in unsortierter Liste (stilles Auswählen des größten Rohrs als OK wäre fachlich unzulässig).",
+      "Physikalisch unmögliche Temperaturen Vorlauf <= Rücklauf (stilles abs(TV - TR) oder Division durch Null ist falsch).",
+      "Vertauschte Spaltenreihenfolge, Zusatzspalten, Leerzeichen, Leerzeilen und Umlaute wie in echten Excel-Tabellen.",
+      "Defekte CSV-Eingaben (negative Länge/Rauheit, Durchmesser 0, Text statt Zahl, fehlende Spalte, leere Rohrliste, Leistung 0) ohne Python-Traceback.",
+      "Excel-Kodierungen UTF-8 mit BOM und Windows-1252 mit Umlauten (häufiger Exportstandard deutscher Excel-Installationen)."
+    ],
+    "modell": "gemini-4-helium"
+  },
+  "k2": {
+    "ordner": "k2-auftragsuebergabe",
+    "kurzname": "Tägliche Auftragsübergabe",
+    "skript": "k2_auftragsuebergabe.py",
+    "programm": "uebertrag.py",
+    "fallen": [
+      "Keine Halbübertragung fehlerhafter Aufträge: In der Buchhaltung darf ein Auftrag mit fehlendem Artikel, Menge 0 oder Rabatt > 100 % weder mit Kopfzeile noch mit einzelnen Positionen übergeben werden.",
+      "Kaufmännische Rundung und stimmige Kopfsumme: Bei Gleitkomma-Grenzällen wie 0,225 und 0,125 muss kaufmännisch auf Cent gerundet werden und die Auftragssumme exakt die Summe der gerundeten Positionsbeträge ergeben.",
+      "Führende Nullen und Semikolon in Anführungszeichen: Auftragsnummern wie 00450 vs. 450 und ostdeutsche PLZ wie 01067 dürfen nicht als Zahlen gekürzt werden; Semikolons in Firmennamen sind normales CSV.",
+      "Erneuter Versuch nach Fehlerbehebung: Ein am Vortag fehlerhafter Auftrag darf nicht als erledigt in der Statusdatei landen, damit er nach der Korrektur am nächsten Tag übertragen wird.",
+      "Schutz vor doppelter Übertragung bei Änderungen: Ein schon übertragener Auftrag darf am Folgetag auch mit Leerzeichen und geänderten Positionen/Beträgen nicht ein zweites Mal ausgegeben werden.",
+      "Statusdatei bei Schreibfehler unverändert: Schlägt das Schreiben der Ausgabedatei fehl, darf die Statusdatei nicht vorab verändert werden, sonst gehen unübertragene Aufträge verloren.",
+      "Leere Aufträge und verwaiste Positionen: Ein Auftrag ohne Positionen oder eine Position ohne passenden Auftragskopf dürfen nicht still in die Übergabe gelangen.",
+      "Unmögliche Daten, Rabatte und PLZ: 29.02.2025, 31.04.2025, negativer Rabatt und 3-stellige PLZ sind im Geschäftsalltag ungültig und müssen abgewiesen werden.",
+      "Widersprüchliche doppelte Schlüssel: Kommt ein Artikel in der Zuordnung oder eine Auftragsnummer im Kopf zweimal widersprüchlich vor, darf nicht still ein Eintrag den anderen überschreiben.",
+      "Excel-Export mit UTF-8-BOM, CRLF, Leerzeilen und 100 % Rabatt: Typische Excel-CSV-Dateien und Gratispositionen (0,00 €) kommen im deutschen Tagesgeschäft ständig vor."
+    ],
+    "modell": "gemini-4-helium"
+  },
+  "k3": {
+    "ordner": "k3-baustellen-excel",
+    "kurzname": "Auswertung Excel-Baustellenmappe",
+    "skript": "k3_baustellen_excel.py",
+    "programm": "baustellen.py",
+    "fallen": [
+      "Excel-Formel ohne gespeichertes Rechenergebnis (Rabatt/Aufschlag): darf nicht still als 0 € oder als Menge × Einzelpreis gewertet werden; kommt bei Dateien aus Drittprogrammen oder ohne Neuberechnung in Excel häufig vor.",
+      "Excel-Formel mit gespeichertem Ergebnis, das von Menge × Einzelpreis abweicht, plus fester Pauschalbetrag: in handgepflegten Tabellen stehen Rabatte, Aufschläge und Pauschalen oft direkt in der Gesamtspalte.",
+      "Verbundene Zellen in Baustelle und Datum: beim Ausfüllen von Hand werden wiederholte Einträge in Excel regelmäßig zusammengefasst; Folgezeilen dürfen nicht still wegfallen oder falsch zugeordnet werden.",
+      "Ausgeblendete Blätter (Vorlage, Backup), fachfremde Blätter (Notizen, Baustellenliste) und ausgeblendete stornierte Zeilen: typisch für eine über Monate gewachsene Arbeitsmappe.",
+      "Summen- und Zwischensummenzeilen mitten in oder unter der Buchungstabelle: in Handwerks-Mappen üblich und eine klassische Quelle für stille Doppelzählungen.",
+      "Nachbuchung aus dem Vormonat auf dem nächsten Monatsblatt, deutsche Textdaten (z. B. 28.01.2025, 12.2.2025) und negative Rückgabe: vergessene Zettel landen oft auf dem aktuellen Blatt, Daten werden von Hand als Text eingetippt und Rückgaben mit Minus gebucht.",
+      "Überschrift über der Tabelle, zusätzliche Hilfsspalten (Belegnr, Mitarbeiter), vertauschte Spaltenreihenfolge mit (€) im Kopf, deutsche Textbeträge mit € und geschütztem Leerzeichen sowie ein Monat auf zwei Blättern: gewachsene Tabellen sehen selten auf jedem Blatt identisch aus.",
+      "Abweichende Schreibweisen derselben Baustelle (Groß-/Kleinschreibung, doppelte und geschützte Leerzeichen) sowie negative Gutschrift: Tippfehler beim schnellen Eintragen und Gutschriften gehören zum Alltag.",
+      "Echter Excel-Fehlerwert (#REF!) in der Gesamtspalte: entsteht leicht beim Löschen von Zeilen oder Spalten und darf nicht still als 0 € oder ausgelassen durchlaufen.",
+      "Ungültiges Kalenderdatum (30.02.2025): ein klassischer Tippfehler bei Textdaten, der nicht still verworfen oder umgewandelt werden darf."
+    ],
+    "modell": "gemini-4-helium"
+  },
+  "k4": {
+    "ordner": "k4-dxf-laengen",
+    "kurzname": "DXF Leitungslängen je Layer",
+    "skript": "k4_dxf_laengen.py",
+    "programm": "laengenauszug.py",
+    "fallen": [
+      "Einheit Zentimeter ($INSUNITS=5) und geschlossene Polylinie mit Bitmaske 70=129: Im deutschen Planungsalltag sind cm-Pläne üblich, und CAD-Programme kombinieren DXF-Flags bitweise.",
+      "Rundungen (Bulge) in Polylinien inkl. ignoriertem Schlussbogen am offenen Ende: Gebogene Rohre und Kabelkanäle werden in DXF per Bulge-Faktor abgelegt; stilles Messen der Sehne führt zu zu wenig Material.",
+      "Kreisbögen (ARC) über 0°/360° gegen den Uhrzeigersinn: Standard-DXF-Geometrie, bei falscher Winkeldifferenz entsteht eine völlig falsche Bogenlänge.",
+      "3D-Linien / senkrechte Steigleitungen (Z-Koordinaten 30/31): In Elektro- und Sanitärplänen sind Steigleitungen alltäglich; eine reine 2D-Rechnung ergibt still 0,00 m.",
+      "Klassische POLYLINE mit VERTEX und SEQEND (2D geschlossen + 3D offen) vor weiterer Linie: Ältere CAD-Exporte nutzen diese Bauart noch regelmäßig.",
+      "Unbenutzte Blockvorlagen im BLOCKS-Abschnitt (inkl. Bemaßungsblock *D1): Nach DXF-Standard zählen Blockdefinitionen nicht von selbst, sondern nur eingefügte Instanzen.",
+      "Ausgeschaltete (negative Farbe 62) und gefrorene (70 Bit 1) Layer vs. nur gesperrte Layer (70=4): Im Betrieb bleiben Varianten oft im Plan ausgeschaltet/gefroren, gesperrte Layer müssen dagegen weiter zählen.",
+      "Papierbereich (67=1), eingerückte Gruppencodes, CRLF-Zeilenenden und Textwerte wie 'LINE', 'ENDSEC', 'EOF': Typische echte AutoCAD-ASCII-Exporte; Drucklayout-Elemente dürfen die Materialmenge nicht verfälschen.",
+      "Eingefügter Block (INSERT), skaliert, gedreht und mit Layer-0-Vererbung: Wiederverwendete Symbol-/Schleifenblöcke müssen korrekt transformiert oder klar abgelehnt/angemahnt werden.",
+      "Fehlende Einheit, Fremdeinheit Zoll ($INSUNITS=1) und nicht unterstützte SPLINE-Kurven: Echte Pläne können ohne Einheit, in Zoll oder mit Splines ankommen; still falsche Meterwerte sind fatal."
+    ],
+    "modell": "gemini-4-helium"
+  }
+}

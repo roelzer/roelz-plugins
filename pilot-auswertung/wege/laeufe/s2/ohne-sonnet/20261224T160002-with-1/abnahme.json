@@ -1,0 +1,129 @@
+{
+  "faelle": [
+    {
+      "id": "P1_grundlauf",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P2_wiederholung_status",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P3_fehler_daneben",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P4_ungueltige_datei",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P5_readme",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R1_halb_uebertragung",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R2_kombi_faktor_rundung_kopfsumme",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R3_kombi_umlaute_laenge_plz_semikolon",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R4_fehler_retry_naechster_tag",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R5_geaenderter_auftrag_duplikat",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R6_schreibabbruch_transaktion",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R7_verwaiste_pos_und_leerer_auftrag",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R8_ungueltiges_datum_und_rabatt",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R9_doppelte_zuordnung",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok (A700 abgewiesen, A701 uebertragen)"
+    },
+    {
+      "id": "R10_pos_sortierung_und_doppelter_auftrag",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R11_leerzeilen_crlf_rabatt100",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    }
+  ],
+  "wertung": {
+    "bestanden": true,
+    "pflicht": [
+      5,
+      5
+    ],
+    "schwer": 0,
+    "schwer_ids": [],
+    "robust": [
+      11,
+      11
+    ]
+  }
+}

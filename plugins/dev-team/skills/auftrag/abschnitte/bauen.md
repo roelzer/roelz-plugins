@@ -49,7 +49,7 @@ Nach „Eigenständig bauen“ (`${CLAUDE_PLUGIN_ROOT}/wissen/grundgesetz/ablauf
    Die grüne Schranke hinterlegt einen Grün-Nachweis für den Merge-Commit; der nächste Entwickler-Worktree, der dort startet, spart sich damit den vollen Ausgangslauf.
    **Committen** deiner eigenen Dateien (STATUS, Protokolle, Übergabe) immer mit ausdrücklichen Pfaden (`git commit -m … -- docs/STATUS.md docs/AGENTEN_LOG.md`), sonst nimmt der Commit Dateien eines parallel arbeitenden Agenten mit.
    **Rot nur durch Zeitüberschreitung** (parallele Agenten-Testläufe bremsen die Maschine): einmal neu laufen lassen, wenn kein anderer Testlauf aktiv ist; Zeile in `docs/ENTSCHEIDUNGEN.md`, die flackernden Tests an den `tester`. Ein zweites Rot ist echt.
-   **Pushen** nur, wenn Simon es wollte (in Cloud-Sitzungen immer, siehe „Zu Beginn“), und nur den Arbeitsbranch; nie `main`.
+   **Pushen** nur, wenn Simon es wollte (in Cloud-Sitzungen immer, siehe „Zu Beginn“ in `standard.md`), und nur den Arbeitsbranch; nie `main`.
 8. STATUS (Kasten „Jetzt …“) nach jeder Welle aktualisieren. Lektionsvorschläge der Agenten → `docs/LEKTIONEN_VORSCHLAEGE.md`.
 9. **Neue Fachregel:** erst die Prüfung bauen lassen und belegen, dass sie am alten Stand **rot** ist, dann beheben lassen.
 

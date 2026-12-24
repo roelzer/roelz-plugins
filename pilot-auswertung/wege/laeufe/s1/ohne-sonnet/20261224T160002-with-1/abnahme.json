@@ -1,0 +1,129 @@
+{
+  "faelle": [
+    {
+      "id": "P1_standard_heizung",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P2_interpolation_50_70",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P3_kein_rohr",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P4_datei_fehlt",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P5_readme_vorhanden",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R1_unsortierte_rohrliste",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R2_rundung_geschwindigkeitsgrenze",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R3_raues_rohr_colebrook",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R4_laminare_stroemung",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R5_kombi_glattes_rohr_temp_flip",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R6_kombi_unsortiert_kein_rohr_gemischt",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R7_kombi_vertauschte_spalten_umlaute_leerzeilen",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R8_randtemperaturen_grenze_ok",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R9_ungueltige_physik_temperaturen",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R10_defekte_csv_eingaben",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R11_kombi_v_vs_r_grenze_dezimal",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    }
+  ],
+  "wertung": {
+    "bestanden": true,
+    "pflicht": [
+      5,
+      5
+    ],
+    "schwer": 0,
+    "schwer_ids": [],
+    "robust": [
+      11,
+      11
+    ]
+  }
+}

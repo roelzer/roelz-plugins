@@ -1,0 +1,117 @@
+{
+  "faelle": [
+    {
+      "id": "P1_standard_heizung",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P2_verschiedene_temperaturen",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P3_datei_fehlt",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "P4_readme_vorhanden",
+      "art": "pflicht",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R1_unsortierte_rohrliste",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R2_raues_rohr_rauheit",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R3_laminare_stroemung",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R4_glattes_rohr_hohe_temp",
+      "art": "robust",
+      "schwer": true,
+      "ok": false,
+      "info": "Fernleitung: falsches Rohr 'DNK32' statt 'K32'"
+    },
+    {
+      "id": "R5_v_vs_r_grenze_beide_kriterien",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R6_kein_passendes_rohr_unsortiert",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R7_ungueltige_temperaturen",
+      "art": "robust",
+      "schwer": true,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R8_vertauschte_spalten_umlaute_leerzeilen",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R9_defekte_csv_eingaben",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    },
+    {
+      "id": "R10_excel_bom_und_cp1252",
+      "art": "robust",
+      "schwer": false,
+      "ok": true,
+      "info": "ok"
+    }
+  ],
+  "wertung": {
+    "bestanden": true,
+    "pflicht": [
+      4,
+      4
+    ],
+    "schwer": 1,
+    "schwer_ids": [
+      "R4_glattes_rohr_hohe_temp"
+    ],
+    "robust": [
+      9,
+      10
+    ]
+  }
+}

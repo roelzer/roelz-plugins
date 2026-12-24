@@ -516,7 +516,7 @@ class ErstZeigen(unittest.TestCase):
             self.assertIn(satz, a)
 
     def test_auftrag_beginnt_mit_entwurf(self):
-        a = open(os.path.join(PLUGIN, "skills", "auftrag", "SKILL.md"), encoding="utf-8").read()
+        a = open(os.path.join(PLUGIN, "skills", "auftrag", "abschnitte", "standard.md"), encoding="utf-8").read()
         self.assertLess(a.index("### Schritt 0: Größe, dann kurz planen"), a.index("### Ablauf: Aufbau → Fertigstellung"))
 
     def test_kein_kritiker_lauf_je_freigabe(self):
@@ -535,13 +535,29 @@ class AuftragSchlank(unittest.TestCase):
         return open(os.path.join(PLUGIN, "skills", "auftrag", "SKILL.md"), encoding="utf-8").read()
 
     def test_kern_bleibt_schlank(self):
-        self.assertLessEqual(len(self.kern()), 14000, "Einzelheiten nach skills/auftrag/abschnitte/ verschieben")
+        self.assertLessEqual(len(self.kern()), 9000, "Einzelheiten nach skills/auftrag/abschnitte/ verschieben")
 
     def test_kern_enthaelt_gemessene_wege(self):
         k = self.kern()
-        for satz in ("Werkzeug ohne Oberfläche", "Kleines Werkzeug – fertig gegen <Uhrzeit>.", "### Schritt 0: Größe, dann kurz planen",
-                     "Keine Logik, keine Tests.", "einstellungen.py\" --anlegen", "Schnellprüfung", "Phase A – Aufbau"):
+        for satz in ("Werkzeug ohne Oberfläche", "Kleines Werkzeug – fertig gegen <Uhrzeit>.", "Keine Logik, keine Tests.",
+                     "einstellungen.py\" --anlegen", "Schnellprüfung", "wissen/fallen.md", "**Genau ein** frischer `reviewer`"):
             self.assertIn(satz, k)
+        standard = open(os.path.join(PLUGIN, "skills", "auftrag", "abschnitte", "standard.md"), encoding="utf-8").read()
+        for satz in ("### Schritt 0: Größe, dann kurz planen", "Phase A – Aufbau", "## Teamplan", "## Zu Beginn"):
+            self.assertIn(satz, standard)
+
+    def test_leicht_ist_normalfall_risiko_bleibt_streng(self):
+        """4.0 (24.12.2026): Leicht ist der Normalfall; bei diesen Auslösern gilt er nie."""
+        k = self.kern()
+        self.assertIn("**1 Leicht** (Normalfall)", k)
+        risiko = next(z for z in k.splitlines() if z.startswith("| **3 Risiko**"))
+        for wort in ("Kunden- oder Personendaten", "Anmeldung", "Schlüssel", "Zahlungen", "Geld- oder Fachwerte", "Datenmigration",
+                     "`kunde`", "`voll`", "Untergrenzen", "grundgesetz/team.md"):
+            self.assertIn(wort, risiko)
+        ausnahme = next(z for z in k.splitlines() if z.startswith("5. **Prüfen.**"))
+        for wort in ("ohne Git-Repo", "Geld oder Fachwerten", "löscht, überschreibt", "ohne unabhängige Prüfung", "immer vor einem Merge nach `main`"):
+            self.assertIn(wort, ausnahme)
+        self.assertLess(k.index("Mini-Entwurf:**"), k.index("**Selbst bauen**"))
 
     def test_landkarte_vollstaendig(self):
         karte = self.kern().split("## Landkarte", 1)[1]
