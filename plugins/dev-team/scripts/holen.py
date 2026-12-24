@@ -71,6 +71,16 @@ def schrift(name, ziel):
             pass
     if not css:
         return {"fehler": f"Schrift „{name}“: Dateien nicht ladbar"}
+    if "latin-ext" in info.get("subsets", []):   # Namen wie Kovač, Petrović, Yıldız
+        for g in ([None] if info.get("variable") and (ordner / f"{kennung}.woff2").exists() else gewichte):
+            datei = f"{kennung}-ext{'' if g is None else f'-{g}'}.woff2"
+            quelle = f"{kennung}:vf@latest/latin-ext-wght-normal" if g is None else f"{kennung}@latest/latin-ext-{g}-normal"
+            try:
+                (ordner / datei).write_bytes(lade(f"{basis}/{quelle}.woff2"))
+                dicke = f"{min(info['weights'])} {max(info['weights'])}" if g is None else g
+                css.append(f"@font-face{{font-family:'{info['family']}';src:url('{datei}') format('woff2');font-weight:{dicke};font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2C60-2C7F}}")
+            except Exception as e:
+                print(f"Hinweis: {name}: Zeichen wie č oder ğ fehlen ({e})", file=sys.stderr)
     lizenz = info.get("license", "?")
     try:
         (ordner / f"{kennung}-LIZENZ.txt").write_bytes(lade(f"https://cdn.jsdelivr.net/npm/@fontsource/{kennung}/LICENSE"))
