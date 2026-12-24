@@ -10,6 +10,11 @@ Anlass: Simon, 24.12.2026: „dann schau's dir von bestehenden besten github rep
 - **Gemessen** (blind gegen „ohne Skill“, je zwei Urteile): Website Kanuverleih 8,5/8,5 gegen 8/8, Töpferei 8,5/8,5 gegen 7,5/7. Film Wärmepumpe 7,5/8 gegen 7/7,5 (25 statt 47 Minuten). Film Solardach 7/7 gegen 8,5/8 (22 statt 40 Minuten): **noch schwächer als ohne Skill**, aber besser als die 6 von vorher. Danach behoben und nur angesehen, nicht neu bewertet: Leitungen sind jetzt in jeder Ansicht gleich gut zu sehen, der Textgrund geht in denselben Himmel über.
 - Kern-Messung: kein Rückschritt.
 
+## 3.96.1 – Messen: mit gegen ohne Plugin
+Anlass: Simon, 24.12.2026: über Weihnachten alles prüfen, auch die Struktur. Regeln und Agenten sind unverändert.
+- `scripts/messen.py --ohne [--faelle a,b] --runs 3`: gleicher Messfall mit und ohne Plugin, gleichzeitig, mit Quote, Dauer, Kosten, Streuung und Urteil.
+- `pilot-auswertung/wege.py`: Dev-Team, großes Team, Fremd-Plugin, Sonnet und „ohne Plugin“ auf denselben eingefrorenen Aufgaben. Ergebnis: `pilot-auswertung/wege/README.md`.
+
 ## 3.96.0 – Veraltete und widersprüchliche Regeln bereinigt
 Anlass: Simon, 24.12.2026: „Würde /doctor bei uns was bringen“. Die Prüfung auf veraltete Regeln fand Sätze, die für ältere Modelle geschrieben waren oder sich widersprachen. Grenzen und Freigaben sind unverändert.
 - **Prüfer verschweigen nichts mehr:** Befunde mit einer Sicherheit unter 80 stehen immer unter „Unsichere Beobachtungen“; bisher durften sie wegfallen. Der Satz „Schlechte Arbeit ist schlimmer als keine“ ist aus den Agenten entfernt.
