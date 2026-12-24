@@ -4,9 +4,11 @@
   import kino_ton as T
   t = T.Spur(10.25); t.klick(1.0); t.prasseln(3, 6.2); t.meer(6.2, 10.25); t.tief(3, 10.25); t.horn(7.6); t.schreibe("ton.wav")
 Danach Bilder und Ton zum Film (Einstellungen in dieser Reihenfolge, gleiche Größe, Ton auf −15 LUFS):
-  python3 kino_ton.py film <ordner mit A/ B/ C/> A,B,C ton.wav ausgabe/film.mp4 [bilder je sekunde, sonst 24] [größe, z. B. 1280x720]
+  python3 kino_ton.py film <ordner mit A/ B/ C/> A,B,C ton.wav ausgabe/film.mp4 [bilder je sekunde, sonst 24] [größe, sonst wie das erste Bild]
 """
+import json
 import os
+import struct
 import subprocess
 import sys
 import tempfile
@@ -68,14 +70,21 @@ class Spur:
             w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype("<i2").tobytes())
 
 
-def film(ordner, namen, ton, ziel, fps=24, groesse="1280x720"):
-    b, h = groesse.split("x"); liste = []
+def film(ordner, namen, ton, ziel, fps=24, groesse=None):
+    liste = []
     for n in namen.split(","):
         bilder = sorted(x for x in os.listdir(os.path.join(ordner, n)) if x.endswith(".png"))
         luecken = [i for i, x in enumerate(bilder) if x != "%04d.png" % i]
         if not bilder or luecken: raise SystemExit("Einstellung %s ist nicht vollständig (erstes fehlendes Bild: %s)" % (n, luecken[0] if luecken else 0))
+        merk = os.path.join(ordner, n, "stand.json")      # von kino_kern.rechnen
+        if os.path.exists(merk):
+            with open(merk, encoding="utf-8") as f: stand = json.load(f)
+            arten = [stand.get(x[:-4]) for x in bilder]; falsch = [i for i, a in enumerate(arten) if a == "kurz" or a != arten[-1]]
+            if falsch or arten[-1] == "kurz": raise SystemExit("Einstellung %s mischt alte, vorzeitig abgebrochene und neue Bilder (z. B. Bild %d): übrige alte Bilder weglegen und noch einmal rechnen" % (n, falsch[0]))
         liste += [os.path.abspath(os.path.join(ordner, n, x)) for x in bilder]
-    dauer = len(liste) / fps
+    if not groesse:
+        with open(liste[0], "rb") as f: groesse = "%dx%d" % struct.unpack(">II", f.read(24)[16:])
+    b, h = groesse.split("x"); dauer = len(liste) / fps
     with tempfile.TemporaryDirectory() as t:
         for i, x in enumerate(liste): os.symlink(x, os.path.join(t, "%06d.png" % i))
         # Größe zuerst je Bild angleichen: schnelle Fahrten dürfen kleiner gerechnet sein
@@ -88,4 +97,4 @@ def film(ordner, namen, ton, ziel, fps=24, groesse="1280x720"):
 
 if __name__ == "__main__":
     if len(sys.argv) < 6 or sys.argv[1] != "film": raise SystemExit(__doc__)
-    film(*sys.argv[2:6], fps=int(sys.argv[6]) if len(sys.argv) > 6 else 24, groesse=sys.argv[7] if len(sys.argv) > 7 else "1280x720")
+    film(*sys.argv[2:6], fps=int(sys.argv[6]) if len(sys.argv) > 6 else 24, groesse=sys.argv[7] if len(sys.argv) > 7 else None)

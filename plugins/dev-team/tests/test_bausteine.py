@@ -67,10 +67,14 @@ class Bausteine(unittest.TestCase):
                 Image.new("RGB", g, (i * 20, 40, 90)).save(os.path.join(self.t, n, "%04d.png" % i))
         ton = os.path.join(self.t, "t.wav"); skript = os.path.join(W, "fach/video/scripts/kino_ton.py"); ziel = os.path.join(self.t, "f.mp4")
         lauf(sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import kino_ton as T; t = T.Spur(1); t.klick(.1); t.schreibe(sys.argv[2])", os.path.dirname(skript), ton)
-        p = lauf(sys.executable, skript, "film", self.t, "A,B", ton, ziel, 24, "64x36")
+        p = lauf(sys.executable, skript, "film", self.t, "A,B", ton, ziel)
         self.assertEqual(p.returncode, 0, p.stderr)
         q = lauf("ffprobe", "-v", "error", "-count_frames", "-select_streams", "v", "-show_entries", "stream=width,height,nb_read_frames", "-of", "csv=p=0", ziel)
         self.assertEqual(q.stdout.strip(), "64,36,24")
+        for alt in ("kurz", [1]):
+            with open(os.path.join(self.t, "B", "stand.json"), "w") as f:
+                json.dump({"%04d" % i: alt if i == 11 else [2] for i in range(12)}, f)
+            self.assertIn("mischt", lauf(sys.executable, skript, "film", self.t, "A,B", ton, ziel).stderr)
         os.remove(os.path.join(self.t, "B", "0005.png"))
         p = lauf(sys.executable, skript, "film", self.t, "A,B", ton, ziel)
         self.assertNotEqual(p.returncode, 0)
