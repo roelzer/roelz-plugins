@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 3.94.0 – Sichern auf einem Arbeitszweig fragt Simon nicht mehr
+Anlass: Simon, 24.12.2026: „Ich muss andauernd [Allow] tippen und drum hängst du, das darf nicht sein“. In zwei Threads kamen alle drei gefundenen Abfragen (23.12.2026) von unserer eigenen Veröffentlichen-Sperre, zusammen fast 11 Stunden Stillstand. Gefragt wurde bei `git push` auf einen Zweig `claude/…`, weil der Arbeitsordner oder der Befehl zu `website/` oder `ci/` gehörte. Live geht dabei nichts.
+- `scripts/deploy_sperre.py`: `git push -u origin claude/<thema>` (auch `dev-team/…`) läuft ohne Frage, aber nur in dieser ausgeschriebenen Form. Steht das Ziel nicht da (bloßes `git push`, Variable, `git config` davor), sperrt sie mit Hinweis an Claude, der es dann ausgeschrieben wiederholt, statt Simon zu fragen.
+- Eine erste, großzügigere Fassung fiel im Review durch (Umgehungen über Anführungszeichen, Umleitungen, Ordnerwechsel); die Fälle stehen jetzt als Tests drin.
+- **Unverändert:** Push auf `main`, `gh-pages` oder andere Zweige, `--force`, `--delete`, `--all`, fremde Ziele, Hochladen auf Server und echte Deploys fragen oder sperren wie bisher.
+- 3 neue Testfälle in `tests/test_veroeffentlichen.py`.
+
 ## 3.93.0 – Fertige Bausteine statt alles neu bauen; für Logo, Website, Spiel und Video
 Anlass: Simon, 22.12.2026: „Wir brauchen viel zu lange mit viel zu viel Aufwand“ und „ohne wissensverlust das is auch wichtig“. Verglichen mit starken Skills auf GitHub: Die bringen ein lauffähiges Startprojekt und fertige Skripte mit, das Modell schreibt nur eine Datei. Unsere ließen es Kamera, Licht, Prüfung und Ausgabe jedes Mal neu schreiben.
 - **Holen in einem Befehl** (`scripts/holen.py`): Schriften, Fotos, 3D-Orte, Oberflächen, Vorbild-Aufnahmen und freigestellte Gegenstände (`--ding`, echte freie Modelle von Poly Haven als Bild) zugleich, Lizenzen werden mitgeschrieben.
