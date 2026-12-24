@@ -93,7 +93,8 @@ class Bausteine(unittest.TestCase):
         beispiel = open(os.path.join(W, "fach/video/vorlagen/start/haus.py"), encoding="utf-8").read()
         for name in re.findall(r"\bh\.(\w+)", kopf + beispiel):
             self.assertIn(name, eigen)
-        self.assertIn("MIT, © 2026 Nyxera0x", kopf)
+        self.assertIn("MIT, Lizenztext in LIZENZEN.md", kopf)
+        self.assertIn("(c) 2026 Nyxera0x", open(os.path.join(W, "fach/video/scripts/LIZENZEN.md"), encoding="utf-8").read())
 
     @unittest.skipUnless(da("PIL") and da("numpy") and da("scipy") and shutil.which("ffmpeg"), "braucht pillow, numpy, scipy, ffmpeg")
     def test_schnitt_deckt_entlang_der_karte_auf(self):

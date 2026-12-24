@@ -1,5 +1,5 @@
 """Fertiges Schnitthaus für szene_kern.py: Wände mit Schichten, Ziegeldach, eingerichtete Zimmer, Fenster, Lampen, Garten.
-Licht, Himmel und Lampen nach Nyxera0x/blueprint, MIT, © 2026 Nyxera0x.
+Licht, Himmel und Lampen nach Nyxera0x/blueprint, MIT, Lizenztext in LIZENZEN.md.
 Du schreibst nur, was dein Film erklärt (Anlage, Leitungen, Stationen). Beispiel: fach/video/vorlagen/start/haus.py (Regenwasser fürs WC).
 
 ANFANG   from haus import *      (bringt szene_kern mit)
@@ -27,6 +27,9 @@ TEILE    h.solar(spalten=4, reihen=3, seite=-1)       Module auf dem Dach (bleib
          speicher(ort, radius=.33, hoehe=1.7)         Warmwasserspeicher aufgeschnitten → (huelle, inhalt)
          heizkoerper(ort, breite=1)                   an die Rückwand
          h.bodenschlange("wohnen", mat)               Fußbodenheizung: Rohrschlange auf offenem Boden
+FILM     Mindestens drei verschiedene Ausschnitte: ganzes Haus, Gerät, und ein bewohnter Raum, in dem ankommt, worum es geht (Lampe geht an, Boden wird warm).
+         Der Weg bleibt zusammenhängend: Mindestens eine Station zeigt Quelle und Ziel im selben Bild und die Leitung dazwischen leuchtet durch; jede Nahaufnahme zeigt, wo es weitergeht.
+         Strom immer mit h.leitung (dünn), nie mit rohr(). Die Rückwand der Technik gehört dem Gerät; Himmel, Mond und Sterne kommen von selbst.
 STATION  Vorgabe blick=(-106, 16): linke Dachfläche, linke Wand und Schnitt sind zu sehen, Sonne scheint in die Zimmer. zeigt=[h.alles] für das ganze Haus,
          zeigt=[Gerät, Gerät, …] für die Nahaufnahme (nicht das ganze Zimmer, sonst ist das halbe Bild leerer Boden). Abends licht_aus/licht_an="nacht" mit an=h.lampen_an().
          Spielt eine Nahaufnahme nachts, steht dort auch licht_aus="nacht" und da=h.lampen_an(), sonst ist es im Technikraum plötzlich Tag. Um 22 Uhr brennt Licht in jedem Zimmer.
@@ -345,6 +348,7 @@ class Haus:
         return self.module
 
     def leitung(self, punkte, mat, radius=.012):
+        radius = min(radius, .03 if "wasser" in mat.name or "metall" in mat.name else .02)      # dicke Leuchtrohre wirken wie Spielzeug (vier von vier blinden Urteilen)
         return rohr(punkte, radius, mat, .05, 12)
 
     def zur_lampe(self, x, z, name):

@@ -545,6 +545,9 @@ HAUSLICHT = {  # Sonne (Farbe, Stärke, Azimut, Höhe), Himmel (Zenit, Horizont,
 }
 
 
+KULISSE = {"tag": "#a9cbe8", "abend": "#eab08c", "nacht": "#070d26", "regen": "#8495a4"}      # Himmel hinter dem Haus, oben im Bild
+
+
 class Szene:
     haus = False
 
@@ -633,6 +636,30 @@ class Szene:
             k, tr, self.himmel = t.nodes.new("ShaderNodeTexCoord"), t.nodes.new("ShaderNodeSeparateXYZ"), t.nodes.new("ShaderNodeMix"); self.himmel.data_type = "RGBA"
             t.links.new(k.outputs["Generated"], tr.inputs[0]); t.links.new(tr.outputs["Z"], self.himmel.inputs[0]); t.links.new(self.himmel.outputs[2], self.w_licht.inputs[0])
 
+    def _kulisse(self, art):
+        """Weicher Himmel hinter dem Haus, hängt an der Kamera und ist nur für sie da: nachts mit Mond und Sternen."""
+        alt = getattr(self, "_himmel", None)
+        if alt:
+            for o in alt:
+                bpy.data.objects.remove(o)
+        c = self.cam; el = math.asin((c.matrix_basis.to_3x3() @ Vector((0, 0, 1))).z); tiefe = (c.location - self.mitte).length + 7; k = c.data.lens / 36
+        rand = (math.sin(el) - (c.location.z - self.boden.location.z) / tiefe) / math.cos(el)      # hier schneidet der Boden die Kulisse
+        oben = (.5 * 9 / 16 + c.data.shift_y) / k; m = Matrix.Translation(c.location) @ c.rotation_euler.to_matrix().to_4x4(); ort = lambda x, y, t=tiefe: m @ Vector((x * t, y * t, -t))
+        seite = lambda u: ((u - .5) + c.data.shift_x) / k; hoch = lambda v: ((v - .5) * 9 / 16 + c.data.shift_y) / k; teile = []
+        if oben > rand + .01:
+            n = 24; e = [ort(seite(u), rand + (oben * 1.02 - rand) * i / n) for i in range(n + 1) for u in (-.1, 1.1)]
+            mt = bpy.data.materials.new("himmel"); mt.use_nodes = True; t = mt.node_tree; t.nodes.clear(); a, em, kl, mi, aus = (t.nodes.new("ShaderNode" + x) for x in ("Attribute", "Emission", "BsdfTransparent", "MixShader", "OutputMaterial"))
+            a.attribute_name = "hoehe"; em.inputs[0].default_value = _lin(KULISSE[art]); t.links.new(a.outputs["Fac"], mi.inputs[0]); t.links.new(kl.outputs[0], mi.inputs[1]); t.links.new(em.outputs[0], mi.inputs[2]); t.links.new(mi.outputs[0], aus.inputs[0])
+            o = _netz("himmel", e, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)], mt); f = np.repeat(np.linspace(0, 1, n + 1), 2); o.data.attributes.new("hoehe", "FLOAT", "POINT").data.foreach_set("value", (f * f * (3 - 2 * f) * .92).astype("f4")); teile.append(o)
+            if art == "nacht" and hoch(.8) > rand:
+                x = {"links": .47, "rechts": .53}.get(self.textseite, .16); r = .023 * tiefe / k; t2 = tiefe - .4
+                teile.append(kugel(ort(seite(x), hoch(.87), t2), r, leuchten("#f3efe0", 1.5)))
+                zufall = np.random.default_rng(5)
+                teile += [kugel(ort(seite(u), hoch(v), t2), tiefe / k * zufall.uniform(.0005, .0011), leuchten("#dfe6ff", 1.6)) for u, v in zip(zufall.uniform(.02, .98, 46), zufall.uniform(.8, .99, 46))]
+        for o in teile:
+            o.visible_diffuse = o.visible_glossy = o.visible_shadow = o.visible_transmission = False
+        self._himmel = teile
+
     def _anschnitt(self, s):
         """Meldet, was der Bildrand abschneidet: Halbes wirkt wie ein Fehler und wird nicht verstanden."""
         from bpy_extras.object_utils import world_to_camera_view as sicht
@@ -651,7 +678,7 @@ class Szene:
             a, e = math.radians(az), math.radians(el); self.sonne.rotation_euler = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e))).to_track_quat("Z", "Y").to_euler()
             self.himmel.inputs[6].default_value, self.himmel.inputs[7].default_value = _lin(unten), _lin(oben); self.w_licht.inputs[1].default_value = hs
             self.fern.inputs[0].default_value = self.w_bild.inputs[0].default_value = tuple(v * k * f for v, k in zip(self.grundfarbe[:3], _lin(ton))) + (1,)
-            bpy.context.scene.view_settings.exposure = bel
+            bpy.context.scene.view_settings.exposure = bel; self._kulisse(art)
             anzeige = lambda v: 255 * (12.92 * v if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055)      # Farbe des Grundes im fertigen Bild: darauf legt schnitt.py den Text
             return [round(anzeige(min(1, v * 2 ** bel))) for v in self.fern.inputs[0].default_value[:3]]
         (uf, us), (hf, hs), ton = LICHT[art]

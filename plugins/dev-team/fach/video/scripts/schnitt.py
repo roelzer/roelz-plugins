@@ -117,7 +117,7 @@ class Station:
                 if unruhig:
                     ecke = np.median(self.aus[int(H * .55):int(H * .75), :max(4, int(W * .03))] if seite == "links" else self.aus[int(H * .55):int(H * .75), -max(4, int(W * .03)):], axis=(0, 1))
                     x = np.linspace(0, 1, W) if seite == "links" else np.linspace(1, 0, W); a = (1 - weich((x - .33) / .13)) * .96
-                    v = np.zeros((H, W, 4), "u1"); v[..., :3] = ecke; v[..., 3] = (a * 255).astype("u1"); self._sl = Image.fromarray(v, "RGBA")
+                    v = np.zeros((H, W, 4), "u1"); v[..., :3] = ecke; a = a[None, :] * (weich((np.linspace(0, 1, H) - .06) / .16)[:, None] if self.grund else 1); v[..., 3] = (a * 255).astype("u1"); self._sl = Image.fromarray(v, "RGBA")
         if self._sl is not None and self.grund:      # Tag und Nacht: Der Verlauf geht mit
             ton = Image.new("RGBA", self._sl.size, tuple(int(v) for v in self.grundton(p)) + (255,)); ton.putalpha(self._sl.getchannel("A")); return ton
         return self._sl
