@@ -32,11 +32,11 @@ Gleiche sechs Aufgaben (p1–p3, a3, a5, a6), je 3 Läufe. `wissen` lief ohne a6
 | alle | wissen | 15 | 15 | 0 | 93 % | 0.47 ± 0.12 | 1.5 ± 0.5 | 0.0 |
 
 **Was daraus folgt**
-1. Alle schweren Fehler außer einem Rundungsfehler gehören zu einer Fehlerklasse: `1.250` still als 1,25 gelesen (a3, a5). Auf p1–p3 und a6 machte kein Weg einen schweren Fehler.
+1. Fast alle schweren Fehler gehören zu einer Fehlerklasse: `1.250` still als 1,25 gelesen (a3, a5). Dazu kommt auf a5 eine Rundung (0,475 wird 0,47 statt 0,48), einmal bei `ohne`, sonst nur mit Sonnet. Auf p1–p3 und a6 machte kein Weg einen schweren Fehler.
 2. Den Vorteil des Dev-Teams (1 statt 6 Läufe mit schwerem Fehler) erklärt das Fachwissen, nicht der Ablauf: Der eine Fachsatz allein kam auf 0 von 15, bei etwa halben Kosten und halber Dauer gegenüber `dt-3.94` auf denselben fünf Aufgaben.
 3. Ein allgemeiner Prüfer ohne dieses Wissen (`pruef`) und das Fremd-Plugin verhinderten keinen einzigen dieser Fehler.
-4. Das große Team war auf a3 schlechter (1 von 3 mit schwerem Fehler, 2 von 3 bestanden) und kostete rund das Sechsfache von `dt-3.94`; auf a6 gleich gut bei rund dreifachen Kosten und 42 statt 17 Minuten.
-5. Sonnet als Hauptmodell machte ohne Plugin gleich viele schwere Fehler wie Opus, für rund ein Drittel der Kosten. Mit Dev-Team 2 statt 1 Lauf mit schwerem Fehler: bei dieser Zahl von Läufen nicht zu unterscheiden.
+4. Das große Team brachte keinen messbaren Gewinn: auf a3 rund sechsfache Kosten (5,81 gegen 1,01 $) und 17 statt 3 Minuten, auf a6 rund dreifache Kosten und 42 statt 17 Minuten. Ein a3-Lauf zählt als schwerer Fehler, weil kein Programm im Ordner lag: Er endete, während er noch auf Agenten im Hintergrund wartete. Das kann an der Messumgebung liegen (sie weckt nicht wieder auf) und ist deshalb kein Beleg gegen die Güte.
+5. Sonnet als Hauptmodell machte ohne Plugin gleich viele schwere Fehler wie Opus, für rund ein Drittel der Kosten. Mit Dev-Team las Sonnet deutsche Zahlen immer richtig, rundete aber in 2 von 3 a5-Läufen falsch (Opus mit Dev-Team: 1 Lauf mit falsch gelesener Zahl). Bei dieser Zahl von Läufen nicht zu unterscheiden.
 
 **Vorsicht beim Lesen**
 - Die Regel für deutsche Zahlen entstand am 05.12.2026 aus a3 und a5 selbst. a3 und a5 messen also, ob diese Regel wirkt, nicht, wie gut das Team bei unbekannten Fehlern ist. Dafür sind neue, vorher eingefrorene Aufgaben nötig; p1–p3 und a6 sind zu leicht, um Wege zu trennen.
