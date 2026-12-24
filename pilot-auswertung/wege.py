@@ -28,6 +28,8 @@ WEGE_DIR = os.path.join(HIER, "wege")
 LAEUFE = os.path.join(WEGE_DIR, "laeufe")
 MODELL = "claude-opus-5-6"
 EVAL_DIR = "wege-evals"
+with open(os.path.join(HIER, "..", "plugins", "dev-team", "wissen", "fallen.md"), encoding="utf-8") as _f:
+    FALLEN = _f.read().rstrip()
 # Weg: (Vorlage aus vergleich.py, Vorsatz vor dem Auftrag, braucht --plugin)
 WEGE = {
     "ohne": ("ohne", "", False),
@@ -37,7 +39,7 @@ WEGE = {
     "fremd": ("ohne", "", True),
     # Gegenprobe: nur der eine Fachsatz aus grundgesetz/pruefen.md, ohne Ablauf und ohne Prüfer
     # nur der Text der Fallenliste, kein Ablauf und kein Agent
-    "fallen": ("ohne", vg.lies(os.path.join(HIER, "..", "plugins", "dev-team", "wissen", "fallen.md")).rstrip() + "\n\n---\n\n", False),
+    "fallen": ("ohne", FALLEN + "\n\n---\n\n", False),
     "wissen": ("ohne", "Fachregel: Deutsche Zahlen sind Pflicht bei jeder Zahleneingabe (Kommandozeile, Formular, Datei): "
                "Dezimalkomma und Tausenderpunkt (`0,05`, `1.250,5`) werden richtig gelesen, nicht abgelehnt und nie still "
                "falsch (`1.250` ist 1250, nicht 1,25; `1.000` ist tausend). Je Eingabeweg ein Test mit diesen Werten; "

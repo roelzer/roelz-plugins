@@ -16,6 +16,14 @@ Befehle: Kopf von `../kurz.py` und `../wege.py`.
 
 | Aufgabe | Weg | Läufe | bestanden | mit schwerem Fehler | robust | Kosten $ | Dauer min | Agenten |
 |---|---|---|---|---|---|---|---|---|
+| k1 | ohne | 1 | 1 | 0 | 100 % | 0.60 ± 0.00 | 3.9 ± 0.0 | 0.0 |
+| k1 | ohne-sonnet | 1 | 1 | 1 | 90 % | 0.21 ± 0.00 | 1.1 ± 0.0 | 0.0 |
+| k2 | ohne | 1 | 1 | 1 | 80 % | 0.72 ± 0.00 | 2.6 ± 0.0 | 0.0 |
+| k2 | ohne-sonnet | 1 | 0 | 1 | 60 % | 0.22 ± 0.00 | 1.1 ± 0.0 | 0.0 |
+| k3 | ohne | 1 | 1 | 1 | 60 % | 0.70 ± 0.00 | 2.6 ± 0.0 | 0.0 |
+| k3 | ohne-sonnet | 1 | 1 | 1 | 40 % | 0.20 ± 0.00 | 1.0 ± 0.0 | 0.0 |
+| k4 | ohne | 1 | 0 | 1 | 90 % | 0.79 ± 0.00 | 2.9 ± 0.0 | 0.0 |
+| k4 | ohne-sonnet | 1 | 0 | 1 | 90 % | 0.20 ± 0.00 | 1.0 ± 0.0 | 0.0 |
 
 Anders als s1–s4 trennen diese Aufträge. Jeder Fehler wurde mit der Bildschirmausgabe des Programms einzeln angesehen:
 
