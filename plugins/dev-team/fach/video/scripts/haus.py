@@ -26,6 +26,7 @@ TEILE    h.solar(spalten=4, reihen=3, seite=-1)       Module auf dem Dach (bleib
          h.bodenschlange("wohnen", mat)               Fußbodenheizung: Rohrschlange auf offenem Boden
 STATION  Vorgabe blick=(-106, 16): linke Dachfläche, linke Wand und Schnitt sind zu sehen, Sonne scheint in die Zimmer. zeigt=[h.alles] für das ganze Haus,
          zeigt=[Gerät, Gerät, …] für die Nahaufnahme (nicht das ganze Zimmer, sonst ist das halbe Bild leerer Boden). Abends licht_aus/licht_an="nacht" mit an=h.lampen_an().
+         Ein Kellerraum ist ohne Lampe dunkel: da=[h.licht["technik"]]. Die Stationen „ganz“ füllen das Bild erst, wenn das Haus niedrig bleibt: Keller nur, wenn der Film ihn braucht.
 """
 from types import SimpleNamespace
 
