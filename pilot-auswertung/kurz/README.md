@@ -11,3 +11,22 @@ gemini-4-helium aus der langen Fassung gekürzt (`themen/`, `gemini-auftrag.md`,
 - `plugins/dev-team/wissen/fallen.md` entstand vor k1–k4, der Autor kannte aber s1–s4. Der Nutzen der Liste wird hier eher überschätzt.
 
 Befehle: Kopf von `../kurz.py` und `../wege.py`.
+
+## Erster Block (24.12.2026, je 1 Lauf, ohne Plugin)
+
+| Aufgabe | Weg | Läufe | bestanden | mit schwerem Fehler | robust | Kosten $ | Dauer min | Agenten |
+|---|---|---|---|---|---|---|---|---|
+
+Anders als s1–s4 trennen diese Aufträge. Jeder Fehler wurde mit der Bildschirmausgabe des Programms einzeln angesehen:
+
+- **Echt** (Betrag falsch oder Verlangtes fehlt): k3 r1 (Formel ohne gespeichertes Ergebnis gilt als „leer“ und wird anders
+  nachgerechnet, Opus und Sonnet), k3 r4 (ausgeblendete Zeile und Sicherungsblätter mitgezählt, Opus und Sonnet), k3 r3 und r7
+  (verbundene Zellen, umgestelltes Blatt fallen heraus, Sonnet), k2 P3 und R4 (ein fehlerhafter Auftrag hält alle an, Sonnet).
+- **Ansichtssache** (aus dem kurzen Auftrag nicht zwingend, vom Programm genannt oder harmlos): k1 R4 („DN“ vor den Namen gesetzt),
+  k2 R3 (Semikolon im Namen: Ersatz oder Ablehnung), k2 R6 (Ordner statt Zieldatei), k2 R8 (kurze PLZ), k3 r9 und r10 (Zeile mit
+  Meldung ausgelassen oder nachgerechnet, aber Rückgabewert 0), k4 p1 (Kreis), k4 p4 (abgeschnittene Datei mit Hinweis),
+  k4 r7 (gefrorene Ebenen zählen mit).
+
+**Festgelegt vor dem zweiten Block:** Hauptzahl sind Läufe mit mindestens einem Fehler außerhalb der Liste „Ansichtssache“;
+die rohe Tabelle steht immer daneben. Die Liste entstand nach Läufen ohne Plugin, begünstigt also eher den Weg `ohne`.
+Verglichen werden `ohne`, `fallen` (nur `fallen.md` als Vorsatz) und Dev-Team 3.96.1, alle mit Opus 5.6.

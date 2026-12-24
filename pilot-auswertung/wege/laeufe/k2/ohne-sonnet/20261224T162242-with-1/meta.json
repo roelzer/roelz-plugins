@@ -1,0 +1,30 @@
+{
+  "auftrag": "k2",
+  "arm": "ohne-sonnet",
+  "eval_arm": "with",
+  "lauf": "20261224T162242-with-1",
+  "gestartet": "2026-12-24T16:22:42.892Z",
+  "kosten_usd": 0.2224921,
+  "dauer_s": 69,
+  "zuege": 10,
+  "agentenlaeufe": 0,
+  "agent_aufrufe": 0,
+  "skills": [],
+  "rollen": {},
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "vergleich-leer",
+      "version": "1.0.0",
+      "path": "/tmp/wege-roh/ohne-sonnet-20261224T162242/plugin"
+    }
+  ],
+  "claude_version": "2.1.358",
+  "quelle": "/tmp/wege-roh/ohne-sonnet-20261224T162242/ergebnis.json",
+  "modell": "claude-sonnet-5-6",
+  "modelle_benutzt": [
+    "claude-sonnet-5-6"
+  ]
+}
