@@ -10,8 +10,11 @@ Für Filme, die wie Kino wirken sollen (Wissen: wissen/kino.md, Beispiel: vorlag
 Gestartet über blender.sh. Braucht nur bpy und numpy. Gemessen auf 4 Kernen ohne Grafikkarte: 60.000 Teile in
 1280×720 mit 16 Proben 20 bis 35 s je Bild (24.12.2026).
 """
+import hashlib
+import json
 import math
 import os
+import sys
 import time
 
 import bpy      # muss vor bmesh kommen
@@ -19,7 +22,7 @@ import bmesh
 import numpy as np
 from mathutils import Vector
 
-FPS = 24
+FPS = 24      # Kinobild; rechnet ein Fünftel weniger als 30. Muss es 30 sein: K.FPS = 30 vor K.neu()
 SCHWAERME = []
 
 
@@ -257,21 +260,42 @@ def entwickeln(ein, aus, nr=0, hof=.35, korn=.011):
     z.filepath_raw = aus; z.file_format = "PNG"; z.save(); bpy.data.images.remove(z)
 
 
-def rechnen(s, name, ordner, bilder, breite=640, proben=16, blende=.5, hof=.35, fortsetzen=True):
-    """Rechnet die Bilder: <ordner>/roh_<name>/0000.png und <ordner>/<name>/0000.png. Fertige werden übersprungen."""
-    takt(FPS); r, c = s.render, s.cycles
-    r.resolution_x, r.resolution_y = breite, breite * 9 // 16; r.resolution_percentage = 100; r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16"
+def _stand(pfad):
+    try:
+        with open(pfad, encoding="utf-8") as f: return json.load(f)
+    except (OSError, ValueError): return {}
+
+
+def rechnen(s, name, ordner, bilder, breite=640, proben=16, blende=.5, hof=.35, fortsetzen=True, hoehe=None):
+    """Rechnet die Bilder: <ordner>/roh_<name>/0000.png und <ordner>/<name>/0000.png. hoehe: sonst 16:9; Reel 720×1280.
+
+    Fertige Bilder werden übersprungen, aber nur mit gleicher Größe, gleichen Proben und unverändertem Szenen-Skript
+    (stand.json). Hat das Zeitbudget ein Bild vorzeitig abgebrochen, gilt es nicht als fertig.
+    """
+    takt(FPS); r, c = s.render, s.cycles; hoehe = hoehe or breite * 9 // 16
+    r.resolution_x, r.resolution_y = breite, hoehe; r.resolution_percentage = 100; r.image_settings.file_format = "PNG"; r.image_settings.color_depth = "16"
     r.use_motion_blur = blende > 0; r.motion_blur_shutter = blende or .5
     c.samples = proben; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"
     c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 2; c.sample_clamp_indirect = 4
     c.caustics_reflective = c.caustics_refractive = False; c.use_light_tree = True
-    roh, fertig = os.path.join(ordner, "roh_" + name), os.path.join(ordner, name)
+    roh, fertig = os.path.join(ordner, "roh_" + name), os.path.join(ordner, name); merk = os.path.join(fertig, "stand.json")
     os.makedirs(roh, exist_ok=True); os.makedirs(fertig, exist_ok=True)
+    try:
+        with open(sys.argv[0], "rb") as f: skript = hashlib.sha256(f.read()).hexdigest()[:12]
+    except OSError: skript = ""
+    art = [breite, hoehe, proben, blende, hof, skript]; stand = _stand(merk); alt = 0
     for f in bilder:
-        ziel = os.path.join(fertig, "%04d.png" % f)
-        if fortsetzen and os.path.exists(ziel): continue
-        t = time.time(); s.frame_set(f); r.filepath = os.path.join(roh, "%04d.png" % f); bpy.ops.render.render(write_still=True)
-        entwickeln(r.filepath, ziel, f, hof); print("BILD %s %d %.1fs" % (name, f, time.time() - t), flush=True)
+        nr = "%04d" % f; ziel = os.path.join(fertig, nr + ".png")
+        if fortsetzen and os.path.exists(ziel):
+            if stand.get(nr) == art: continue
+            alt += 1
+            if alt == 1: print("Ältere Bilder passen nicht (Größe, Proben, Szene geändert oder Zeit abgelaufen) und werden neu gerechnet.", flush=True)
+        t = time.time(); s.frame_set(f); r.filepath = os.path.join(roh, nr + ".png"); bpy.ops.render.render(write_still=True)
+        grenze = c.time_limit; kurz = grenze > 0 and time.time() - t >= grenze      # Grenze setzt render_budget.py
+        entwickeln(r.filepath, ziel, f, hof); stand[nr] = "kurz" if kurz else art
+        with open(merk + ".neu", "w", encoding="utf-8") as d: json.dump(stand, d)
+        os.replace(merk + ".neu", merk)
+        print("BILD %s %d %.1fs%s" % (name, f, time.time() - t, " (Zeit abgelaufen, wird beim nächsten Lauf neu gerechnet)" if kurz else ""), flush=True)
 
 
 def flaeche(o):

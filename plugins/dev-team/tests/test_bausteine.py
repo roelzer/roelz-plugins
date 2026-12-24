@@ -55,6 +55,26 @@ class Bausteine(unittest.TestCase):
             self.assertEqual((w.getnframes(), w.getnchannels()), (2 * 48000, 2))
             x = np.frombuffer(w.readframes(w.getnframes()), "<i2")
         self.assertTrue(8000 < np.abs(x).max() < 32767)
+        self.assertEqual(lauf(sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import kino_ton as T; t = T.Spur(.4); t.klick(.1); t.schreibe(sys.argv[2])",
+                              os.path.join(W, "fach/video/scripts"), z).returncode, 0, "kurze Spur")
+
+    @unittest.skipUnless(da("numpy") and da("PIL") and shutil.which("ffmpeg"), "numpy, Pillow oder ffmpeg fehlt")
+    def test_kino_film_aus_bildern_und_luecke_faellt_auf(self):
+        from PIL import Image
+        for n, g, z in (("A", (64, 36), 12), ("B", (32, 18), 12)):
+            os.makedirs(os.path.join(self.t, n))
+            for i in range(z):
+                Image.new("RGB", g, (i * 20, 40, 90)).save(os.path.join(self.t, n, "%04d.png" % i))
+        ton = os.path.join(self.t, "t.wav"); skript = os.path.join(W, "fach/video/scripts/kino_ton.py"); ziel = os.path.join(self.t, "f.mp4")
+        lauf(sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import kino_ton as T; t = T.Spur(1); t.klick(.1); t.schreibe(sys.argv[2])", os.path.dirname(skript), ton)
+        p = lauf(sys.executable, skript, "film", self.t, "A,B", ton, ziel, 24, "64x36")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        q = lauf("ffprobe", "-v", "error", "-count_frames", "-select_streams", "v", "-show_entries", "stream=width,height,nb_read_frames", "-of", "csv=p=0", ziel)
+        self.assertEqual(q.stdout.strip(), "64,36,24")
+        os.remove(os.path.join(self.t, "B", "0005.png"))
+        p = lauf(sys.executable, skript, "film", self.t, "A,B", ton, ziel)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("nicht vollständig", p.stderr)
 
     @unittest.skipUnless(da("bpy") and da("numpy"), "Blender (bpy) fehlt")
     def test_kino_kern_rechnet_bewegte_teile_und_setzt_fort(self):
@@ -67,13 +87,23 @@ o = np.array([[x, y, 0] for x in range(-6, 7, 2) for y in range(-6, 7, 2)], floa
 K.Schwarm("t", v, o, farbe=np.tile([.8, .02, .02], (n, 1)), bewege=lambda t: (o + [0, 0, 30 * t], o * 0, o * 0 + 1))
 K.licht((5, -5, 12), (0, 0, 0), (5, 5), 4000, (1, 1, 1)); c = K.kamera(s, 35, .5); K.fahrt(c, [(0, (0, -22, 10), (0, 0, 0), 22, 35), (1, (0, -20, 10), (0, 0, 0), 20, 35)], 1)
 K.rechnen(s, "A", sys.argv[1], [0, 12], 96, 4); K.rechnen(s, "A", sys.argv[1], [0, 12], 96, 4)
+print("GROESSER"); K.rechnen(s, "A", sys.argv[1], [0], 64, 4, hoehe=96)
+print("KNAPP"); s.cycles.time_limit = .001; K.rechnen(s, "K", sys.argv[1], [0], 64, 4); s.cycles.time_limit = 0; K.rechnen(s, "K", sys.argv[1], [0], 64, 4)
+im = K.bpy.data.images.new("h", 4, 4); K.bpy.ops.mesh.primitive_uv_sphere_add(radius=.1); k = K.bpy.context.object; k.data.materials.append(K.haut_material(im)); K.bpy.context.view_layer.update()
+r = np.random.default_rng(1); ort, _ = K.verteile(*K.flaeche(k), 200, r); h = K.straehnen("haar", k, ort, .02, lambda w: np.tile([0, -1., 0], (len(w), 1)), r)
+assert len(h.data.curves) == 200; assert K.tropfen(k, 50, r).n == 50; K.dunst_auf(k.data.materials[0], d); print("KOERPER")
 """ % os.path.join(W, "fach/video/scripts"))
         p = lauf(sys.executable, skript, self.t)
         self.assertEqual(p.returncode, 0, p.stderr[-800:])
-        self.assertEqual(p.stdout.count("BILD A"), 2, "fertige Bilder werden übersprungen")
+        erst, rest = p.stdout.split("GROESSER"); groesser, knapp = rest.split("KNAPP")
+        self.assertEqual(erst.count("BILD A"), 2, "fertige Bilder werden übersprungen")
+        self.assertEqual(groesser.count("BILD A"), 1, "andere Größe wird neu gerechnet")
+        self.assertEqual((knapp.count("BILD K"), knapp.count("Zeit abgelaufen, wird")), (2, 1), "abgebrochenes Bild gilt nicht als fertig")
+        self.assertIn("KOERPER", knapp)
         from PIL import Image
         import numpy as np
-        a, b = (np.asarray(Image.open(os.path.join(self.t, "A", n)).convert("RGB"), float) for n in ("0000.png", "0012.png"))
+        self.assertEqual(Image.open(os.path.join(self.t, "A", "0000.png")).size, (64, 96))
+        a, b = (np.asarray(Image.open(os.path.join(self.t, "A", n)).convert("RGB").resize((96, 54)), float) for n in ("0000.png", "0012.png"))
         self.assertGreater(a[..., 0].mean(), a[..., 2].mean() + 10, "Teile haben ihre eigene Farbe")
         self.assertGreater(np.abs(a - b).mean(), 8, "Teile bewegen sich mit der Zeit")
 

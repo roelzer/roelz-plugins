@@ -3,7 +3,13 @@
 
   import kino_ton as T
   t = T.Spur(10.25); t.klick(1.0); t.prasseln(3, 6.2); t.meer(6.2, 10.25); t.tief(3, 10.25); t.horn(7.6); t.schreibe("ton.wav")
+Danach Bilder und Ton zum Film (Einstellungen in dieser Reihenfolge, gleiche Größe, Ton auf −15 LUFS):
+  python3 kino_ton.py film <ordner mit A/ B/ C/> A,B,C ton.wav ausgabe/film.mp4 [bilder je sekunde, sonst 24] [größe, z. B. 1280x720]
 """
+import os
+import subprocess
+import sys
+import tempfile
 import wave
 
 import numpy as np
@@ -57,6 +63,29 @@ class Spur:
         for i, (v, sl) in enumerate(((.23, -.6), (.41, .6), (.67, -.3))): s.dazu(start + v, x, laut * .35 / (i + 1), sl)
 
     def schreibe(s, pfad, aus=.7):
-        x = s.b / max(1e-9, np.abs(s.b).max()) * 1.6; x = np.tanh(x) * .84; n = int(aus * SR); x[-n:] *= np.linspace(1, 0, n)[:, None] ** 1.5
+        x = s.b / max(1e-9, np.abs(s.b).max()) * 1.6; x = np.tanh(x) * .84; n = min(len(x), int(aus * SR)); x[-n:] *= np.linspace(1, 0, n)[:, None] ** 1.5
         with wave.open(pfad, "wb") as w:
             w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype("<i2").tobytes())
+
+
+def film(ordner, namen, ton, ziel, fps=24, groesse="1280x720"):
+    b, h = groesse.split("x"); liste = []
+    for n in namen.split(","):
+        bilder = sorted(x for x in os.listdir(os.path.join(ordner, n)) if x.endswith(".png"))
+        luecken = [i for i, x in enumerate(bilder) if x != "%04d.png" % i]
+        if not bilder or luecken: raise SystemExit("Einstellung %s ist nicht vollständig (erstes fehlendes Bild: %s)" % (n, luecken[0] if luecken else 0))
+        liste += [os.path.abspath(os.path.join(ordner, n, x)) for x in bilder]
+    dauer = len(liste) / fps
+    with tempfile.TemporaryDirectory() as t:
+        for i, x in enumerate(liste): os.symlink(x, os.path.join(t, "%06d.png" % i))
+        # Größe zuerst je Bild angleichen: schnelle Fahrten dürfen kleiner gerechnet sein
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", os.path.join(t, "%06d.png"), "-i", ton, "-vf",
+                        "scale=%s:%s:flags=bicubic,setsar=1,fade=in:0:%d,fade=out:st=%.3f:d=0.5,format=yuv420p" % (b, h, fps // 3, max(0, dauer - .5)),
+                        "-af", "loudnorm=I=-15:TP=-1.5", "-ar", "48000", "-c:v", "libx264", "-crf", "15", "-preset", "slow", "-c:a", "aac", "-b:a", "192k",
+                        "-t", "%.3f" % dauer, "-movflags", "+faststart", ziel], check=True)
+    print("%s: %d Bilder, %.2f Sekunden" % (ziel, len(liste), dauer))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 6 or sys.argv[1] != "film": raise SystemExit(__doc__)
+    film(*sys.argv[2:6], fps=int(sys.argv[6]) if len(sys.argv) > 6 else 24, groesse=sys.argv[7] if len(sys.argv) > 7 else "1280x720")
