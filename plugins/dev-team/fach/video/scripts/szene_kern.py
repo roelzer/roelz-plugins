@@ -136,9 +136,9 @@ def _polyhaven(art, name):
     return ziel / name
 
 
-def textur(name, meter=1.0, rau=None, farbe=None):
-    """Echte Oberfläche, von allen Seiten aufgelegt (keine UVs nötig). meter = Kantenlänge einer Kachel. farbe tönt."""
-    schluessel = f"textur{name}{meter}{farbe}"
+def textur(name, meter=1.0, rau=None, farbe=None, hell=1.0):
+    """Echte Oberfläche, von allen Seiten aufgelegt (keine UVs nötig). meter = Kantenlänge einer Kachel. farbe tönt, hell=2 macht doppelt so hell."""
+    schluessel = f"textur{name}{meter}{farbe}{hell}"
     if schluessel in _mat:
         return _mat[schluessel]
     ordner = _polyhaven("textur", name)
@@ -158,9 +158,9 @@ def textur(name, meter=1.0, rau=None, farbe=None):
     f, r, nn = finde("diff", "_col", "color", "albedo"), finde("rough"), finde("nor_gl", "nor")
     if f:
         aus = bild(f, False)
-        if farbe:
+        if farbe or hell != 1:
             mix = t.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"; mix.inputs[0].default_value = 1
-            t.links.new(aus, mix.inputs[6]); mix.inputs[7].default_value = _lin(farbe); aus = mix.outputs[2]
+            t.links.new(aus, mix.inputs[6]); mix.inputs[7].default_value = tuple(v * hell for v in _lin(farbe or "#ffffff")[:3]) + (1,); aus = mix.outputs[2]
         t.links.new(aus, b.inputs["Base Color"])
     if r and rau is None:
         t.links.new(bild(r, True), b.inputs["Roughness"])
@@ -535,7 +535,19 @@ LICHT = {  # Umgebung (Farbe, Stärke), Hauptlicht (Farbe, Stärke), Bodenton
 }
 
 
+# Häuser (haus.py schaltet das ein): echte Sonne neben der Kamera, die durch die offene Schnittseite in die Zimmer fällt, dazu
+# Himmel von oben blau nach unten hell. Spiegelungen sehen nur den ruhigen Grund. Nach Nyxera0x/blueprint, MIT, © 2026 Nyxera0x.
+HAUSLICHT = {  # Sonne (Farbe, Stärke, Azimut, Höhe), Himmel (Zenit, Horizont, Stärke), Grund (Farbton, Faktor), Belichtung
+    "tag": (("#ffe9cb", 4.0, -80, 38), ("#b4cdec", "#f6f3ec", .85), ("#ffffff", 1.0), .0),
+    "abend": (("#ffc596", 2.4, -68, 20), ("#a3aed0", "#f0dccb", .5), ("#f3ded0", .72), .05),
+    "nacht": (("#8fa8e6", .35, -150, 40), ("#5a6a94", "#7f8db4", .11), ("#7485b4", .075), .45),
+    "regen": (("#e6ebf0", .9, -72, 55), ("#b4bfca", "#dfe4e8", .75), ("#dfe6ec", .78), .1),
+}
+
+
 class Szene:
+    haus = False
+
     def __init__(self, skript, grund="#e9e4da", tag=True, textseite="links"):
         global _szene
         _szene = self
@@ -546,7 +558,8 @@ class Szene:
         self.grundfarbe, self.licht, self.stationen, self.textseite = _lin(grund), "tag" if tag else "abend", [], textseite
         bpy.context.scene.world = bpy.data.worlds.new("welt")
 
-    def station(self, name, zeigt, aus=(), an=(), da=(), blick=(-58, 20), rand=1.08, brennweite=55, weg="blende", licht_aus=None, licht_an=None):
+    def station(self, name, zeigt, aus=(), an=(), da=(), blick=None, rand=1.08, brennweite=55, weg="blende", licht_aus=None, licht_an=None):
+        blick = blick or ((-106, 16) if self.haus else (-58, 20))
         self.stationen.append(dict(name=name, zeigt=list(zeigt), aus=[*aus, *da], an=[*an, *da], blick=blick, rand=rand, f=brennweite, weg=weg,
                                    licht_aus=licht_aus or self.licht, licht_an=licht_an or licht_aus or self.licht))
 
@@ -573,7 +586,7 @@ class Szene:
             else:
                 u = d
         c = self.cam; c.location = m + r * o; c.rotation_euler = r.to_track_quat("Z", "Y").to_euler()
-        c.data.lens = s["f"]; c.data.shift_x = px - versatz; c.data.shift_y = py + (.03 if self.textseite == "unten" else 0)
+        c.data.lens = s["f"]; c.data.shift_x = px - versatz; c.data.shift_y = py - (.025 if self.haus else 0) + (.03 if self.textseite == "unten" else 0)
         c.data.clip_start = .01; c.data.clip_end = 500
         c.data.dof.use_dof = False
 
@@ -585,6 +598,8 @@ class Szene:
         sc.render.use_persistent_data = True
         sc.render.resolution_x, sc.render.resolution_y = (1920, 1080) if fein else (640, 360); sc.render.resolution_percentage = 100
         sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"; sc.view_settings.exposure = .25
+        if self.haus:      # AgX macht Holz und Dach rosa
+            sc.view_settings.view_transform = "Khronos PBR Neutral"; sc.view_settings.look = "None"
         lo, hi = _grenzen([o for o in sc.objects if o.parent is None and not o.get("werkzeug") and (o.type in ("MESH", "FONT") or o.children)])
         self.mitte, self.gross = (lo + hi) / 2, max((hi - lo).length, .3); g = self.gross
         # Boden mit weichem Übergang nach hinten: ein ruhiger Grund ohne Horizontlinie
@@ -599,7 +614,9 @@ class Szene:
         t.links.new(ort.outputs["Position"], ab.inputs[0]); t.links.new(ab.outputs["Value"], weit.inputs["Value"]); t.links.new(weit.outputs[0], mix.inputs[0])
         t.links.new(bs.outputs[0], mix.inputs[1]); t.links.new(self.fern.outputs[0], mix.inputs[2]); t.links.new(mix.outputs[0], ziel.inputs[0])
         self.lampen = []
-        for name, az, el, d, gr, w, rolle in (("haupt", -112, 46, 2.2, .6, 1.15, 1), ("fuell", 0, 25, 2.6, 2.2, .16, 0), ("kante", 120, 38, 2.4, 1.0, .75, 1)):
+        if self.haus:
+            l = bpy.data.lights.new("sonne", "SUN"); l.angle = math.radians(1.2); self.sonne = bpy.data.objects.new("sonne", l); sc.collection.objects.link(self.sonne); self.lampen.append((l, 1, 1))
+        for name, az, el, d, gr, w, rolle in (("haupt", -112, 46, 2.2, .6, 1.15, 1), ("fuell", 0, 25, 2.6, 2.2, .16, 0), ("kante", 120, 38, 2.4, 1.0, .75, 1)) if not self.haus else ():
             l = bpy.data.lights.new(name, "AREA"); l.size = gr * g; ob = bpy.data.objects.new(name, l); sc.collection.objects.link(ob)
             a, e = math.radians(az), math.radians(el); r = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
             ob.location = self.mitte + r * d * g; ob.rotation_euler = r.to_track_quat("Z", "Y").to_euler()
@@ -609,6 +626,10 @@ class Szene:
         aus = t.nodes.new("ShaderNodeOutputWorld"); mix = t.nodes.new("ShaderNodeMixShader"); lp = t.nodes.new("ShaderNodeLightPath")
         self.w_licht, self.w_bild = t.nodes.new("ShaderNodeBackground"), t.nodes.new("ShaderNodeBackground")
         t.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0]); t.links.new(self.w_licht.outputs[0], mix.inputs[1]); t.links.new(self.w_bild.outputs[0], mix.inputs[2]); t.links.new(mix.outputs[0], aus.inputs[0])
+        if self.haus:
+            beide = t.nodes.new("ShaderNodeMath"); beide.operation = "MAXIMUM"; t.links.new(lp.outputs["Is Camera Ray"], beide.inputs[0]); t.links.new(lp.outputs["Is Glossy Ray"], beide.inputs[1]); t.links.new(beide.outputs[0], mix.inputs[0])
+            k, tr, self.himmel = t.nodes.new("ShaderNodeTexCoord"), t.nodes.new("ShaderNodeSeparateXYZ"), t.nodes.new("ShaderNodeMix"); self.himmel.data_type = "RGBA"
+            t.links.new(k.outputs["Generated"], tr.inputs[0]); t.links.new(tr.outputs["Z"], self.himmel.inputs[0]); t.links.new(self.himmel.outputs[2], self.w_licht.inputs[0])
 
     def _anschnitt(self, s):
         """Meldet, was der Bildrand abschneidet: Halbes wirkt wie ein Fehler und wird nicht verstanden."""
@@ -623,6 +644,13 @@ class Szene:
             print(f"  {s['name']}: vom Bildrand angeschnitten: {', '.join(dict.fromkeys(weg))} – in zeigt aufnehmen oder Ausschnitt weiter", flush=True)
 
     def _stimmung(self, art):
+        if self.haus:
+            (sf, ss, az, el), (oben, unten, hs), (ton, f), bel = HAUSLICHT[art]; l = self.lampen[0][0]; l.color = _lin(sf)[:3]; l.energy = ss
+            a, e = math.radians(az), math.radians(el); self.sonne.rotation_euler = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e))).to_track_quat("Z", "Y").to_euler()
+            self.himmel.inputs[6].default_value, self.himmel.inputs[7].default_value = _lin(unten), _lin(oben); self.w_licht.inputs[1].default_value = hs
+            self.fern.inputs[0].default_value = self.w_bild.inputs[0].default_value = tuple(v * k * f for v, k in zip(self.grundfarbe[:3], _lin(ton))) + (1,)
+            bpy.context.scene.view_settings.exposure = bel
+            return
         (uf, us), (hf, hs), ton = LICHT[art]
         self.w_licht.inputs[0].default_value = _lin(uf); self.w_licht.inputs[1].default_value = us
         self.w_bild.inputs[0].default_value = tuple(v * ton * (.9 if art == "tag" else us) for v in self.grundfarbe[:3]) + (1,); self.w_bild.inputs[1].default_value = 1
