@@ -42,6 +42,41 @@ class Bausteine(unittest.TestCase):
             self.assertIn("## " + titel, spiel)
         self.assertIn("Fein rendern, einmal", open(os.path.join(W, "fach/video/wissen/schneller-weg-von-hand.md"), encoding="utf-8").read())
 
+    def test_kino_ton_schreibt_hoerbare_spur(self):
+        if not da("numpy"):
+            self.skipTest("numpy fehlt")
+        z = os.path.join(self.t, "ton.wav")
+        p = lauf(sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import kino_ton as T; t = T.Spur(2); t.klick(-.01); t.klick(.5); "
+                 "t.prasseln(.2, 1.5); t.wisch(0, 1); t.meer(0, 2); t.tief(0, 2); t.schlag(1); t.horn(1.2); t.schreibe(sys.argv[2])", os.path.join(W, "fach/video/scripts"), z)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        import wave
+        import numpy as np
+        with wave.open(z) as w:
+            self.assertEqual((w.getnframes(), w.getnchannels()), (2 * 48000, 2))
+            x = np.frombuffer(w.readframes(w.getnframes()), "<i2")
+        self.assertTrue(8000 < np.abs(x).max() < 32767)
+
+    @unittest.skipUnless(da("bpy") and da("numpy"), "Blender (bpy) fehlt")
+    def test_kino_kern_rechnet_bewegte_teile_und_setzt_fort(self):
+        skript = os.path.join(self.t, "s.py")
+        with open(skript, "w") as f:
+            f.write("""import sys; sys.path.insert(0, %r)
+import kino_kern as K, numpy as np
+s = K.neu(); d = ((.01, .01, .02), 50, 100); K.nachthimmel(s, d); v = K.stein(2, 2, seg=8, material=K.teile_material(dunst=d))
+o = np.array([[x, y, 0] for x in range(-6, 7, 2) for y in range(-6, 7, 2)], float); n = len(o)
+K.Schwarm("t", v, o, farbe=np.tile([.8, .02, .02], (n, 1)), bewege=lambda t: (o + [0, 0, 30 * t], o * 0, o * 0 + 1))
+K.licht((5, -5, 12), (0, 0, 0), (5, 5), 4000, (1, 1, 1)); c = K.kamera(s, 35, .5); K.fahrt(c, [(0, (0, -22, 10), (0, 0, 0), 22, 35), (1, (0, -20, 10), (0, 0, 0), 20, 35)], 1)
+K.rechnen(s, "A", sys.argv[1], [0, 12], 96, 4); K.rechnen(s, "A", sys.argv[1], [0, 12], 96, 4)
+""" % os.path.join(W, "fach/video/scripts"))
+        p = lauf(sys.executable, skript, self.t)
+        self.assertEqual(p.returncode, 0, p.stderr[-800:])
+        self.assertEqual(p.stdout.count("BILD A"), 2, "fertige Bilder werden übersprungen")
+        from PIL import Image
+        import numpy as np
+        a, b = (np.asarray(Image.open(os.path.join(self.t, "A", n)).convert("RGB"), float) for n in ("0000.png", "0012.png"))
+        self.assertGreater(a[..., 0].mean(), a[..., 2].mean() + 10, "Teile haben ihre eigene Farbe")
+        self.assertGreater(np.abs(a - b).mean(), 8, "Teile bewegen sich mit der Zeit")
+
     def test_spiel_neu_legt_start_an_und_ueberschreibt_nicht(self):
         z = os.path.join(self.t, "spiele", "probe")
         p = lauf("node", os.path.join(W, "fach/spiel/scripts/spiel.mjs"), "neu", z)
@@ -73,7 +108,7 @@ class Bausteine(unittest.TestCase):
         self.assertEqual(open(os.path.join(s, "datenschutz.html")).read(), "alt")
 
     def test_python_bausteine_erklaeren_sich(self):
-        for n in ("scripts/holen.py", "fach/ci/scripts/logo_bauen.py", "fach/video/scripts/schnitt.py", "fach/video/scripts/szene_kern.py"):
+        for n in ("scripts/holen.py", "fach/ci/scripts/logo_bauen.py", "fach/video/scripts/schnitt.py", "fach/video/scripts/szene_kern.py", "fach/video/scripts/kino_kern.py", "fach/video/vorlagen/start/kino_schiff.py"):
             with open(os.path.join(W, n), encoding="utf-8") as f:
                 q = f.read()
             compile(q, n, "exec")
