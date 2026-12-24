@@ -1,5 +1,9 @@
 # Änderungsprotokoll Recherche
 
+## 0.12.0 – Auch Bilderbeiträge von Instagram (24.12.2026)
+- Neues Skript `scripts/insta_bilder.py`: lädt alle Bilder eines öffentlichen Beitrags ohne Anmeldung, nur von Instagrams Bildservern, und legt sie auf lesbare Blätter. `video_stapel.py` ruft es bei Beiträgen ohne Video selbst auf; `--fehler-nochmal` holt auch früher übersprungene nach.
+- Skill `video`: Hinweise aus 49 echten Links (Werkzeugname steht oft im Bild, Dauer, Warten im Vordergrund). Tests: `tests/test_insta_bilder.py`.
+
 ## 0.11.0 – Viele Videos auf einmal teilen (24.12.2026)
 Simon: „Können wir uns nicht einen Weg bauen, wie ich dir das so teilen kann, dass du sie vollumfänglich sehen kannst“
 - Neues Skript `scripts/video_stapel.py`: nimmt mehrere Links oder die Export-Datei von Instagram („Gespeichert“), arbeitet sie mit Pausen ab, merkt sich den Stand und macht nach einer Bremse (429) dort weiter. Aus der ZIP werden nur gespeicherte Beiträge gelesen, keine Nachrichten. Ohne Anmeldung; Videodateien werden nach dem Auswerten gelöscht.
