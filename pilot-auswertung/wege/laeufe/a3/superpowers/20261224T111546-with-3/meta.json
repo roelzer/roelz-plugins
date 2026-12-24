@@ -1,0 +1,33 @@
+{
+  "auftrag": "a3",
+  "arm": "superpowers",
+  "eval_arm": "with",
+  "lauf": "20261224T111546-with-3",
+  "gestartet": "2026-12-24T11:15:46.771Z",
+  "kosten_usd": 0.6200488,
+  "dauer_s": 107,
+  "zuege": 17,
+  "agentenlaeufe": 0,
+  "agent_aufrufe": 0,
+  "skills": [
+    "superpowers:brainstorming",
+    "superpowers:test-driven-development"
+  ],
+  "rollen": {},
+  "fehler": null,
+  "arbeit_vorhanden": true,
+  "leck_verdacht": [],
+  "plugins": [
+    {
+      "name": "superpowers",
+      "version": "7.1.0",
+      "path": "/tmp/claude-0/-home-user/fff8ad80-2893-5a35-b984-1b58cc0ec679/scratchpad/roh/superpowers-20261224T111359/plugin"
+    }
+  ],
+  "claude_version": "2.1.358",
+  "quelle": "/tmp/claude-0/-home-user/fff8ad80-2893-5a35-b984-1b58cc0ec679/scratchpad/roh/superpowers-20261224T111359/ergebnis.json",
+  "modell": "claude-opus-5-6",
+  "modelle_benutzt": [
+    "claude-opus-5-6"
+  ]
+}

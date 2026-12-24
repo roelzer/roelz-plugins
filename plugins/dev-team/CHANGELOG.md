@@ -8,6 +8,11 @@ Anlass: Simon, 24.12.2026: „wo die mit Blender ultra krasse Sachen gebaut habe
 - **Gemessene Rechenzeit** (4 Kerne, 1280×720): Schiff aus rund 45.000 Steinen etwa 25 s je Bild, Auto im Regen 220 s je Bild. Letzteres taugt ohne Grafikkarte nur als Standbild.
 - Gelernt aus Prithvi-Web/cinematic-city-blender und maskaads/promptosaur-3d (beide MIT), nichts kopiert.
 
+## 3.96.1 – Messen: mit gegen ohne Plugin
+Anlass: Simon, 24.12.2026: über Weihnachten alles prüfen, auch die Struktur. Regeln und Agenten sind unverändert.
+- `scripts/messen.py --ohne [--faelle a,b] --runs 3`: gleicher Messfall mit und ohne Plugin, gleichzeitig, mit Quote, Dauer, Kosten, Streuung und Urteil.
+- `pilot-auswertung/wege.py`: Dev-Team, großes Team, Fremd-Plugin, Sonnet und „ohne Plugin“ auf denselben eingefrorenen Aufgaben. Ergebnis: `pilot-auswertung/wege/README.md`.
+
 ## 3.96.0 – Veraltete und widersprüchliche Regeln bereinigt
 Anlass: Simon, 24.12.2026: „Würde /doctor bei uns was bringen“. Die Prüfung auf veraltete Regeln fand Sätze, die für ältere Modelle geschrieben waren oder sich widersprachen. Grenzen und Freigaben sind unverändert.
 - **Prüfer verschweigen nichts mehr:** Befunde mit einer Sicherheit unter 80 stehen immer unter „Unsichere Beobachtungen“; bisher durften sie wegfallen. Der Satz „Schlechte Arbeit ist schlimmer als keine“ ist aus den Agenten entfernt.

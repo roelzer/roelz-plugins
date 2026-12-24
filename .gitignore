@@ -21,3 +21,7 @@ pilot-auswertung/pruefstein/laeufe/*/*/*/trace.jsonl
 pilot-auswertung/pruefstein/laeufe/*/*/*/abnahme.log
 pilot-auswertung/pruefstein/limit-gestoert/*/*
 !pilot-auswertung/pruefstein/limit-gestoert/*/meta.json
+# Vier Wege (4.0): nur meta.json und abnahme.json der Läufe ins Repo
+pilot-auswertung/wege/laeufe/*/*/*/arbeit/
+pilot-auswertung/wege/laeufe/*/*/*/trace.jsonl
+pilot-auswertung/wege/laeufe/*/*/*/abnahme.log

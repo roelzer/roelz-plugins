@@ -37,6 +37,48 @@ class TestMessen(unittest.TestCase):
         self.assertIn("neu", zeilen[0])
 
 
+class TestOhnePlugin(unittest.TestCase):
+    def arm(self, bestanden, kosten, dauer=60):
+        return messen.kennzahlen([{"passed": b, "costUsd": kosten, "durationSeconds": dauer} for b in bestanden])
+
+    def test_kennzahlen_mit_streuung(self):
+        k = messen.kennzahlen([{"passed": True, "costUsd": 1.0, "durationSeconds": 10},
+                               {"passed": False, "costUsd": 3.0, "durationSeconds": 30}])
+        self.assertEqual((k["n"], k["quote"], k["kosten"][0], k["dauer"][0]), (2, 0.5, 2.0, 20.0))
+        self.assertAlmostEqual(k["kosten"][1], 1.414, places=3)
+
+    def test_gleiche_quote_aber_teurer_ist_kein_gewinn(self):
+        self.assertIn("KEIN GEWINN", messen.urteil_ohne(self.arm([True] * 3, 0.3), self.arm([True] * 3, 0.1)))
+
+    def test_gleiche_quote_aber_langsamer_ist_kein_gewinn(self):
+        self.assertIn("KEIN GEWINN", messen.urteil_ohne(self.arm([True] * 3, 0.1, 90), self.arm([True] * 3, 0.1, 60)))
+
+    def test_bessere_quote_zaehlt_vor_kosten(self):
+        self.assertEqual(messen.urteil_ohne(self.arm([True] * 3, 0.9), self.arm([True, False, True], 0.1)), "hilft")
+
+    def test_schlechtere_quote_schadet(self):
+        self.assertEqual(messen.urteil_ohne(self.arm([True, False, True], 0.1), self.arm([True] * 3, 0.9)), "SCHADET")
+
+    def test_unter_drei_laeufen_kein_urteil(self):
+        self.assertEqual(messen.urteil_ohne(self.arm([True] * 2, 0.1), self.arm([False] * 3, 0.1)), "zu wenig Läufe")
+
+    def test_limit_abbruch_zaehlt_nicht_als_durchgefallen(self):
+        limit = {"passed": False, "turns": 5, "costUsd": 0.1, "error": "You've hit your session limit"}
+        gut = {"passed": True, "turns": 5, "costUsd": 0.1, "error": None}
+        ohne = messen.kennzahlen([gut, limit, limit])
+        self.assertEqual((ohne["n"], ohne["quote"]), (1, 1.0))
+        self.assertEqual(messen.urteil_ohne(self.arm([True] * 3, 0.1), ohne), "zu wenig Läufe")
+
+    def test_leere_seite_stuerzt_nicht_ab(self):
+        z = messen.zeile_ohne("x", {"mit": self.arm([True] * 3, 0.3), "ohne": messen.kennzahlen([])})
+        self.assertIn("zu wenig Läufe", z)
+
+    def test_zeile_nennt_beide_seiten(self):
+        z = messen.zeile_ohne("x", {"mit": self.arm([True] * 3, 0.3), "ohne": self.arm([False] * 3, 0.1)})
+        self.assertIn("| 100 % | 0 % |", z)
+        self.assertIn("0.30 ± 0.00", z)
+
+
 import naechste_schritte  # noqa: E402
 
 
