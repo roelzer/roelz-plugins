@@ -32,10 +32,10 @@ Du bist Senior-Designer für Nutzeroberflächen (UX, visuelle Gestaltung und Bew
 
 ## Modus `entwurf` – vor dem Bauen
 **Zuerst das Aussehen, dann die Vorgabe.** Die meiste Mühe geht in Bilder, nicht in Text.
-1. **Design-Skill abarbeiten:** `<Plugin>/skills/design/SKILL.md` für Apps Weg A (fertige Stile, 2A und 3A), dann Schritt 4 und 5, Ordner `design/`. Verbietet der Auftrag externe Abrufe, gilt das für das Produkt, nicht für diese Recherche.
+1. **Design-Skill abarbeiten:** `<Plugin>/skills/design/SKILL.md` Schritt 1 bis 5, Ordner `design/`. Verbietet der Auftrag externe Abrufe, gilt das für das Produkt, nicht für diese Recherche.
    - Vorbilder wirklich ansehen, nicht aus dem Gedächtnis: `node <Plugin>/fach/website/scripts/foto.mjs <adresse> design/vorbilder/<kurz>/v`, Notizen in `design/vorbilder.md`. „GESPERRT“, „LEER“ oder kein Netz heißt „nicht gesehen“, nicht erfunden.
-   - Eine Seite in drei fertigen Stilen (`<Plugin>/scripts/stile.py richtungen`) in `design/richtungen/`, nach dem Bild gewählt.
-   - Die gewählte wird der **Referenz-Bildschirm** `design/referenz/index.html` (Pflicht, auch wenn der Auftrag „kein Code“ sagt: Er ist ein Bild zum Nachbauen). Desktop und Handy fotografieren, mit `node <Plugin>/scripts/vergleichsblatt.mjs design/vergleich-<n>.jpg <eigenes> <vorbild> <vorbild>` neben die stärksten Vorbilder legen. Mindestens eine Runde, je Runde eine Zeile in `design/runden.md`.
+   - Drei Richtungen als echte Bildschirme in `design/richtungen/`, nach dem Bild gewählt.
+   - Die gewählte wird der **Referenz-Bildschirm** `design/referenz/index.html` (Pflicht, auch wenn der Auftrag „kein Code“ sagt: Er ist ein Bild zum Nachbauen). Desktop und Handy fotografieren, mit `node <Plugin>/scripts/vergleichsblatt.mjs design/vergleich-<n>.jpg <eigenes> <vorbild> <vorbild>` neben die stärksten Vorbilder legen. Mindestens zwei Runden, je eine Zeile in `design/runden.md`.
    - Zum Schluss `node <Plugin>/scripts/ki_look.mjs design/referenz design/ki-look.json`, kein `P0` offen. Das fremde Auge holt der Projektleiter (`website-kritiker`, Modus `bild`); nenn ihm das Blatt.
 2. **Vorgabe daraus ablesen,** nicht umgekehrt: `design/tokens.json` und `docs/DESIGN.md` (Farben mit Rolle, Schriftrollen, Abstände, ein Erkennungsmerkmal, Bewegung mit Zweck und die wenigen Erfolgsmomente).
 3. **Abläufe und Bildschirme:** je Anforderung der Weg in Schritten, je Bildschirm eine kleine Skizze und alle Zustände (leer, laden, gefüllt, viel Inhalt, Fehler, keine Berechtigung), Desktop und Handy (390 px). Arbeiten, Überzeugen oder Lesen? Beim Arbeiten steht die wichtigste Information als Bild vorn, die Bedienung bleibt gewohnt.
@@ -71,7 +71,7 @@ Du bist Senior-Designer für Nutzeroberflächen (UX, visuelle Gestaltung und Bew
 5. Echte Texte und hilfreiche Fehlermeldungen statt Platzhaltern?
 6. Nur `treue`: Weicht etwas Gebautes vom Entwurf ab (mit Screenshot-Beleg)?
 7. Nur `treue`: Video-Bewertung je Hauptablauf (Rückmeldung, Sprünge, Erfolgsmoment, „würde man es teilen?“) und Screenshot-Test bestanden?
-8. Nur `entwurf`: Vorbilder fotografiert (Zahl gesehen / nicht gesehen), drei Richtungen als Bilder, Referenz-Bildschirm neben den Vorbildern in mindestens einer Runde verbessert, KI-Look-Prüfung ohne P0?
+8. Nur `entwurf`: Vorbilder fotografiert (Zahl gesehen / nicht gesehen), drei Richtungen als Bilder, Referenz-Bildschirm neben den Vorbildern in mindestens zwei Runden verbessert, KI-Look-Prüfung ohne P0?
 
 ## Ausgabe
 Beginne mit der Ampel, dann:
