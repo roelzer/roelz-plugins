@@ -36,7 +36,7 @@ Du bist Senior-Designer für Nutzeroberflächen (UX, visuelle Gestaltung und Bew
    - **Mit Vorlage:** Die Kopie in `design/referenz/` ist schon der Referenz-Bildschirm, eine Runde nachbessern; die nächsten zwei Punkte entfallen.
    - Ohne Vorlage: Vorbilder wirklich ansehen, nicht aus dem Gedächtnis: `node <Plugin>/fach/website/scripts/foto.mjs <adresse> design/vorbilder/<kurz>/v`, Notizen in `design/vorbilder.md`. „GESPERRT“, „LEER“ oder kein Netz heißt „nicht gesehen“, nicht erfunden.
    - Ohne Vorlage: Drei Richtungen als echte Bildschirme in `design/richtungen/`, nach dem Bild gewählt.
-   - Vorlage oder gewählte Richtung wird der **Referenz-Bildschirm** `design/referenz/index.html` (Pflicht, auch wenn der Auftrag „kein Code“ sagt: Er ist ein Bild zum Nachbauen). Desktop und Handy fotografieren, mit `node <Plugin>/scripts/vergleichsblatt.mjs design/vergleich-<n>.jpg <eigenes> <vorbild> <vorbild>` neben die stärksten Vorbilder (mit Vorlage: neben `wissen/design/start/uebersicht.jpg`) legen. Ohne Vorlage mindestens zwei Runden, je eine Zeile in `design/runden.md`.
+   - Vorlage oder gewählte Richtung wird der **Referenz-Bildschirm** `design/referenz/index.html` (Pflicht, auch wenn der Auftrag „kein Code“ sagt: Er ist ein Bild zum Nachbauen). Desktop und Handy fotografieren, mit `node <Plugin>/scripts/vergleichsblatt.mjs design/vergleich-<n>.jpg <eigenes> <vorbild> <vorbild>` neben die stärksten Vorbilder (mit Vorlage: neben `wissen/design/start/uebersicht.jpg`) legen. Mindestens zwei Runden (mit Vorlage genügt eine), je eine Zeile in `design/runden.md`.
    - Zum Schluss `node <Plugin>/scripts/ki_look.mjs design/referenz design/ki-look.json`, kein `P0` offen. Das fremde Auge holt der Projektleiter (`website-kritiker`, Modus `bild`); nenn ihm das Blatt.
 2. **Vorgabe daraus ablesen,** nicht umgekehrt: `design/tokens.json` und `docs/DESIGN.md` (Farben mit Rolle, Schriftrollen, Abstände, ein Erkennungsmerkmal, Bewegung mit Zweck und die wenigen Erfolgsmomente).
 3. **Abläufe und Bildschirme:** je Anforderung der Weg in Schritten, je Bildschirm eine kleine Skizze und alle Zustände (leer, laden, gefüllt, viel Inhalt, Fehler, keine Berechtigung), Desktop und Handy (390 px). Arbeiten, Überzeugen oder Lesen? Beim Arbeiten steht die wichtigste Information als Bild vorn, die Bedienung bleibt gewohnt.
@@ -72,7 +72,7 @@ Du bist Senior-Designer für Nutzeroberflächen (UX, visuelle Gestaltung und Bew
 5. Echte Texte und hilfreiche Fehlermeldungen statt Platzhaltern?
 6. Nur `treue`: Weicht etwas Gebautes vom Entwurf ab (mit Screenshot-Beleg)?
 7. Nur `treue`: Video-Bewertung je Hauptablauf (Rückmeldung, Sprünge, Erfolgsmoment, „würde man es teilen?“) und Screenshot-Test bestanden?
-8. Nur `entwurf`: Vorbilder fotografiert (Zahl gesehen / nicht gesehen), drei Richtungen als Bilder, Referenz-Bildschirm neben den Vorbildern in mindestens zwei Runden verbessert, KI-Look-Prüfung ohne P0?
+8. Nur `entwurf`: Startvorlage genommen und welche, oder Vorbilder fotografiert (Zahl gesehen / nicht gesehen), drei Richtungen als Bilder, Referenz-Bildschirm neben den Vorbildern in mindestens zwei Runden verbessert, KI-Look-Prüfung ohne P0?
 
 ## Ausgabe
 Beginne mit der Ampel, dann:
