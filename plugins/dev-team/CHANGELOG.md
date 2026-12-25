@@ -2,7 +2,7 @@
 
 ## 4.1.0 – Design geht von Vorlagen aus
 Anlass: Simon, 25.12.2026: „Wie kann es sein, dass Skills bei anderen was bringen und bei uns nicht?“ Der Design-Skill bestand aus Ablauf, fing aber jedes Mal bei null an.
-- **Vier Startvorlagen** in `wissen/design/start/` als reines HTML: `material`, `foto`, `karte` (echte Landkarte über `karte_bild.mjs`, zur Laufzeit kein fremder Server), `leitwarte`. Freie Lizenzen, Texte in `LIZENZEN.md`.
+- **Vier Startvorlagen** in `wissen/design/start/` als reines HTML: `material`, `foto`, `karte` (echte Landkarte über `karte_bild.mjs`, zur Laufzeit kein fremder Server), `leitwarte`. Freie Lizenzen, Texte je Vorlage in `LIZENZEN.md`.
 - **Skill `design` von 10 auf rund 4 KB:** Vorlage kopieren, zum Betrieb machen, eine Runde nachbessern. Kein Blender auf diesem Weg.
 - **Der bisherige Weg** (Vorbilder, drei Richtungen, drei Runden) steht wörtlich in `wissen/design/ohne-vorlage.md`; Website, Video und Designer verweisen dorthin.
 - Abschluss-Sperre: Mit `design/vorlage.md` entfallen Vorbilder und drei Richtungen, der KI-Look bleibt Pflicht.

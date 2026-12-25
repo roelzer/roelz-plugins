@@ -88,6 +88,9 @@ class Abschluss(Basis):
         grund = self.stopp()
         self.assertIn("KI-Look", grund)
         self.assertNotIn("Richtungen", grund)
+        schreibe(self.pfad("design", "vorlage.md"), "keine Vorlage passt, Foto fehlt")
+        self.assertIn("Richtungen", self.stopp())
+        schreibe(self.pfad("design", "vorlage.md"), "foto\n")
         schreibe(self.pfad("design", "ki-look.json"), '{"p0": 0}')
         self.assertEqual(self.stopp(), "")
 

@@ -27,7 +27,9 @@ try {
     s.layers = s.layers.filter((l) => !/poi|airport|highway-shield|highway_name|label_other|label_village/.test(l.id));
     const g = new maplibregl.LngLatBounds(); punkte.forEach((q) => g.extend([q.lng, q.lat]));
     const m = new maplibregl.Map({ container: "k", style: s, bounds: g, fitBoundsOptions: { padding: rand, maxZoom: 14 }, attributionControl: false, fadeDuration: 0, interactive: false });
+    const fehler = []; m.on("error", (e) => fehler.push(String(e.error?.message || e.error || "unbekannt")));
     await new Promise((ok, nein) => { m.once("idle", ok); setTimeout(() => nein(new Error("Karte lädt nicht")), 40000); });
+    if (fehler.length) throw new Error("Kacheln fehlen: " + fehler[0]);
     const c = m.getContainer();
     return punkte.map((q) => { const x = m.project([q.lng, q.lat]); return { id: q.id, x: +(x.x / c.clientWidth * 100).toFixed(2), y: +(x.y / c.clientHeight * 100).toFixed(2) }; });
   }, { punkte, rand: +o("rand", 90), grund: o("grund", "f2f0ea") });

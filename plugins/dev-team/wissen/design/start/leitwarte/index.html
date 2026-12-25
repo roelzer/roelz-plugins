@@ -11,8 +11,9 @@ let wahl=3;
 function kurve(a,i,k,b,h,n=90){const pts=[];for(let x=0;x<n;x++){const fall=a.alarm&&(k==="p"||k==="vl")&&x>n*.62?Math.min(1,(x-n*.62)/(n*.26)):0;
  pts.push([x/(n-1)*b,h*(.34+.10*Math.sin(x/7+i*2)+.05*Math.sin(x/2.3+i)+fall*.42)])}
  return `<svg viewBox="0 0 ${b} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join()).join(" ")}"/></svg>`}
-function male(){$("#anlagen").innerHTML=A.map((a,i)=>`<button data-i="${i}" class="${a.alarm?"alarm":""}" aria-pressed="${i===wahl}"><b>${a.n}</b>${kurve(a,i,"vl",200,44)}<span><i class="vl">${a.vl}<small> °C</small></i><i class="p">${z(a.p,1)}<small> bar</small></i></span></button>`).join("");
- const a=A[wahl];$("#blatt").innerHTML=`<section class="${a.alarm?"band":"band gut"}"><div><h1>${a.n}</h1><p>${a.alarm?`${a.alarm}, ${a.seit}`:"läuft normal"}</p></div>${a.tun?`<a href="tel:+49000">${a.tun}</a>`:""}</section>`+
+const e=s=>String(s??"").replace(/[&<>"]/g,z=>"&#"+z.charCodeAt()+";"); // echte Daten nie roh einsetzen
+function male(){$("#anlagen").innerHTML=A.map((a,i)=>`<button data-i="${i}" class="${a.alarm?"alarm":""}" aria-pressed="${i===wahl}"><b>${e(a.n)}</b>${kurve(a,i,"vl",200,44)}<span><i class="vl">${a.vl}<small> °C</small></i><i class="p">${z(a.p,1)}<small> bar</small></i></span></button>`).join("");
+ const a=A[wahl];$("#blatt").innerHTML=`<section class="${a.alarm?"band":"band gut"}"><div><h1>${e(a.n)}</h1><p>${a.alarm?`${e(a.alarm)}, ${e(a.seit)}`:"läuft normal"}</p></div>${a.tun?`<a href="tel:+49000">${e(a.tun)}</a>`:""}</section>`+
  R.map(([k,n,e,s])=>`<section class="reihe ${k} ${a.alarm&&k==="p"?"warnt":""}"><h2>${n}</h2>${kurve(a,wahl,k,900,120)}<p>${z(a[k],s)}<small>${e}</small></p></section>`).join("")+`<footer><span>12:43</span><span>13:13</span><span>13:43</span></footer>`}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){wahl=+b.dataset.i;male();if(innerWidth<820)$("header").scrollIntoView({behavior:"smooth"})}});male();
+document.addEventListener("click",k=>{const b=k.target.closest("[data-i]");if(b){wahl=+b.dataset.i;male();if(innerWidth<820)$("header").scrollIntoView({behavior:"smooth"})}});male();
 </script></body></html>

@@ -20,7 +20,7 @@ Sieh dir `<P>/wissen/design/start/uebersicht.jpg` an und nimm die, die zum Inhal
 | `karte` | an Orten passiert: Einsätze, Touren, Standorte |
 | `leitwarte` | laufend gemessen wird: Anlagen, Maschinen, Warnungen |
 
-**Der nächste Befehl kopiert sie**, noch vor jeder eigenen Idee: `mkdir -p design && cp -r <P>/wissen/design/start/<vorlage> design/referenz && echo <vorlage> > design/vorlage.md` (nennt der Auftrag einen anderen Ort, dorthin). Danach **bearbeitest du diese Dateien**, du schreibst keine neue Seite. In der ersten Messung sahen beide Läufe die Vorlage nur an, erfanden dann doch alles selbst, und einer rechnete 40 Minuten an einem 3D-Dorf. Hat das Projekt schon eine Oberfläche, übernimmst du Aufteilung und Schriftstufen in dessen Bausteine.
+**Der nächste Befehl kopiert sie**, noch vor jeder eigenen Idee: `mkdir -p design/referenz && cp -r <P>/wissen/design/start/<vorlage>/. design/referenz/ && echo <vorlage> > design/vorlage.md` (nennt der Auftrag einen anderen Ort, dorthin; liegt dort schon eine Seite, erst einen anderen Ordner nehmen; in `vorlage.md` steht nur dieser eine Name). Danach **bearbeitest du diese Dateien**, du schreibst keine neue Seite. In der ersten Messung sahen beide Läufe die Vorlage nur an, erfanden dann doch alles selbst, und einer rechnete 40 Minuten an einem 3D-Dorf. Hat das Projekt schon eine Oberfläche, übernimmst du Aufteilung und Schriftstufen in dessen Bausteine.
 **Keine passt** (Logo, Spiel, Video, besondere Website) oder Simon will Richtungen zur Auswahl: `<P>/wissen/design/ohne-vorlage.md`.
 
 ## 2. Zum Betrieb machen
@@ -37,7 +37,7 @@ Laptop (1440) und Handy (390) fotografieren, neben `uebersicht.jpg` halten: Ist 
 
 Ziel: fertig in **15 Minuten**. Kein Blender und kein selbst gebautes 3D, auch nicht bei „3D gern, wenn es besser wird“: Echte Fotos und Karten sind hier das Bessere. Nur ein ausdrücklich bestelltes 3D-Bild geht über `ohne-vorlage.md`. Keine weiteren Richtungen, kein Prüfer nötig, außer der Auftrag verlangt es.
 
-Unverhandelbar: Kontrast 4,5:1, Tippflächen 44 px, sichtbarer Fokus, kein Querscrollen, keine fremden Server zur Laufzeit, nur kostenlose Quellen mit klarer Lizenz (Vermerk in `quellen.md`; der Kopf in `stil.css` bleibt stehen).
+Unverhandelbar: Kontrast 4,5:1, Tippflächen 44 px, sichtbarer Fokus, kein Querscrollen, keine fremden Server zur Laufzeit, nur kostenlose Quellen mit klarer Lizenz (Vermerk in `quellen.md`; der Kopf in `stil.css` und `LIZENZEN.md` bleiben beim Ergebnis).
 
 ## Zeigen
 Zuerst die Bilder (Laptop, Handy) und der Ort der Datei, dann ein Satz zur Idee, dann was angenommen wurde. Kein Bericht über den Ablauf.

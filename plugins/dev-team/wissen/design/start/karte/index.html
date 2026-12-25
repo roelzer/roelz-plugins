@@ -18,9 +18,10 @@ const T=[{id:"t1",zeit:"7:30",ort:"Freising",was:"Therme gewartet",wer:"Anna",ar
 {id:"t3",zeit:"15:00",ort:"Landshut",was:"Bad ausmessen",wer:"Mira",art:"offen",tel:"Frau Lang anrufen",mehr:"Angebot bis Freitag zugesagt."}];
 const LAGE=[{"id":"t1","x":21.67,"y":47.68},{"id":"t2","x":50,"y":28.7},{"id":"t3","x":78.33,"y":14.44},{"id":"t4","x":44.33,"y":69},{"id":"t5","x":78.33,"y":78.46},{"id":"t6","x":25.92,"y":85.56}];
 const WORT={spaet:"verspätet",jetzt:"läuft gerade",offen:"",fertig:"fertig"},$=s=>document.querySelector(s);
+const e=s=>String(s??"").replace(/[&<>"]/g,z=>"&#"+z.charCodeAt()+";"); // echte Daten nie roh einsetzen
 function zeig(id){const t=T.find(x=>x.id===id);
- $("#liste").innerHTML=T.map(x=>`<li><button class="${x.art}" data-id="${x.id}" aria-pressed="${x.id===id}"><time>${x.zeit}</time><span><b>${x.ort}</b>${x.was}</span><em>${x.wer}<i>${WORT[x.art]}</i></em></button></li>`).join("");
- $("#nadeln").innerHTML=LAGE.map(p=>{const x=T.find(q=>q.id===p.id);return `<button class="${x.art}" data-id="${p.id}" aria-pressed="${p.id===id}" style="left:${p.x}%;top:${p.y}%" aria-label="${x.ort}, ${x.zeit}">${x.art==="fertig"?"✓":x.zeit}</button>`}).join("");
- $("#blatt").innerHTML=`<p>${t.wer}, ${t.neu?`statt ${t.zeit} erst <b>${t.neu}</b>`:t.zeit} Uhr</p><h2>${t.was}</h2><p>${t.mehr||"Bericht liegt vor."}</p>${t.tel?`<a href="tel:+49000">${t.tel}</a>`:""}`;}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)zeig(b.dataset.id)});zeig("t4");
+ $("#liste").innerHTML=T.map(x=>`<li><button class="${x.art}" data-id="${x.id}" aria-pressed="${x.id===id}"><time>${e(x.zeit)}</time><span><b>${e(x.ort)}</b>${e(x.was)}</span><em>${e(x.wer)}<i>${WORT[x.art]}</i></em></button></li>`).join("");
+ $("#nadeln").innerHTML=LAGE.map(p=>{const x=T.find(q=>q.id===p.id);return `<button class="${x.art}" data-id="${p.id}" aria-pressed="${p.id===id}" style="left:${p.x}%;top:${p.y}%" aria-label="${e(x.ort)}, ${e(x.zeit)}">${x.art==="fertig"?"✓":e(x.zeit)}</button>`}).join("");
+ $("#blatt").innerHTML=`<p>${e(t.wer)}, ${t.neu?`statt ${e(t.zeit)} erst <b>${e(t.neu)}</b>`:t.zeit} Uhr</p><h2>${e(t.was)}</h2><p>${e(t.mehr||"Bericht liegt vor.")}</p>${t.tel?`<a href="tel:+49000">${e(t.tel)}</a>`:""}`;}
+document.addEventListener("click",k=>{const b=k.target.closest("[data-id]");if(b)zeig(b.dataset.id)});zeig("t4");
 </script></body></html>
