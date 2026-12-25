@@ -11,11 +11,13 @@ Anlass: Simon, 25.12.2026: „Wie kann es sein, dass Skills bei anderen was brin
 
 | Aufgabe, Vorlage | mit | ohne | Dauer mit / ohne |
 |---|---|---|---|
-| Winterdienst, `karte` | 8 / 8 | 6 / 6 | 12 / über 40 min |
-| Steinmetz, `material` | 8 / 8 | 8 / 7 (beide Sieger: mit) | 5 / 12 min |
-| Schreinerei, `foto` | 7 / 6 | 9 / 8 | 7 / über 40 min |
+| Winterdienst, `karte` | 8 / 8 | 6 / 7 | 12 / über 40 min |
+| Steinmetz, `material` | 7,5 / 8 | 8 / 7 | 5 / 12 min |
+| Schreinerei, `foto` | 6,5 / 7 | 8,5 / 8 | 7 / über 40 min |
+| Wasserwerk, `leitwarte` | 7,5 / 7 | 8,5 / 8 | 4 / 20 min |
 
-  Die Schreinerei verlor, weil das Foto eine fertige Treppe zeigte statt des Problems. Daraus: Vorlage `material`, und das große Bild muss das Problem zeigen. `leitwarte` ist noch nicht im Lauf gemessen. Erste Fassung des Skills: Beide Läufe sahen die Vorlage nur an und erfanden neu, darum ist das Kopieren jetzt der erste Befehl.
+  **Berichtigt am 25.12.2026 nach dem Einspielen:** Die ersten Noten beruhten auf Fotos nach einer halben Sekunde, mitten in der Einblendung. Nach sieben Sekunden neu fotografiert und neu bewertet: Der Skill ist zwei- bis fünfmal so schnell, **aber nicht belegt schöner** (ein Sieg, ein Gleichstand, zwei Niederlagen). Beim Winterdienst ohne Plugin riss die Zeitgrenze, sein Bild war noch grob gerechnet. Die Verlierer zeigen Stimmung oder Material, die Gewinner Ursache, Ort und Folge in einem Bild. Messregel: erst fotografieren, wenn die Einblendung zu Ende ist.
+  Die Schreinerei verlor, weil das Foto eine fertige Treppe zeigte statt des Problems. Daraus: Vorlage `material`, und das große Bild muss das Problem zeigen. Erste Fassung des Skills: Beide Läufe sahen die Vorlage nur an und erfanden neu, darum ist das Kopieren jetzt der erste Befehl.
 
 ## 4.0.0 – Selbst bauen ist der Normalfall
 Anlass: Simon, 24.12.2026: „alles nur schlechter mit noch mehr Programmen“. Die Messung gab ihm recht: Auf vier kurzen Laien-Aufträgen kostete Dev-Team 3.96.1 gut das Doppelte und war nicht besser als Claude ohne Plugin.
