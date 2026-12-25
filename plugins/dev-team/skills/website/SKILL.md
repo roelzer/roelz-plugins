@@ -39,7 +39,7 @@ Zum Schluss ein Satz: was die gründliche Fassung zusätzlich brächte (gerender
 | Kunde pflegt selbst, veröffentlichen, Webspace | `wissen/abgabe.md` 7 |
 
 ### 1. Gestalten: Design-Skill
-Arbeite `<P>/skills/design/SKILL.md` ganz ab, Arbeitsordner `website/<name>/arbeit/`, die Seite selbst in `website/<name>/site/`. Liegt ein Erscheinungsbild unter `ci/<name>/marke/`, gilt es. Für Websites heißt das zusätzlich:
+Arbeite `<P>/wissen/design/ohne-vorlage.md` ganz ab, Arbeitsordner `website/<name>/arbeit/`, die Seite selbst in `website/<name>/site/`. Liegt ein Erscheinungsbild unter `ci/<name>/marke/`, gilt es. Für Websites heißt das zusätzlich:
 - **Vorbilder** mit `foto.mjs … --folge`, darunter mindestens eine von Simons Favoriten und zwei außerhalb der Branche.
 - Die drei Richtungen sind drei **erste Bildschirme**. Überschrift, zwei Knöpfe, Bild daneben ist keine Richtung. Das Blatt schickst du Simon als Zwischenstand und baust ohne zu warten weiter; nur wenn er es verlangt, wartest du.
 - **Ein Moment** trägt die Seite: etwas, das man bedienen, entdecken oder verfolgen kann und das nur zu diesem Auftraggeber passt. Alles andere scrollt normal und ruhig. Steht als erste Zeile in `arbeit/hauptidee.md` (drei Sätze reichen: was man sieht, was passiert, warum nur hier).

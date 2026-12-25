@@ -1,0 +1,20 @@
+/* Ausgangspunkt: Logistik-Bildschirm aus next-shadcn-admin-dashboard, Mohammed Arham Khan, MIT */
+@font-face{font-family:IS;src:url(instrument-sans.woff2) format('woff2');font-weight:400 700}
+:root{--grund:#fff;--tinte:#14211d;--leise:#55635e;--akzent:#d5401b;--jetzt:#0a5c49;--linie:#dfe3dd}
+*{box-sizing:border-box;margin:0}body{font:400 16px/1.35 IS,sans-serif;color:var(--tinte);background:var(--grund);display:grid;grid-template-columns:440px 1fr;height:100vh;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}:focus-visible{outline:3px solid var(--tinte);outline-offset:2px}
+aside{padding:22px 24px;display:flex;flex-direction:column;overflow:auto}header{display:flex;justify-content:space-between}header span{color:var(--leise)}
+h1{font-size:46px;line-height:1;letter-spacing:-.035em;font-weight:600;margin:44px 0 36px;text-wrap:balance}
+ol{list-style:none;padding:0;margin:0 -12px}li button{display:grid;grid-template-columns:62px 1fr auto;gap:8px;width:100%;text-align:left;padding:14px 12px;border-radius:8px;min-height:44px}
+li+li button{box-shadow:0 -1px var(--linie)}li button[aria-pressed=true]{background:#eef0ea;box-shadow:none}
+time{font-weight:600;font-variant-numeric:tabular-nums}li b{display:block;font-weight:600;font-size:18px;line-height:1.2}li span{color:var(--leise)}li b{color:var(--tinte)}
+em{font-style:normal;text-align:right}i{display:block;font-style:normal;font-weight:600;color:var(--jetzt)}.spaet i,.spaet time{color:var(--akzent)}.fertig *{color:var(--leise)!important;font-weight:400!important}
+main{position:relative;overflow:hidden;background:#f2f0ea}main img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+/* Karte füllt die Fläche unverzerrt: karte_bild.mjs mit --groesse in der Form dieser Fläche aufrufen (Laptop etwa 1000x900) */
+#nadeln button{position:absolute;transform:translate(-50%,-50%);min-width:64px;height:44px;padding:0 12px;border-radius:22px;background:#fff;font-weight:600;box-shadow:0 1px 2px #0003,0 6px 18px #14211d2b;font-variant-numeric:tabular-nums}
+#nadeln .jetzt{background:var(--jetzt);color:#fff}#nadeln .spaet{background:var(--akzent);color:#fff;font-size:22px;height:58px;padding:0 20px;border-radius:29px;z-index:2}#nadeln .fertig{min-width:44px;padding:0;background:#dfe3dd}
+#nadeln [aria-pressed=true]{outline:3px solid #fff;outline-offset:0}
+#blatt{position:absolute;right:20px;top:20px;width:340px;background:var(--tinte);color:#fff;border-radius:12px;padding:20px 22px 22px;box-shadow:0 18px 50px #14211d40}
+h2{font-size:28px;line-height:1.08;letter-spacing:-.02em;font-weight:600;margin:10px 0}#blatt a{display:block;margin-top:18px;background:#fff;color:var(--tinte);text-align:center;font-weight:600;text-decoration:none;padding:13px;border-radius:8px}
+small{position:absolute;right:8px;bottom:6px;font-size:11px;background:#ffffffc9;padding:1px 6px;border-radius:3px}
+@media(max-width:820px){body{display:flex;flex-direction:column;height:auto}aside{display:contents}header{order:0;padding:14px 16px 0}h1{order:1;font-size:40px;margin:18px 16px}main{order:2;width:100%;aspect-ratio:1.1;overflow:visible;margin-bottom:210px}main img{object-fit:fill}ol{order:3;margin:0;padding:0 4px 20px}#blatt{left:12px;right:12px;width:auto;top:calc(100% - 26px);z-index:3}small{bottom:auto;top:6px}}

@@ -1,6 +1,6 @@
 # Vorbilder je Art
 
-Für Schritt 2 des Design-Skills. Geprüft am 22.12.2026: Alle Adressen hier sperren Claude in ihrer `robots.txt` nicht aus. **Gesperrt, nie öffnen:** godly.website, siteinspire.com, artofthetitle.com, gameuidatabase.com, nicelydone.club, styles.refero.design. Eine Startseite zeigt oft nur Werbung: Zählt die Oberfläche, nimm die Produkt- oder Funktionsseite mit App-Bildern. Lässt sich eine Seite nicht laden, nimm die nächste.
+Für Schritt 2 von `ohne-vorlage.md`. Geprüft am 22.12.2026: Alle Adressen hier sperren Claude in ihrer `robots.txt` nicht aus. **Gesperrt, nie öffnen:** godly.website, siteinspire.com, artofthetitle.com, gameuidatabase.com, nicelydone.club, styles.refero.design. Eine Startseite zeigt oft nur Werbung: Zählt die Oberfläche, nimm die Produkt- oder Funktionsseite mit App-Bildern. Lässt sich eine Seite nicht laden, nimm die nächste.
 
 **„Nur ansehen“** (Sammlungen, deren Bedingungen Kopieren per Automatik verbieten): höchstens drei öffentliche Seiten je Auftrag öffnen, eigene Erkenntnisse notieren, kein Bild speichern oder weitergeben, keine Anmeldung: `refero.design/web-apps`, `refero.design/ios-apps`, `refero.design/sites`, `mobbin.com`, `pageflows.com`, `screensdesign.com`.
 

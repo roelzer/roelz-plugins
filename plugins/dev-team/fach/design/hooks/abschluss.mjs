@@ -38,12 +38,14 @@ export function pruefe(eingabe, jetzt = Date.now()) {
   const seit = eingetragen(design, "referenz/index.html");
   if (seit !== null && jetzt - seit > FRISCH) return null;
   const fehlt = [];
+  // Startvorlage (Skill Schritt 1): sie ersetzt Vorbilder und drei Richtungen, der KI-Look bleibt Pflicht
+  const vorlage = (() => { try { return /^(material|foto|karte|leitwarte)$/i.test(readFileSync(join(design, "vorlage.md"), "utf8").trim()); } catch { return false; } })();
   const notiz = (() => { try { return readFileSync(join(design, "vorbilder.md"), "utf8"); } catch { return ""; } })();
-  if (!bildIn(join(design, "vorbilder")) && !/ohne netz/i.test(notiz)) fehlt.push("keine angesehenen Vorbilder in design/vorbilder/ (ohne Netz: „ohne Netz nicht gesehen“ in design/vorbilder.md)");
-  if (liste(join(design, "richtungen")).filter((n) => /\.html$/i.test(n)).length < 3) fehlt.push("keine drei Richtungen als echte Bildschirme in design/richtungen/");
+  if (!vorlage && !bildIn(join(design, "vorbilder")) && !/ohne netz/i.test(notiz)) fehlt.push("keine angesehenen Vorbilder in design/vorbilder/ (ohne Netz: „ohne Netz nicht gesehen“ in design/vorbilder.md)");
+  if (!vorlage && liste(join(design, "richtungen")).filter((n) => /\.html$/i.test(n)).length < 3) fehlt.push("keine drei Richtungen als echte Bildschirme in design/richtungen/");
   const look = join(design, "ki-look.json");
   if (zeit(look) + 1000 < geaendert) fehlt.push("KI-Look nach der letzten Änderung nicht geprüft (design/ki-look.json)");
   else { try { const p0 = JSON.parse(readFileSync(look, "utf8")).p0; if (p0 > 0) fehlt.push(`${p0} KI-Merkmal(e) offen in design/ki-look.json`); } catch { fehlt.push("design/ki-look.json nicht lesbar"); } }
   if (!fehlt.length) return null;
-  return `Design-Abschluss: ${fehlt.join("; ")}. Schritte im Skill dev-team:design; Prüfung: node <Plugin>/scripts/ki_look.mjs design/referenz design/ki-look.json. Kann etwas davon nicht laufen, sag ehrlich, was und warum.`;
+  return `Design-Abschluss: ${fehlt.join("; ")}. Mit Startvorlage genügt ihr Name in design/vorlage.md, sonst wissen/design/ohne-vorlage.md; Prüfung: node <Plugin>/scripts/ki_look.mjs design/referenz design/ki-look.json. Kann etwas davon nicht laufen, sag ehrlich, was und warum.`;
 }

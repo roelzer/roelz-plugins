@@ -56,7 +56,7 @@ Reiner Schnitt von Material (Pausen raus, Untertitel, Format) ist immer schnell:
 - Annahmen statt Fragen: Ziel, Kernaussage, Ort. Format: Reel, TikTok, Shorts 9:16 (15 bis 25 s, `reel`) · LinkedIn 1:1 oder 4:5 (15 bis 30 s, `linkedin`) · Website, YouTube 16:9 Full HD (`website`, `youtube`) · Qualitätsauftrag 4K. H.264, 30 fps, −16 bis −14 LUFS; in Feeds eingebrannte Untertitel.
 - **Fragen nur, wenn sonst nichts Sinnvolles entsteht** (kein Material, kein Thema, Material gibt das Format nicht her).
 ## 2. Stufe 1: Stil
-Nach `<P>/skills/design/SKILL.md` Schritt 1 bis 3. Zuerst der Look, den Simon für diese Firma schon gut fand (frühere Videos, Website, `ci/`). Drei Storylines in je zwei Zeilen und **2 bis 3 Stilproben als echte Bilder** derselben Schlüsselszene nach `stilproben/`. Farbig, dicht, ein Ort statt eines Objekts vor leerer Wand (Erklärfilm: Schnittmodell, siehe „Erklären“). Bäume, Maschinen, Menschen nie selbst zeichnen: freie Modelle (`scripts/polyhaven.py`, `scripts/mensch.py`).
+Nach `<P>/wissen/design/ohne-vorlage.md` Schritt 1 bis 3. Zuerst der Look, den Simon für diese Firma schon gut fand (frühere Videos, Website, `ci/`). Drei Storylines in je zwei Zeilen und **2 bis 3 Stilproben als echte Bilder** derselben Schlüsselszene nach `stilproben/`. Farbig, dicht, ein Ort statt eines Objekts vor leerer Wand (Erklärfilm: Schnittmodell, siehe „Erklären“). Bäume, Maschinen, Menschen nie selbst zeichnen: freie Modelle (`scripts/polyhaven.py`, `scripts/mensch.py`).
 Grob rendern (halbe Auflösung); nur die gewählte Probe wird ausgebaut, und zwar als die Szene, aus der alle Stationen kommen. Wahl mit Grund nach `stilproben/WAHL.md`.
 
 ## 3. Stufe 2: Probevideo – der ganze Film, schlicht bewegt

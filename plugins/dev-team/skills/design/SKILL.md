@@ -1,66 +1,43 @@
 ---
 name: design
-description: Design-Skill des Dev-Teams – macht das Aussehen von Apps, Werkzeugen, Leitwarten, Websites, Spielen, Logos und Videos richtig gut: echte Vorbilder ansehen, drei Richtungen als Bilder, eine wählen, ohne KI-Look. Nutzen bei „mach das schöner“, „schaut langweilig aus“, „entwirf mir den Bildschirm“, „Design für …“; Website-, Spiele-, CI-Bauer und Designer arbeiten nach ihm. Nicht für reine Bedienungs- oder Codefragen.
+description: Design-Skill des Dev-Teams – macht das Aussehen von Apps, Werkzeugen, Leitwarten, Websites, Spielen, Logos und Videos richtig gut: geht von starken fertigen Vorlagen mit echten Fotos, Karten und Messwerten aus statt von null, ohne KI-Look. Nutzen bei „mach das schöner“, „schaut langweilig aus“, „entwirf mir den Bildschirm“, „Design für …“; Website-, Spiele-, CI-Bauer und Designer arbeiten nach ihm. Nicht für reine Bedienungs- oder Codefragen.
 argument-hint: "[Was soll gestaltet werden, für wen?]"
 ---
 
-# Design: so gut, dass man stehen bleibt
+# Design: von einer starken Vorlage aus
 
 Auftrag: `$ARGUMENTS`
 
-Es geht um **Optik**. Bedienung bleibt gewohnt (Knöpfe, Formulare, Navigation wie üblich), das Aussehen nicht. „Sauber und aufgeräumt“ ist das Mindeste und noch kein Ergebnis: Das kann jedes Modell ohne diesen Skill. Du bist erst fertig, wenn das Bild neben den Vorbildern bestehen bleibt. Entscheide selbst, frag nicht; zeig Zwischenstände, ohne zu warten. `<P>` ist `${CLAUDE_PLUGIN_ROOT}`.
+Fang nie bei null an. Aus dem Nichts entsteht jedes Mal dasselbe (Kartenraster oder gerenderte Rohre). Entscheide selbst, frag nicht. `<P>` ist `${CLAUDE_PLUGIN_ROOT}`.
 
-Arbeitsordner: App oder Werkzeug `design/`, sonst der Ordner `arbeit/` des Fach-Skills. Fünf Schritte, in dieser Reihenfolge.
+## 1. Vorlage wählen
+Sieh dir `<P>/wissen/design/start/uebersicht.jpg` an und nimm die, die zum Inhalt passt:
 
-## 1. Verstehen (zwei Sätze)
-Wer schaut wann und wo darauf, und was muss diese Person in zwei Sekunden sehen? Dazu fünf **Dinge aus ihrer Welt**, die man anfassen oder sehen kann (Material, Werkzeug, Ort, Plan, Licht), und die Farben, die dort wirklich vorkommen. Daraus kommt die Gestaltung, nicht aus dem Wort „modern“.
+| Vorlage | wenn der Inhalt … |
+|---|---|
+| `material` | eine Reihe von Aufträgen oder Dingen aus einem greifbaren Stoff ist: Holz, Stein, Stoff, Blech, Papier, Erde. Die Lücke ist die Meldung |
+| `foto` | eigene Fotos hat, die genau das Gemeinte zeigen: Baustelle, Objekt, Produkt, Tier |
+| `karte` | an Orten passiert: Einsätze, Touren, Standorte |
+| `leitwarte` | laufend gemessen wird: Anlagen, Maschinen, Warnungen |
 
-## 2. Vorbilder ansehen – vor jeder eigenen Idee
-Liste je Art: `<P>/wissen/design/vorbilder.md`. Nimm **5 bis 6** (App-Bildschirm: 3): zwei bis drei aus der passenden Art, den Rest aus einer fremden (von dort kommt das Unerwartete), dazu Simons eigene, wo sie passen. Fotografieren und auf **einem** Blatt ansehen:
-`node <P>/fach/website/scripts/foto.mjs <adresse> <ordner>/vorbilder/<kurz>/v --scroll 2`, dann `node <P>/scripts/vergleichsblatt.mjs <ordner>/vorbilder/blatt.jpg <bilder …>`. Schneller, wenn du auch Schriften, Fotos, Orte oder Materialien brauchst: alles in einem Befehl mit `python3 <P>/scripts/holen.py <ordner>/material --vorbild … --schrift … --foto … --ort … --material …`. Sammlungen mit „nur ansehen“ in der Liste öffnest du, notierst und speicherst nichts.
-Je Vorbild eine Zeile in `vorbilder.md`: **was genau macht es stark** – Aufteilung (was ist riesig, was winzig), Schrift, Farbe, Bild und Licht. „Clean“ zählt nicht. Nicht erreichbar heißt „nicht gesehen“; nichts aus dem Gedächtnis. Übernommen werden Prinzipien, nie Bilder, Logos oder Texte.
+**Der nächste Befehl kopiert sie**, noch vor jeder eigenen Idee: `mkdir -p design/referenz && cp -r <P>/wissen/design/start/<vorlage>/. design/referenz/ && echo <vorlage> > design/vorlage.md` (nennt der Auftrag einen anderen Ort, dorthin; liegt dort schon eine Seite, erst einen anderen Ordner nehmen; in `vorlage.md` steht nur dieser eine Name). Danach **bearbeitest du diese Dateien**, du schreibst keine neue Seite. In der ersten Messung sahen beide Läufe die Vorlage nur an, erfanden dann doch alles selbst, und einer rechnete 40 Minuten an einem 3D-Dorf. Hat das Projekt schon eine Oberfläche, übernimmst du Aufteilung und Schriftstufen in dessen Bausteine.
+**Keine passt** (Logo, Spiel, Video, besondere Website) oder Simon will Richtungen zur Auswahl: `<P>/wissen/design/ohne-vorlage.md`.
 
-## 3. Drei Richtungen als Bilder, dann wählen
-Bau **drei echte erste Bildschirme** (`richtungen/a.html`, `b.html`, `c.html`, bei Logos drei Zeichen, bei Spielen drei Szenenbilder), jeder mit denselben echten Inhalten. **Das Motiv, das jedem zur Branche zuerst einfällt** (Wabe beim Imker, Zahnrad beim Mechaniker), trägt höchstens eine der drei; die anderen kommen aus den fünf Dingen von Schritt 1, die nur wer dort arbeitet kennt. Beschreiben reicht nicht, man wählt nur, was man sieht. Sie unterscheiden sich in **Aufteilung, Bildsprache und Schrift**, nicht bloß in der Farbe:
-- **a** – die einfachste starke Form, in der sich der Inhalt selbst zeigt (Zeitachse, Karte, Schnitt, Plan, Objekt),
-- **b** – vom Material oder Ort her gedacht, mit echtem Foto, 3D-Bild oder echter Oberfläche,
-- **c** – die mutige: etwas, das in dieser Branche noch niemand so gemacht hat.
-Grob ist erlaubt, Platzhalter nicht. Fotografieren, alle drei neben die zwei stärksten Vorbilder auf ein Blatt (`richtungen/blatt.jpg`) und ansehen. Wähl nach dem Bild: Welches erkennt man morgen wieder? Bei einem Überblick zuerst: Welches versteht man in fünf Sekunden? Ein Raster gleicher Karten scheidet immer aus. Gute Teile der anderen darfst du übernehmen. Wahl und Grund in zwei Sätzen nach `richtungen/wahl.md`.
+## 2. Zum Betrieb machen
+Die Vorlage gibt Aufteilung, Größen und Abstände vor; die bleiben. Alles andere kommt aus dem Auftrag:
+- **Der große Satz** sagt, was heute los ist, mit Namen oder Ort: „Bei Moser steht die Arbeit.“ Nie „Willkommen“ oder „Übersicht“. Darunter ein Grund, ein Knopf für die nächste Handlung.
+- **Echte Bilder statt gezeichneter.** Fotos aus dem Projekt, sonst freie: `python3 <P>/scripts/holen.py <ordner> --ort "<Raum oder Platz, englisch>" --foto "<zwei Wörter, englisch>" --material "<Stoff, englisch>"`. Orte sind 360-Grad-Aufnahmen; mit `--ausschnitt` schneidest du den besten Blick heraus. Jedes Bild ansehen: **Das große Bild zeigt das Problem selbst**, bevor man ein Wort liest; eine schöne fertige Treppe neben „der Treppe fehlt die Eiche“ verlor im Blindvergleich deutlich. Gibt es so ein Foto nicht, nimm `material` oder `karte`. Kein Bild ist besser als ein falsches. Karte: `<P>/wissen/design/start/karte_bild.mjs`.
+- **Farbe des Betriebs:** Die kräftige Fläche der Vorlage bekommt eine Farbe aus der Sache (Material, Fahrzeug, Logo). Rot bleibt für „steht“, Gelb für Warnung. Schrift darf bleiben oder wechseln (`holen.py --schrift`).
+- **Weniger.** Passt etwas nicht hinein, kommt es einen Klick tiefer, nicht kleiner daneben. In fünf Sekunden ist klar: Was ist dringend, was läuft?
+- Beispielwerte in der Antwort nennen, nichts Echtes erfinden.
 
-**Übersicht und Startbildschirm einer App: dieses Rezept ist die erste Richtung.** Im Blindvergleich von sieben Fassungen desselben Bildschirms (24.12.2026, je ein Lauf) lagen damit die zwei besten vorn; reine Farbflächen mit großer Schrift hat Simon verworfen („das schaffe ich mit einem umsonst ChatGPT auch“).
-- **Ein Satz** in riesiger Schrift sagt den Stand: „Bei Moser steht die Arbeit.“ Der Name oder Ort steht im Satz, nicht erst darunter. Kein Datum, kein „Willkommen“.
-- **Ein einziges, glaubwürdiges Ding** aus dem Beruf zeigt genau diesen Satz, am besten das Problem selbst: die zu lange Duschrinne über der zu kurzen Aussparung, zwei Maße daran. Gerendert, mit echtem Material und Licht aus einer Richtung, über die halbe Fläche. Ist nichts dringend, zeigt es den Normalzustand.
-- **Ein Knopf** für die nächste Handlung, daneben höchstens ein stiller Verweis.
-- **Der Rest leise darunter oder daneben:** kurze Liste und ein, zwei Zahlen auf eigener ruhiger Fläche.
-- **Nie Text auf dem Ding,** nie je Eintrag ein eigenes 3D-Teil, wenn Texte dadurch auf Rohre oder Geräte rutschen. Am Handy eigener Bildausschnitt, nicht die gestauchte Laptop-Fassung.
-- **Maße und Mengen am Bild nachrechnen:** Die Beschriftung muss zu dem Teil passen, an dem sie steht.
+## 3. Ansehen und eine Runde nachbessern
+Laptop (1440) und Handy (390) fotografieren, neben `uebersicht.jpg` halten: Ist deins schwächer, wo genau? Das eine beheben. Dann Ausschnitt für Ausschnitt: nichts abgeschnitten, Text nie auf unruhigem Bild, Nebentext ab 13 px. Alle Knöpfe und Zeilen reagieren.
+`node <P>/scripts/ki_look.mjs <ordner-mit-index.html> design/ki-look.json`, `P0` beheben; die Abschluss-Sperre verlangt den Lauf nach der letzten Änderung.
 
-## 4. Ausbauen, drei Runden gegen die Vorbilder (App-Bildschirm: zwei)
-Voll ausbauen, Laptop (1440) und Handy (390). Das macht den Unterschied zwischen ordentlich und stark:
-- **Ein Held.** Ein Element trägt den ersten Bildschirm und nimmt etwa die Hälfte davon ein. Alles andere ordnet sich unter.
-- **Ein Überblick ist einfach** (Simon, 22.12.2026, zu zwölf Kupferrohren als Tagesplan: „hoch aufgelöst find ich cool, aber zu komplex für nen Überblick“). Gilt für alles, was man täglich zum Nachsehen öffnet:
-  - Fünf Sekunden, ohne Erklärung: Was ist dringend, was läuft, wo hakt es? Braucht das Bild eine Legende oder muss das Auge Linien verfolgen, ist es zu kompliziert.
-  - Das Bild sagt **eine** Sache. Je Eintrag höchstens drei Angaben, der Rest einen Klick tiefer. Dringendes zuerst und am größten, alles andere wird leiser.
-  - Das Hochwertige steckt in **einem großen, ruhigen Motiv** (gestochen scharfes Foto oder 3D-Objekt, Material, Licht; höchstens ein paar, wenn jeder Eintrag ein eigenes echtes Foto hat), nicht in einem Schaubild aus vielen Teilen. Das Motiv steht neben der Information, nie davor oder darunter.
-  - Zum Schluss ein Viertel der Elemente weglassen und prüfen, ob etwas fehlt.
-- **Echte Bildwelt.** Fotos, 3D oder Material mit Licht statt gezeichneter Platzhalter: Openverse, Poly Haven, Blender (`<P>/fach/video/scripts/blender.sh`), Bild-KI (`<P>/wissen/bild-ki.md`; bei Leitwarte und Anlagenbild der erste Weg, Werte als Overlay). Selbst gezeichnete Szenen und 3D aus Grundformen wirken billig.
-  **Immer eine fertige Fassung:** Die Seite steht zuerst mit dem groben Bild vollständig da (Laptop und Handy), erst dann kommt das Endbild. Ein App-Bildschirm ist nach **25 Minuten** fertig; was dann noch rechnet, bleibt grob und wird genannt. Richtungen dürfen dafür grobe Bilder von wenigen Sekunden sein.
-  **Rendern kostet keine Wartezeit:** ein einziger gerenderter Held, der Rest sind freie Fotos oder andere Ausschnitte und Kameras derselben Szene. Zum Entwerfen grob (ein Viertel der Fläche, Sekunden je Bild), das Endbild einmal, im Hintergrund, während du Texte und Unterseiten baust. Nie auf ein Bild warten, nie zwei Renderläufe zugleich. `blender.sh` hat zehn Minuten je Auftrag und stoppt dann.
-- **Schrift mit Charakter,** passend zur Welt aus Schritt 1, lokal eingebunden. Deutlicher Sprung zwischen groß und klein (mindestens 4×; bei Arbeitsbildschirmen 3×), große Schrift eng gesetzt, Zahlen gleich breit.
-- **Farbe aus der Sache,** mit einer Fläche, die sich etwas traut, statt Grau mit einem Akzentknopf. Meldefarben (Fehler, Warnung) bleiben dafür frei.
-- **Tiefe und Rhythmus:** dichte und leere Bereiche wechseln, etwas überlappt oder läuft über den Rand, Licht hat eine Richtung.
-- **Details, die nur jemand vom Fach einbaut:** richtige Begriffe, echte Größenordnungen, die eine Angabe, die sonst fehlt. Beispielwerte kennzeichnen, nichts Echtes erfinden.
-- **Bewegung** nur, wo sie etwas zeigt.
+Ziel: fertig in **15 Minuten**. Kein Blender und kein selbst gebautes 3D, auch nicht bei „3D gern, wenn es besser wird“: Echte Fotos und Karten sind hier das Bessere. Nur ein ausdrücklich bestelltes 3D-Bild geht über `ohne-vorlage.md`. Keine weiteren Richtungen, kein Prüfer nötig, außer der Auftrag verlangt es.
 
-Je Runde: fotografieren, neben Vorbilder legen, **die eine schwächste Stelle** benennen und deutlich ändern, nicht um 2 Pixel. Eine Zeile je Runde nach `runden.md`. Nach der ersten Runde einmal alles streichen, was nichts erzählt.
-**Die letzte Runde ist reines Handwerk,** in voller Größe Ausschnitt für Ausschnitt: Schrift auf Material oder Foto gut lesbar (sonst eigene ruhige Fläche), Nebentexte nicht unter 13 px und nicht blassgrau, nichts verdeckt oder abgeschnitten, Nähte und Kanten in gerenderten Bildern weg, keine drei gleichen Kästen und keine doppelten Figuren, Fotos groß genug, um etwas zu erkennen. Nimmt der Held Platz weg, ohne etwas zu sagen, wird er kleiner. Die Idee darf dabei nicht leiser werden.
-
-## 5. KI-Look raus, dann ein fremdes Auge
-1. `node <P>/scripts/ki_look.mjs <ordner-mit-index.html> <ordner>/ki-look.json` prüft die messbaren Merkmale. `P0` beheben, bis keins mehr da ist; die Abschluss-Sperre verlangt den Lauf nach der letzten Änderung. Behebung heißt neu aus Schritt 1 herleiten, nicht den nächsten Standard nehmen. Die ganze Liste: `<P>/fach/website/wissen/handwerk.md` Abschnitt 3.
-2. **Tausch-Test:** Name und Logo weg – könnte es zu jeder anderen Firma gehören? Dann zurück zu Schritt 3.
-3. Der Prüfer des Fach-Skills (bei Apps der Agent `website-kritiker`, Modus `bild`) bekommt nur das Blatt mit deinem Bild zwischen den Vorbildern (bei Arbeitsbildschirmen auch das Einzelbild), ohne deine Begründung. Bei Arbeitsbildschirmen urteilt er zusätzlich über den Nutzen auf einen Blick. Fällt es ab, noch eine Runde an genau dem genannten Punkt, höchstens zwei (App-Bildschirm: höchstens eine, zusätzlich zu den 25 Minuten).
-
-Unverhandelbar: Kontrast 4,5:1, Tippflächen 44 px, sichtbarer Fokus, kein Querscrollen, keine fremden Server zur Laufzeit, nur kostenlose Quellen mit klarer Lizenz.
+Unverhandelbar: Kontrast 4,5:1, Tippflächen 44 px, sichtbarer Fokus, kein Querscrollen, keine fremden Server zur Laufzeit, nur kostenlose Quellen mit klarer Lizenz (Vermerk in `quellen.md`; der Kopf in `stil.css` und `LIZENZEN.md` bleiben beim Ergebnis).
 
 ## Zeigen
-Antwort an Simon: zuerst die Bilder (Laptop, Handy) und der Ort der Datei, dann die Idee in einem Satz, dann was angenommen wurde. Die beiden anderen Richtungen als Bild dazu, damit er umschwenken kann. Kein Bericht über den Ablauf.
+Zuerst die Bilder (Laptop, Handy) und der Ort der Datei, dann ein Satz zur Idee, dann was angenommen wurde. Kein Bericht über den Ablauf.

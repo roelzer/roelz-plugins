@@ -52,7 +52,7 @@ Die Annahmen zeigst du an Stopp 1 zusammen mit den Storylines. **Vorher fragen n
 **Material prüfen** (`ffprobe`): Gibt es das Zielformat scharf her? Gibt es eine wechselnde Bildrate oder keine Tonspur? Gibt das Material das Format nicht her, hältst du an und schlägst einen Weg vor (siehe `handwerk.md`, „Material schneiden“).
 
 ## 2. Storylines und Stilproben (Stufe 1 Stil, Stopp 1)
-**Aussehen nach dem Design-Skill** (`<P>/skills/design/SKILL.md` Schritt 1 bis 3, Adressen in `<P>/wissen/design/vorbilder.md`): erst Vorbilder ansehen, dann die Stilproben als Bilder; sie unterscheiden sich in Bildsprache und Aufteilung, nicht nur in der Farbe.
+**Aussehen nach dem Design-Skill** (`<P>/wissen/design/ohne-vorlage.md` Schritt 1 bis 3, Adressen in `<P>/wissen/design/vorbilder.md`): erst Vorbilder ansehen, dann die Stilproben als Bilder; sie unterscheiden sich in Bildsprache und Aufteilung, nicht nur in der Farbe.
 In **einer** Nachricht an Simon, und zwar **mit den Bildern**, nicht nur mit Worten:
 - **Deine Annahmen** aus Schritt 1, je in einer Zeile. Simon korrigiert nur, was nicht passt.
 - **Drei Storylines in Worten**, die drei verschiedene Filme sind (nach `story.md` der HyperFrames-Skills), je mit Haken der ersten 2 s, Ablauf und Ton in einer Zeile.

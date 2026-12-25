@@ -82,6 +82,28 @@ class Abschluss(Basis):
         self.fertig()
         self.assertEqual(self.stopp(), "")
 
+    def test_startvorlage_ersetzt_richtungen_nicht_den_ki_look(self):
+        schreibe(self.pfad("design", "referenz", "index.html"))
+        schreibe(self.pfad("design", "vorlage.md"), "foto")
+        grund = self.stopp()
+        self.assertIn("KI-Look", grund)
+        self.assertNotIn("Richtungen", grund)
+        schreibe(self.pfad("design", "vorlage.md"), "keine Vorlage passt, Foto fehlt")
+        self.assertIn("Richtungen", self.stopp())
+        schreibe(self.pfad("design", "vorlage.md"), "foto\n")
+        schreibe(self.pfad("design", "ki-look.json"), '{"p0": 0}')
+        self.assertEqual(self.stopp(), "")
+
+    def test_startvorlagen_ohne_fremde_server_und_ki_look(self):
+        start = os.path.join(P, "wissen", "design", "start")
+        for v in ("material", "foto", "karte", "leitwarte"):
+            for datei in ("index.html", "stil.css"):
+                self.assertNotRegex(open(os.path.join(start, v, datei), encoding="utf-8").read(), r"https?://")
+            r = subprocess.run(["node", LOOK, os.path.join(start, v), self.pfad(v + ".json")], capture_output=True, text=True)
+            if r.returncode == 2 and "Playwright fehlt" in r.stderr:
+                self.skipTest("ohne Playwright")
+            self.assertEqual(r.returncode, 0, v + r.stdout + r.stderr)
+
     def test_offene_ki_merkmale_blockieren(self):
         self.fertig()
         schreibe(self.pfad("design", "ki-look.json"), '{"p0": 2}')

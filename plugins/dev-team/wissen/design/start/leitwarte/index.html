@@ -1,0 +1,19 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leitwarte</title><link rel="stylesheet" href="stil.css">
+<body><header><b>Leitwarte Heizzentralen</b><span id="uhr">12. Januar, 13:43</span></header>
+<nav id="anlagen" aria-label="Anlagen"></nav><main id="blatt" aria-live="polite"></main>
+<script>
+// Beispieldaten: vl Vorlauf, rl Rücklauf (°C), p Druck (bar), q Leistung (kW). Schwellen gehören aus der Fachregel des Projekts.
+const A=[{n:"Schulzentrum",vl:71,rl:48,p:1.9,q:412},{n:"Hallenbad",vl:68,rl:45,p:2.0,q:655},{n:"Rathaus",vl:70,rl:49,p:1.8,q:118},
+{n:"Klinik Nord",vl:52,rl:44,p:0.7,q:230,alarm:"Druck zu niedrig: 0,7 bar",seit:"seit 6 Minuten",tun:"Bereitschaft anrufen"},
+{n:"Seniorenheim",vl:69,rl:47,p:1.9,q:301},{n:"Bauhof",vl:66,rl:46,p:1.7,q:64},{n:"Feuerwehr",vl:70,rl:50,p:1.8,q:92},{n:"Kindergarten",vl:67,rl:45,p:1.9,q:41}];
+const R=[["vl","Vorlauf","°C",0],["rl","Rücklauf","°C",0],["p","Druck","bar",1],["q","Leistung","kW",0]],$=s=>document.querySelector(s),z=(w,k)=>w.toFixed(k).replace(".",",");
+let wahl=3;
+function kurve(a,i,k,b,h,n=90){const pts=[];for(let x=0;x<n;x++){const fall=a.alarm&&(k==="p"||k==="vl")&&x>n*.62?Math.min(1,(x-n*.62)/(n*.26)):0;
+ pts.push([x/(n-1)*b,h*(.34+.10*Math.sin(x/7+i*2)+.05*Math.sin(x/2.3+i)+fall*.42)])}
+ return `<svg viewBox="0 0 ${b} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join()).join(" ")}"/></svg>`}
+const e=s=>String(s??"").replace(/[&<>"]/g,z=>"&#"+z.charCodeAt()+";"); // echte Daten nie roh einsetzen
+function male(){$("#anlagen").innerHTML=A.map((a,i)=>`<button data-i="${i}" class="${a.alarm?"alarm":""}" aria-pressed="${i===wahl}"><b>${e(a.n)}</b>${kurve(a,i,"vl",200,44)}<span><i class="vl">${a.vl}<small> °C</small></i><i class="p">${z(a.p,1)}<small> bar</small></i></span></button>`).join("");
+ const a=A[wahl];$("#blatt").innerHTML=`<section class="${a.alarm?"band":"band gut"}"><div><h1>${e(a.n)}</h1><p>${a.alarm?`${e(a.alarm)}, ${e(a.seit)}`:"läuft normal"}</p></div>${a.tun?`<a href="tel:+49000">${e(a.tun)}</a>`:""}</section>`+
+ R.map(([k,n,e,s])=>`<section class="reihe ${k} ${a.alarm&&k==="p"?"warnt":""}"><h2>${n}</h2>${kurve(a,wahl,k,900,120)}<p>${z(a[k],s)}<small>${e}</small></p></section>`).join("")+`<footer><span>12:43</span><span>13:13</span><span>13:43</span></footer>`}
+document.addEventListener("click",k=>{const b=k.target.closest("[data-i]");if(b){wahl=+b.dataset.i;male();if(innerWidth<820)$("header").scrollIntoView({behavior:"smooth"})}});male();
+</script></body></html>
