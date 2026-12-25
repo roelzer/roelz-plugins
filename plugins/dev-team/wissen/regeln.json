@@ -243,8 +243,8 @@
   },
   {
    "id": "designer-vorbilder",
-   "regel": "Erst Vorbilder ansehen, dann drei Richtungen als Bilder, KI-Look raus: Entwurf ohne das gilt nicht als fertig",
-   "quelle": "skills/design/SKILL.md; agents/designer.md; Simon 10.12. und 22.12.2026",
+   "regel": "Von einer Startvorlage aus gestalten; passt keine, erst Vorbilder ansehen, dann drei Richtungen als Bilder. KI-Look raus. Entwurf ohne das gilt nicht als fertig",
+   "quelle": "skills/design/SKILL.md; wissen/design/ohne-vorlage.md; agents/designer.md; Simon 10.12., 22.12. und 25.12.2026",
    "nachweise": [
     {
      "art": "hook",

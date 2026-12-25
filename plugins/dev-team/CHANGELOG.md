@@ -1,5 +1,14 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.1.0 – Design geht von Vorlagen aus
+Anlass: Simon, 25.12.2026: „Wie kann es sein, dass Skills bei anderen was bringen und bei uns nicht?“ Der Design-Skill bestand aus Ablauf, fing aber jedes Mal bei null an.
+- **Vier Startvorlagen** in `wissen/design/start/` als reines HTML: `material`, `foto`, `karte` (echte Landkarte über `karte_bild.mjs`, zur Laufzeit kein fremder Server), `leitwarte`. Freie Lizenzen, Texte in `LIZENZEN.md`.
+- **Skill `design` von 10 auf rund 4 KB:** Vorlage kopieren, zum Betrieb machen, eine Runde nachbessern. Kein Blender auf diesem Weg.
+- **Der bisherige Weg** (Vorbilder, drei Richtungen, drei Runden) steht wörtlich in `wissen/design/ohne-vorlage.md`; Website, Video und Designer verweisen dorthin.
+- Abschluss-Sperre: Mit `design/vorlage.md` entfallen Vorbilder und drei Richtungen, der KI-Look bleibt Pflicht.
+- `holen.py --neigung`: Hilfe berichtigt, minus blickt nach unten.
+- **Gemessen:** MESSWERTE
+
 ## 4.0.0 – Selbst bauen ist der Normalfall
 Anlass: Simon, 24.12.2026: „alles nur schlechter mit noch mehr Programmen“. Die Messung gab ihm recht: Auf vier kurzen Laien-Aufträgen kostete Dev-Team 3.96.1 gut das Doppelte und war nicht besser als Claude ohne Plugin.
 - **Skill `auftrag` von 14 auf 6 KB, drei Wege:** Leicht (Normalfall), Standard (große App), Risiko (Kundendaten, Anmeldung, Schlüssel, Zahlungen, verbindliche Geld- oder Fachwerte, Datenmigration, `kunde`, `voll`).

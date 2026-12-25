@@ -343,7 +343,7 @@ def main():
         a.add_argument(f"--{f}", nargs="+", action="extend", default=[])
     a.add_argument("--ausschnitt")
     a.add_argument("--blick", type=float, default=0)
-    a.add_argument("--neigung", type=float, default=0, help="minus = nach oben")
+    a.add_argument("--neigung", type=float, default=0, help="minus = nach unten")
     a.add_argument("--weite", type=float, default=70)
     a.add_argument("--groesse", default="1920x1080")
     a.add_argument("--als")
