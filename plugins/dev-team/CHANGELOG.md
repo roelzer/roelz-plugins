@@ -7,7 +7,15 @@ Anlass: Simon, 25.12.2026: „Wie kann es sein, dass Skills bei anderen was brin
 - **Der bisherige Weg** (Vorbilder, drei Richtungen, drei Runden) steht wörtlich in `wissen/design/ohne-vorlage.md`; Website, Video und Designer verweisen dorthin.
 - Abschluss-Sperre: Mit `design/vorlage.md` entfallen Vorbilder und drei Richtungen, der KI-Look bleibt Pflicht.
 - `holen.py --neigung`: Hilfe berichtigt, minus blickt nach unten.
-- **Gemessen:** MESSWERTE
+- **Gemessen:** Opus 5.6, je 1 Lauf gegen „ohne Plugin“, je 2 Blindurteile (Opus und Sonnet, Reihenfolge getauscht), Gesamtnote:
+
+| Aufgabe, Vorlage | mit | ohne | Dauer mit / ohne |
+|---|---|---|---|
+| Winterdienst, `karte` | 8 / 8 | 6 / 6 | 12 / über 40 min |
+| Steinmetz, `material` | 8 / 8 | 8 / 7 (beide Sieger: mit) | 5 / 12 min |
+| Schreinerei, `foto` | 7 / 6 | 9 / 8 | 7 / über 40 min |
+
+  Die Schreinerei verlor, weil das Foto eine fertige Treppe zeigte statt des Problems. Daraus: Vorlage `material`, und das große Bild muss das Problem zeigen. `leitwarte` ist noch nicht im Lauf gemessen. Erste Fassung des Skills: Beide Läufe sahen die Vorlage nur an und erfanden neu, darum ist das Kopieren jetzt der erste Befehl.
 
 ## 4.0.0 – Selbst bauen ist der Normalfall
 Anlass: Simon, 24.12.2026: „alles nur schlechter mit noch mehr Programmen“. Die Messung gab ihm recht: Auf vier kurzen Laien-Aufträgen kostete Dev-Team 3.96.1 gut das Doppelte und war nicht besser als Claude ohne Plugin.
