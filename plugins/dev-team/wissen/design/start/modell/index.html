@@ -1,0 +1,20 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gärtnerei heute</title><link rel="stylesheet" href="stil.css">
+<body><main>
+<picture><source media="(max-width:820px)" srcset="bild-hoch.jpg"><img id="bild" src="bild-quer.jpg" alt="Modell der Gärtnerei: Die Heizleitung zu Haus 2 ist unterbrochen, die Pflanzen dort welken"></picture>
+<header><b>Gärtnerei Lindacker</b><span>Dienstag, 12. Januar, 6:10</span></header>
+<section id="text"><h1>Haus 2 kühlt aus.</h1><p>Das Heizventil klemmt seit 4:30. Unter 8 °C gehen die Tomaten ein, das ist <b>gegen 7:20</b>.</p>
+<div id="tun"><button type="button">Ventil von Hand öffnen</button><a href="tel:+49000">Heizungsbauer anrufen</a></div></section>
+<ul id="rest"><li><b>Aussaat Salat</b>Mira, Haus 1</li><li><b>48 Kisten abholen</b>7:00, Rampe</li><li><b>Frost bis 9 Uhr</b>−6 °C draußen</li></ul>
+</main>
+<script>
+// Lage der Schilder in Prozent des Bildes, aus lage.json übernehmen; Text hier. Höchstens fünf, nur eins rot.
+const LAGE={"quer": {"haus1": [45.2, 41.0], "haus2": [63.6, 36.4], "haus3": [81.0, 32.0], "ventil": [69.6, 61.2]}, "hoch": {"haus1": [27.2, 68.8], "haus2": [46.5, 59.5], "haus3": [63.8, 51.1], "ventil": [67.1, 72.4]}};
+const SCHILD={haus1:"19 °C",haus2:"11 °C",haus3:"20 °C"},ROT="haus2";
+const main=document.querySelector("main"),bild=document.querySelector("#bild"),hoch=matchMedia("(max-width:820px)");
+for(const n in SCHILD){const s=document.createElement("div");s.className="schild"+(n===ROT?" rot":"");s.dataset.n=n;s.append(Object.assign(document.createElement("b"),{textContent:SCHILD[n]}));main.append(s)}
+function lege(){const b=bild.getBoundingClientRect(),m=main.getBoundingClientRect(),w=bild.naturalWidth,h=bild.naturalHeight;if(!w)return;
+ const k=Math.max(b.width/w,b.height/h),x0=b.left-m.left+(b.width-w*k),y0=b.top-m.top+(b.height-h*k)/2,L=LAGE[hoch.matches?"hoch":"quer"];
+ for(const s of document.querySelectorAll(".schild")){const [x,y]=L[s.dataset.n];s.style.left=x0+x/100*w*k+"px";s.style.top=y0+y/100*h*k+"px"}}
+bild.addEventListener("load",lege);addEventListener("resize",lege);document.fonts.ready.then(lege);lege();
+document.querySelector("#tun button").addEventListener("click",k=>{const b=k.currentTarget,an=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",an);b.textContent=an?"Mira geht hin ✓":"Ventil von Hand öffnen"});
+</script></body></html>
