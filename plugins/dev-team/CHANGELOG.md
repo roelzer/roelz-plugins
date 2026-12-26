@@ -1,5 +1,18 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.3.0 – Website: ein Einfall trägt, zwei fertige Seiten-Enden
+Anlass: Simon, 26.12.2026: „Mit skill war’s wieder nicht besser, teste es halt mal am echten Firmen“. Der erste Test an echten Betrieben zeigte zu viele Einfälle auf einer Seite.
+- **Schneller Weg:** genau ein Moment zum Bedienen oder Entdecken, höchstens zwei kleine Echos (vorher: mindestens drei). Eine Akzentfarbe für die ganze Seite, der erste Bildschirm ist ohne Scrollen fertig, Zitate nur vollständig, kein gemalter Werkstoff, Überschrift hält Abstand zum Motiv.
+- **Zwei neue Bausteine für den Schluss:** `s6-fuss-ueber-foto` (Foto bleibt stehen, der Fuß schiebt sich darüber) und `s7-name-dehnt` (Name über die ganze Breite, Buchstaben strecken sich unter dem Finger). Selbst gebaut, kein fremder Code.
+- **Gemessen** an zwei echten Betrieben mit eigenen Texten und Fotos (Opus 5.6, je 1 Lauf, Blindurteile Opus / Sonnet, Reihenfolge getauscht), Gesamtnote:
+
+| Aufgabe | erste Fassung | 4.3.0 | ohne Plugin | Dauer 4.3.0 / ohne |
+|---|---|---|---|---|
+| Bootswerft | 8,5 / 7 | 8 / 7 | 7,5 / 8 | 10 / 6 min |
+| Ofenbauer | 8 / 8 | 8 / 8 | 7 / 7 | 9 / 6 min |
+
+  Der Ofenbauer gewinnt klar, die Bootswerft steht eins zu eins und liegt im Mittel knapp dahinter. Die Noten der Seiten ohne Plugin sind aus der zweiten Runde; in der ersten waren sie 7,5 / 8 und 7 / 7. Der ersten Fassung fehlten Farbregel und fertiger erster Bildschirm. `s7-name-dehnt` kam in keinem Lauf vor und ist nur als Demo geprüft; beide Bausteine wurden nach den Läufen noch nachgebessert (Satz über dem Fuß, Höhengrenze für kurze Namen). Offen: lose Weißräume im Mittelteil.
+
 ## 4.2.0 – Design: ein gerechnetes Bild trägt den Bildschirm
 Anlass: Messung zu 4.1.0: schnell, aber nicht schöner als ohne Plugin. Die Gewinner zeigten Ursache, Weg und Folge in einem gerechneten Bild.
 - **Fünfte Vorlage `modell`** (`wissen/design/start/modell/`): Satz, Knopf, ein 3D-Modell, nur das Problem ist rot, Schilder sitzen an der richtigen Stelle, eigenes Hochbild fürs Handy.
