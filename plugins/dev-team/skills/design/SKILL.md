@@ -15,6 +15,7 @@ Sieh dir `<P>/wissen/design/start/uebersicht.jpg` an und nimm die, die zum Inhal
 
 | Vorlage | wenn der Inhalt … |
 |---|---|
+| `modell` | ein Problem mit Ursache, Weg und Folge hat, das man zeigen kann: Anlage, Leitung, Bauteil, Möbel, dem etwas fehlt. Ein gerechnetes Bild trägt den ganzen Bildschirm. **Im Zweifel diese** |
 | `material` | eine Reihe von Aufträgen oder Dingen aus einem greifbaren Stoff ist: Holz, Stein, Stoff, Blech, Papier, Erde. Die Lücke ist die Meldung |
 | `foto` | eigene Fotos hat, die genau das Gemeinte zeigen: Baustelle, Objekt, Produkt, Tier |
 | `karte` | an Orten passiert: Einsätze, Touren, Standorte |
@@ -26,16 +27,17 @@ Sieh dir `<P>/wissen/design/start/uebersicht.jpg` an und nimm die, die zum Inhal
 ## 2. Zum Betrieb machen
 Die Vorlage gibt Aufteilung, Größen und Abstände vor; die bleiben. Alles andere kommt aus dem Auftrag:
 - **Der große Satz** sagt, was heute los ist, mit Namen oder Ort: „Bei Moser steht die Arbeit.“ Nie „Willkommen“ oder „Übersicht“. Darunter ein Grund, ein Knopf für die nächste Handlung.
-- **Echte Bilder statt gezeichneter.** Fotos aus dem Projekt, sonst freie: `python3 <P>/scripts/holen.py <ordner> --ort "<Raum oder Platz, englisch>" --foto "<zwei Wörter, englisch>" --material "<Stoff, englisch>"`. Orte sind 360-Grad-Aufnahmen; mit `--ausschnitt` schneidest du den besten Blick heraus. Jedes Bild ansehen: **Das große Bild zeigt das Problem selbst**, bevor man ein Wort liest; eine schöne fertige Treppe neben „der Treppe fehlt die Eiche“ verlor im Blindvergleich deutlich. Gibt es so ein Foto nicht, nimm `material` oder `karte`. Kein Bild ist besser als ein falsches. Karte: `<P>/wissen/design/start/karte_bild.mjs`.
+- **Echte Bilder statt gezeichneter.** Fotos aus dem Projekt, sonst freie: `python3 <P>/scripts/holen.py <ordner> --ort "<Raum oder Platz, englisch>" --foto "<zwei Wörter, englisch>" --material "<Stoff, englisch>"`. Orte sind 360-Grad-Aufnahmen; mit `--ausschnitt` schneidest du den besten Blick heraus. Jedes Bild ansehen: **Das große Bild zeigt das Problem selbst**, bevor man ein Wort liest; eine schöne fertige Treppe neben „der Treppe fehlt die Eiche“ verlor im Blindvergleich deutlich. Gibt es so ein Foto nicht, nimm `modell`. Kein Bild ist besser als ein falsches. Karte: `<P>/wissen/design/start/karte_bild.mjs`.
+- **Bei `modell` genau ein Bild:** `design/referenz/szene.py` umbauen (liegt die Seite woanders, das Skript trotzdem dort lassen und die Bilder kopieren), Bausteine stehen im Kopf von `<P>/fach/video/scripts/szene_kern.py` und `bild_kern.py`. `bash <P>/fach/video/scripts/blender.sh design/referenz/szene.py grob` dauert Sekunden: ansehen, höchstens viermal nachbessern, dann einmal `fein` und die Zahlen aus `lage.json` in die Seite. Man muss jeden Gegenstand ohne Beschriftung erkennen, also eher 40 Teile als 10, mit den Einzelheiten, an denen man ihn kennt. Ursache und Folge sind im Bild verbunden und als Einziges rot, die Ursache größer als in echt. Fehlt etwas, ist es ein roter Umriss (`umriss`), kein rotes Teil. Mehrere Dinge stehen groß in einer Reihe nach Termin, nichts verdeckt ein anderes, Termin und Name direkt darunter statt in einer zweiten Liste. Sichtbares Holz, Stein, Putz über `textur(…)`, nie einfarbig, und alle Teile aus einer Stoffwelt, nicht bunt gemischt. Läuft eine Frist, steht die Restzeit groß („noch 40 Minuten“). Eine eigene Schrift passend zum Betrieb. Das Fensterlicht bleibt an. Keine Animation, keine zweite Szene.
 - **Farbe des Betriebs:** Die kräftige Fläche der Vorlage bekommt eine Farbe aus der Sache (Material, Fahrzeug, Logo). Rot bleibt für „steht“, Gelb für Warnung. Schrift darf bleiben oder wechseln (`holen.py --schrift`).
 - **Weniger.** Passt etwas nicht hinein, kommt es einen Klick tiefer, nicht kleiner daneben. In fünf Sekunden ist klar: Was ist dringend, was läuft?
 - Beispielwerte in der Antwort nennen, nichts Echtes erfinden.
 
 ## 3. Ansehen und eine Runde nachbessern
-Laptop (1440) und Handy (390) fotografieren, neben `uebersicht.jpg` halten: Ist deins schwächer, wo genau? Das eine beheben. Dann Ausschnitt für Ausschnitt: nichts abgeschnitten, Text nie auf unruhigem Bild, Nebentext ab 13 px. Alle Knöpfe und Zeilen reagieren.
+Laptop (1440), Tablet (1024) und Handy (390) fotografieren, neben `uebersicht.jpg` halten: Ist deins schwächer, wo genau? Das eine beheben. Dann Ausschnitt für Ausschnitt: nichts abgeschnitten, Text nie auf unruhigem Bild, Nebentext ab 13 px. Alle Knöpfe und Zeilen reagieren.
 `node <P>/scripts/ki_look.mjs <ordner-mit-index.html> design/ki-look.json`, `P0` beheben; die Abschluss-Sperre verlangt den Lauf nach der letzten Änderung.
 
-Ziel: fertig in **15 Minuten**. Kein Blender und kein selbst gebautes 3D, auch nicht bei „3D gern, wenn es besser wird“: Echte Fotos und Karten sind hier das Bessere. Nur ein ausdrücklich bestelltes 3D-Bild geht über `ohne-vorlage.md`. Keine weiteren Richtungen, kein Prüfer nötig, außer der Auftrag verlangt es.
+Ziel: fertig in **15 Minuten**. Blender nur für das eine Bild von `modell`, sonst kein selbst gebautes 3D auf diesem Weg. Keine weiteren Richtungen, kein Prüfer nötig, außer der Auftrag verlangt es.
 
 Unverhandelbar: Kontrast 4,5:1, Tippflächen 44 px, sichtbarer Fokus, kein Querscrollen, keine fremden Server zur Laufzeit, nur kostenlose Quellen mit klarer Lizenz (Vermerk in `quellen.md`; der Kopf in `stil.css` und `LIZENZEN.md` bleiben beim Ergebnis).
 

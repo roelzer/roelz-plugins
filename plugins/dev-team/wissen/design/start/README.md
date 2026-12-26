@@ -4,6 +4,7 @@ Fertige, fotografierte Bildschirme in reinem HTML und CSS. Bild aller Vorlagen: 
 
 | Vorlage | nehmen, wenn | Ausgangspunkt (Lizenz) |
 |---|---|---|
+| `modell/` | ein Problem mit Ursache, Weg und Folge: Anlage, Leitung, Bauteil, Möbel. Ein in Blender gerechnetes Bild trägt den Bildschirm (`szene.py`, `fach/video/scripts/bild_kern.py`), Rechenzeit rund zwei Minuten | eigene Arbeit (MIT wie das Plugin), 26.12.2026 |
 | `material/` | Aufträge oder Dinge nach Termin, aus einem greifbaren Stoff: Schreinerei, Steinmetz, Schneiderei, Gärtnerei | eigene Arbeit (MIT wie das Plugin), aus einem Messlauf vom 25.12.2026 |
 | `foto/` | Baustellen, Objekte, kleine Website: alles, wovon es eigene Fotos gibt, die das Gemeinte zeigen | Isle Thorne Collective, Codrops, Gestaltung Elena Smirnova (MIT) |
 | `karte/` | Einsätze, Fahrten, Standorte, Netze: alles, was einen Ort hat | Logistik-Bildschirm aus next-shadcn-admin-dashboard, Mohammed Arham Khan (MIT) |

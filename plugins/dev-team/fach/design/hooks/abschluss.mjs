@@ -39,7 +39,7 @@ export function pruefe(eingabe, jetzt = Date.now()) {
   if (seit !== null && jetzt - seit > FRISCH) return null;
   const fehlt = [];
   // Startvorlage (Skill Schritt 1): sie ersetzt Vorbilder und drei Richtungen, der KI-Look bleibt Pflicht
-  const vorlage = (() => { try { return /^(material|foto|karte|leitwarte)$/i.test(readFileSync(join(design, "vorlage.md"), "utf8").trim()); } catch { return false; } })();
+  const vorlage = (() => { try { return /^(material|foto|karte|leitwarte|modell)$/i.test(readFileSync(join(design, "vorlage.md"), "utf8").trim()); } catch { return false; } })();
   const notiz = (() => { try { return readFileSync(join(design, "vorbilder.md"), "utf8"); } catch { return ""; } })();
   if (!vorlage && !bildIn(join(design, "vorbilder")) && !/ohne netz/i.test(notiz)) fehlt.push("keine angesehenen Vorbilder in design/vorbilder/ (ohne Netz: „ohne Netz nicht gesehen“ in design/vorbilder.md)");
   if (!vorlage && liste(join(design, "richtungen")).filter((n) => /\.html$/i.test(n)).length < 3) fehlt.push("keine drei Richtungen als echte Bildschirme in design/richtungen/");

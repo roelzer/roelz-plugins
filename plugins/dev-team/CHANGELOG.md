@@ -1,5 +1,19 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.2.0 – Design: ein gerechnetes Bild trägt den Bildschirm
+Anlass: Messung zu 4.1.0: schnell, aber nicht schöner als ohne Plugin. Die Gewinner zeigten Ursache, Weg und Folge in einem gerechneten Bild.
+- **Fünfte Vorlage `modell`** (`wissen/design/start/modell/`): Satz, Knopf, ein 3D-Modell, nur das Problem ist rot, Schilder sitzen an der richtigen Stelle, eigenes Hochbild fürs Handy.
+- **`fach/video/scripts/bild_kern.py`:** Licht mit Fensterschatten, Kamera für beide Formate, Lage der Schilder. Der Lauf baut nur noch das Modell; Probebild in Sekunden, Endbilder in rund zwei Minuten.
+- Skill `design`: Blender ist für genau dieses eine Bild erlaubt, sonst weiter kein 3D.
+- **Gemessen** wie bei 4.1.0 (Opus 5.6, je 1 Lauf, Blindurteile Opus / Sonnet, Vergleich ohne Plugin vom 25.12.2026):
+
+| Aufgabe | 4.1.0 | 4.2.0 | ohne Plugin | Dauer 4.2.0 / ohne |
+|---|---|---|---|---|
+| Wasserwerk | 7,5 / 7 | 8 / 8 | 7,5 / 7 | 9 / 20 min |
+| Schreinerei | 6,5 / 7 | 6,5 / 7,5 | 8 / 7 | 15 / über 40 min |
+
+  Wasserwerk gewinnt bei beiden Juroren, Schreinerei steht eins zu eins und liegt im Mittel knapp dahinter (7 gegen 7,5). Eine erste Fassung ohne Fensterlicht und ohne Reihenfolge nach Termin kam auf 7 / 8 (ohne: 8 / 7) und 6,5 / 6 (ohne: 8,5 / 8). Die Noten derselben Seite schwanken je Urteil um bis zu einen Punkt. Die Hinweise zu einheitlichem Stoff und groß gezeigter Restzeit kamen erst danach und sind nicht gemessen.
+
 ## 4.1.0 – Design geht von Vorlagen aus
 Anlass: Simon, 25.12.2026: „Wie kann es sein, dass Skills bei anderen was bringen und bei uns nicht?“ Der Design-Skill bestand aus Ablauf, fing aber jedes Mal bei null an.
 - **Vier Startvorlagen** in `wissen/design/start/` als reines HTML: `material`, `foto`, `karte` (echte Landkarte über `karte_bild.mjs`, zur Laufzeit kein fremder Server), `leitwarte`. Freie Lizenzen, Texte je Vorlage in `LIZENZEN.md`.

@@ -96,7 +96,7 @@ class Abschluss(Basis):
 
     def test_startvorlagen_ohne_fremde_server_und_ki_look(self):
         start = os.path.join(P, "wissen", "design", "start")
-        for v in ("material", "foto", "karte", "leitwarte"):
+        for v in ("material", "foto", "karte", "leitwarte", "modell"):
             for datei in ("index.html", "stil.css"):
                 self.assertNotRegex(open(os.path.join(start, v, datei), encoding="utf-8").read(), r"https?://")
             r = subprocess.run(["node", LOOK, os.path.join(start, v), self.pfad(v + ".json")], capture_output=True, text=True)
