@@ -147,8 +147,8 @@
     "genutzt_in": [],
     "herkunft": "selbst gebaut nach einem Reel über Seiten-Enden (26.12.2026), kein fremder Code",
     "gemessen": {
-      "fps_normal": 60,
-      "fps_4x": 60,
+      "fps_normal": 61,
+      "fps_4x": 61,
       "datum": "2026-12-26",
       "renderer": "SwiftShader (nur Vergleich)"
     }
@@ -175,7 +175,8 @@
       "--b-dicke",
       "EINSTELLUNGEN.flach",
       "EINSTELLUNGEN.dehnung",
-      "EINSTELLUNGEN.reichweite"
+      "EINSTELLUNGEN.reichweite",
+      "EINSTELLUNGEN.hoechstens"
     ],
     "abwandeln": [
       "Schrift mit Charakter statt Systemschrift",
@@ -187,10 +188,11 @@
     "herkunft": "selbst gebaut nach einem Reel über Seiten-Enden (26.12.2026), kein fremder Code",
     "gemessen": {
       "fps_normal": 60,
-      "fps_4x": 61,
+      "fps_4x": 60,
       "datum": "2026-12-26",
       "renderer": "SwiftShader (nur Vergleich)"
-    }
+    },
+    "vorschau_bei": 1
   },
   {
     "id": "t5-text-folgt-material",

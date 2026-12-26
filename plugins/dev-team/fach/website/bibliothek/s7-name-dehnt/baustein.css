@@ -1,10 +1,11 @@
 /* Name dehnt sich: Buchstaben wachsen beim Ankommen vom Boden hoch und strecken sich unter Zeiger oder Finger.
-   Stellschrauben: --b-grund, --b-schrift, --b-familie, --b-dicke, --b-laufweite. Ohne JavaScript steht der Name groß und ruhig da. */
+   Stellschrauben: --b-grund, --b-schrift, --b-familie, --b-dicke, --b-laufweite. Ohne JavaScript steht der Name groß und ruhig da und bricht um. */
 .b-name { --b-grund: #e4572e; --b-schrift: #17130f; --b-familie: system-ui, sans-serif; --b-dicke: 900; --b-laufweite: -.045em;
   background: var(--b-grund); color: var(--b-schrift); padding: 4rem 0 0; overflow: hidden; overflow: clip; }
 .b-daten { padding: 0 4vw; }
-.b-wort { margin: 0; padding: 0 3vw; font-family: var(--b-familie); font-weight: var(--b-dicke); font-size: 13vw; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: default; }
-.b-zeile { display: block; letter-spacing: var(--b-laufweite); width: max-content; line-height: .8; white-space: pre; }
+.b-wort { margin: 0; padding: 0 3vw; font-family: var(--b-familie); font-weight: var(--b-dicke); font-size: 11vw; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: default; }
+.b-zeile { display: block; letter-spacing: var(--b-laufweite); line-height: .9; overflow-wrap: anywhere; }
+.b-an .b-zeile { width: max-content; line-height: .8; white-space: pre; overflow-wrap: normal; }
 .b-quer { display: flex; gap: 1.2vw; align-items: flex-end; }
 .b-zeile i { display: inline-block; font-style: normal; transform-origin: 50% 100%; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .b-zeile i { transform: none !important; } }

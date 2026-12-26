@@ -11,7 +11,7 @@ Anlass: Simon, 26.12.2026: „Mit skill war’s wieder nicht besser, teste es ha
 | Bootswerft | 8,5 / 7 | 8 / 7 | 7,5 / 8 | 10 / 6 min |
 | Ofenbauer | 8 / 8 | 8 / 8 | 7 / 7 | 9 / 6 min |
 
-  Der Ofenbauer gewinnt klar, die Bootswerft steht eins zu eins und liegt im Mittel knapp dahinter. Die Noten der Seiten ohne Plugin sind aus der zweiten Runde; in der ersten waren sie 7,5 / 8 und 7 / 7. Der ersten Fassung fehlten Farbregel und fertiger erster Bildschirm. `s7-name-dehnt` kam in keinem Lauf vor und ist nur als Demo geprüft. Offen: lose Weißräume im Mittelteil.
+  Der Ofenbauer gewinnt klar, die Bootswerft steht eins zu eins und liegt im Mittel knapp dahinter. Die Noten der Seiten ohne Plugin sind aus der zweiten Runde; in der ersten waren sie 7,5 / 8 und 7 / 7. Der ersten Fassung fehlten Farbregel und fertiger erster Bildschirm. `s7-name-dehnt` kam in keinem Lauf vor und ist nur als Demo geprüft; beide Bausteine wurden nach den Läufen noch nachgebessert (Satz über dem Fuß, Höhengrenze für kurze Namen). Offen: lose Weißräume im Mittelteil.
 
 ## 4.2.0 – Design: ein gerechnetes Bild trägt den Bildschirm
 Anlass: Messung zu 4.1.0: schnell, aber nicht schöner als ohne Plugin. Die Gewinner zeigten Ursache, Weg und Folge in einem gerechneten Bild.

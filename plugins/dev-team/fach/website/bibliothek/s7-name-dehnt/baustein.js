@@ -1,12 +1,13 @@
 // Name dehnt sich. Zeilen: je <span class="b-zeile"> eine; jede wird genau auf die Breite gesetzt.
 // Lange Namen auf zwei Zeilen verteilen, höchstens etwa 9 Buchstaben je Zeile, sonst wirkt es am Handy klein.
 // Am Laptop rücken die Zeilen von selbst nebeneinander, damit der Name in den Bildschirm passt.
-// EINSTELLUNGEN: flach (Höhe vor dem Ankommen), dehnung (wie weit unter dem Zeiger), reichweite (in Buchstabenbreiten), traege (0..1, größer = schneller)
+// EINSTELLUNGEN: flach (Höhe vor dem Ankommen), dehnung (wie weit unter dem Zeiger), reichweite (in Buchstabenbreiten), traege (0..1, größer = schneller),
+// hoechstens (Höhe aller Zeilen zusammen, Anteil des Bildschirms: Bei sehr kurzen Namen bleiben Adresse und Telefon sichtbar)
 (function () {
-  var EINSTELLUNGEN = { flach: 0.12, dehnung: 0.55, reichweite: 1.6, traege: 0.16 };
+  var EINSTELLUNGEN = { flach: 0.12, dehnung: 0.55, reichweite: 1.6, traege: 0.16, hoechstens: 0.5 };
   var kasten = document.querySelector(".b-name"), wort = kasten.querySelector(".b-wort");
   var ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches, teile = [], zeiger = null, laeuft = false, da = false, quer = false;
-  wort.setAttribute("role", "img");
+  wort.classList.add("b-an"); wort.setAttribute("role", "img");
   wort.setAttribute("aria-label", wort.getAttribute("aria-label") || wort.textContent.replace(/\s+/g, " ").trim());
   wort.querySelectorAll(".b-zeile").forEach(function (z) {
     var t = z.textContent.trim(); z.textContent = ""; z.setAttribute("aria-hidden", "true");
@@ -20,7 +21,7 @@
     quer = zeilen.length > 1 && innerWidth > innerHeight; wort.classList.toggle("b-quer", quer);
     zeilen.forEach(function (z) { z.style.fontSize = "100px"; });
     var summe = zeilen.reduce(function (a, z) { return a + z.offsetWidth; }, 0), luft = quer ? (parseFloat(getComputedStyle(wort).columnGap) || 0) * (zeilen.length - 1) : 0;
-    var groessen = zeilen.map(function (z) { return 100 * (breit - luft) / (quer ? summe : z.offsetWidth); });
+    var groessen = zeilen.map(function (z) { return Math.min(100 * (breit - luft) / (quer ? summe : z.offsetWidth), innerHeight * EINSTELLUNGEN.hoechstens / 0.75 / (quer ? 1 : zeilen.length)); });
     zeilen.forEach(function (z, nr) {
       z.style.fontSize = groessen[nr] + "px";
       stift.font = s.fontWeight + " 100px " + s.fontFamily; var m = stift.measureText(z.textContent);
