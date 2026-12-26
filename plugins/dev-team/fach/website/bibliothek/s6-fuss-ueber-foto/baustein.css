@@ -12,4 +12,5 @@
 .b-satz h2 { margin: 0 0 .5em; font-size: clamp(2.4rem, 1rem + 5vw, 6rem); line-height: .98; max-width: 12ch; text-wrap: balance; }
 .b-satz a { display: inline-block; padding: .8em 1.3em; background: var(--b-fuss); color: var(--b-text); font-size: 1.15rem; text-decoration: none; }
 .b-fuss { position: relative; z-index: 2; background: var(--b-fuss); color: var(--b-text); border-radius: var(--b-kante); padding: clamp(2rem, 4vw, 4rem) 5vw 1.5rem; }
-@media (prefers-reduced-motion: reduce) { .b-foto { position: relative; } }
+/* Niedrige Fenster (Handy quer): kein Überdecken, sonst verschwindet der Satz */
+@media (prefers-reduced-motion: reduce), (max-height: 640px) { .b-foto { position: relative; } }
