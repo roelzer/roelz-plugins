@@ -1,0 +1,40 @@
+{
+  "id": "s6-fuss-ueber-foto",
+  "abschnitt": "schluss",
+  "name": "Fuß schiebt sich über das Foto",
+  "lautstaerke": "leise",
+  "bauform": "S5",
+  "was_man_sieht": "Ein großes eigenes Foto mit einem Satz und dem wichtigsten Knopf bleibt stehen, der Fuß mit Telefon und Adresse schiebt sich darüber.",
+  "technik": "position: sticky, reines CSS; kleines Skript bewegt nur das Foto",
+  "vorbild": "zenarate.com, auar.io (nur das Prinzip)",
+  "slots": [
+    "foto",
+    "satz",
+    "knopf",
+    "telefon",
+    "adresse",
+    "zeiten"
+  ],
+  "stellschrauben": [
+    "--b-fuss",
+    "--b-kante",
+    "--b-ausschnitt",
+    "--b-schatten",
+    "EINSTELLUNGEN.gross",
+    "EINSTELLUNGEN.hub"
+  ],
+  "abwandeln": [
+    "Kante des Fußes (gerade, rund, schräg, Form aus dem Gewerk)",
+    "Fußfarbe aus dem Foto genommen",
+    "Platz und Größe des Satzes"
+  ],
+  "reduzierte_bewegung": "Foto und Fuß stehen einfach untereinander",
+  "genutzt_in": [],
+  "herkunft": "selbst gebaut nach einem Reel über Seiten-Enden (26.12.2026), kein fremder Code",
+  "gemessen": {
+    "fps_normal": 60,
+    "fps_4x": 60,
+    "datum": "2026-12-26",
+    "renderer": "SwiftShader (nur Vergleich)"
+  }
+}
