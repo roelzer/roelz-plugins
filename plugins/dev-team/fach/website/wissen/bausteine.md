@@ -54,6 +54,8 @@ Risiko: gemessen auf einem Laptop ohne Grafikkarte.
 | S2 Motiv kommt an | Das Objekt vom Einstieg landet am Ziel (das Buch im Regal, das Auto fährt vor, die letzte Fliese wird ausgeklopft) | wie im Einstieg, kleiner | mittel | gering | Stripe, Zoox |
 | S3 Kernsatz riesig | Der erste Satz der Seite steht groß in der Fußzeile | Typografie, leichte Bewegung | gering | gering | Scale |
 | S4 Leere Stelle für den Kunden | Eine Lücke im Werkstück („Ihr Maß?“, eine fehlende Fliese) führt zum Kontakt | SVG oder Bild | gering | gering | Schreinerei |
+| S5 Fuß über Foto | Ein großes eigenes Foto mit Satz und Knopf bleibt stehen, der Fuß schiebt sich darüber (Baustein `s6-fuss-ueber-foto`) | sticky, reines CSS | gering | gering | zenarate.com, auar.io |
+| S6 Name dehnt sich | Der Name steht über die ganze Breite, Buchstaben wachsen vom Boden und strecken sich unter dem Finger (Baustein `s7-name-dehnt`) | transform je Buchstabe | gering | gering | normalisboring.es |
 
 ## Begleiter (die ganze Seite)
 | Bauform | Was man sieht | Technik | Aufwand | Risiko |

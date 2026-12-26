@@ -94,7 +94,7 @@ async function messen(nur) {
         await new Promise((fertig) => { const schritt = () => { n++; const t = performance.now() - t0; scrollTo(0, hoch * Math.min(1, t / 3000)); t < 3000 ? requestAnimationFrame(schritt) : fertig(); }; requestAnimationFrame(schritt); });
         return Math.round(n / ((performance.now() - t0) / 1000));
       });
-      if (name === "fps_normal") { await page.evaluate(() => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * 0.5)); await page.waitForTimeout(300); await page.screenshot({ path: path.join(BIB, s.ordner, "vorschau.png") }); }
+      if (name === "fps_normal") { await page.evaluate((v) => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * v), s.vorschau_bei ?? 0.5); await page.waitForTimeout(1200); await page.screenshot({ path: path.join(BIB, s.ordner, "vorschau.png") }); }
       werte.renderer = werte.renderer || await page.evaluate(() => { try { const g = document.createElement("canvas").getContext("webgl"); const e = g.getExtension("WEBGL_debug_renderer_info"); return g.getParameter(e.UNMASKED_RENDERER_WEBGL); } catch { return "unbekannt"; } });
       await page.close();
     }
