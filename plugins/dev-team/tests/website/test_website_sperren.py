@@ -114,6 +114,55 @@ def rechtsseiten(ordner, datenschutz=DATENSCHUTZ_VOLL, impressum=IMPRESSUM_VOLL)
             d.write(impressum)
 
 
+class RechtsFragen(unittest.TestCase):
+    """20 Fragen vor der Abmahnung (28.12.2026): Lücken sperren, Hinweise nicht."""
+
+    def seite(self, inhalt, **kw):
+        d = tempfile.mkdtemp(); rechtsseiten(d, **kw)
+        with open(os.path.join(d, "mehr.html"), "w") as f:
+            f.write("<html><body>" + inhalt + "</body></html>")
+        return recht(d)
+
+    def test_luecken(self):
+        self.assertIn("DDG", self.seite("", impressum=IMPRESSUM_VOLL.replace("<p>", "<p>Angaben gemäß § 5 TMG ", 1))[1])
+        for inhalt in ["Nach § 25 TTDSG", '<a href="https://ec.europa.eu/consumers/odr">x</a>',
+                       '<label><input type="checkbox" checked> Newsletter bestellen</label>',
+                       '<label>Newsletter <input type="checkbox" checked></label>',
+                       '<input type="checkbox" id="w" checked><label for="w">Ich willige in Werbung ein</label>']:
+            self.assertEqual(self.seite(inhalt)[0], 1, inhalt)
+
+    def test_harmlos(self):
+        for inhalt in ['<label><input type="checkbox" checked> Dunkle Ansicht</label>', "Nach § 25 TDDDG", "Früher § 5 TMG, heute § 5 DDG",
+                       '<label><input type="checkbox" checked> Statistik-Spalte anzeigen</label>',
+                       '<input type="checkbox" class="checked:bg-x" aria-label="Newsletter">',
+                       '<label><input type="checkbox" checked disabled> Notwendige Cookies, siehe Datenschutz</label>',
+                       '<label><input type="checkbox"> Newsletter</label>', '<a href="https://www.youtube.com/@verein">YouTube</a>']:
+            code, aus = self.seite(inhalt)
+            self.assertEqual(code, 0, aus)
+        self.assertNotIn("fremden Servern", aus)
+
+    def test_web_app_mit_texten_im_javascript(self):
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "index.html"), "w") as f:
+            f.write('<html><body><div id="app"></div><script src="app.js"></script></body></html>')
+        self.assertEqual(recht(d)[0], 1)
+        with open(os.path.join(d, "app.js"), "w") as f:
+            f.write("const T=10000,m=`Impressum Datenschutz`,c=`@media`")
+        self.assertIn("Kein Impressum", recht(d)[1])
+        with open(os.path.join(d, "app.js"), "w") as f:
+            f.write("const a=`" + DATENSCHUTZ_VOLL + IMPRESSUM_VOLL + "`")
+        self.assertEqual(recht(d)[0], 0, recht(d)[1])
+
+    def test_hinweise(self):
+        for inhalt, wort in [('<link rel="stylesheet" href="https://fonts.googleapis.com/css2">', "fremden Servern"),
+                             ('<iframe src="https://www.youtube.com/embed/x"></iframe>', "fremden Servern"),
+                             ("Newsletter abonnieren", "Double-Opt-in"), ("Unsere Kundenstimmen", "5b"),
+                             ("In den Warenkorb", "356a"), ("", "NICHT PRÜFBAR")]:
+            code, aus = self.seite(inhalt)
+            self.assertEqual(code, 0, aus)
+            self.assertIn(wort, aus)
+
+
 class Rechtsseiten(unittest.TestCase):
     """Großer Vergleich 05.12.2026: alle drei Dev-Team-Seiten hatten kein Beschwerderecht in der Datenschutzerklärung."""
 

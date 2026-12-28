@@ -1,6 +1,6 @@
 # Fallen, die Laien-Aufträge nicht nennen
 
-Vor dem Bauen lesen. Ein kurzer Auftrag schweigt über das, was für den Auftraggeber selbstverständlich ist. Geh die passenden Zeilen durch, nimm die **drei bis fünf, die hier wirklich zutreffen**, und schreib je einen Test. Der Rest ist kein Zusatzauftrag.
+Vor dem Bauen lesen. Ein kurzer Auftrag schweigt über das, was für den Auftraggeber selbstverständlich ist. Geh die passenden Zeilen durch, nimm die **drei bis fünf, die hier wirklich zutreffen**, und schreib je einen Test. Der Rest ist kein Zusatzauftrag. Ausnahme: Hat das Programm eine Anmeldung, läuft es am Handy oder steht es öffentlich im Netz, gelten **alle passenden Punkte** dieser Zeilen.
 
 **Oberste Regel:** Lieber deutlich ablehnen als still falsch. Was das Programm nicht sicher deuten kann, meldet es mit Zeile und Wert; ein weggelassener Posten steht sichtbar in der Ausgabe. Eine getroffene Annahme steht im Bericht und in der Anleitung.
 
@@ -19,4 +19,7 @@ Vor dem Bauen lesen. Ein kurzer Auftrag schweigt über das, was für den Auftrag
 | Läuft öfter | Zweimal starten darf nichts doppelt buchen; Abbruch mittendrin darf nichts Halbes hinterlassen (erst vollständig in eine neue Datei, dann umbenennen, Merker zuletzt). |
 | Mehrere Dateien zusammenführen | Fehlender Partner, doppelter Schlüssel, Widerspruch: den Fall ganz zurückhalten und nennen, die übrigen weiter verarbeiten. |
 | Bestehende Dateien | Nie ungefragt überschreiben oder löschen; Original unverändert lassen. |
+| Anmeldung und Konto | Passwort nur aus Leerzeichen ablehnen, aber nie still kürzen; Name mit Emoji, Umlaut, Arabisch; E-Mail in Groß- und Kleinschreibung ist ein Konto; Einrichtung abgebrochen (nirgends „null“); Konto gelöscht und neu angelegt: keine alten Daten, alte Sitzung ungültig; auf zwei Geräten angemeldet; „Mit Apple anmelden“ mit versteckter E-Mail. |
+| Am Handy | Drehen mitten in der Eingabe, riesige Systemschrift, Falt-Handy, sehr langsames oder abreißendes Netz, Zurück-Taste, zweimal tippen, Berechtigung (Kamera, Standort) abgelehnt: Eingaben bleiben erhalten, der Weg geht weiter. |
+| Öffentlich im Netz | Impressum und Datenschutz auf jeder Seite, nichts von fremden Servern vor der Zustimmung, keine vorangekreuzten Häkchen; am Ende `fach/website/scripts/recht.mjs <Build-Ordner>`, Einzelheiten `fach/website/wissen/recht.md`. |
 | Ende des Programms | Verständliche deutsche Meldung, Rückgabewert ungleich 0 bei Fehler, nie eine rohe Fehlerausgabe. |

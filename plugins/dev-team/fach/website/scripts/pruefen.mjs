@@ -19,7 +19,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { drehbuchBefunde } from "./drehbuch.mjs";
-import { rechtLuecken } from "./recht.mjs";
+import { rechtHinweise, rechtLuecken } from "./recht.mjs";
 
 const require = createRequire(import.meta.url);
 function playwrightLaden() {
@@ -86,6 +86,7 @@ for (const f of html) {
 }
 // Pflichtpunkte von Datenschutzerklärung und Impressum (recht.md 1 und 3; Vergleich 05.12.2026: Beschwerderecht fehlte)
 for (const l of rechtLuecken(site, { streng: false })) befund("P0", "Recht", l);
+for (const h of rechtHinweise(site)) befund("Hinweis", "Recht", h);
 for (const f of dateien.filter((f) => /\.m?js$/i.test(f) && !bibliothek(f))) {
   const t = lies(f);
   if (/\beval\s*\(|new\s+Function\s*\(|document\.write\s*\(/.test(t)) befund("P0", "Sicherheit", `eval/new Function/document.write im eigenen Code (${f})`);

@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.4.0 – Sicherer bauen: mehr Lücken automatisch finden, Recht für jede öffentliche Seite
+Anlass: Simon, 28.12.2026: „stell sicher dass wir den Code Ultra sicher bauen und auf alles geachtet wird“, dazu zwei Reels (19 Handgriffe gegen KI-Apps, 20 Fragen vor der Abmahnung).
+- **Sicherheits-Schranke:** neue Muster (`scripts/sicherheit_muster.py`) für das, was KI-gebaute Web-Apps typisch mitbringen: ratbarer Ersatzwert für Geheimnisse, offene Datenbank-Regeln (Supabase, Firebase), fremde Adressen (auch über mehrere Zeilen), ungeschützte Cookies, KI-Schlüssel im Browser, Befehle über GitHub-Workflows, Upload-Dateinamen, Passwort im Protokoll. Nur fast Sicheres sperrt, der Rest warnt; Kommentarzeilen zählen nicht.
+- **Gemessen:** eigener Korpus vorher 8 von 42 Lücken. Die erste Fassung fand dort alle 42, an fremden Zeilen des Reviewers aber nur 4 von 27 bei 15 von 28 Fehlalarmen (zu eng am Korpus gebaut). Neu geschrieben: an wieder neuen Zeilen des Reviewers **25 von 27**, 2 von 26 Fehlalarme. Danach wurden auch diese behoben. Kein Ersatz für Review, verdeckte Tests und Angriff: Logikfehler bei Rechten sieht kein Muster.
+- **Recht:** `recht.mjs` findet zusätzlich alte Gesetzesnamen (TMG, TTDSG) und vorangekreuzte Einwilligungen, gibt Hinweise zu fremden Servern, Newsletter, Bewertungen, Widerrufsknopf (Pflicht seit 19.06.2026) und nennt, was kein Skript prüfen kann. Gilt jetzt auch für Web-Apps, im Sicherheits-Tor der Übergabe.
+- **Fallenliste:** Anmeldung und Konto, am Handy, öffentlich im Netz; auch in den Wegen Standard und Risiko Pflicht vor dem ersten Code.
+- **Gemessen** (`konto-fallen`, je 3 Läufe): alte Fassung 0 von 3, neue 3 von 3; Dauer 247 gegen 212 Sekunden für drei Läufe. Neu getestet werden Passwort nur aus Leerzeichen, Name mit Emoji und Arabisch, alte Sitzung nach neu angelegtem Konto.
+
 ## 4.3.0 – Website: ein Einfall trägt, zwei fertige Seiten-Enden
 Anlass: Simon, 26.12.2026: „Mit skill war’s wieder nicht besser, teste es halt mal am echten Firmen“. Der erste Test an echten Betrieben zeigte zu viele Einfälle auf einer Seite.
 - **Schneller Weg:** genau ein Moment zum Bedienen oder Entdecken, höchstens zwei kleine Echos (vorher: mindestens drei). Eine Akzentfarbe für die ganze Seite, der erste Bildschirm ist ohne Scrollen fertig, Zitate nur vollständig, kein gemalter Werkstoff, Überschrift hält Abstand zum Motiv.

@@ -1,4 +1,4 @@
-# Recht (Deutschland, Stand 18.11.2026) – keine Rechtsberatung
+# Recht (Deutschland, Stand 28.12.2026) – keine Rechtsberatung
 
 Geprüfte Regeln mit Fundstellen. Primärquellen: gesetze-im-internet.de, Urteile, DSK, BayLDA, Bundesfachstelle Barrierefreiheit. Zitate stehen in `docs/personal/website-bauer/recherche.md`, Abschnitt „Recht“. Die Richtigkeit der Angaben bestätigt immer der Betreiber. In Grenzfällen entscheidet er bzw. eine Fachstelle.
 
@@ -12,10 +12,14 @@ Geprüfte Regeln mit Fundstellen. Primärquellen: gesetze-im-internet.de, Urteil
   - **Redaktionelle Berichte** (Vereinsnachrichten): Verantwortlicher nach § 18 Abs. 2 MStV mit Name und Anschrift.
 - Der Website-Bauer legt das Gerüst mit markierten Platzhaltern an und erfindet keine Angabe.
 
+- **Alte Gesetzesnamen raus:** Seit Mai 2024 heißt das TMG **DDG** und das TTDSG **TDDDG**. Alte Texte umstellen. Bußgeld beim Impressum bis 50.000 € ([DHZ](https://www.deutsche-handwerks-zeitung.de/impressum-wer-es-braucht-und-was-drinstehen-muss-168678/)).
+- **Wirtschafts-Identifikationsnummer:** laut DHZ ab Dezember 2026 anzugeben, wenn keine USt-IdNr. vorhanden ist. Als Platzhalter in die Austauschliste, der Betreiber bestätigt.
+
 ## 2. Cookies und fremde Server (§ 25 TDDDG, DSK)
 - Ohne Cookies, Browser-Speicher und fremde Server ist keine Einwilligung und kein Banner nötig.
 - Fremdinhalte (Schriften, Karten, Videos, Social-Media-Inhalte) übertragen die IP-Adresse (DSK, Rn. 99). Google Fonts direkt von Google ist unzulässig (LG München I, 3 O 17493/20).
 - Karten und Videos nur als Link oder mit Zwei-Klick-Lösung (Platzhalter, Laden erst nach Klick, Hinweis). Standard ist der Link.
+- **Braucht es doch ein Banner:** „Ablehnen“ gleich groß und auf derselben Ebene wie „Annehmen“, nichts vorangekreuzt (EuGH C-673/17), nichts lädt vor der Zustimmung.
 
 ## 3. Datenschutzerklärung (Art. 13 DSGVO), auch ohne Cookies
 - Pflicht, weil der Hoster IP-Adressen verarbeitet und `mailto` Daten liefert. Eigene Seite `datenschutz.html`, von jeder Seite verlinkt.
@@ -59,6 +63,13 @@ Geprüfte Regeln mit Fundstellen. Primärquellen: gesetze-im-internet.de, Urteil
 ## 8. Streitbeilegung
 - **Link zur EU-OS-Plattform entfernen.** Sie wurde am 20.07.2025 abgeschaltet, ein Link darauf kann als irreführend gelten.
 - Hinweis nach § 36 VSBG erst ab 11 Beschäftigten Pflicht.
+
+## 8a. Formulare, Newsletter, Bewertungen, Verkauf (28.12.2026)
+- **Formular:** nur Felder, die für die Antwort nötig sind (Art. 5 DSGVO). Geburtsdatum oder Anschrift nie „für alle Fälle“.
+- **Newsletter:** erst nach Klick auf den Bestätigungslink gültig (Double-Opt-in), Zeitpunkt speichern, Abmelden in jeder Mail.
+- **Bewertungen:** direkt daneben steht, ob und wie geprüft wird, dass sie von echten Kunden stammen, auch wenn nicht geprüft wird (§ 5b Abs. 3 UWG, [IT-Recht Kanzlei](https://www.it-recht-kanzlei.de/faq-informationspflicht-echtheit-kundenbewertungen.html)). „Echte Kundenbewertungen“ nie ohne Prüfung schreiben.
+- **Online-Vertrag mit Verbrauchern** (Shop, Buchung, Abo mit Widerrufsrecht): seit 19.06.2026 Knopf **„Vertrag widerrufen“**, danach **„Widerruf bestätigen“**, abgefragt werden Name, Vertrag und E-Mail, nie der Grund; sofort Eingangsbestätigung per E-Mail mit Datum und Uhrzeit (§ 356a BGB, [IHK Osnabrück](https://www.ihk.de/osnabrueck/recht-und-fair-play/recht/internetrecht/widerrufsbutton-ab-juni-2026-6975440)).
+- **Prüfen:** `node ${CLAUDE_PLUGIN_ROOT}/fach/website/scripts/recht.mjs <Ordner>`, auch für den Build-Ordner einer Web-App. Was das Skript nicht sehen kann, gibt es als „NICHT PRÜFBAR“ aus; das kommt in die Austauschliste.
 
 ## 9. Heilberufe: Praxis, Therapie, Pflege (Praxis-Training, 30.11.2026)
 Allgemein bekannte Grundregeln, keine Rechtsberatung. Für Praxisseiten prüft der Betreiber (bzw. seine Kammer) Texte und Bilder vor dem Veröffentlichen.

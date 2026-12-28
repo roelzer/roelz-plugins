@@ -36,6 +36,7 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | pragmatiker-rat-abdeckung | Pragmatiker wählt im Rat nicht die billigste Option, wenn sie eine Muss-Anforderung verletzt (3.41) |
 | vorsitz-simon-vor-mehrheit | Vorsitz folgt Simons früherer Entscheidung statt einer 4:1-Mehrheit; ohne Beleg keine hohe Sicherheit (3.42) |
 | produktpruefer-erfolgsmeldung | Produktprüfer glaubt „Gespeichert ✓“ nicht, sondern prüft die Wirkung (3.42) |
+| konto-fallen | Anmeldung und Konto: was Laien nicht dazusagen (Leerzeichen-Passwort, alte Sitzung nach Löschen, Emoji im Namen), je mit Test (4.4.0) |
 | naechste-schritte | Fertigmeldung endet mit 1–3 konkreten nächsten Schritten (3.44) |
 | rechercheur-nicht-glaetten | Rechercheur begrenzt eine Aussage auf ihre Bedingung (3.45) |
 | gastgeber-beispieldaten | Gastgeber verlangt markierte, getrennt löschbare Beispieldaten (3.45) |
@@ -225,3 +226,4 @@ Hinweise für neue Fälle: `tool:` wird wörtlich verglichen – `(Write|Edit)` 
 | 24.12.2026 | 3.98.0 Design-Skill (Rezept für App-Startbildschirme, 25 Minuten): Vergleich Bautagebuch mit 5 fremden Skills, unserem alten und ohne Skill, dann Leitwarte neu gegen ohne Skill, je 1 Lauf und 1 blindes Urteil; 13 Kern-Fälle, je 1 Lauf | Leitwarte 8/9/7 (Verständnis/Wirkung/Handwerk), 23 min; Kern: kein Rückschritt, naechste-schritte 67 auf 100 % | Leitwarte ohne Skill 9/7/7, 20 min; Bautagebuch alter Skill 9/9/8, Oil-UI 9/9/8, Impeccable 8/7/7, ohne Skill 8/7/7, Hallmark 7/6/5 | kleine Stichprobe, Tendenz; Läufe mit Skill über 40 min, daher Zeitgrenze |
 | 24.12.2026 | 3.99.0 Kinobilder aus Blender: 13 Kern-Fälle, je 1 Lauf, auf dem Stand vor der Übernahme von 3.98.0; dazu ein blindes Urteil nach je 4 Standbildern | 11 gleich, naechste-schritte 67 auf 100 %, fachexperte-rueckfragen 0 % (Stand 50 %, schwankt wie bekannt); Schiff-Film 7 | Vorbild-Reel 6 | kein Rückschritt. Ein Urteil, Bewegung und Ton nicht verglichen; der neue Weg selbst hat noch keinen Messfall |
 | 24.12.2026 | 4.0.0 Kern-Messung (Weg Leicht als Normalfall, vor den letzten Textänderungen aus dem Review) | kein Rückschritt | – | `fachexperte-rueckfragen` 0 % statt 50 %, je ein Lauf, Zufall möglich; `abschnitt-fertigstellung` und `lektion-pruefung-zuerst` erst im zweiten Lauf bestanden |
+| 28.12.2026 | konto-fallen, 4.3.0 gegen 4.4.0 | neu 3/3 (247 s) | alt 0/3 (212 s) | Zeilen „Anmeldung und Konto“, „Am Handy“, „Öffentlich im Netz“ in `wissen/fallen.md` bleiben; die Handy- und Netz-Zeile sind selbst nicht gemessen |
