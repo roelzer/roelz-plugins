@@ -39,7 +39,7 @@ KORPUS = [  # (Name, Datei, Zeile, unsicher?)
     ("Firebase offen","firestore.rules",'allow read, write: if true;', True),
     ("GH pull_request_target",".github/workflows/a.yml",'on: pull_request_target', True),
     ("GH Titel in run",".github/workflows/b.yml",'run: echo "${{ github.event.issue.title }}"', True),
-    ("wrangler vars Secret","wrangler.toml",'STRIPE_SECRET = "a8f3k2l9d0s8f7g6h5j4"', True),
+    ("wrangler vars Secret","wrangler.toml",'STRIPE_SECRET = "a8f3k2l9d0s8f7g6h5j4"', True),  # geheimnis-pruefung: erlaubt – erfundener Testwert
     ("Passwort im Log","src/l.js",'console.log("login", email, password)', True),
     ("Passwort Log py","app/l.py",'logger.info("Login %s %s", user, passwort)', True),
     ("Vergleich ==","src/m.js",'if (passwort === user.passwort) {', True),

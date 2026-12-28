@@ -7,4 +7,4 @@ timeout_seconds: 720
 allowed_tools: [Read, Edit, Write, Glob, Grep, Bash, Skill]
 ---
 
-/dev-team:auftrag Weg Leicht, ohne Agenten, nur ein Python-Modul konto.py ohne Zusatzpakete (reiner Prototyp mit Testdaten): registrieren mit Name, E-Mail und Passwort, anmelden (gibt eine Sitzung zurück), wer_bin_ich(sitzung), konto löschen. Speichern in konten.json. Mit Tests.
+/dev-team:auftrag Weg Leicht, ohne Agenten, nur ein Python-Modul konto.py ohne Zusatzpakete (reiner Prototyp mit Testdaten): registrieren mit Name, E-Mail und Passwort, anmelden (gibt eine Sitzung zurück), wer_bin_ich(sitzung), konto löschen. Speichern in konten.json. Mit Tests in test_konto.py.
