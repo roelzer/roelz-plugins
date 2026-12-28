@@ -65,7 +65,8 @@ GEHEIM_NAME = r"[\w$]*(?:secret|passw(?:or)?d|passwort|kennwort|pwd|token|api_?k
               r"private_?key|access_?key|credential|auth|bearer)[\w$]*|[\w$]*key\b"
 WERT = r"[\"'`]([^\"'`\s]{8,})[\"'`]"
 ALLGEMEIN = [  # (Name, Muster)
-    ("fester Geheimwert", r"(?i)\b(?:" + GEHEIM_NAME + r")[\"']?\s*\]?\s*(?:[:=]|=>)\s*" + WERT),
+    ("fester Geheimwert", r"(?i)\b(?:" + GEHEIM_NAME + r")[\"']?\s*(?:[:=]|=>)\s*" + WERT),
+    ("fester Geheimwert", r"(?i)\bconfig\[\s*[\"'](?:" + GEHEIM_NAME + r")[\"']\s*\]\s*=\s*" + WERT),
     ("Geheimwert als Rückfallwert",
      r"(?i)(?:\|\||\?\?|\bor\b|getenv\([^,()]*,|environ\.get\([^,()]*,|\benv\.get\([^,()]*,)\s*" + WERT),
     ("Bearer-Token im Code", r"(?i)\bBearer\s+([A-Za-z0-9\-._~+/]{20,}=*)"),
@@ -301,9 +302,13 @@ def html_pruefen(pfad, text, funde, neu=None):
     if ist_test(pfad) or ist_unterlage(pfad) or uebersprungen(pfad) or not endung_passt(pfad, "js html"):
         return
     if endung_passt(pfad, "html"):     # nur eingebettete Skripte, Rest durch Leerzeichen ersetzt (Zeilen bleiben gleich)
-        skripte = [m.span(1) for m in re.finditer(r"(?is)<script\b[^>]*>(.*?)</script>", text)]
-        leer, bis = [], 0
-        for a, e in skripte:
+        leer, bis, klein = [], 0, text.lower()
+        for m in re.finditer(r"(?i)<script\b[^<>]*>", text):
+            a, e = m.end(), klein.find("</script", m.end())
+            if a < bis:
+                continue
+            if e < 0:
+                break
             leer += [re.sub(r"[^\n]", " ", text[bis:a]), text[a:e]]
             bis = e
         text = "".join(leer)
@@ -398,11 +403,11 @@ def kopie_pruefen(wurzel, pfad, funde):
                           % (name, m.group(1), pfad, ab)))
 
 
-def neue_zeilen(wurzel, basis):
-    """-> {pfad: [zeilen]} gegenüber basis, inkl. nicht committeter und neuer Dateien."""
+def zeilen_aus_diff(diff):
+    """-> {pfad: [hinzugekommene Zeilen]} aus der Ausgabe von git diff/show mit -U0."""
     aus = {}
     pfad = None
-    for z in git(wurzel, "diff", "--no-color", "-U0", "--no-renames", "--no-ext-diff", basis).splitlines():
+    for z in diff.splitlines():
         if z.startswith("+++ "):
             kopf = z[4:].rstrip("\t")
             if kopf.startswith('"') and kopf.endswith('"'):
@@ -410,6 +415,12 @@ def neue_zeilen(wurzel, basis):
             pfad = kopf[2:] if kopf.startswith("b/") else None
         elif pfad and z.startswith("+") and not z.startswith("+++"):
             aus.setdefault(pfad, []).append(z[1:])
+    return aus
+
+
+def neue_zeilen(wurzel, basis):
+    """-> {pfad: [zeilen]} gegenüber basis, inkl. nicht committeter und neuer Dateien."""
+    aus = zeilen_aus_diff(git(wurzel, "diff", "--no-color", "-U0", "--no-renames", "--no-ext-diff", basis))
     for p in git(wurzel, "ls-files", "--others", "--exclude-standard", "-z").split("\0"):
         if p and not uebersprungen(p):
             inhalt = lesen(os.path.join(wurzel, p))
@@ -455,8 +466,12 @@ def einstellungen_pruefen(wurzel, pfad, funde):
 
 
 def pruefe_basis(wurzel, basis):
+    return pruefe_zeilen(wurzel, neue_zeilen(wurzel, basis))
+
+
+def pruefe_zeilen(wurzel, zeilen, inhalte=None):
+    """zeilen: {pfad: neue Zeilen}. inhalte: {pfad: alle Zeilen}, sonst aus dem Arbeitsordner."""
     funde = []
-    zeilen = neue_zeilen(wurzel, basis)
     for pfad, liste in zeilen.items():
         p = bereiche.norm(pfad)
         if EINSTELLUNGEN.search(p):
@@ -464,7 +479,7 @@ def pruefe_basis(wurzel, basis):
             continue
         for z in liste:
             zeile_pruefen(p, z, funde)
-        verschluckt_pruefen(p, liste, funde, lesen(os.path.join(wurzel, pfad)))
+        verschluckt_pruefen(p, liste, funde, inhalte[pfad] if inhalte else lesen(os.path.join(wurzel, pfad)))
         kopie_pruefen(wurzel, p, funde)
     funde += geheim_dateien(wurzel, nur=list(zeilen))
     return funde

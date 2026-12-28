@@ -58,7 +58,7 @@ ZIELE = [
         "php": r"(?:\becho\b|<\?=|\bprint\b)[^\n;]*{v}",
     }, r"(?i)escape|htmlspecialchars|htmlentities|htmlsafe|sanitize|DOMPurify|maskier|encodeURI|strip_tags|\besc\w*\(|number_format"),
 ]
-_PHP_SQL = r"(?:SELECT\b[^;]*?\bFROM\b|INSERT\s+INTO\b|UPDATE\s+\S+\s+SET\b|DELETE\s+FROM\b)"
+_PHP_SQL = r"(?:SELECT\b[^;]*?\bFROM\b[^;]*?\b(?:WHERE|HAVING|LIMIT|JOIN|(?:ORDER|GROUP)\s+BY)\b|INSERT\s+INTO\b|UPDATE\s+\S+\s+SET\b|DELETE\s+FROM\b)"
 _PHP_NAME = r"(?!\w*(?:table|tabelle|prefix|wpdb|this|spalte|column|platzhalter|placeholders|felder|sort|order|where)\w*\b)\w+"
 PHP_ROT = [
     ("SQL aus zusammengesetztem Text (SQL-Injection)",
@@ -66,7 +66,7 @@ PHP_ROT = [
      re.compile(r"(?i)\bintval\(|\(int\)|->quote\(|real_escape_string|->prepare\(\s*[\"'][^\"']*%[sd]")),
     ("Wert aus der Anfrage ungeschützt in der Seite (XSS)",
      re.compile(r"(?:\becho\b|<\?=|\bprint\b)[^;?]*\$_(?:GET|POST|REQUEST|COOKIE)\b"),
-     re.compile(r"(?i)htmlspecialchars|htmlentities|\bintval\(|\(int\)|urlencode|json_encode|\besc\w*\(|\be\(|isset\([^)]*\)\s*\?\s*[\"']|===?")),
+     re.compile(r"(?i)htmlspecialchars|htmlentities|\bintval\(|\(int\)|urlencode|json_encode|\besc\w*\(|\be\(|\b(?:md5|sha1|hash|count|strlen|floatval|number_format|bin2hex|base64_encode)\(|isset\([^)]*\)\s*\?\s*[\"']|===?")),
 ]
 _PHP_AUSGABE = re.compile(r"(?:<\?=|\becho\b)\s*(?:nl2br\(\s*|trim\(\s*)?\$\w+(?:\[\s*[\"']|->)\w+[\"']?\]?\s*\)?\s*(?:;|\?>|\.)")
 _PHP_UPLOAD = re.compile(r"\$_FILES\s*\[[^\]]+\]\s*\[\s*[\"']name[\"']\s*\]")
@@ -157,11 +157,17 @@ def _workflow(zeilen, fremdtext):
 
 
 def _php(zeilen):
+    zahl, sonst = set(), set()      # Variablen, die überall nur eine Zahl zugewiesen bekommen
+    for z in zeilen:
+        for m in re.finditer(r"(\$\w+)\s*=(?!=)\s*(\(int\)|\(float\)|intval\(|floatval\()?", z[:1000]):
+            (zahl if m.group(2) else sonst).add(m.group(1))
+    zahl -= sonst
     for k, z in enumerate(zeilen):
         if len(z) > 1000 or re.match(r"\s*(?://|#|\*|/\*)", z):
             continue
         for titel, muster, schutz in PHP_ROT:
-            if muster.search(z) and not schutz.search(z):
+            offen = re.sub(r"\$\w+", lambda m: "0" if m.group(0) in zahl else m.group(0), z)
+            if muster.search(offen) and not schutz.search(z):
                 yield k, k, titel, True
         if _PHP_AUSGABE.search(z):
             yield k, k, "Wert aus Daten ohne htmlspecialchars in der Seite (XSS)", False

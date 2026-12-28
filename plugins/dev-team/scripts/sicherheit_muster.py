@@ -25,8 +25,10 @@ WEB_APPS = [
      r"(?i)" + _ENV + r"\s*(?:\|\||\?\?)\s*" + _WERT + r"|(?:getenv|environ\.get|\benv\.get)\(\s*[\"']" + _GEHEIM +
      r"[\"']\s*(?:,\s*|\)\s*or\s+)" + _WERT, "js py", True),
     ("festes Geheimnis für Sitzungen oder Anmeldung im Code (jeder mit dem Code kann sich als jeder ausgeben)",
-     r"(?i:\b(?:SECRET_KEY|(?:JWT|SESSION|COOKIE|AUTH|TOKEN)_?SECRET(?:_KEY)?))[\"']?\s*\]?\s*[:=]\s*(?![\"'`][A-Z][A-Z0-9_]*[\"'`])" + _WERT +
-     r"|(?i:\bsession\(\s*\{[^}]*\bsecret\s*:\s*)" + _WERT, "js py", True),
+     r"(?:\bSECRET_KEY|\bsecret_key)[\"']?\s*\]?\s*[:=]\s*(?![\"'`][A-Z][A-Z0-9_]*[\"'`])" + _WERT +
+     r"|\bsession\(\s*\{[^}]*\bsecret\s*:\s*" + _WERT, "js py", True),
+    ("festes Geheimnis im Code (prüfen, ob es ein echter Wert ist)",
+     r"(?i:\b(?:JWT|SESSION|COOKIE|AUTH|TOKEN)_?SECRET(?:_KEY)?)[\"']?\s*\]?\s*[:=]\s*(?![\"'`][A-Z][A-Z0-9_]*[\"'`])" + _WERT, "js py", False),
     ("Schlüssel einer KI-Schnittstelle im Browser (jeder Besucher kann ihn auslesen)",
      r"^(?!.*//.*dangerouslyAllowBrowser).*\bdangerouslyAllowBrowser\s*:\s*true", "js", True),
     ("Fremder Text direkt im Workflow-Befehl (Command-Injection)",

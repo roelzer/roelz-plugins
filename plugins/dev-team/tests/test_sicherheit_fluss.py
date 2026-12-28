@@ -2,8 +2,7 @@
 import os
 import sys
 import time
-
-import pytest
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
 import pruefe_sicherheit  # noqa: E402
@@ -55,28 +54,36 @@ FAELLE = [
     ("a.php", "<b><?= $e['name'] ?></b>", "w"),
     ("a.php", "<b><?= htmlspecialchars($e['name']) ?></b>", "-"),
     ("a.php", "$a = $_GET['a'];\n$sql = \"SELECT t FROM b\n  WHERE autor LIKE '%$a%'\";", "w"),
+    ("a.php", '$id = (int)$_GET["id"];\n$sql = "SELECT a FROM b WHERE id = $id";', "-"),
+    ("a.php", '$t = "Select a date from $start";', "-"),
+    ("a.php", "echo md5($_GET['x']);", "-"),
+    ("a.js", 'const TOKEN_SECRET = "session-token-name";', "w"),
+    ("a.js", 'el.dataset["tokenKey"] = "user.profile.v2.settings.2024";', "-"),
 ]
 
 
-@pytest.mark.parametrize("pfad, text, soll", FAELLE)
-def test_fall(pfad, text, soll):
-    zeilen, f = text.split("\n"), []
-    for z in zeilen:
-        pruefe_sicherheit.zeile_pruefen(pfad, z, f)
-    pruefe_sicherheit.verschluckt_pruefen(pfad, zeilen, f, zeilen)
-    stufe = "f" if any(s == "f" for s, _ in f) else "w" if f else "-"
-    assert stufe == soll, f
+class Fluss(unittest.TestCase):
+    def test_faelle(self):
+        for pfad, text, soll in FAELLE:
+            with self.subTest(text[:60]):
+                zeilen, f = text.split("\n"), []
+                for z in zeilen:
+                    pruefe_sicherheit.zeile_pruefen(pfad, z, f)
+                pruefe_sicherheit.verschluckt_pruefen(pfad, zeilen, f, zeilen)
+                self.assertEqual("f" if any(s == "f" for s, _ in f) else "w" if f else "-", soll, f)
+
+    def test_nur_neue_zeilen_melden(self):
+        alt, f = ['d = request.args.get("d")', "return open(d)", "x = 1"], []
+        pruefe_sicherheit.verschluckt_pruefen("a.py", ["x = 1"], f, alt)
+        self.assertEqual(f, [])
+
+    def test_bleibt_schnell(self):
+        start = time.monotonic()
+        for pfad, zeile in (("a.js", "const a = req.query.a; path.join(b, c);"), ("a.php", "$a = $_GET['a'];"),
+                            ("a.py", 'a = request.args.get("a")')):
+            pruefe_sicherheit.verschluckt_pruefen(pfad, [zeile] * 4000, [], [zeile] * 4000)
+        self.assertLess(time.monotonic() - start, 20)
 
 
-def test_nur_neue_zeilen_melden():
-    alt = ['d = request.args.get("d")', "return open(d)", "x = 1"]
-    f = []
-    pruefe_sicherheit.verschluckt_pruefen("a.py", ["x = 1"], f, alt)
-    assert f == []
-
-
-def test_bleibt_schnell():
-    start = time.monotonic()
-    for pfad, zeile in (("a.js", "const a = req.query.a; path.join(b, c);"), ("a.php", "$a = $_GET['a'];"), ("a.py", 'a = request.args.get("a")')):
-        pruefe_sicherheit.verschluckt_pruefen(pfad, [zeile] * 4000, [], [zeile] * 4000)
-    assert time.monotonic() - start < 20
+if __name__ == "__main__":
+    unittest.main()
