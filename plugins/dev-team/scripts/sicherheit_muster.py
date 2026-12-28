@@ -24,6 +24,9 @@ WEB_APPS = [
     ("ratbarer Ersatzwert für ein Geheimnis (fehlt die Einstellung, gilt ein Wert, den jeder lesen kann)",
      r"(?i)" + _ENV + r"\s*(?:\|\||\?\?)\s*" + _WERT + r"|(?:getenv|environ\.get|\benv\.get)\(\s*[\"']" + _GEHEIM +
      r"[\"']\s*(?:,\s*|\)\s*or\s+)" + _WERT, "js py", True),
+    ("festes Geheimnis für Sitzungen oder Anmeldung im Code (jeder mit dem Code kann sich als jeder ausgeben)",
+     r"(?i:\b(?:SECRET_KEY|(?:JWT|SESSION|COOKIE|AUTH|TOKEN)_?SECRET(?:_KEY)?))[\"']?\s*\]?\s*[:=]\s*(?![\"'`][A-Z][A-Z0-9_]*[\"'`])" + _WERT +
+     r"|(?i:\bsession\(\s*\{[^}]*\bsecret\s*:\s*)" + _WERT, "js py", True),
     ("Schlüssel einer KI-Schnittstelle im Browser (jeder Besucher kann ihn auslesen)",
      r"^(?!.*//.*dangerouslyAllowBrowser).*\bdangerouslyAllowBrowser\s*:\s*true", "js", True),
     ("Fremder Text direkt im Workflow-Befehl (Command-Injection)",
@@ -40,7 +43,7 @@ WEB_APPS = [
      r"\bpull_request_target\b", "yml", False),
     ("Datenbank-Regel lässt jeden lesen oder schreiben",
      r"(?i)\bdisable\s+row\s+level\s+security\b|\b(?:using|with\s+check)\s*\(\s*\(*\s*" + _OFFEN + r"\s*\)|"
-     r"\ballow\s+[\w\s,]+(?::\s*if\s+true\b|;)|\bgrant\s+all\b.*\bto\s+(?:anon|public)\b|\"\.(?:read|write)\"\s*:\s*(?:true|\"true\")",
+     r"\ballow\s+[\w\s,]+(?::\s*if\s+true\b|;)|\bgrant\s+(?=.*\b(?:all|insert|update|delete)\b).*\bto\s+(?:[\w\s]+,\s*)?(?:anon|public)\b|\"\.(?:read|write)\"\s*:\s*(?:true|\"true\")",
      "sql rules", False),
     ("SQL mit eingesetztem Tabellennamen (nur aus fester Liste erlauben)",
      r"(?i)`\s*SELECT\b[^`]*\bFROM\s+[\"\[]?\$\{|\bf[\"']{1,3}\s*SELECT\b[^\"']*\bFROM\s+\{|[\"']\s*(?-i:SELECT)\b[^\"']*\b(?-i:FROM)\s*[\"']\s*\+",

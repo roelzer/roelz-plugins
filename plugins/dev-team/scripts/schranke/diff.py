@@ -137,6 +137,8 @@ def pruefe_diff(e, wurzel, basis, rolle, team, fg, hauptordner=None, pr_fg=None)
                     e.f("Prüfung, die immer stimmt, in %s: %s" % (p, zeile.strip()[:120]))
         if bereich == "teamkonfig" and status == "M" and not entwickler_rolle and nur_verschaerft(git_datei_text(wurzel, basis, p), datei_text(wurzel, p)):
             e.w("Dev-Team-Einstellungen nur verschärft (Prüfbefehle ergänzt bzw. Kontextgrenzen) – ohne Freigabe erlaubt.")
+        elif bereich == "teamkonfig" and status == "A" and rolle == "solo":
+            e.w("Dev-Team-Einstellungen neu angelegt – es gab vorher keine Regeln, die gelockert werden könnten.")
         elif bereich == "teamkonfig" and status in "AMD":
             (e.w if fg.deckt(".claude/dev-team.json") else e.f)(
                 "Dev-Team-Einstellungen (.claude/dev-team.json) geändert%s." % (

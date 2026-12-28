@@ -18,6 +18,7 @@ Ausgabe: was eingetragen wurde und was fehlt (z. B. ein nicht installiertes Anal
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 
@@ -30,6 +31,14 @@ def lies_json(pfad):
             return json.load(f)
     except (OSError, ValueError):
         return {}
+
+
+def lies_text(pfad):
+    try:
+        with open(pfad, encoding="utf-8", errors="replace") as f:
+            return f.read(200_000)
+    except OSError:
+        return ""
 
 
 def _hat_python(wurzel):
@@ -82,8 +91,10 @@ def erkennen(wurzel):
             except OSError:
                 pass
         e["setup"] = "pip install -r requirements.txt" if hat("requirements.txt") else ""
-        if "pytest" in text or hat("conftest.py", "pytest.ini"):
-            e["testbefehl"] = "python3 -m pytest -q tests"
+        im_haupt = [n for n in sorted(os.listdir(wurzel)) if re.match(r"test_.*\.py$|.*_test\.py$", n)]
+        frei = any(re.search(r"^(async )?def test_|^import pytest", lies_text(os.path.join(wurzel, n)), re.M) for n in im_haupt)
+        if "pytest" in text or frei or hat("conftest.py", "pytest.ini"):
+            e["testbefehl"] = "python3 -m pytest -q" + ("" if im_haupt else " tests")
             e["testzahl_muster"] = r"(\d+) passed"
         else:
             e["testbefehl"] = "python3 -m unittest discover -s tests -t ."
