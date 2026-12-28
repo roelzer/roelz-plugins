@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.4.0 – Sicherer bauen: mehr Lücken automatisch finden, Recht für jede öffentliche Seite
+Anlass: Simon, 28.12.2026: „stell sicher dass wir den Code Ultra sicher bauen und auf alles geachtet wird“, dazu zwei Reels (19 Handgriffe gegen KI-Apps, 20 Fragen vor der Abmahnung).
+- **Sicherheits-Schranke:** 19 neue Muster (`scripts/sicherheit_muster.py`) für das, was KI-gebaute Web-Apps typisch mitbringen: ratbarer Ersatzwert für Geheimnisse, offene Datenbank-Regeln (Supabase, Firebase), fremde Adressen in Workers/Hono, ungeschützte Cookies, KI-Schlüssel im Browser, Befehle über GitHub-Workflows, Upload-Dateinamen, Passwort im Protokoll. Fünf sperren, der Rest warnt.
+- **Gemessen** am eigenen Korpus (`tests/test_sicherheit_korpus.py`, 42 Lücken, 17 harmlose Zeilen): vorher 8 von 42, jetzt 42 von 42, kein Fehlalarm. Die Muster sind an diesem Korpus entstanden, in fremdem Code liegt die Quote niedriger. Fehlalarm-Probe an 400.000 Zeilen fremdem Python-Code: 9 Warnungen, nichts gesperrt.
+- **Recht:** `recht.mjs` findet zusätzlich alte Gesetzesnamen (TMG, TTDSG) und vorangekreuzte Einwilligungen, gibt Hinweise zu fremden Servern, Newsletter, Bewertungen, Widerrufsknopf (Pflicht seit 19.06.2026) und nennt, was kein Skript prüfen kann. Gilt jetzt auch für Web-Apps, im Sicherheits-Tor der Übergabe.
+- **Fallenliste:** Anmeldung und Konto, am Handy, öffentlich im Netz; auch in den Wegen Standard und Risiko Pflicht vor dem ersten Code.
+MESSUNG
+
 ## 4.3.0 – Website: ein Einfall trägt, zwei fertige Seiten-Enden
 Anlass: Simon, 26.12.2026: „Mit skill war’s wieder nicht besser, teste es halt mal am echten Firmen“. Der erste Test an echten Betrieben zeigte zu viele Einfälle auf einer Seite.
 - **Schneller Weg:** genau ein Moment zum Bedienen oder Entdecken, höchstens zwei kleine Echos (vorher: mindestens drei). Eine Akzentfarbe für die ganze Seite, der erste Bildschirm ist ohne Scrollen fertig, Zitate nur vollständig, kein gemalter Werkstoff, Überschrift hält Abstand zum Motiv.

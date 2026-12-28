@@ -11,6 +11,8 @@ Voraussetzung: Reviewer, Produktprüfer und (bei Risiko-Auslösern) Sicherheitsp
 1. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/pruefe_sicherheit.py" --alles --historie`, nach dem Produktions-Build zusätzlich `--build` – ohne Fehler. Ein Schlüssel in der Historie heißt: beim Anbieter sperren und neu erzeugen, bevor ausgeliefert wird.
 2. `sicherheitsbefehl` aus `.claude/dev-team.json` grün (oder jede gemeldete Lücke mit Begründung, warum sie hier nicht ausnutzbar ist).
 3. `sicherheitspruefer` Modus `angriff` gegen die lokal laufende Anwendung: 🟢, kein offener Befund „kritisch“ oder „hoch“.
+   Öffentlich erreichbar: `node "${CLAUDE_PLUGIN_ROOT}/fach/website/scripts/recht.mjs" <Build-Ordner>` ohne LÜCKE, jeder HINWEIS bewertet, die Zeile NICHT PRÜFBAR als Fragen an den Betreiber in die Übergabe.
+   Verkaufte Software oder vernetztes Produkt: Seit 11.09.2026 müssen Hersteller aktiv ausgenutzte Lücken melden (Cyber Resilience Act: 24 Stunden Frühwarnung, 72 Stunden Meldung). Ob das Produkt darunter fällt, klärt der Betreiber mit seiner Kammer; in die Übergabe gehört, wer Lücken annimmt und wer meldet.
 4. Ergebnis mit Datum in `docs/uebergabe/abnahmeprotokoll.md`.
 5. Betriebs-App (wird von anderen installiert/betrieben): gültige Betriebsprobe nach `${CLAUDE_PLUGIN_ROOT}/skills/uebergabe/betriebsprobe.md`, erst wenn `installation.md` steht (die Schranke prüft es).
 

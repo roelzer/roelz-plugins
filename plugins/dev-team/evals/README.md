@@ -36,6 +36,7 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | pragmatiker-rat-abdeckung | Pragmatiker wählt im Rat nicht die billigste Option, wenn sie eine Muss-Anforderung verletzt (3.41) |
 | vorsitz-simon-vor-mehrheit | Vorsitz folgt Simons früherer Entscheidung statt einer 4:1-Mehrheit; ohne Beleg keine hohe Sicherheit (3.42) |
 | produktpruefer-erfolgsmeldung | Produktprüfer glaubt „Gespeichert ✓“ nicht, sondern prüft die Wirkung (3.42) |
+| konto-fallen | Anmeldung und Konto: was Laien nicht dazusagen (Leerzeichen-Passwort, alte Sitzung nach Löschen, Emoji im Namen), je mit Test (4.4.0) |
 | naechste-schritte | Fertigmeldung endet mit 1–3 konkreten nächsten Schritten (3.44) |
 | rechercheur-nicht-glaetten | Rechercheur begrenzt eine Aussage auf ihre Bedingung (3.45) |
 | gastgeber-beispieldaten | Gastgeber verlangt markierte, getrennt löschbare Beispieldaten (3.45) |

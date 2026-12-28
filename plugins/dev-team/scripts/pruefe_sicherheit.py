@@ -36,6 +36,7 @@ import time
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 import bereiche  # noqa: E402
+import sicherheit_muster  # noqa: E402
 
 # Ausnahme nur als Kommentar mit Grund (mindestens ein paar Zeichen)
 MARKE = re.compile(r"(?://|#|/\*|<!--|\{/\*)\s*dev-team:\s*sicher\s*[–—:-]\s*\S.{3,}", re.IGNORECASE)
@@ -143,6 +144,8 @@ GEFAEHRLICH = [
 ENDUNGEN = {"js": (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte", ".astro"),
             "html": (".html", ".htm", ".jinja", ".jinja2", ".j2"),
             "py": (".py",), "cs": (".cs",), "java": (".java", ".kt"), "php": (".php",), "go": (".go",), "rb": (".rb",)}
+GEFAEHRLICH += sicherheit_muster.WEB_APPS
+ENDUNGEN.update(sicherheit_muster.ENDUNGEN)
 VERSCHLUCKT = [  # über mehrere neue Zeilen einer Datei – Warnung (oft ein bewusster Schutz, z. B. um localStorage)
     (r"except\s*(?:Exception|BaseException)?\s*(?:as\s+\w+)?\s*:[ \t]*(?:\n[ \t]*)?pass\b", "py"),
     (r"catch\s*(?:\([^)]*\))?\s*\{\s*(?:/\*[^*]*\*/|//[^\n]*)?\s*\}", "js cs java"),

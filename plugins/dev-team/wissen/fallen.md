@@ -19,4 +19,7 @@ Vor dem Bauen lesen. Ein kurzer Auftrag schweigt über das, was für den Auftrag
 | Läuft öfter | Zweimal starten darf nichts doppelt buchen; Abbruch mittendrin darf nichts Halbes hinterlassen (erst vollständig in eine neue Datei, dann umbenennen, Merker zuletzt). |
 | Mehrere Dateien zusammenführen | Fehlender Partner, doppelter Schlüssel, Widerspruch: den Fall ganz zurückhalten und nennen, die übrigen weiter verarbeiten. |
 | Bestehende Dateien | Nie ungefragt überschreiben oder löschen; Original unverändert lassen. |
+| Anmeldung und Konto | Passwort nur aus Leerzeichen ablehnen, aber nie still kürzen; Name mit Emoji, Umlaut, Arabisch; E-Mail in Groß- und Kleinschreibung ist ein Konto; Einrichtung abgebrochen (nirgends „null“); Konto gelöscht und neu angelegt: keine alten Daten, alte Sitzung ungültig; auf zwei Geräten angemeldet; „Mit Apple anmelden“ mit versteckter E-Mail. |
+| Am Handy | Drehen mitten in der Eingabe, riesige Systemschrift, Falt-Handy, sehr langsames oder abreißendes Netz, Zurück-Taste, zweimal tippen, Berechtigung (Kamera, Standort) abgelehnt: Eingaben bleiben erhalten, der Weg geht weiter. |
+| Öffentlich im Netz | Impressum und Datenschutz auf jeder Seite, nichts von fremden Servern vor der Zustimmung, keine vorangekreuzten Häkchen; am Ende `fach/website/scripts/recht.mjs <Build-Ordner>`, Einzelheiten `fach/website/wissen/recht.md`. |
 | Ende des Programms | Verständliche deutsche Meldung, Rückgabewert ungleich 0 bei Fehler, nie eine rohe Fehlerausgabe. |
