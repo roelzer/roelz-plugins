@@ -4,18 +4,22 @@ Anlass: In 17 echten Projekten waren alle roten XSS- und SQL-Treffer Fehlalarme,
 Zeile sah. Stufen: 0 harmlos (Text, Zahl, maskiert), 1 ansehen, 2 fremder Wert ungeschützt. Im Zweifel 2.
 """
 import re
+import time
 
-MASKE = re.compile(r"(?i)^(?:[\w$]+\.)*(?:h|e|_?esc|esc_?html|\w*escape\w*|\w*sanitize\w*|\w*maskier\w*|encodeURI(?:Component)?)$")
+MASKE = re.compile(r"(?i)^(?!.*unescape)(?:[\w$]+\.)*(?:h|e|_?esc|esc_?html|\w*escape\w*|\w*sanitize\w*|\w*maskier\w*|encodeURI(?:Component)?)$")
 ZAHL_RUF = re.compile(r"(?:^|\.)(?:Number|parseInt|parseFloat|Math\.\w+|toFixed|indexOf|getTime|getFullYear|has|includes)$")
 DURCHREICHE = re.compile(r"(?:^|\.)(?:String|trim|to(?:Locale)?(?:Upper|Lower)Case|replace|replaceAll|slice|substring|substr|"
                          r"padStart|padEnd|concat|repeat|stringify|parse|toString|decodeURI(?:Component)?|unescape|join|filter|"
-                         r"sort|reverse|get|getItem|getAttribute|text|json|at|pop|shift|find|querySelector|normalize)$")
-ZAHL_FELD = re.compile(r"(?:\.|^)(?:id|index|idx|length|size|nr|lfd_nr|anzahl|breite|hoehe|width|height)$")
+                         r"sort|reverse|reduce|get|getItem|getAttribute|text|json|at|pop|shift|find|querySelector|normalize)$")
+ZAHL_FELD = re.compile(r"(?:\.|^)(?:index|idx|length|size|anzahl)$")
+KENNUNG = re.compile(r"\.(?:id|nr)$")
+# Kommt direkt vom Besucher: nie harmlos, egal an welcher Stelle
+ANFRAGE = re.compile(r"\b(?:req|request|ctx|params|query|searchParams|location|event\.body)\s*(?:\.|\[|\()|\b(?:queryString|path)Parameters\b|\bargs\.get\(")
 KONSTANTE = re.compile(r"^[A-ZÄÖÜ][A-ZÄÖÜ0-9_]+(?:\.\w+|\[[^\]]*\])*$")
 NAME = re.compile(r"^[A-Za-z_$][\w$]*$")
 PFAD = re.compile(r"^[A-Za-z_$][\w$]*(?:\??\.[\w$]+|\[[^\]]*\])*!?$")
-FERTIG_HTML = re.compile(r"(?i)^(?:[\w$]+\.)*\w*(?:html|markup|svg)$")
 MAX_LAENGE = 20_000
+MAX_SEKUNDEN = 5       # je Datei; danach gilt jede weitere Stelle als ungeprüft (Stufe 2)
 
 
 def ueberspringen(t, i):
@@ -66,7 +70,7 @@ def ende(t, i, stopp):
                 return i
             tiefe -= 1
         elif c == "\n" and tiefe == 0 and "\n" not in stopp and ";" in stopp:
-            vor, nach = t[:i].rstrip()[-1:], t[i:].lstrip()[:1]
+            vor, nach = t[max(0, i - 200):i].rstrip()[-1:], t[i:i + 200].lstrip()[:1]
             if vor not in tuple("=+?:&|,.(>") and nach not in tuple("+?:&|.,)"):
                 return i
         i += 1
@@ -131,15 +135,16 @@ def _pfeil(arg):
 class Html:
     """Bewertet einen JavaScript-Ausdruck, der als HTML eingesetzt wird."""
 
-    def __init__(self, text):
+    def __init__(self, text, werte=None, bis=None):
         self.text = text
+        self.werte = {} if werte is None else werte      # Name -> Zuweisungen, je Datei nur einmal suchen
+        self.bis = bis or time.monotonic() + MAX_SEKUNDEN
         self.offen = []          # ungeschützte Einsatzstellen, für die Meldung
         self.maskiert = False
         self.gesehen = set()
 
     def grad(self, a, tiefe=0):
-        g = self._grad(a.strip(), tiefe)
-        return g
+        return self._grad(a.strip(), tiefe)
 
     def _merke(self, a, g=2):
         self.offen.append(" ".join(a.split())[:40])
@@ -150,7 +155,7 @@ class Html:
 
     def _grad(self, a, tiefe):
         a = re.sub(r"^(?:/\*.*?\*/|//[^\n]*\n|\s)+", "", a, flags=re.S).strip()
-        if tiefe > 12:
+        if tiefe > 12 or time.monotonic() > self.bis:
             return self._merke(a)
         while a.startswith("(") and ende(a, 1, "") == len(a) - 1:
             a = a[1:-1].strip()
@@ -184,9 +189,11 @@ class Html:
         if a.endswith(")"):
             return self._ruf(a, tiefe)
         a = a.rstrip("!")
-        if KONSTANTE.match(a) or ZAHL_FELD.search(a):
+        if ANFRAGE.search(a):
+            return self._merke(a)
+        if ZAHL_FELD.search(a):
             return 0
-        if FERTIG_HTML.match(a) and not NAME.match(a):
+        if KONSTANTE.match(a) or KENNUNG.search(a):
             return self._merke(a, 1)
         if NAME.match(a):
             return self._name(a, tiefe)
@@ -230,7 +237,7 @@ class Html:
             return 0
         if ZAHL_RUF.search(kopf):
             return 0
-        if re.search(r"\.replace$", kopf) and re.match(r"\s*/(?:\[[^\]]*<|<|&)", arg):
+        if re.search(r"\.replace$", kopf) and re.match(r"\s*/(?:<|\[[^\]]*<[^\]]*\])/g", arg):
             self.maskiert = True
             return 0
         m = re.search(r"\.(map|flatMap|join|filter|sort|slice|reverse|concat)$", kopf)
@@ -247,31 +254,55 @@ class Html:
                     p = re.match(r"\s*\(?\s*([\w$]+)", arg)
                     erg = [re.sub(r"(?<![\w$.])%s(?=[.\[}])" % re.escape(p.group(1)), "FEST", e) for e in erg] if p else erg
                 return self._max(erg, tiefe + 1)
-            return max(self.grad(quelle, tiefe + 1), self.grad(arg, tiefe + 1) if m.group(1) == "concat" else 0)
+            return max(self.grad(quelle, tiefe + 1),
+                       self._max(teilen(arg, [","]), tiefe + 1) if m.group(1) in ("concat", "join") else 0)
         if DURCHREICHE.search(kopf):
             quelle = kopf.rsplit(".", 1)[0] if "." in kopf else ""
-            if quelle and quelle != "JSON":
+            if re.search(r"\.replace(?:All)?$", kopf):       # auch der Ersatztext landet auf der Seite
+                ersatz = teilen(arg, [","])[1:]
+                return max(self.grad(quelle, tiefe + 1), self._max([y for x in ersatz for y in (_pfeil(x) or [x])], tiefe + 1))
+            if kopf.endswith(".reduce"):
+                teile = teilen(arg, [","])
+                return max(self.grad(quelle, tiefe + 1),
+                           self._max([y for x in teile for y in (_pfeil(x) or [x])], tiefe + 1))
+            if quelle and quelle not in ("JSON", "_"):
                 return self.grad(quelle, tiefe + 1)
             return self._max(teilen(arg, [","]), tiefe + 1)
+        if ANFRAGE.search(a):
+            return self._merke(a)
         return self._merke(kopf + "(…)", 1)      # eigene Funktion: ob sie maskiert, steht woanders
 
     def _name(self, a, tiefe):
         if a in self.gesehen:
             return 0
         self.gesehen.add(a)
-        werte = []
-        for m in re.finditer(r"(?:(?:const|let|var)\s+|[;,{(\n]\s*)%s\s*\+?=(?![=>])" % re.escape(a), self.text):
-            werte.append(self.text[m.end():ende(self.text, m.end(), ";,")][:MAX_LAENGE])
+        if a not in self.werte:
+            self.werte[a] = self._zuweisungen(a)
+        werte = self.werte[a]
         try:
             if werte:
                 vorher = len(self.offen)
                 g = self._max(werte, tiefe + 1)
-                if g < 2:
-                    return g
+                if g < 2:        # über eine Variable nie ganz still: eine Änderung anderswo wäre sonst unsichtbar
+                    return self._merke(a, 1)
                 del self.offen[vorher:]
         finally:
             self.gesehen.discard(a)
-        return self._merke(a, 1 if FERTIG_HTML.match(a) else 2)
+        return self._merke(a)
+
+    def _zuweisungen(self, a):
+        """Alles, was der Name je bekommt; leer, wenn er auch von außen kommen kann (Parameter, Schleife, Zerlegung)."""
+        n, t = re.escape(a), self.text
+        if re.search(r"(?<![\w$.])%s\s*=>|\(([^()]*,)?\s*%s\s*(?:=[^=()>][^()]*)?(?:,[^()]*)?\)\s*(?:=>|\{)|"
+                     r"(?<![\w$.])%s\s+(?:of|in)\s|[\[{,]\s*(?:\w+\s*:\s*)?%s\s*(?:=[^=,\]}]+)?(?:,[^\[\]{}()]*)?[\]}][ \t]*(?:=(?![=>])|\)\s*(?:=>|\{)|\s(?:of|in)\s|,[^()]*\)\s*(?:=>|\{))"
+                     % (n, n, n, n), t):
+            return []
+        # TypeScript-Parameter, verschachtelte Zerlegung, nachträglich gefüllte Liste
+        if re.search(r"[(,]\s*%s\s*\??\s*:(?!:)[^=;{}?]*[,)=]|[{,:]\s*%s\s*(?:=[^=}]*)?\}[\s}]*=(?![=>])|"
+                     r"(?<![\w$.])%s\s*(?:\.(?:push|unshift|splice|fill|concat|set|add)\s*\(|\[[^\]]*\]\s*\+?=(?!=))" % (n, n, n), t):
+            return []
+        return [t[m.end():m.end() + ende(t[m.end():m.end() + MAX_LAENGE], 0, ";,")]
+                for m in re.finditer(r"(?<![\w$.])%s\s*(?:\+|\|\||\?\?|&&)?=(?![=>])" % n, t)]
 
 
 HTML_STELLE = re.compile(r"\.(?:inner|outer)HTML\s*\+?=(?!=)|\.insertAdjacentHTML\s*\(")
@@ -279,19 +310,27 @@ HTML_STELLE = re.compile(r"\.(?:inner|outer)HTML\s*\+?=(?!=)|\.insertAdjacentHTM
 
 def html_stellen(text):
     """-> [(start, ende, stufe 1|2, ungeschützte Einsätze)] je Zuweisung an innerHTML & Co."""
-    aus = []
+    aus, werte, bis = [], {}, time.monotonic() + MAX_SEKUNDEN
     for m in HTML_STELLE.finditer(text):
         anf = text.rfind("\n", 0, m.start()) + 1
         if re.match(r"\s*(?://|\*|/\*)", text[anf:m.start() + 1]):
             continue
         i = m.end()
-        if m.group(0).endswith("("):
-            i = ende(text, i, ",") + 1
-        e = ende(text, i, ";" if not m.group(0).endswith("(") else "")
-        h = Html(text)
-        g = h.grad(text[i:min(e, i + MAX_LAENGE)])
+        e = text.find("\n", i) if "\n" in text[i:i + 3000] else min(len(text), i + 3000)
+        if time.monotonic() > bis:
+            aus.append((m.start(), e, 2, ["zu aufwendig zum Bewerten"]))
+            continue
+        h = Html(text, werte, bis)
+        try:
+            teil = text[i:i + MAX_LAENGE]
+            j = ende(teil, 0, ",") + 1 if m.group(0).endswith("(") else 0
+            k = ende(teil, j, "" if j else ";")
+            e = i + k
+            g = h.grad(teil[j:k])
+        except RecursionError:
+            g, h.offen, h.maskiert = 2, ["zu tief verschachtelt"], False
         if g:
-            aus.append((m.start(), e, 1 if h.maskiert else g, list(dict.fromkeys(h.offen))))
+            aus.append((m.start(), e, 1 if h.maskiert and not any(map(ANFRAGE.search, h.offen)) else g, list(dict.fromkeys(h.offen))))
     return aus
 
 
@@ -299,9 +338,15 @@ def html_stellen(text):
 _PLATZ = re.compile(r"(?i)^(?:platz(?:halter)?|placeholders?|qs|marks|fragezeichen)$")
 
 
+# "?" * n, ["?"] * n, map(() => "?"), fill("?"), "?" for _ in …, k + " = ?"
+_FRAGEZEICHEN = re.compile(r"""["'`]\?,?\s?["'`]\s*\]?\s*\*|=>\s*["'`]\?["'`]|\bfill\(["'`]\?|["'`]\?["'`]\s+for\s|\+\s*["'`]\s?=\s?\?["'`]""")
+
+
 def _sql_grad(vor, ausdruck, nach):
     a = ausdruck.strip()
-    if KONSTANTE.match(a) or _PLATZ.match(a) or re.search(r"""["'`][^"'`]*\?[ ,)]*["'`]""", a):
+    if ANFRAGE.search(a):
+        return 2
+    if KONSTANTE.match(a) or _PLATZ.match(a) or _FRAGEZEICHEN.search(a):
         return 1     # feste Spaltenliste, Platzhalter „?, ?“ oder „feld = ?“
     if re.search(r"(?i)[\"'`] (?:AND|OR) [\"'`]\)?\.join\(|\.join\([\"'`] (?:AND|OR) ", a) or re.search(r"(?i)\bINTO\s+\S+\s*\($", vor):
         return 1     # zusammengesetzte Bedingungen oder Spaltenliste eines INSERT
@@ -325,7 +370,7 @@ def sql_grad(zeichenkette, js):
         e = ende(zeichenkette, i + len(offen), "}")
         grade.append(_sql_grad(zeichenkette[:i], zeichenkette[i + len(offen):e], zeichenkette[e + 1:]))
         i = e + 1
-    return max(grade or [2])
+    return max(grade or [2])       # nichts erkannt: im Zweifel sperren
 
 
 def sql_zeichenkette(text, start):
@@ -341,3 +386,11 @@ def sql_zeichenkette(text, start):
             i = ende(text, i + 1, "}")
         i += 2 if text.startswith(("\\", "{{"), i) else 1
     return text[m.end():i], False
+
+
+def sql_stelle(text, start):
+    try:
+        inhalt, js = sql_zeichenkette(text, start)
+        return 2 if inhalt is None else sql_grad(inhalt, js)
+    except RecursionError:
+        return 2

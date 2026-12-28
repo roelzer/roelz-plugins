@@ -291,8 +291,7 @@ def sql_stufe(zeile):
     """2 = Wert eingesetzt, 1 = nur Spalten-/Tabellennamen, feste Listen oder Platzhalter."""
     grade = []
     for m in re.finditer(SQL_MUSTER, zeile):
-        inhalt, js = sicherheit_einsatz.sql_zeichenkette(zeile, m.start())
-        grade.append(2 if inhalt is None else sicherheit_einsatz.sql_grad(inhalt, js))
+        grade.append(sicherheit_einsatz.sql_stelle(zeile, m.start()))
     return max(grade or [1])
 
 
@@ -331,8 +330,7 @@ def verschluckt_pruefen(pfad, zeilen, funde, ganz=None):
     if endung_passt(pfad, "js py"):
         for m in re.finditer(SQL_MEHRZEILIG, text):
             if "\n" in m.group(0) and not MARKE.search(m.group(0)):
-                inhalt, js = sicherheit_einsatz.sql_zeichenkette(text, m.start())
-                nur_namen = inhalt is not None and sicherheit_einsatz.sql_grad(inhalt, js) < 2
+                nur_namen = sicherheit_einsatz.sql_stelle(text, m.start()) < 2
                 funde.append(("w" if nur_namen or ist_werkzeug(pfad) else "f",
                               "SQL aus zusammengesetztem Text über mehrere Zeilen (SQL-Injection) in %s: %s – "
                               "parametrisierte Abfrage verwenden." % (pfad, " ".join(m.group(0).split())[:80])))
