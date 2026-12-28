@@ -36,6 +36,7 @@ import time
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 import bereiche  # noqa: E402
+import sicherheit_einsatz  # noqa: E402
 import sicherheit_muster  # noqa: E402
 
 # Ausnahme nur als Kommentar mit Grund (mindestens ein paar Zeichen)
@@ -101,8 +102,7 @@ GEFAEHRLICH = [
      r"\.(?:send|json|write|end)\s*\([^)]*\b(?:err|error|e|ex)\.stack\b|\.status\(\s*5\d\d\s*\)\.(?:send|json)\(\s*(?:err|error|e)\s*\)",
      "js", True),
     ("HTML aus Daten ohne Maskierung (XSS)",
-     r"\.(?:inner|outer)HTML\s*\+?=(?!\s*[\"'`]{2})(?!\s*[\"'][^\"'$]*[\"']\s*;?\s*(?://.*)?$)(?!.*(?:sanitize|DOMPurify|escape))|"
-     r"dangerouslySetInnerHTML(?!.*(?:sanitize|DOMPurify))|insertAdjacentHTML\s*\(|document\.write\s*\(|\bv-html\b(?!=[\"']\$t\()|"
+     r"dangerouslySetInnerHTML(?!.*(?:sanitize|DOMPurify))|document\.write\s*\(|\bv-html\b(?!=[\"']\$t\()|"
      r"\{@html\b|bypassSecurityTrust|\brender_template_string\s*\(\s*(?:f[\"']|[^)]*\+)|\bMarkup\s*\(\s*f[\"']",
      "js py", True),
     ("Datei-Zugriff mit Pfad aus der Anfrage (Path Traversal)",
@@ -204,8 +204,8 @@ def ist_test(pfad):
 
 
 def ist_werkzeug(pfad):
-    """Entwickler-Werkzeuge (scripts/, tools/) werden nicht ausgeliefert: gefährliche Muster dort nur als Warnung."""
-    return bool(re.match(r"(scripts|tools)/", pfad.lower()))
+    """Entwickler-Werkzeuge (scripts/, tools/, werkzeug/) werden nicht ausgeliefert: gefährliche Muster dort nur als Warnung."""
+    return bool(re.match(r"(scripts|tools|werkzeuge?)/", pfad.lower()))
 
 
 def ist_unterlage(pfad):
@@ -215,6 +215,13 @@ def ist_unterlage(pfad):
 
 def uebersprungen(pfad):
     return any(o in pfad for o in OHNE)
+
+
+def ohne_adresse(wert):
+    """Adresse oder Pfad als Vorgabewert: nur auffällig, wenn ein Teil davon wie ein Schlüssel aussieht."""
+    if not re.match(r"(?:https?|wss?|sqlite|file)://|~?/|\.{1,2}/", wert) or re.search(r"://[^/]*:[^/]*@", wert):
+        return wert
+    return max(re.split(r"[/?&=#]", wert), key=lambda t: (sieht_geheim_aus(t) and "." not in t, len(t)))
 
 
 def zeile_pruefen(pfad, zeile, funde):
@@ -239,6 +246,10 @@ def zeile_pruefen(pfad, zeile, funde):
         if not m:
             continue
         wert = m.group(1) or ""
+        if name in ("fester Geheimwert", "Geheimwert als Rückfallwert") and ohne_adresse(wert) != wert:
+            wert = ohne_adresse(wert)
+            if not sieht_geheim_aus(wert):
+                continue
         if name == "Zugangsdaten in einer Adresse":
             lokal = re.match(r"(localhost|127\.|0\.0\.0\.0|\[::1\]|db\b|postgres\b|mysql\b|redis\b|mongo\b)", m.group(2) or "")
             ernst = (not lokal and len(wert) >= 6 and not PLATZHALTER.search(wert)
@@ -265,12 +276,40 @@ def zeile_pruefen(pfad, zeile, funde):
         return
     kommentar = sicherheit_muster.KOMMENTAR.match(zeile)
     for name, muster, klassen, rot in GEFAEHRLICH + ([] if kommentar else sicherheit_muster.WEB_APPS):
-        if endung_passt(pfad, klassen) and re.search(muster or SQL_MUSTER, zeile):
+        treffer = endung_passt(pfad, klassen) and re.search(muster or SQL_MUSTER, zeile)
+        if treffer:
+            if not muster:
+                rot = sql_stufe(zeile) == 2
             stufe = "f" if (rot and not markiert and not ist_werkzeug(pfad)) else "w"
             funde.append((stufe, "%s in %s: %s%s" % (
                 name, pfad, zeile.strip()[:100], " (als geprüft markiert)" if markiert else
                 " – sichere Alternative nehmen oder mit „// dev-team: sicher – <Grund>“ begründen." if stufe == "f"
                 else " – bewerten.")))
+
+
+def sql_stufe(zeile):
+    """2 = Wert eingesetzt, 1 = nur Spalten-/Tabellennamen, feste Listen oder Platzhalter."""
+    grade = []
+    for m in re.finditer(SQL_MUSTER, zeile):
+        grade.append(sicherheit_einsatz.sql_stelle(zeile, m.start()))
+    return max(grade or [1])
+
+
+def html_pruefen(pfad, text, funde, neu=None):
+    """HTML aus Daten: ganze Anweisung bewerten. neu: nur Anweisungen melden, die eine dieser Zeilen enthalten."""
+    if ist_test(pfad) or ist_unterlage(pfad) or uebersprungen(pfad) or not endung_passt(pfad, "js"):
+        return
+    for anf, ende, stufe, offen in sicherheit_einsatz.html_stellen(text):
+        a, e = text.rfind("\n", 0, anf) + 1, text.find("\n", ende)
+        zeilen = text[a: len(text) if e < 0 else e].split("\n")
+        if (neu is not None and not neu.intersection(z.strip() for z in zeilen if z.strip())) or len(zeilen[0]) > 3000:
+            continue
+        markiert = MARKE.search(zeilen[0]) or MARKE.search(zeilen[-1])
+        rot = stufe == 2 and not markiert and not ist_werkzeug(pfad)
+        funde.append(("f" if rot else "w", "HTML aus Daten ohne Maskierung (XSS) in %s: %s – nicht maskiert: %s%s" % (
+            pfad, zeilen[0].strip()[:80], ", ".join(offen[:4]), " (als geprüft markiert)" if markiert else
+            " – textContent nehmen, maskieren oder mit „// dev-team: sicher – <Grund>“ begründen." if rot else
+            " – bewerten.")))
 
 
 SQL_MEHRZEILIG = "(?i)" + "|".join(
@@ -279,14 +318,20 @@ SQL_MEHRZEILIG = "(?i)" + "|".join(
      r"\bf'''\s*{sql}[\s\S]*?\{{".format(sql=_SQL.format(q="'"))])
 
 
-def verschluckt_pruefen(pfad, zeilen, funde):
+def verschluckt_pruefen(pfad, zeilen, funde, ganz=None):
+    """Prüfungen über mehrere Zeilen. ganz: alle Zeilen der Datei, wenn zeilen nur die neuen sind."""
     if ist_test(pfad) or ist_unterlage(pfad) or uebersprungen(pfad):
         return
     text = "\n".join(z for z in zeilen if len(z) <= 3000)
+    if ganz is None:
+        html_pruefen(pfad, "\n".join(zeilen), funde)
+    else:
+        html_pruefen(pfad, "\n".join(ganz), funde, {z.strip() for z in zeilen if z.strip()})
     if endung_passt(pfad, "js py"):
         for m in re.finditer(SQL_MEHRZEILIG, text):
             if "\n" in m.group(0) and not MARKE.search(m.group(0)):
-                funde.append(("w" if ist_werkzeug(pfad) else "f",
+                nur_namen = sicherheit_einsatz.sql_stelle(text, m.start()) < 2
+                funde.append(("w" if nur_namen or ist_werkzeug(pfad) else "f",
                               "SQL aus zusammengesetztem Text über mehrere Zeilen (SQL-Injection) in %s: %s – "
                               "parametrisierte Abfrage verwenden." % (pfad, " ".join(m.group(0).split())[:80])))
     for name, muster, klassen in sicherheit_muster.MEHRZEILIG:
@@ -319,6 +364,21 @@ def lesen(pfad):
     if b"\0" in roh[:8192]:
         return None
     return roh.decode("utf-8", errors="replace").splitlines()
+
+
+def kopie_pruefen(wurzel, pfad, funde):
+    """Von Hand mitkopierte Bibliothek (kein Paketmanager, also sieht sie kein Scanner) mit bekannten Lücken."""
+    datei = os.path.basename(pfad).lower()
+    if not datei.endswith(".js") or "node_modules/" in pfad:
+        return
+    for name, (anfang, muster, ab) in sicherheit_muster.KOPIEN.items():
+        if not re.match(anfang, datei):
+            continue
+        text = "\n".join(lesen(os.path.join(wurzel, pfad)) or [])
+        m = re.search(muster, text)
+        if m and tuple(map(int, m.group(1).split("."))) < tuple(map(int, ab.split("."))):
+            funde.append(("w", "Mitkopierte Bibliothek %s %s in %s hat bekannte Lücken – auf %s oder neuer heben."
+                          % (name, m.group(1), pfad, ab)))
 
 
 def neue_zeilen(wurzel, basis):
@@ -387,7 +447,8 @@ def pruefe_basis(wurzel, basis):
             continue
         for z in liste:
             zeile_pruefen(p, z, funde)
-        verschluckt_pruefen(p, liste, funde)
+        verschluckt_pruefen(p, liste, funde, lesen(os.path.join(wurzel, pfad)))
+        kopie_pruefen(wurzel, p, funde)
     funde += geheim_dateien(wurzel, nur=list(zeilen))
     return funde
 
@@ -395,6 +456,7 @@ def pruefe_basis(wurzel, basis):
 def pruefe_alles(wurzel):
     funde = geheim_dateien(wurzel)
     for p in git(wurzel, "ls-files", "-z").split("\0"):
+        kopie_pruefen(wurzel, p, funde)
         if not p or uebersprungen(p):
             continue
         if EINSTELLUNGEN.search(bereiche.norm(p)):

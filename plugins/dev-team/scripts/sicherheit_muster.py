@@ -86,3 +86,10 @@ MEHRZEILIG = [
      r"\b(?:requests\.\w+|httpx\.\w+|urlopen|redirect|RedirectResponse)\s*\(\s*(?:url\s*=\s*)?\1\s*[,)]", "py"),
 ]
 ENDUNGEN = {"yml": (".yml", ".yaml"), "sql": (".sql",), "rules": (".rules", "database.rules.json")}
+# Mitkopierte Bibliotheken: Dateiname, Versionsangabe, erste Version ohne bekannte Lücke (osv.dev, Stand 28.12.2026)
+_V = r"(\d+\.\d+\.\d+)"
+KOPIEN = {
+    "SheetJS": (r"xlsx\b.*", r"\.version\s*=\s*[\"']" + _V, "0.20.2"),
+    "jsPDF": (r"jspdf\b.*", r"\.version\s*=\s*[\"']" + _V, "4.2.1"),
+    "jQuery": (r"jquery(?:[-.]\d[\d.]*)?(?:\.slim)?(?:\.min)?\.js", r"jQuery (?:JavaScript Library )?v" + _V, "3.5.0"),
+}
