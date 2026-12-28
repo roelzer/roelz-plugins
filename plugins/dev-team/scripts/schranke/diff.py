@@ -79,7 +79,7 @@ def _erste_teamkonfig(wurzel, basis, pfad):
     except (ValueError, AttributeError):
         return False
     return not befehl or bool(re.search(r"\b(?:pytest|unittest|vitest|jest|mocha|playwright|phpunit|gradlew?|mvn|npm (?:run )?test|"
-                                        r"node --test|go test|cargo test|dotnet test)\b", befehl)) and "||" not in befehl
+                                        r"node --test|go test|cargo test|dotnet test)\b", befehl)) and not re.search(r"[;|&]|\becho\b", befehl)
 
 
 def pruefe_diff(e, wurzel, basis, rolle, team, fg, hauptordner=None, pr_fg=None):

@@ -56,8 +56,10 @@ FAELLE = [
     ("a.php", "$a = $_GET['a'];\n$sql = \"SELECT t FROM b\n  WHERE autor LIKE '%$a%'\";", "w"),
     ("a.php", '$id = (int)$_GET["id"];\n$sql = "SELECT a FROM b WHERE id = $id";', "-"),
     ("a.php", '$t = "Select a date from $start";', "-"),
+    ("a.php", "echo $_GET['n'] . md5('a');", "f"),
+    ("a.php", '$id = (int)$x;\nfunction f($id) {\n$s = "SELECT a FROM b WHERE id = $id";', "f"),
     ("a.php", "echo md5($_GET['x']);", "-"),
-    ("a.js", 'const TOKEN_SECRET = "session-token-name";', "w"),
+    ("a.js", 'const TOKEN_SECRET = "session-token-name";', "w"),  # geheimnis-pruefung: erlaubt – erfundener Testwert
     ("a.js", 'el.dataset["tokenKey"] = "user.profile.v2.settings.2024";', "-"),
 ]
 

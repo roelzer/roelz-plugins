@@ -481,7 +481,8 @@ def pruefe_zeilen(wurzel, zeilen, inhalte=None):
             zeile_pruefen(p, z, funde)
         verschluckt_pruefen(p, liste, funde, inhalte[pfad] if inhalte else lesen(os.path.join(wurzel, pfad)))
         kopie_pruefen(wurzel, p, funde)
-    funde += geheim_dateien(wurzel, nur=list(zeilen))
+    if inhalte is None:     # sonst prüft der Aufrufer die Dateinamen gesammelt
+        funde += geheim_dateien(wurzel, nur=list(zeilen))
     return funde
 
 

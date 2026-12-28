@@ -22,9 +22,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pruefe_sicherheit  # noqa: E402
 
 ORDNER = re.compile(r"(?:\b(?:cd|pushd)|\bgit\s+-C)\s+(\"[^\"]+\"|'[^']+'|[^\s;&|]+)")
-EIGENER = re.compile(r"(?:commit(?: \((?:initial|amend)\))?|cherry-pick|revert|am):")
+EIGENER = re.compile(r"(?:commit(?: \([\w -]+\))?|cherry-pick|revert|am|rebase(?: -i)? \((?:continue|edit|reword|squash|fixup)\)):")
 FRISCH = 600        # ohne Merker: nur Commits der letzten zehn Minuten
 HOECHSTENS = 8
+ZU_GROSS = 1_000_000    # Zeichen je Datei
+MEISTE = 200        # Commits je Aufruf
 BUDGET = 15         # Sekunden; der Hook selbst hat 30
 
 
@@ -52,20 +54,23 @@ def wurzeln(befehl, cwd):
 
 
 def neue_commits(w):
-    """Eigene Commits seit dem letzten Aufruf (älteste zuerst); merkt sich die Stelle im HEAD-Protokoll."""
+    """-> (eigene Commits seit dem letzten Aufruf, Merker-Datei, neue Stelle, letzter Lauf abgebrochen?)
+
+    Der Merker hält die Stelle im HEAD-Protokoll. „offen“ dahinter heißt: Prüfung begonnen. Steht das beim nächsten
+    Mal noch da, wurde sie abgebrochen; das wird gemeldet statt still als erledigt zu gelten."""
     pfade = [os.path.join(w, p) for p in git(w, "rev-parse", "--git-path", "logs/HEAD", "--git-path",
                                              "dev-team-commit-geprueft").splitlines()]
     if len(pfade) != 2 or not os.path.isfile(pfade[0]):
-        return []
+        return [], None, 0, False
     with open(pfade[0], "rb") as f:
         inhalt = f.read()
     try:
         with open(pfade[1], encoding="utf-8") as f:
-            ab = int(f.read().strip())
-    except (OSError, ValueError):
-        ab = None
-    with open(pfade[1], "w", encoding="utf-8") as f:
-        f.write(str(len(inhalt)))
+            merker = f.read().split()
+        ab, abgebrochen = int(merker[0]), "offen" in merker
+    except (OSError, ValueError, IndexError):
+        ab, abgebrochen = None, False
+    merken(pfade[1], "%d offen" % len(inhalt))
     bekannt = ab is not None and ab <= len(inhalt)      # kürzer geworden: Git hat das Protokoll aufgeräumt
     aus = []
     for z in inhalt[ab if bekannt else 0:].decode("utf-8", "replace").splitlines():
@@ -77,32 +82,52 @@ def neue_commits(w):
             continue
         if teile[1] not in aus:
             aus.append(teile[1])
-    return aus[-50:]
+    return aus, pfade[1], len(inhalt), abgebrochen
+
+
+def merken(datei, text):
+    with open(datei, "w", encoding="utf-8") as f:
+        f.write(text)
 
 
 def pruefen(w, bis):
-    commits = neue_commits(w)
-    if not commits:
-        return []
-    neu, stand = {}, {}
-    for c in commits:
-        for pfad, zeilen in pruefe_sicherheit.zeilen_aus_diff(
-                git(w, "show", "--format=", "--no-color", "-U0", "--no-renames", "--no-ext-diff", c)).items():
+    commits, merker, stelle, abgebrochen = neue_commits(w)
+    funde = _pruefen(w, commits, bis) if commits else []
+    if abgebrochen:
+        funde.append(("w", "Sicherheits-Schranke: Die Prüfung des vorigen Commits wurde abgebrochen, er ist NICHT GEPRÜFT. " + VON_HAND))
+    if merker:
+        merken(merker, str(stelle))
+    return funde
+
+
+VON_HAND = "Von Hand laufen lassen: python3 \"%s\" --basis <Stand davor>" % os.path.abspath(pruefe_sicherheit.__file__)
+
+
+def _pruefen(w, commits, bis):
+    neu, stand, funde, offen = {}, {}, [], []
+    if len(commits) > MEISTE:
+        funde.append(("w", "Sicherheits-Schranke: %d ältere Commits NICHT GEPRÜFT. %s" % (len(commits) - MEISTE, VON_HAND)))
+    for c in commits[-MEISTE:]:
+        # remerge: bei einem Merge nur, was beim Lösen der Konflikte von Hand entstand
+        zeigen = ("show", "--format=", "--no-color", "-U0", "--no-renames", "--no-ext-diff")
+        text = git(w, *zeigen, "--diff-merges=remerge", c) or git(w, *zeigen, c)      # Git vor 2.35 kennt remerge nicht
+        for pfad, zeilen in pruefe_sicherheit.zeilen_aus_diff(text).items():
             neu.setdefault(pfad, []).extend(zeilen)
             stand[pfad] = c
-    funde, offen = [], 0
     for pfad, zeilen in neu.items():
         if pruefe_sicherheit.uebersprungen(pfad):
             continue
-        if time.monotonic() > bis:
-            offen += 1
+        ganz = git(w, "show", "%s:%s" % (stand[pfad], pfad)) if time.monotonic() < bis else None
+        if ganz is None or len(ganz) > ZU_GROSS:
+            offen.append(pfad)
             continue
-        ganz = git(w, "show", "%s:%s" % (stand[pfad], pfad)).splitlines()
+        ganz = ganz.splitlines()
         da = {z.strip() for z in ganz}      # was ein späterer Commit im selben Zug schon behoben hat, zählt nicht
         funde += pruefe_sicherheit.pruefe_zeilen(w, {pfad: [z for z in zeilen if z.strip() in da]}, {pfad: ganz})
+    funde += pruefe_sicherheit.geheim_dateien(w, nur=list(neu))
     if offen:
-        funde.append(("w", "Sicherheits-Schranke: %d Dateien im Commit NICHT GEPRÜFT (Zeit abgelaufen). Von Hand laufen lassen: "
-                           "python3 \"%s\" --basis <Stand davor>" % (offen, os.path.abspath(pruefe_sicherheit.__file__))))
+        funde.append(("w", "Sicherheits-Schranke: %d Dateien im Commit NICHT GEPRÜFT (zu groß oder Zeit abgelaufen), z. B. %s. %s"
+                      % (len(offen), ", ".join(offen[:3]), VON_HAND)))
     return funde
 
 

@@ -66,7 +66,7 @@ PHP_ROT = [
      re.compile(r"(?i)\bintval\(|\(int\)|->quote\(|real_escape_string|->prepare\(\s*[\"'][^\"']*%[sd]")),
     ("Wert aus der Anfrage ungeschützt in der Seite (XSS)",
      re.compile(r"(?:\becho\b|<\?=|\bprint\b)[^;?]*\$_(?:GET|POST|REQUEST|COOKIE)\b"),
-     re.compile(r"(?i)htmlspecialchars|htmlentities|\bintval\(|\(int\)|urlencode|json_encode|\besc\w*\(|\be\(|\b(?:md5|sha1|hash|count|strlen|floatval|number_format|bin2hex|base64_encode)\(|isset\([^)]*\)\s*\?\s*[\"']|===?")),
+     re.compile(r"(?i)htmlspecialchars|htmlentities|\bintval\(|\(int\)|urlencode|json_encode|\besc\w*\(|\be\(|isset\([^)]*\)\s*\?\s*[\"']|===?")),
 ]
 _PHP_AUSGABE = re.compile(r"(?:<\?=|\becho\b)\s*(?:nl2br\(\s*|trim\(\s*)?\$\w+(?:\[\s*[\"']|->)\w+[\"']?\]?\s*\)?\s*(?:;|\?>|\.)")
 _PHP_UPLOAD = re.compile(r"\$_FILES\s*\[[^\]]+\]\s*\[\s*[\"']name[\"']\s*\]")
@@ -161,12 +161,15 @@ def _php(zeilen):
     for z in zeilen:
         for m in re.finditer(r"(\$\w+)\s*=(?!=)\s*(\(int\)|\(float\)|intval\(|floatval\()?", z[:1000]):
             (zahl if m.group(2) else sonst).add(m.group(1))
+        if re.search(r"\bfunction\b|\bfn\b|\bforeach\b|\blist\(", z[:1000]):
+            sonst.update(re.findall(r"\$\w+", z[:1000]))
     zahl -= sonst
     for k, z in enumerate(zeilen):
         if len(z) > 1000 or re.match(r"\s*(?://|#|\*|/\*)", z):
             continue
         for titel, muster, schutz in PHP_ROT:
-            offen = re.sub(r"\$\w+", lambda m: "0" if m.group(0) in zahl else m.group(0), z)
+            ohne = re.sub(r"\b(?:md5|sha1|hash|count|strlen|floatval|number_format|bin2hex|base64_encode)\([^()]*\)", "0", z)
+            offen = re.sub(r"\$\w+", lambda m: "0" if m.group(0) in zahl else m.group(0), ohne)
             if muster.search(offen) and not schutz.search(z):
                 yield k, k, titel, True
         if _PHP_AUSGABE.search(z):

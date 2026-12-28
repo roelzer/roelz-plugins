@@ -52,7 +52,7 @@ from schranke.freigabe import (  # noqa: F401,E402
 from schranke.teamkonfig import (  # noqa: F401,E402
     FREI_EINSTELLBAR, NUR_STRENGER, VERSCHAERFBAR, _budget, _mutation_echt, _rang, nur_verschaerft)
 from schranke.diff import (  # noqa: F401,E402
-    VORARBEIT, VORARBEIT_BEREICHE, ist_testdatei, pruefe_diff, vorarbeit_dateien)
+    VORARBEIT, VORARBEIT_BEREICHE, _erste_teamkonfig, ist_testdatei, pruefe_diff, vorarbeit_dateien)
 from schranke.abnahme import (  # noqa: F401,E402
     TESTNAME_JS, _testnamen, abdeckung_pruefen, pruefsummen_pruefen)
 from schranke.teamplan import (  # noqa: F401,E402

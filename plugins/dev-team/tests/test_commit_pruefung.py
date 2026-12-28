@@ -104,6 +104,28 @@ class CommitPruefung(unittest.TestCase):
         committen(o, "eigen2.py", "y = 2\n")
         self.assertEqual(haken("git merge main && git commit -m x", o).returncode, 0)
 
+    def test_von_hand_geloester_konflikt_zaehlt(self):
+        o = self.projekt
+        git(o, "checkout", "-qb", "arbeit")
+        committen(o, "gut.py", "x = 2\n")
+        git(o, "checkout", "-q", "main")
+        committen(o, "gut.py", "x = 3\n")
+        haken("git commit", o)
+        with self.assertRaises(subprocess.CalledProcessError):
+            git(o, "merge", "arbeit")
+        committen(o, "gut.py", SCHLECHT)
+        self.assertEqual(haken("git commit", o).returncode, 2)
+
+    def test_abbruch_und_zu_grosse_datei_werden_gemeldet(self):
+        o = self.projekt
+        haken("git commit", o)
+        merker = o / ".git" / "dev-team-commit-geprueft"
+        merker.write_text(merker.read_text(encoding="utf-8") + " offen", encoding="utf-8")
+        self.assertIn("abgebrochen", haken("git commit", o).stdout)
+        self.assertEqual(haken("git commit", o).stdout, "")
+        committen(o, "riesig.py", "x = 1\n" * 200_000)
+        self.assertIn("riesig.py", haken("git commit", o).stdout)
+
     def test_im_selben_zug_behoben(self):
         committen(self.projekt, "weg.py", SCHLECHT)
         committen(self.projekt, "weg.py", "x = 1\n")
