@@ -66,6 +66,38 @@ KORPUS = [  # (Name, Datei, Zeile, unsicher?)
     ("Token count","src/t12.js",'console.log("tokens", tokenCount)', False),
     ("redirect fest","src/t13.ts",'return c.redirect("/anmelden")', False),
     ("Secret Name vergleich","src/t14.js",'if (sort_key === reihe.sort_key) {', False),
+    # Nach dem Review: andere Schreibweisen und harmlose Doppelgänger
+    ("Ersatzwert Klammer","src/u1.js",'const s = process.env["JWT_SECRET"] || "geheim";',True),
+    ("Ersatzwert or","app/u2.py",'key = os.getenv("API_KEY") or "abc"',True),
+    ("Policy 1=1","db/u3.sql",'CREATE POLICY offen ON kunden USING (1=1);',True),
+    ("Passwort Anfrage im Log","src/u4.js",'console.log(req.body.password);',True),
+    ("Passwort in Vorlage","src/u4b.js",'console.log(`Login ${email} ${password}`);',True),
+    ("Klartext andersherum","src/u5.js",'if (user.password === req.body.password) {',True),
+    ("Workflow unter run",".github/workflows/u6.yml",'          gh issue comment --body "Danke für ${{ github.event.issue.title }}"',True),
+    ("Express redirect","src/u7.js",'res.redirect(req.query.next);',True),
+    ("fetch new URL","src/u8.ts",'const r = await fetch(new URL(c.req.query("u")));',True),
+    ("Upload pathlib","app/u9.py",'ziel = ORDNER / upload.filename',True),
+    ("Token Zuweisung","src/u10.js",'localStorage.token = antwort.token;',True),
+    ("Flask-CORS","app/u11.py",'CORS(app)',True),
+    ("shutil","app/u12.py",'shutil.unpack_archive(pfad, ziel)',True),
+    ("Mindestlänge","src/v1.js",'const min = process.env.PASSWORD_MIN_LENGTH || "8";',False),
+    ("Hasher","app/v2.py",'h = os.getenv("PASSWORD_HASHER", "argon2")',False),
+    ("Secret-Name","src/v3.js",'const n = process.env.SECRET_NAME ?? "prod/db";',False),
+    ("fester Sprung","src/v4.ts",'return redirect(searchParams.get("next") ? "/a" : "/b")',False),
+    ("Zwischenspeicher","src/v5.ts",'const k = await cache.fetch(c.req.param("id"))',False),
+    ("Kommentar","src/v6.js",'// dangerouslyAllowBrowser: true niemals setzen',False),
+    ("Kommentar hinten","src/v7.js",'const c = neu(); // nie dangerouslyAllowBrowser: true',False),
+    ("Workflow env",".github/workflows/v8.yml",'          TITEL: ${{ github.event.issue.title }}',False),
+    ("SMTP secure","src/v9.js",'nodemailer.createTransport({ host, port: 587, secure: false })',False),
+    ("Upload sicher","app/v10.py",'ziel = os.path.join(ORDNER, secure_filename(f.filename))',False),
+    ("eigene Schnittstelle","src/v11.ts",'const r = await fetch(`/api/kunden/${c.req.param("id")}`)',False),
+    ("Log Text","app/v12.py",'logger.info("Passwort zurückgesetzt für %s", user_id)',False),
+    ("FastAPI-Sprung", "app/v14.py", 'return RedirectResponse(request.query_params.get("next"))', True),
+    ("Passwort leer?", "src/v15.js", 'if (user.password === null) {', False),
+    ("Passwort-Typ", "src/v16.js", 'if (typeof user.password !== "string") {', False),
+    ("eigener Client", "src/v17.js", 'await apiClient.fetch(req.body.id);', False),
+    ("Workflow-Gruppe", ".github/workflows/v18.yml", 'concurrency: ci-${{ github.head_ref }}', False),
+    ("Policy eigene","db/v13.sql",'CREATE POLICY p ON kunden USING (nutzer_id = auth.uid());',False),
 ]
 
 
@@ -76,6 +108,24 @@ class Korpus(unittest.TestCase):
             pruefe_sicherheit.zeile_pruefen(pfad, zeile, funde)
             with self.subTest(name):
                 self.assertEqual(bool(funde), unsicher, funde)
+
+    def test_ueber_mehrere_zeilen(self):
+        def funde(pfad, text):
+            f = []
+            pruefe_sicherheit.verschluckt_pruefen(pfad, text.split("\n"), f)
+            return f
+        self.assertTrue(funde("src/a.ts", 'const u = c.req.query("u");\npruefe();\nreturn fetch(u);'))
+        self.assertTrue(funde("app/a.py", 'ziel = request.args["next"]\nreturn redirect(ziel)'))
+        self.assertTrue(funde("src/c.ts", 'const u = c.req.query("u"); await fetch(u)'))
+        self.assertTrue(funde("src/d.ts", 'const { url } = req.query;\nconst r = await axios.get(url);'))
+        self.assertFalse(funde("src/b.ts", 'const id = c.req.query("id");\nreturn fetch("/api/" + id);'))
+
+    def test_nur_eindeutiges_sperrt(self):
+        for name, pfad, zeile, unsicher in KORPUS:
+            f = []
+            pruefe_sicherheit.zeile_pruefen(pfad, zeile, f)
+            if not unsicher:
+                self.assertFalse([x for x in f if x[0] == "f"], name)
 
 
 if __name__ == "__main__":

@@ -112,7 +112,7 @@ GEFAEHRLICH = [
      r"(?:send_file|send_from_directory|FileResponse|(?<![.\w])open)\s*\([^)]*\brequest\.(?:args|form|files|GET|POST|"
      r"query_params|path_params)", "py", True),
     ("Abruf einer Adresse aus der Anfrage (SSRF)",
-     r"(?:\bfetch|axios(?:\.\w+)?|\bgot|requests\.\w+|urlopen|httpx\.\w+)\s*\(\s*(?:f?[\"'`][^\"'`]*(?:\$\{|\{)\s*)?"
+     r"(?:(?<![\w.$])fetch|axios(?:\.\w+)?|\bgot|requests\.\w+|urlopen|httpx\.\w+)\s*\(\s*(?:f?[\"'`][^\"'`]*(?:\$\{|\{)\s*)?"
      r"(?:req|request)\.(?:params|query|body|args|form|GET|POST)", "js py", True),
     ("Weiterleitung auf Adresse aus der Anfrage (Open Redirect)",
      r"\bredirect\s*\(\s*(?:req|request)\.(?:params|query|body|args|form|GET|POST)", "js py", True),
@@ -144,7 +144,6 @@ GEFAEHRLICH = [
 ENDUNGEN = {"js": (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte", ".astro"),
             "html": (".html", ".htm", ".jinja", ".jinja2", ".j2"),
             "py": (".py",), "cs": (".cs",), "java": (".java", ".kt"), "php": (".php",), "go": (".go",), "rb": (".rb",)}
-GEFAEHRLICH += sicherheit_muster.WEB_APPS
 ENDUNGEN.update(sicherheit_muster.ENDUNGEN)
 VERSCHLUCKT = [  # über mehrere neue Zeilen einer Datei – Warnung (oft ein bewusster Schutz, z. B. um localStorage)
     (r"except\s*(?:Exception|BaseException)?\s*(?:as\s+\w+)?\s*:[ \t]*(?:\n[ \t]*)?pass\b", "py"),
@@ -264,7 +263,8 @@ def zeile_pruefen(pfad, zeile, funde):
                               " (der Aufruf des Dienstes läuft über einen eigenen Server-Endpunkt).")))
     if test:
         return
-    for name, muster, klassen, rot in GEFAEHRLICH:
+    kommentar = sicherheit_muster.KOMMENTAR.match(zeile)
+    for name, muster, klassen, rot in GEFAEHRLICH + ([] if kommentar else sicherheit_muster.WEB_APPS):
         if endung_passt(pfad, klassen) and re.search(muster or SQL_MUSTER, zeile):
             stufe = "f" if (rot and not markiert and not ist_werkzeug(pfad)) else "w"
             funde.append((stufe, "%s in %s: %s%s" % (
@@ -289,6 +289,11 @@ def verschluckt_pruefen(pfad, zeilen, funde):
                 funde.append(("w" if ist_werkzeug(pfad) else "f",
                               "SQL aus zusammengesetztem Text über mehrere Zeilen (SQL-Injection) in %s: %s – "
                               "parametrisierte Abfrage verwenden." % (pfad, " ".join(m.group(0).split())[:80])))
+    for name, muster, klassen in sicherheit_muster.MEHRZEILIG:
+        if endung_passt(pfad, klassen):
+            for m in re.finditer(muster, text):
+                if not MARKE.search(m.group(0)):
+                    funde.append(("w", "%s in %s: %s – bewerten." % (name, pfad, " ".join(m.group(0).split())[:100])))
     for muster, klassen in VERSCHLUCKT:
         if endung_passt(pfad, klassen):
             for m in re.finditer(muster, text):

@@ -127,16 +127,31 @@ class RechtsFragen(unittest.TestCase):
         self.assertIn("DDG", self.seite("", impressum=IMPRESSUM_VOLL.replace("<p>", "<p>Angaben gemäß § 5 TMG ", 1))[1])
         for inhalt in ["Nach § 25 TTDSG", '<a href="https://ec.europa.eu/consumers/odr">x</a>',
                        '<label><input type="checkbox" checked> Newsletter bestellen</label>',
+                       '<label>Newsletter <input type="checkbox" checked></label>',
                        '<input type="checkbox" id="w" checked><label for="w">Ich willige in Werbung ein</label>']:
             self.assertEqual(self.seite(inhalt)[0], 1, inhalt)
 
     def test_harmlos(self):
-        for inhalt in ['<label><input type="checkbox" checked> Dunkle Ansicht</label>', "Nach § 25 TDDDG",
+        for inhalt in ['<label><input type="checkbox" checked> Dunkle Ansicht</label>', "Nach § 25 TDDDG", "Früher § 5 TMG, heute § 5 DDG",
+                       '<label><input type="checkbox" checked> Statistik-Spalte anzeigen</label>',
+                       '<input type="checkbox" class="checked:bg-x" aria-label="Newsletter">',
                        '<label><input type="checkbox" checked disabled> Notwendige Cookies, siehe Datenschutz</label>',
                        '<label><input type="checkbox"> Newsletter</label>', '<a href="https://www.youtube.com/@verein">YouTube</a>']:
             code, aus = self.seite(inhalt)
             self.assertEqual(code, 0, aus)
         self.assertNotIn("fremden Servern", aus)
+
+    def test_web_app_mit_texten_im_javascript(self):
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "index.html"), "w") as f:
+            f.write('<html><body><div id="app"></div><script src="app.js"></script></body></html>')
+        self.assertEqual(recht(d)[0], 1)
+        with open(os.path.join(d, "app.js"), "w") as f:
+            f.write("const T=10000,m=`Impressum Datenschutz`,c=`@media`")
+        self.assertIn("Kein Impressum", recht(d)[1])
+        with open(os.path.join(d, "app.js"), "w") as f:
+            f.write("const a=`" + DATENSCHUTZ_VOLL + IMPRESSUM_VOLL + "`")
+        self.assertEqual(recht(d)[0], 0, recht(d)[1])
 
     def test_hinweise(self):
         for inhalt, wort in [('<link rel="stylesheet" href="https://fonts.googleapis.com/css2">', "fremden Servern"),

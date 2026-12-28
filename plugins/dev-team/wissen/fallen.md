@@ -1,6 +1,6 @@
 # Fallen, die Laien-Aufträge nicht nennen
 
-Vor dem Bauen lesen. Ein kurzer Auftrag schweigt über das, was für den Auftraggeber selbstverständlich ist. Geh die passenden Zeilen durch, nimm die **drei bis fünf, die hier wirklich zutreffen**, und schreib je einen Test. Der Rest ist kein Zusatzauftrag.
+Vor dem Bauen lesen. Ein kurzer Auftrag schweigt über das, was für den Auftraggeber selbstverständlich ist. Geh die passenden Zeilen durch, nimm die **drei bis fünf, die hier wirklich zutreffen**, und schreib je einen Test. Der Rest ist kein Zusatzauftrag. Ausnahme: Hat das Programm eine Anmeldung, läuft es am Handy oder steht es öffentlich im Netz, gelten **alle passenden Punkte** dieser Zeilen.
 
 **Oberste Regel:** Lieber deutlich ablehnen als still falsch. Was das Programm nicht sicher deuten kann, meldet es mit Zeile und Wert; ein weggelassener Posten steht sichtbar in der Ausgabe. Eine getroffene Annahme steht im Bericht und in der Anleitung.
 

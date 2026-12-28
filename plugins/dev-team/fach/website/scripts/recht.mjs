@@ -26,12 +26,17 @@ export const IMPRESSUM_PUNKTE = [
 
 // Überholte Angaben und vorangekreuzte Einwilligungen (Reel „20 Fragen, bevor deine Website abgemahnt wird“, 28.12.2026)
 export const VERALTET = [
-  ["§ 5 TMG bzw. Telemediengesetz (heißt seit Mai 2024 DDG)", /§+\s*5\s*(?:Abs\.?\s*\d\s*)?TMG\b|Telemediengesetz/i],
-  ["TTDSG (heißt seit Mai 2024 TDDDG)", /\bTTDSG\b/],
+  ["§ 5 TMG bzw. Telemediengesetz (heißt seit Mai 2024 DDG)", /§+\s*5\s*(?:Abs\.?\s*\d\s*)?TMG\b|Telemediengesetz/i, /DDG/],
+  ["TTDSG (heißt seit Mai 2024 TDDDG)", /\bTTDSG\b/, /TDDDG/],
 ];
-const FREMD = /(?:<(?:script|iframe|img|source|video|audio|embed)\b[^>]*\ssrc\s*=\s*["']|<link\b(?=[^>]*rel=["'](?:stylesheet|preload|preconnect|icon))[^>]*\shref\s*=\s*["']|@import\s+(?:url\()?["']?|url\(\s*["']?)(?:https?:)?\/\/([a-z0-9.-]+)/gi;
+const FREMD = /(?:<(?:script|iframe|img|source|video|audio|embed)\b[^>]*\ssrc(?:set)?\s*=\s*["']?|<link\b(?=[^>]*rel=["'](?:stylesheet|preload|preconnect|icon))[^>]*\shref\s*=\s*["']|@import\s+(?:url\()?["']?|url\(\s*["']?)(?:https?:)?\/\/([a-z0-9.-]+)/gi;
 const TRACKER = /(fonts\.(?:googleapis|gstatic)\.com|www\.googletagmanager\.com|www\.google-analytics\.com|maps\.google(?:apis)?\.com|(?:www\.)?youtube(?:-nocookie)?\.com\/(?:embed|iframe_api)|player\.vimeo\.com|connect\.facebook\.net|static\.hotjar\.com)/gi;
-const EINWILLIGUNG = /einwillig|newsletter|werbung|marketing|tracking|statistik|datenschutz|agb/i;
+const EINWILLIGUNG = /einwillig|einverstanden|zustimm|akzeptier|newsletter|werbung|marketing|tracking|cookies|datenschutz(?:erklärung|hinweis|bestimmung)/i;
+// „Früher § 5 TMG, heute DDG“ ist keine veraltete Angabe
+function ohneNachfolger(text, muster, neu) {
+  const g = new RegExp(muster.source, "gi");
+  return [...text.matchAll(g)].some((m) => !neu.test(text.slice(Math.max(0, m.index - 80), m.index + m[0].length + 80)));
+}
 
 export const NICHT_PRUEFBAR = "Das sieht kein Skript, der Betreiber bestätigt es: Anbieterangaben richtig und vollständig · alle Dienste in der Datenschutzerklärung genannt (auch die des Servers) · Rechte an jedem Foto, Nennung des Fotografen · Einwilligung der Abgebildeten · Preise sind Endpreise · Ablehnen im Cookie-Banner so leicht wie Annehmen";
 
@@ -77,13 +82,15 @@ function seitenText(dateien, name) {
 export function rechtLuecken(ordner, { streng = true } = {}) {
   const dateien = htmlDateien(ordner);
   const luecken = [];
-  const ds = seitenText(dateien, "datenschutz");
+  // Web-App: Die Rechtstexte stehen im gebauten JavaScript statt in HTML-Dateien
+  const code = streng ? skripte(ordner).filter((d) => !d.endsWith(".css")).map((d) => fs.readFileSync(d, "utf8")).join(" ") : "";
+  const ds = seitenText(dateien, "datenschutz") ?? (/art\.?\s*(?:6|13|77)\b[\s\S]{0,40}dsgvo|verantwortlich(?:er|e stelle)\b/i.test(code) ? code : null);
   if (ds === null) { if (streng) luecken.push("Keine Datenschutzerklärung gefunden (datenschutz.html oder Abschnitt „Datenschutz“)"); }
   else {
     const fehlt = DATENSCHUTZ_PUNKTE.filter(([, muster]) => !muster.test(ds)).map(([n]) => n);
     if (fehlt.length) luecken.push(`fehlt in der Datenschutzerklärung: ${fehlt.join("; ")}`);
   }
-  const im = seitenText(dateien, "impressum");
+  const im = seitenText(dateien, "impressum") ?? (/(?:angaben (?:gemäß|nach)|§\s*5\s*(?:abs\.?\s*\d\s*)?(?:ddg|tmg))/i.test(code) || /[Ii]mpressum[\s\S]{0,600}\b\d{5}\s+[A-ZÄÖÜ][\s\S]{0,400}\w@\w/.test(code) ? code : null);
   if (im === null) { if (streng) luecken.push("Kein Impressum gefunden (impressum.html oder Abschnitt „Impressum“)"); }
   else {
     const fehlt = IMPRESSUM_PUNKTE.filter(([, muster]) => !muster.test(im)).map(([n]) => n);
@@ -91,14 +98,18 @@ export function rechtLuecken(ordner, { streng = true } = {}) {
   }
   for (const d of dateien) {
     const html = fs.readFileSync(d, "utf8"), text = sichtbarerText(html), name = path.relative(ordner, d);
-    for (const [was, muster] of VERALTET) if (muster.test(text)) luecken.push(`veraltete Angabe in ${name}: ${was}`);
+    for (const [was, muster, neu] of VERALTET) if (ohneNachfolger(text, muster, neu)) luecken.push(`veraltete Angabe in ${name}: ${was}`);
     if (streng && /ec\.europa\.eu\/consumers\/odr|OS-Plattform/i.test(html)) luecken.push(`EU-Streitbeilegungsplattform in ${name} entfernen (seit 20.07.2025 abgeschaltet)`);
-    for (const m of html.matchAll(/<input\b(?=[^>]*type=["']?checkbox)(?=[^>]*\schecked\b)[^>]*>/gi)) {
+    for (const m of html.matchAll(/<input\b(?:"[^"]*"|'[^']*'|[^'">])*>/gi)) {
+      const namen = m[0].replace(/"[^"]*"|'[^']*'/g, '""');   // nur Attribut-Namen, nicht deren Werte (class="checked:…")
+      if (!/\stype=["']?checkbox/i.test(m[0]) || !/\schecked\b(?!-)/i.test(namen) || /\sdisabled\b/i.test(namen)) continue;
       const nr = m[0].match(/\sid=["']([^"']+)/)?.[1];
       const schild = nr ? html.match(new RegExp(`<label[^>]*for=["']${nr.replace(/[^\w-]/g, "\\$&")}["'][^>]*>([\\s\\S]*?)</label>`, "i"))?.[1] : "";
+      const auf = html.lastIndexOf("<label", m.index), zu = html.lastIndexOf("</label", m.index);
+      const davor = auf > zu ? html.slice(auf, m.index) : "";
       const danach = html.slice(m.index + m[0].length).split(/<\/label>|<input\b/i)[0].slice(0, 200);
-      const alles = m[0] + (schild || danach);
-      if (EINWILLIGUNG.test(alles) && !/\sdisabled\b/.test(m[0]) && !/notwendig|erforderlich/i.test(alles)) luecken.push(`vorangekreuzte Einwilligung in ${name} (EuGH C-673/17: Häkchen muss der Nutzer selbst setzen)`);
+      const alles = [m[0].replace(/\sclass=("[^"]*"|'[^']*')/i, ""), schild || davor + danach].join(" ");
+      if (EINWILLIGUNG.test(alles) && !/notwendig|erforderlich/i.test(alles)) luecken.push(`vorangekreuzte Einwilligung in ${name} (EuGH C-673/17: Häkchen muss der Nutzer selbst setzen)`);
     }
   }
   return luecken;
@@ -129,7 +140,7 @@ export function rechtHinweise(ordner) {
   if (/kundenbewertung|kundenstimm|"aggregateRating"|sterne von \d|\d,\d (?:von 5|sterne)/i.test(roh) && !/echtheit|überprüf|verifizier|geprüfte? bewertung/i.test(text)) hinweise.push("Bewertungen: direkt daneben sagen, ob und wie die Echtheit geprüft wird, auch wenn nicht geprüft wird (§ 5b Abs. 3 UWG)");
   if (/in den warenkorb|zahlungspflichtig bestellen|kostenpflichtig (?:bestellen|buchen)|jetzt kaufen/i.test(text)) {
     if (!/vertrag widerrufen|widerruf erklären/i.test(text)) hinweise.push("Online-Vertrag mit Verbrauchern: Knopf „Vertrag widerrufen“ fehlt (§ 356a BGB, seit 19.06.2026; entfällt nur ohne Widerrufsrecht)");
-    if (!/mwst|mehrwertsteuer|umsatzsteuer|ust\b/i.test(text)) hinweise.push("Preise: Gesamtpreis mit Hinweis auf MwSt. und Versand (PAngV)");
+    if (!/mwst|mehrwertsteuer|umsatzsteuer|\bust\b/i.test(text)) hinweise.push("Preise: Gesamtpreis mit Hinweis auf MwSt. und Versand (PAngV)");
   }
   return hinweise;
 }
