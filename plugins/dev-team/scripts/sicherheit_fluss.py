@@ -168,7 +168,8 @@ def _php(zeilen):
         if len(z) > 1000 or re.match(r"\s*(?://|#|\*|/\*)", z):
             continue
         for titel, muster, schutz in PHP_ROT:
-            ohne = re.sub(r"\b(?:md5|sha1|hash|count|strlen|floatval|number_format|bin2hex|base64_encode)\([^()]*\)", "0", z)
+            ohne = re.sub(r"\b(?:md5|sha1|hash|count|strlen|floatval|number_format|bin2hex|base64_encode)"
+                          r"\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)", "0", z)
             offen = re.sub(r"\$\w+", lambda m: "0" if m.group(0) in zahl else m.group(0), ohne)
             if muster.search(offen) and not schutz.search(z):
                 yield k, k, titel, True

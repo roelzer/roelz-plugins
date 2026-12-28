@@ -58,6 +58,7 @@ FAELLE = [
     ("a.php", '$t = "Select a date from $start";', "-"),
     ("a.php", "echo $_GET['n'] . md5('a');", "f"),
     ("a.php", '$id = (int)$x;\nfunction f($id) {\n$s = "SELECT a FROM b WHERE id = $id";', "f"),
+    ("a.php", "echo md5(strtolower(trim($_POST['email'])));", "-"),
     ("a.php", "echo md5($_GET['x']);", "-"),
     ("a.js", 'const TOKEN_SECRET = "session-token-name";', "w"),  # geheimnis-pruefung: erlaubt – erfundener Testwert
     ("a.js", 'el.dataset["tokenKey"] = "user.profile.v2.settings.2024";', "-"),
