@@ -1,7 +1,9 @@
 """Test-Schranke: alle Änderungen gegenüber der Basis je Rolle prüfen (inkl. Tester-/Architekt-Vorarbeit)."""
 
+import json
 import os
 import re
+import subprocess
 
 from .grundlagen import aenderungen, bereiche, datei_text, git, git_datei_text, neue_zeilen, sh
 from .freigabe import FREIGABEN_PFAD, sichtbar
@@ -65,6 +67,19 @@ def vorarbeit_dateien(e, wurzel, hauptordner, basis, team):
     if unveraendert:
         e.w("Vorarbeit erkannt (bis %s): %d Datei(en) zählen nicht als Entwickler-Änderung." % (letzter[:10], len(unveraendert)))
     return unveraendert
+
+
+def _erste_teamkonfig(wurzel, basis, pfad):
+    """Wirklich neu (auch früher nie versioniert) und mit einem echten Testwerkzeug – sonst ließen sich so Regeln lockern."""
+    r = subprocess.run(["git", "log", "-1", "--format=%h", basis, "--", pfad], cwd=wurzel, capture_output=True, text=True)
+    if r.returncode or r.stdout.strip():
+        return False
+    try:
+        befehl = str(json.loads(datei_text(wurzel, pfad) or "{}").get("testbefehl") or "")
+    except (ValueError, AttributeError):
+        return False
+    return not befehl or bool(re.search(r"\b(?:pytest|unittest|vitest|jest|mocha|playwright|phpunit|gradlew?|mvn|npm (?:run )?test|"
+                                        r"node --test|go test|cargo test|dotnet test)\b", befehl)) and not re.search(r"[;|&]|\becho\b", befehl)
 
 
 def pruefe_diff(e, wurzel, basis, rolle, team, fg, hauptordner=None, pr_fg=None):
@@ -137,6 +152,8 @@ def pruefe_diff(e, wurzel, basis, rolle, team, fg, hauptordner=None, pr_fg=None)
                     e.f("Prüfung, die immer stimmt, in %s: %s" % (p, zeile.strip()[:120]))
         if bereich == "teamkonfig" and status == "M" and not entwickler_rolle and nur_verschaerft(git_datei_text(wurzel, basis, p), datei_text(wurzel, p)):
             e.w("Dev-Team-Einstellungen nur verschärft (Prüfbefehle ergänzt bzw. Kontextgrenzen) – ohne Freigabe erlaubt.")
+        elif bereich == "teamkonfig" and status == "A" and rolle == "solo" and _erste_teamkonfig(wurzel, basis, p):
+            e.w("Dev-Team-Einstellungen neu angelegt – es gab vorher keine Regeln, die gelockert werden könnten.")
         elif bereich == "teamkonfig" and status in "AMD":
             (e.w if fg.deckt(".claude/dev-team.json") else e.f)(
                 "Dev-Team-Einstellungen (.claude/dev-team.json) geändert%s." % (

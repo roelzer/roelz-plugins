@@ -37,6 +37,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 import bereiche  # noqa: E402
 import sicherheit_einsatz  # noqa: E402
+import sicherheit_fluss  # noqa: E402
 import sicherheit_muster  # noqa: E402
 
 # Ausnahme nur als Kommentar mit Grund (mindestens ein paar Zeichen)
@@ -65,6 +66,7 @@ GEHEIM_NAME = r"[\w$]*(?:secret|passw(?:or)?d|passwort|kennwort|pwd|token|api_?k
 WERT = r"[\"'`]([^\"'`\s]{8,})[\"'`]"
 ALLGEMEIN = [  # (Name, Muster)
     ("fester Geheimwert", r"(?i)\b(?:" + GEHEIM_NAME + r")[\"']?\s*(?:[:=]|=>)\s*" + WERT),
+    ("fester Geheimwert", r"(?i)\bconfig\[\s*[\"'](?:" + GEHEIM_NAME + r")[\"']\s*\]\s*=\s*" + WERT),
     ("Geheimwert als Rückfallwert",
      r"(?i)(?:\|\||\?\?|\bor\b|getenv\([^,()]*,|environ\.get\([^,()]*,|\benv\.get\([^,()]*,)\s*" + WERT),
     ("Bearer-Token im Code", r"(?i)\bBearer\s+([A-Za-z0-9\-._~+/]{20,}=*)"),
@@ -117,10 +119,10 @@ GEFAEHRLICH = [
     ("Weiterleitung auf Adresse aus der Anfrage (Open Redirect)",
      r"\bredirect\s*\(\s*(?:req|request)\.(?:params|query|body|args|form|GET|POST)", "js py", True),
     ("CORS für jede Herkunft offen",
-     r"Access-Control-Allow-Origin[\"']?\s*[:,]\s*[\"']\*|\borigin\s*:\s*[\"']\*[\"']|allow_origins\s*=\s*\[\s*[\"']\*",
+     r"Access-Control-Allow-Origin[\"']?\s*[:,]\s*[\"']\*|\borigin\s*:\s*[\"']\*[\"']|allow_origins\s*=\s*\[\s*[\"']\*|allow_origin_regex\s*=\s*r?[\"']\^?\.[*+]",
      "js py", False),
     ("unsichere Deserialisierung",
-     r"\bpickle\.loads?\s*\(|\byaml\.load\s*\((?![^)]*Loader)|\bmarshal\.loads\s*\(|BinaryFormatter|\bunserialize\s*\(",
+     r"\bpickle\.loads?\s*\(|\byaml\.(?:unsafe_|full_)?load\s*\((?!.*SafeLoader)|\bmarshal\.loads\s*\(|BinaryFormatter|\bunserialize\s*\(",
      "py cs php", False),
     ("Anfrage-Daten ungefiltert ins Datenmodell (Mass Assignment) – erlaubte Felder ausdrücklich nennen",
      r"(?<!parse)(?<!validate)\(\s*(?:\{\s*\.\.\.)?(?:req|request)\.body\s*[,)}]|data\s*:\s*(?:req|request)\.body\b|"
@@ -297,15 +299,26 @@ def sql_stufe(zeile):
 
 def html_pruefen(pfad, text, funde, neu=None):
     """HTML aus Daten: ganze Anweisung bewerten. neu: nur Anweisungen melden, die eine dieser Zeilen enthalten."""
-    if ist_test(pfad) or ist_unterlage(pfad) or uebersprungen(pfad) or not endung_passt(pfad, "js"):
+    if ist_test(pfad) or ist_unterlage(pfad) or uebersprungen(pfad) or not endung_passt(pfad, "js html"):
         return
+    if endung_passt(pfad, "html"):     # nur eingebettete Skripte, Rest durch Leerzeichen ersetzt (Zeilen bleiben gleich)
+        leer, bis, klein = [], 0, text.lower()
+        for m in re.finditer(r"(?i)<script\b[^<>]*>", text):
+            a, e = m.end(), klein.find("</script", m.end())
+            if a < bis:
+                continue
+            if e < 0:
+                break
+            leer += [re.sub(r"[^\n]", " ", text[bis:a]), text[a:e]]
+            bis = e
+        text = "".join(leer)
     for anf, ende, stufe, offen in sicherheit_einsatz.html_stellen(text):
         a, e = text.rfind("\n", 0, anf) + 1, text.find("\n", ende)
         zeilen = text[a: len(text) if e < 0 else e].split("\n")
         if (neu is not None and not neu.intersection(z.strip() for z in zeilen if z.strip())) or len(zeilen[0]) > 3000:
             continue
         markiert = MARKE.search(zeilen[0]) or MARKE.search(zeilen[-1])
-        rot = stufe == 2 and not markiert and not ist_werkzeug(pfad)
+        rot = stufe == 2 and not markiert and not ist_werkzeug(pfad) and not endung_passt(pfad, "html")
         funde.append(("f" if rot else "w", "HTML aus Daten ohne Maskierung (XSS) in %s: %s – nicht maskiert: %s%s" % (
             pfad, zeilen[0].strip()[:80], ", ".join(offen[:4]), " (als geprüft markiert)" if markiert else
             " – textContent nehmen, maskieren oder mit „// dev-team: sicher – <Grund>“ begründen." if rot else
@@ -334,6 +347,15 @@ def verschluckt_pruefen(pfad, zeilen, funde, ganz=None):
                 funde.append(("w" if nur_namen or ist_werkzeug(pfad) else "f",
                               "SQL aus zusammengesetztem Text über mehrere Zeilen (SQL-Injection) in %s: %s – "
                               "parametrisierte Abfrage verwenden." % (pfad, " ".join(m.group(0).split())[:80])))
+    alle = zeilen if ganz is None else ganz
+    neu = None if ganz is None else {z.strip() for z in zeilen if z.strip()}
+    for von, nach, name, rot in sicherheit_fluss.stellen(pfad, alle, sicherheit_muster._FREMDTEXT):
+        if (neu is not None and not {alle[von].strip(), alle[nach].strip()} & neu) or MARKE.search(alle[nach]):
+            continue
+        stufe = "f" if rot and not ist_werkzeug(pfad) else "w"
+        funde.append((stufe, "%s in %s: %s – %s" % (name, pfad, alle[nach].strip()[:100],
+                                                   "sichere Alternative nehmen oder mit „// dev-team: sicher – <Grund>“ "
+                                                   "begründen." if stufe == "f" else "bewerten.")))
     for name, muster, klassen in sicherheit_muster.MEHRZEILIG:
         if endung_passt(pfad, klassen):
             for m in re.finditer(muster, text):
@@ -381,11 +403,11 @@ def kopie_pruefen(wurzel, pfad, funde):
                           % (name, m.group(1), pfad, ab)))
 
 
-def neue_zeilen(wurzel, basis):
-    """-> {pfad: [zeilen]} gegenüber basis, inkl. nicht committeter und neuer Dateien."""
+def zeilen_aus_diff(diff):
+    """-> {pfad: [hinzugekommene Zeilen]} aus der Ausgabe von git diff/show mit -U0."""
     aus = {}
     pfad = None
-    for z in git(wurzel, "diff", "--no-color", "-U0", "--no-renames", "--no-ext-diff", basis).splitlines():
+    for z in diff.splitlines():
         if z.startswith("+++ "):
             kopf = z[4:].rstrip("\t")
             if kopf.startswith('"') and kopf.endswith('"'):
@@ -393,6 +415,12 @@ def neue_zeilen(wurzel, basis):
             pfad = kopf[2:] if kopf.startswith("b/") else None
         elif pfad and z.startswith("+") and not z.startswith("+++"):
             aus.setdefault(pfad, []).append(z[1:])
+    return aus
+
+
+def neue_zeilen(wurzel, basis):
+    """-> {pfad: [zeilen]} gegenüber basis, inkl. nicht committeter und neuer Dateien."""
+    aus = zeilen_aus_diff(git(wurzel, "diff", "--no-color", "-U0", "--no-renames", "--no-ext-diff", basis))
     for p in git(wurzel, "ls-files", "--others", "--exclude-standard", "-z").split("\0"):
         if p and not uebersprungen(p):
             inhalt = lesen(os.path.join(wurzel, p))
@@ -438,8 +466,12 @@ def einstellungen_pruefen(wurzel, pfad, funde):
 
 
 def pruefe_basis(wurzel, basis):
+    return pruefe_zeilen(wurzel, neue_zeilen(wurzel, basis))
+
+
+def pruefe_zeilen(wurzel, zeilen, inhalte=None):
+    """zeilen: {pfad: neue Zeilen}. inhalte: {pfad: alle Zeilen}, sonst aus dem Arbeitsordner."""
     funde = []
-    zeilen = neue_zeilen(wurzel, basis)
     for pfad, liste in zeilen.items():
         p = bereiche.norm(pfad)
         if EINSTELLUNGEN.search(p):
@@ -447,9 +479,10 @@ def pruefe_basis(wurzel, basis):
             continue
         for z in liste:
             zeile_pruefen(p, z, funde)
-        verschluckt_pruefen(p, liste, funde, lesen(os.path.join(wurzel, pfad)))
+        verschluckt_pruefen(p, liste, funde, inhalte[pfad] if inhalte else lesen(os.path.join(wurzel, pfad)))
         kopie_pruefen(wurzel, p, funde)
-    funde += geheim_dateien(wurzel, nur=list(zeilen))
+    if inhalte is None:     # sonst prüft der Aufrufer die Dateinamen gesammelt
+        funde += geheim_dateien(wurzel, nur=list(zeilen))
     return funde
 
 
