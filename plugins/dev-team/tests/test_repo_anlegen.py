@@ -135,7 +135,9 @@ def test_direkt_startet_nie_den_workflow(monkeypatch):
 def test_direkt_fehler(monkeypatch):
     for fehler, code in [("name already exists on this account (HTTP 422)", 4), ("No linked GitHub account", 3),
                          ("Bad credentials (HTTP 401)", 3), ("Command timed out after 30 seconds", 1),
-                         ("Server Error (HTTP 502)", 1), ("No such file or directory: 'gh'", 5)]:
+                         ("Server Error (HTTP 502)", 1),
+                         ("To get started with GitHub CLI, please run:  gh auth login", 3),
+                         ('Post "https://api.github.com/user/repos": unexpected EOF', 1), ("No such file or directory: 'gh'", 5)]:
         _direkt(monkeypatch, (None, fehler))
         assert ra.main(["neu"]) == code, fehler
 
@@ -144,6 +146,12 @@ def test_direkt_falscher_besitzer_oder_oeffentlich_ist_kein_erfolg(monkeypatch):
     for daten in [{"full_name": "fremd/neu", "private": True}, {"full_name": "roelzer/neu", "private": False}, {}, "text"]:
         _direkt(monkeypatch, (daten, ""))
         assert ra.main(["neu"]) == 1, daten
+
+
+def test_workflow_schalter_ohne_workflow_wird_gemeldet(monkeypatch, capsys):
+    _direkt(monkeypatch, ({"full_name": "roelzer/neu", "private": True}, ""))
+    assert ra.main(["neu", "--beschreibung", "x"]) == 0
+    assert "--ueber-workflow" in capsys.readouterr().out
 
 
 def test_trocken_ruft_nichts_auf(monkeypatch):

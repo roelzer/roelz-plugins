@@ -14,7 +14,7 @@ Danach hängt die Sitzung das neue Repo mit dem Werkzeug `add_repo` (owner roelz
   python3 repo_anlegen.py <name> --ueber-workflow [--beschreibung TEXT] [--warten SEKUNDEN]
 Exit 0 = angelegt, 1 = gescheitert oder unklar (Grund ausgegeben), 2 = Name ungültig, 3 = Zugriff oder Schlüssel fehlt
 (Nur Simon), 4 = gibt es schon, 5 = GitHub bzw. Workflow nicht erreichbar.
-Kosten: keine (ein Actions-Lauf von wenigen Sekunden im öffentlichen Repo).
+Kosten: keine.
 """
 import argparse
 import json
@@ -100,9 +100,9 @@ def direkt_anlegen(name):
     kurz = fehler[:300]
     if "already exists" in fehler:
         return 4, "Das Repo gibt es schon – nichts geändert. Einfach mit add_repo anhängen."
-    if any(t in fehler for t in ("HTTP 401", "HTTP 403", "Bad credentials", "No linked GitHub account")):
+    if any(t in fehler for t in ("HTTP 401", "HTTP 403", "Bad credentials", "No linked GitHub account", "gh auth login")):
         return 3, f"GitHub lässt das Anlegen hier nicht zu: {kurz}\nWas dann hilft: {ANLEITUNG}, Abschnitt „Klappt es nicht“."
-    if "timed out" in fehler:
+    if any(t in fehler for t in ("timed out", "EOF", "connection reset")):
         return 1, "Keine Antwort von GitHub – das Repo kann trotzdem entstanden sein. Erst add_repo versuchen, nicht erneut starten."
     if "HTTP " in fehler:
         return 1, f"Anlegen gescheitert: {kurz}"
@@ -113,7 +113,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("name")
     p.add_argument("--beschreibung", default="")
-    p.add_argument("--warten", type=int, default=180)
+    p.add_argument("--warten", type=int)
     p.add_argument("--ueber-workflow", action="store_true",
                    help="Reserve: über den Workflow mit REPO_ANLEGEN_TOKEN (nur wenn Simon ihn eingetragen hat)")
     p.add_argument("--trocken", action="store_true", help="nur prüfen, nichts starten")
@@ -130,10 +130,14 @@ def main(argv=None):
         print(f"Trocken: würde {BESITZER}/{a.name} (privat) {weg} anlegen.")
         return 0
     if not a.ueber_workflow:
+        if a.beschreibung or a.warten is not None:
+            print("Hinweis: --beschreibung und --warten gelten nur mit --ueber-workflow und werden hier nicht verwendet.")
         code, satz = direkt_anlegen(a.name)
         print(satz)
         return code
 
+    if a.warten is None:
+        a.warten = 180
     # 30 s Spielraum für Uhrabweichung zwischen Sitzung und GitHub
     seit = datetime.fromtimestamp(time.time() - 30, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     laeufe_url = f"repos/{PLUGIN_REPO}/actions/workflows/{WORKFLOW}/runs?event=workflow_dispatch&per_page=20"
