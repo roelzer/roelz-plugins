@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.4.3 – Neue Repos direkt anlegen, ohne Schlüssel
+Anlass: 29.12.2026, der Lauf „Repo anlegen“ wurde rot und schickte eine Fehler-Mail. Der Token für den Umweg war nie eingetragen.
+- `scripts/repo_anlegen.py` legt private Repos jetzt direkt an; Cloud-Sitzungen dürfen das inzwischen. Der Workflow bleibt unverändert als Reserve (`--ueber-workflow`) und startet nie mehr von selbst.
+- Erfolg nur, wenn GitHub Besitzer und „privat“ bestätigt. `wissen/repo-anlegen.md` beschreibt den neuen Ablauf.
+- **Nicht geprüft:** ein echtes Anlegen aus einer Cloud-Sitzung; das zeigt sich beim nächsten neuen Projekt.
+
 ## 4.4.2 – Sicherheits-Schranke läuft von selbst
 Anlass: Simon, 28.12.2026: „Teste jetz das alles durch ob das auch zuverlässig greift“. Ergebnis: nur zum Teil.
 - **Neu: Prüfung nach jedem Commit** (`scripts/commit_pruefung.py`, Hook). In sechs echten Bauaufträgen in frischen Sitzungen ließ Claude die Schranke bei einer Kleinigkeit und bei „mach schnell, muss nicht geprüft werden“ ganz aus. Jetzt läuft sie ohne Zutun, Fehler gehen sofort an Claude zurück. Nachgemessen in vier frischen Läufen: jeder Commit geprüft, ein Fund wurde im selben Lauf behoben. Ein unabhängiger Prüfer fand an der ersten Fassung sechs Schwächen (u. a. meldete sie fremden Code nach einem Merge und verpasste Commits aus Skripten); jetzt sagt Gits HEAD-Protokoll, was neu ist.

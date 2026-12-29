@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """Neues privates GitHub-Repo unter roelzer anlegen – auch aus Cloud-Sitzungen, ohne Klick von Simon.
 
-Warum: Cloud-Sitzungen dürfen nur mit Repos arbeiten, die schon an der Sitzung hängen; `POST /user/repos` sperrt die
-Umgebung. Erlaubt ist aber, im angehängten Plugin-Repo einen Workflow zu starten. Der Workflow
-`.github/workflows/repo-anlegen.yml` in roelzer/roelz-plugins legt das Repo mit Simons fein begrenztem Token an
-(Geheimnis REPO_ANLEGEN_TOKEN, nur „Administration: write“). Er legt nur an – immer privat, nie etwas Vorhandenes
-ändern oder löschen.
+Weg 1 (Standard): direkt über `POST /user/repos`. Cloud-Sitzungen dürfen das seit Dezember 2026, wenn Simon ein neues
+Repo will – nur privat, ohne eigenen Schlüssel. Nur Name und `private=true` gehen mit; das Repo ist danach leer.
+Weg 2 (`--ueber-workflow`, Reserve): der Workflow `.github/workflows/repo-anlegen.yml` in roelzer/roelz-plugins mit
+Simons Token (Geheimnis REPO_ANLEGEN_TOKEN). Startet nie von selbst: ohne Token wird der Lauf rot und Simon bekommt
+eine Fehler-Mail (29.12.2026).
+Beide Wege legen nur an – immer privat, nie etwas Vorhandenes ändern oder löschen.
 
-Ablauf: Workflow starten, auf den Lauf warten, Ergebnis melden. Danach hängt die Sitzung das neue Repo mit dem
-Werkzeug `add_repo` (owner roelzer, access push) an – das kann kein Skript.
+Danach hängt die Sitzung das neue Repo mit dem Werkzeug `add_repo` (owner roelzer, access push) an.
 
-  python3 repo_anlegen.py <name> [--beschreibung TEXT] [--warten SEKUNDEN] [--trocken]
-Exit 0 = angelegt, 1 = Lauf gescheitert (Grund ausgegeben), 2 = Name ungültig, 3 = Schlüssel fehlt (Nur Simon),
-4 = gibt es schon, 5 = Workflow nicht erreichbar (roelz-plugins nicht angehängt, kein gh, kein Netz).
+  python3 repo_anlegen.py <name> [--trocken]
+  python3 repo_anlegen.py <name> --ueber-workflow [--beschreibung TEXT] [--warten SEKUNDEN]
+Exit 0 = angelegt, 1 = gescheitert oder unklar (Grund ausgegeben), 2 = Name ungültig, 3 = Zugriff oder Schlüssel fehlt
+(Nur Simon), 4 = gibt es schon, 5 = GitHub bzw. Workflow nicht erreichbar.
 Kosten: keine (ein Actions-Lauf von wenigen Sekunden im öffentlichen Repo).
 """
 import argparse
@@ -86,11 +87,35 @@ def meldungen_holen(lauf_id):
     return meldungen
 
 
+def direkt_anlegen(name):
+    """Repo ohne Umweg anlegen -> (exit-code, satz)."""
+    daten, fehler = gh("api", "-X", "POST", "user/repos", "-f", f"name={name}", "-F", "private=true")
+    if not fehler:
+        voll = daten.get("full_name", "") if isinstance(daten, dict) else ""
+        if voll.lower() == f"{BESITZER}/{name}".lower() and daten.get("private") is True:
+            return 0, (f"Angelegt: {voll} (privat, leer). Jetzt mit add_repo (owner {BESITZER}, repo {name}, access push) "
+                       "anhängen und zuerst main pushen.")
+        return 1, (f"Unerwartete Antwort von GitHub: Repo {voll or '?'}, privat: "
+                   f"{daten.get('private') if isinstance(daten, dict) else '?'}. Nicht erneut starten, erst nachsehen.")
+    kurz = fehler[:300]
+    if "already exists" in fehler:
+        return 4, "Das Repo gibt es schon – nichts geändert. Einfach mit add_repo anhängen."
+    if any(t in fehler for t in ("HTTP 401", "HTTP 403", "Bad credentials", "No linked GitHub account")):
+        return 3, f"GitHub lässt das Anlegen hier nicht zu: {kurz}\nWas dann hilft: {ANLEITUNG}, Abschnitt „Klappt es nicht“."
+    if "timed out" in fehler:
+        return 1, "Keine Antwort von GitHub – das Repo kann trotzdem entstanden sein. Erst add_repo versuchen, nicht erneut starten."
+    if "HTTP " in fehler:
+        return 1, f"Anlegen gescheitert: {kurz}"
+    return 5, f"GitHub nicht erreichbar: {kurz}"
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("name")
     p.add_argument("--beschreibung", default="")
     p.add_argument("--warten", type=int, default=180)
+    p.add_argument("--ueber-workflow", action="store_true",
+                   help="Reserve: über den Workflow mit REPO_ANLEGEN_TOKEN (nur wenn Simon ihn eingetragen hat)")
     p.add_argument("--trocken", action="store_true", help="nur prüfen, nichts starten")
     a = p.parse_args(argv)
 
@@ -101,8 +126,13 @@ def main(argv=None):
         print("Beschreibung zu lang (höchstens 350 Zeichen).")
         return 2
     if a.trocken:
-        print(f"Trocken: würde {BESITZER}/{a.name} (privat) über {PLUGIN_REPO}/{WORKFLOW} anlegen.")
+        weg = f"über {PLUGIN_REPO}/{WORKFLOW}" if a.ueber_workflow else "direkt"
+        print(f"Trocken: würde {BESITZER}/{a.name} (privat) {weg} anlegen.")
         return 0
+    if not a.ueber_workflow:
+        code, satz = direkt_anlegen(a.name)
+        print(satz)
+        return code
 
     # 30 s Spielraum für Uhrabweichung zwischen Sitzung und GitHub
     seit = datetime.fromtimestamp(time.time() - 30, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
