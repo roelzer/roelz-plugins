@@ -181,6 +181,25 @@ class Abschluss(Basis):
         self.assertEqual((o["tel"], o["ohneTel"]), ("tel:03023125014", 0))   # keine erfundene Nummer
         self.assertIn("In 10 Minuten", o["faellt"])         # von 5 auf 3 bei 1 °C je 5 Minuten
 
+    def test_leitwarte_ort_bleibt_leise_hinter_der_anlage(self):
+        d = os.path.join(P, "wissen", "design", "start", "leitwarte")
+        js = """const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),o=[];for(const [w,h] of [[1440,900],[1024,768],[390,844]]){
+          const p=await b.newPage({viewport:{width:w,height:h}});await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);
+          o.push(await p.evaluate(()=>{const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),hell=f=>{c.fillStyle=f;c.fillRect(0,0,1,1);const l=[...c.getImageData(0,0,1,1).data].slice(0,3).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*l[0]+.7152*l[1]+.0722*l[2]},
+            rot=f=>{c.fillStyle=f;c.fillRect(0,0,1,1);const[r,g,b]=c.getImageData(0,0,1,1).data;return r>g+40&&r>b+40},farbe=e=>{const s=getComputedStyle(e);return s.fill==='none'?s.stroke:s.fill},
+            tinte=hell(getComputedStyle(document.body).color),svg=document.querySelector('#schnitt'),ort=document.querySelector('#ort'),t=[...ort.children],text=document.querySelector('#text');
+            return{vorn:[...svg.children].indexOf(ort)<[...svg.children].findIndex(x=>x.matches('[data-n],.boden,.rohr')),kontrast:Math.min(...t.map(e=>{return(hell(farbe(e))+.05)/(tinte+.05)})),
+              da:t.every(e=>{const q=e.getBoundingClientRect();return q.height>0&&q.left<=0&&q.right>=innerWidth}),rot:t.some(e=>rot(farbe(e))),
+              unterText:Math.min(...t.map(e=>e.getBoundingClientRect().top))>=Math.max(...[...text.children].filter(e=>e.offsetHeight&&innerWidth>820).map(e=>e.getBoundingClientRect().bottom),0),quer:document.documentElement.scrollWidth<=innerWidth}}))}console.log(JSON.stringify(o));await b.close()})()"""
+        wurzel = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
+        r = subprocess.run(["node", "-e", js, os.path.join(d, "index.html")], capture_output=True, text=True,
+                           env={**os.environ, "NODE_PATH": wurzel})
+        if "Cannot find module 'playwright'" in r.stderr:
+            self.skipTest("ohne Playwright")
+        for o in json.loads(r.stdout):
+            self.assertGreaterEqual(o.pop("kontrast"), 4.5)      # jede Fläche trägt die Schrift, die auf ihr liegen kann
+            self.assertEqual(o, {"vorn": True, "da": True, "rot": False, "unterText": True, "quer": True})
+
     def test_foto_marken_sitzen_im_bild_und_schritte_haken_ab(self):
         d = os.path.join(P, "wissen", "design", "start", "foto")
         js = """const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),o=[];for(const [w,h] of [[1440,900],[1024,768],[390,844]]){
