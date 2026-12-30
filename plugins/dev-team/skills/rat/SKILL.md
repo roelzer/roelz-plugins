@@ -32,7 +32,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/rat.py" zeigen --json
 Kurz, höchstens eine Seite, im Projekt als `docs/rat/<datum>-fragen.md`:
 - **Frage** neutral in einem Satz, ohne Lieblingsoption und Suggestivwörter.
 - **Optionen:** 2–4, je ein Satz, in zufälliger Reihenfolge, **ohne** eigene Empfehlung. Gibt es keine: „offen“.
-- **Was Simon gesagt hat**, wörtlich. **Hintergrund:** nur was nötig ist (Ziel, Rahmen, Dateien mit Pfad, geklärte Fakten). **Wie umkehrbar** ist jede Option?
+- **Was Simon gesagt hat**, wörtlich. **Hintergrund:** nur was nötig ist (Ziel, Rahmen, Dateien mit Pfad, geklärte Fakten). Fakten, an denen die Wahl hängt, klärst du vorher selbst mit ein bis drei Websuchen: Preise, konkrete Produkte, gesetzliche Pflichten und Fristen im Fachgebiet. Bei Geldfragen rechnest du jede Option über drei Jahre durch. **Wie umkehrbar** ist jede Option?
 
 ## 3. Runde 1: Jeder antwortet allein
 Alle aktiven Mitglieder **in einer einzigen Nachricht parallel** mit dem Werkzeug `Agent`. Keiner erfährt, was ein anderer denkt oder was du bevorzugst.
@@ -63,7 +63,14 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/rat.py" protokoll-ordner --thema "<Thema 
 Im Projekt landet es in `docs/rat/`, sonst in `~/rat-protokolle/`. Inhalt: Kopf (Datum, Mitglieder, Agentenläufe), Frage und Optionen, **Empfehlung** mit Stimmen (z. B. 4:1) und Einigkeit (einig, klar = eine Gegenstimme, knapp, gespalten), 2–3 Sätze warum mit Bedingungen, **nächster Schritt**, **Gegenstimme** mit dem stärksten Argument und ihren Kosten, Tabelle der Stimmen (Mitglied, Buchstabe, Runde 1, Sicherheit, Runde 2), Antworten im Wortlaut gekürzt. Im Dev-Team-Projekt zusätzlich je Frage eine Zeile in `docs/ENTSCHEIDUNGEN.md` nach `wissen/rat.md`.
 
 ## 6. Antwort an Simon
-Höchstens 8 Zeilen: Empfehlung mit Stimmen und Einigkeit („Option A (4:1, klar)“), ein Satz warum, ein Satz Gegenstimme, nächster Schritt, Pfad zum Protokoll. Der Rat empfiehlt, Simon entscheidet – umsetzen nur, wenn Simon das vorher gesagt hat oder der Rat im laufenden Auftrag nach `wissen/rat.md` entscheidet.
+Er soll danach handeln können, ohne das Protokoll zu öffnen. Ohne Ratsjargon, höchstens etwa 300 Wörter:
+1. **Die Entscheidung** in einem Satz, konkret (Preis, Produkte, Umfang), dazu „der Rat war einig“ oder „knapp, weil …“.
+2. **Warum**, und warum die anderen Wege nicht: je ein Satz mit dem stärksten Grund. Zahlen, die den Ausschlag geben, als kleine Tabelle.
+3. **Was sie kippt:** die Bedingung und was dann gilt; hier steckt das stärkste Gegenargument.
+4. **So geht es weiter:** zwei bis vier Schritte in Reihenfolge, mit Namen und Prüfpunkten. Was sofort schützt (Daten sichern), zuerst.
+5. Letzte Zeile: was nicht geprüft ist, und der Pfad zum Protokoll.
+
+Du ergänzt Fakten, änderst den Beschluss aber nicht. Der Rat empfiehlt, Simon entscheidet – umsetzen nur, wenn Simon das vorher gesagt hat oder der Rat im laufenden Auftrag nach `wissen/rat.md` entscheidet.
 
 ## Grenzen
 - Mitglieder ändern nichts an Dateien; nur du schreibst Fragenblatt und Protokoll.

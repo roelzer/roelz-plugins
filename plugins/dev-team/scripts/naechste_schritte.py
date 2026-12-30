@@ -22,7 +22,7 @@ FERTIG = re.compile(
     r"liegt (im|unter|in)|gibt .{0,40} aus)\b", re.IGNORECASE)
 VORSCHLAG = re.compile(
     r"(nächste[nr]? schritte?|naechste[nr]? schritte?|als nächstes|als naechstes|vorschl[äa]ge?|soll ich|"
-    r"möchtest du|willst du|wenn du willst)", re.IGNORECASE)
+    r"möchtest du|willst du|wenn du willst|so geht es weiter|so fangt ihr an|mein rat\b)", re.IGNORECASE)
 # Die Ergänzung wird oft die letzte, eigene Nachricht. Steht darin nur die Schrittliste, sieht der Leser (und die
 # Messung, die nur die letzte Nachricht bewertet) nicht mehr, was entstanden ist – darum zuerst ein Satz Ergebnis.
 GRUND = ("Bevor du aufhörst: Schließ mit 1–3 konkreten nächsten Schritten zum Anklicken ab (je ein Satz was und "
@@ -50,6 +50,11 @@ ENTSCHEIDEN = ("Nicht fragen, ob du Team, Agent, Rat oder eine Prüfung einsetze
                "Schlüssel).")
 
 
+LESEND = {"Read", "Glob", "Grep", "Skill", "ToolSearch", "WebSearch", "WebFetch", "TodoWrite"}
+LESEBEFEHLE = {"ls", "cat", "head", "tail", "grep", "rg", "find", "wc", "pwd", "echo", "cd", "test", "[", "true", "stat"}
+GIT_LESEND = {"log", "status", "diff", "show", "ls-files", "rev-parse"}
+
+
 def fragt_ob_einsetzen(text):
     """True, wenn die Antwort mit einer Erlaubnisfrage zum Einsatz von Team, Agent oder Prüfung endet."""
     schluss = (text or "").strip()[-500:]
@@ -62,36 +67,74 @@ def fragt_ob_einsetzen(text):
     return bool(EINSATZ.search(umfeld)) and not FREIGABE.search(frage)
 
 
-def agent_in_diesem_zug(eingabe):
-    """True, wenn seit der letzten Nachricht des Nutzers ein Agent lief – dann sind Vorschläge echte Folgearbeit."""
+def vom_system(e, inhalt):
+    """True bei Nutzerzeilen, die Claude Code selbst schreibt: Skill-Texte, Verdichtung, Meldung eines Hintergrund-Agenten.
+    Sie beginnen keinen neuen Auftrag; der Bau davor zählt weiter."""
+    if e.get("isMeta") or e.get("isCompactSummary"):
+        return True
+    text = inhalt if isinstance(inhalt, str) else "".join(
+        c.get("text") or "" for c in (inhalt or []) if isinstance(c, dict) and c.get("type") == "text")
+    herkunft = e.get("origin")
+    return (isinstance(herkunft, dict) and herkunft.get("kind") == "task-notification") or "<task-notification>" in text[:400]
+
+
+def werkzeuge_im_zug(eingabe):
+    """Werkzeugaufrufe seit der letzten Nachricht des Nutzers als [(Name, Eingabe)]; None, wenn das Protokoll fehlt."""
     pfad = eingabe.get("transcript_path")
     if not pfad:
-        return False
-    lief = False
+        return None
     try:
         with open(pfad, encoding="utf-8") as f:
             zeilen = f.readlines()
-    except OSError:
+    except (OSError, UnicodeDecodeError):
+        return None
+    aufrufe, gelesen = [], False
+    for zeile in zeilen:
+        try:
+            e = json.loads(zeile)
+        except ValueError:
+            continue
+        m = e.get("message") if isinstance(e, dict) else None
+        if not isinstance(m, dict):
+            continue
+        gelesen = True
+        inhalt = m.get("content")
+        if m.get("role") == "user" and not vom_system(e, inhalt) and (isinstance(inhalt, str) or any(
+                isinstance(c, dict) and c.get("type") == "text" for c in (inhalt or []))):
+            aufrufe = []
+        elif m.get("role") == "assistant" and isinstance(inhalt, list):
+            aufrufe += [(c.get("name"), c.get("input") or {}) for c in inhalt
+                        if isinstance(c, dict) and c.get("type") == "tool_use"]
+    return aufrufe if gelesen else None
+
+
+def agent_in_diesem_zug(eingabe):
+    """True, wenn seit der letzten Nachricht des Nutzers ein Agent lief – dann sind Vorschläge echte Folgearbeit."""
+    return any(name in ("Agent", "Task") for name, _ in werkzeuge_im_zug(eingabe) or [])
+
+
+def nur_beraten(eingabe):
+    """True, wenn in diesem Zug nichts gebaut wurde: nur gelesen, gesucht, geantwortet. Dann ist die Antwort das
+    Ergebnis. Der Zwang zur „Kurzform“ ersetzte am 30.12.2026 eine Ideenliste durch ihre Zusammenfassung.
+    Ohne Protokoll False, dann bleibt es beim alten Verhalten."""
+    aufrufe = werkzeuge_im_zug(eingabe)
+    if aufrufe is None:
         return False
-    try:
-        for zeile in zeilen:
-            try:
-                e = json.loads(zeile)
-            except ValueError:
-                continue
-            m = e.get("message") if isinstance(e, dict) else None
-            if not isinstance(m, dict):
-                continue
-            inhalt = m.get("content")
-            if m.get("role") == "user" and (isinstance(inhalt, str) or any(
-                    isinstance(c, dict) and c.get("type") == "text" for c in (inhalt or []))):
-                lief = False
-            elif m.get("role") == "assistant" and isinstance(inhalt, list):
-                lief = lief or any(isinstance(c, dict) and c.get("type") == "tool_use"
-                                   and c.get("name") in ("Agent", "Task") for c in inhalt)
-    except OSError:
+    return all(name in LESEND or (name == "Bash" and nur_lesen(e.get("command"))) for name, e in aufrufe)
+
+
+def nur_lesen(befehl):
+    """True, wenn jeder Teil eines Shell-Befehls mit einem reinen Lesebefehl beginnt und nichts in Dateien umleitet."""
+    befehl = re.sub(r"\d?>\s*/dev/null|2>&1", "", str(befehl or ""))
+    if not befehl.strip() or re.search(r">|`|\$\(|<\(|(?<!&)&(?!&)", befehl):
         return False
-    return lief
+    teile = [t.strip() for t in re.split(r"&&|\|\||[;|\n]", befehl) if t.strip()]
+    for teil in teile:
+        worte = teil.split()
+        lesend = worte[0] in LESEBEFEHLE or (worte[0] == "git" and len(worte) > 1 and worte[1] in GIT_LESEND)
+        if not lesend or re.search(r"\s-(delete|exec|ok|fprint|-output|-ext-diff)", teil):
+            return False
+    return True
 
 
 def letzte_antwort(eingabe):
@@ -138,7 +181,7 @@ def main():
     text = letzte_antwort(eingabe)
     if fragt_ob_einsetzen(text) and not agent_in_diesem_zug(eingabe):
         print(json.dumps({"decision": "block", "reason": ENTSCHEIDEN}, ensure_ascii=False))
-    elif braucht_vorschlaege(text):
+    elif braucht_vorschlaege(text) and not nur_beraten(eingabe):
         print(json.dumps({"decision": "block", "reason": GRUND}, ensure_ascii=False))
     return 0
 

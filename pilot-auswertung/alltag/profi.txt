@@ -1,0 +1,1 @@
+recherchier mal wie die profis pdf rechnungen automatisch auslesen (lieferant, betrag, datum, positionen) und was es dafür auf github gibt. soll lokal laufen und nix kosten, gewerblich nutzbar. was nehmen wir?

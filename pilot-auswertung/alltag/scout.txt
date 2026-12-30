@@ -1,0 +1,1 @@
+gibt es für claude code schon was fertiges, skill oder mcp server, um excel dateien sauber zu lesen und zu schreiben ohne dass formeln kaputt gehen? was lohnt sich wirklich?
