@@ -89,7 +89,7 @@ function zeige(d){jetzt=d;$("#uhr").textContent=d.zeit;// Station gezeichnet, ab
  sp.sort((a,b)=>a.x-b.x);for(let i=1;i<sp.length;)if(sp[i].x<sp[i-1].x+sp[i-1].b-20){sp[i-1].n.push(...sp[i].n);sp.splice(i,1)}else i++;
  const heisst=n=>M[n]?.name||gruppe(n).querySelector("[data-t=name]")?.textContent||"";
  setze($("#frei"),frei.map(zeile).join(""));
- setze($("#rest"),sp.map(({n,b,x})=>`<li${n.includes(s?.wert)?` class="stoer${s.kalt?.includes(s.wert)?" kalt":""}"`:""} style="left:${(x/voll*100).toFixed(2)}%;width:${(b/voll*100).toFixed(2)}%"><h2>${e(n.map(heisst).filter(Boolean).join(", "))}</h2>${d.rest.filter(w=>n.includes(w.an)&&!frei.includes(w)).map(zeile).join("")}</li>`).join("")+(frei.length?`<li class="frei"><h2>Allgemein</h2>${frei.map(zeile).join("")}</li>`:""));
+ setze($("#rest"),sp.map(({n,b,x})=>`<li${n.includes(s?.wert)?` class="stoer${s.kalt?.includes(s.wert)?" kalt":""}"`:""} style="left:${(x/voll*100).toFixed(2)}%;width:${(b/voll*100).toFixed(2)}%"><h2>${e(n.map(heisst).filter(Boolean).join(", ")||n.join(", "))}</h2>${d.rest.filter(w=>n.includes(w.an)&&!frei.includes(w)).map(zeile).join("")}</li>`).join("")+(frei.length?`<li class="frei"><h2>Allgemein</h2>${frei.map(zeile).join("")}</li>`:""));
  const g=s&&gruppe(s.wert),l=g&&lage(g),k=$("#saeule");k.style.display=l?"":"none";k.classList.toggle("kalt",!!s?.kalt?.includes(s.wert));if(l){k.setAttribute("x",l.x);k.setAttribute("width",l.b)}lege();boden()}
 const NS=$("#schnitt").namespaceURI,VOLL=$("#schnitt").getAttribute("viewBox"),gruppe=n=>document.querySelector(`#schnitt [data-n="${CSS.escape(n)}"]`);
 // Umriss einer Gruppe im Maß der Zeichnung
