@@ -1,0 +1,1 @@
+wir haben für eine kleine schreinerei ein online formular gebaut wo kunden eine küche anfragen können: name, telefon, maße, wunschtermin, fotos hochladen, absenden, dann steht da danke wir melden uns. funktioniert. was fehlt noch damit die leute richtig begeistert sind? nur vorschläge, nix bauen.

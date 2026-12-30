@@ -1,0 +1,1 @@
+wir haben für einen fußballverein eine seite gebaut wo eltern ihre kinder für das sommercamp anmelden: name, alter, größe fürs trikot, allergien, zahlung per überweisung. läuft. was könnten wir noch machen dass die eltern sagen boah, die denken an alles?

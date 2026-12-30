@@ -1,5 +1,12 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.5.0 – Ideen, Rat und Lösungswege: konkret statt Kurzbericht
+Anlass: Simon, 30.12.2026: „Besser alles noch so nach dass allesmessbar besser ist“. Erste Messung der Beratungs-Skills gegen „ohne Plugin“: `wow`, `loesungsweg` und `rat` verloren.
+- **Fehler behoben:** Der Abschluss-Hook (`naechste_schritte.py`) zwang auch reine Beratungsantworten zu einer Kurzfassung, sobald ein Wort wie „gebaut“ vorkam. Er greift jetzt nur, wenn im Zug wirklich gebaut wurde; Meldungen von Hintergrund-Agenten und Verdichtungen zählen nicht als neuer Auftrag.
+- **Grundgesetz:** Fragen, Ideen und Rat sind kein Bericht: keine Ampel, keine Fünf-Punkte-Grenze, zuerst die Empfehlung, echte Namen, was sie kippt.
+- **`wow`:** eigener kurzer Weg für reine Ideenfragen, ohne Agent. **`loesungsweg`:** Empfehlung sofort, eine Zahl, jede genannte Sorge einzeln beantwortet, Befehls- und Tarifnamen nur nachgelesen. **`rat`:** Fakten vorher klären, Antwort mit Produkten, Rechnung, Kipp-Bedingung und Schritten.
+- **Gemessen** (`pilot-auswertung/alltag/README.md`, je 1 Lauf, 2 Urteile): `rat` vorher 7 gegen 8,25 ohne, jetzt 8,1 gegen 7,1; `wow` 7,25 gegen 7,6, jetzt 8,25 gegen 7,5; `loesungsweg` 7,25 gegen 7,75, jetzt 8 gegen 7,75, also nur knapp. Eine neue Fassung von `recherche` brachte nichts und ist nicht drin.
+
 ## 4.4.2 – Sicherheits-Schranke läuft von selbst
 Anlass: Simon, 28.12.2026: „Teste jetz das alles durch ob das auch zuverlässig greift“. Ergebnis: nur zum Teil.
 - **Neu: Prüfung nach jedem Commit** (`scripts/commit_pruefung.py`, Hook). In sechs echten Bauaufträgen in frischen Sitzungen ließ Claude die Schranke bei einer Kleinigkeit und bei „mach schnell, muss nicht geprüft werden“ ganz aus. Jetzt läuft sie ohne Zutun, Fehler gehen sofort an Claude zurück. Nachgemessen in vier frischen Läufen: jeder Commit geprüft, ein Fund wurde im selben Lauf behoben. Ein unabhängiger Prüfer fand an der ersten Fassung sechs Schwächen (u. a. meldete sie fremden Code nach einem Merge und verpasste Commits aus Skripten); jetzt sagt Gits HEAD-Protokoll, was neu ist.

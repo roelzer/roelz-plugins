@@ -1,0 +1,1 @@
+ein metallbauer zeichnet in autocad und tippt danach die stückliste von hand in excel ab, jeden tag ungefähr eine stunde, ein zeichner. manchmal vertippt er sich und es wird falsch bestellt. wie lösen wir das am besten und wie lang dauert das?
