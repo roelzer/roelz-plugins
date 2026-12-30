@@ -122,7 +122,7 @@ class Abschluss(Basis):
            const w2={...DATEN.werte};delete w2.tank2;r.weg=[mit({stoerung:null,werte:w2}).h,document.querySelector('[data-n=tank2] [data-t=wert]').textContent];
            r.blind=mit({werte:tank('tank3',{wert:null})}).t.includes('ist die Grenze erreicht');
            mit({});mit({minute:830});document.querySelector('#plan button').click();r.minis=Math.max(...[...document.querySelectorAll('#andere [data-m]')].map(x=>x.children.length));document.querySelector('#plan button').click();
-           r.eis=(mit({stoerung:st({kalt:['tank3']})}),[...document.querySelectorAll('.kalt')].map(x=>x.dataset.n));
+           r.eis=(mit({stoerung:st({kalt:['tank3']})}),[...document.querySelectorAll('#schnitt [data-n].kalt')].map(x=>x.dataset.n));
            r.erholt=mit({werte:tank('tank3',{wert:1.6,min:2}),stoerung:st({verlauf:[1,1.2,1.4,1.6]})}).t.includes('ist die Grenze erreicht');
            const heiss={stoerung:null,werte:tank('tank1',{wert:9})};mit(heiss);document.querySelector('#tun button').click();r.pruefe=gedrueckt();mit({stoerung:null});mit(heiss);r.wieder=gedrueckt();
            const plan=()=>[...document.querySelectorAll('#plan button')].map(x=>x.getAttribute('aria-pressed')+x.textContent),q=()=>document.querySelector('.quelle')?.textContent;
