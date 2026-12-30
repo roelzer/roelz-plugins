@@ -6,9 +6,9 @@ Fertige, fotografierte Bildschirme in reinem HTML und CSS. Bild aller Vorlagen: 
 |---|---|---|
 | `modell/` | ein Problem mit Ursache, Weg und Folge: Anlage, Leitung, Bauteil, Möbel. Ein in Blender gerechnetes Bild trägt den Bildschirm (`szene.py`, `fach/video/scripts/bild_kern.py`), Rechenzeit rund zwei Minuten | eigene Arbeit (MIT wie das Plugin), 26.12.2026 |
 | `material/` | Aufträge oder Dinge nach Termin, aus einem greifbaren Stoff: Schreinerei, Steinmetz, Schneiderei, Gärtnerei | eigene Arbeit (MIT wie das Plugin), aus einem Messlauf vom 25.12.2026 |
-| `foto/` | Baustellen, Objekte, kleine Website: alles, wovon es eigene Fotos gibt, die das Gemeinte zeigen | Isle Thorne Collective, Codrops, Gestaltung Elena Smirnova (MIT) |
+| `foto/` | Baustellen, Objekte, Tiere, Produkte: alles, wovon es eigene Fotos gibt. Links der Plan, dieselben Nummern im Foto an der richtigen Stelle, ein Klick holt ein anderes Foto groß | eigene Arbeit (MIT wie das Plugin), 30.12.2026 |
 | `karte/` | Einsätze, Fahrten, Standorte, Netze: alles, was einen Ort hat | Logistik-Bildschirm aus next-shadcn-admin-dashboard, Mohammed Arham Khan (MIT) |
-| `leitwarte/` | Messwerte, Anlagen, Maschinen, Warnungen: alles, was laufend misst | Patientenmonitor aus demselben Projekt (MIT) |
+| `leitwarte/` | laufende Messwerte: ein gerechnetes Modell, in dem jede Station einzeln rot werden kann (`B.station`), Vorhersage aus dem Verlauf, `zeige(daten)` für echte Werte | eigene Arbeit (MIT wie das Plugin), 30.12.2026 |
 
 - Schriften: Instrument Sans und Sofia Sans Extra Condensed (OFL). Lizenztexte liegen je Vorlage in `LIZENZEN.md` und werden mitkopiert. Fotos in `foto/bilder/`: Ausschnitte aus Poly Haven (CC0): abandoned_tiled_room, boiler_room, interior_construction, unfinished_office, modern_bathroom. Hölzer in `material/stoff/`: ash_veneer, cherry_veneer, sapele_veneer_02, walnut_veneer_02 (abgedunkelt), white_maple_veneer (Poly Haven, CC0).
 - Karte: `node karte_bild.mjs <ziel.jpg> --punkte punkte.json --groesse 1000x900` holt sie einmal beim Bauen und schreibt die Lage der Punkte daneben. OpenFreeMap, Daten OpenStreetMap; der Quellenvermerk bleibt stehen.
