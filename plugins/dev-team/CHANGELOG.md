@@ -1,5 +1,10 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.5.6 – Sinnvolle Bewegung kommt von selbst
+Anlass: Simon, 30.12.2026, zu einem Reel mit zehn Website-Animationen: „Aber das kann ich mir doch nicht merken, soll sowas als Werkzeug nicht mit rein?“
+- **Neue Zeile „Bedienen“ in `wissen/fallen.md`** (wird vor jedem Bau gelesen): Ein falsches Feld schüttelt einmal kurz, „Senden“ wird weich zu „Gesendet“, ein Menü wächst aus seinem Knopf, bei neuem Preis wechseln die Ziffern nacheinander. Mit Rücksicht auf „Bewegung reduzieren“, ohne Schmuck. Design-Skill und Oberflächen-Standard verweisen darauf, `handwerk.md` 3b nennt Feld und Menü.
+- **Gemessen** (neuer Messfall `bewegung-von-selbst`, der Auftrag erwähnt keine Bewegung): alt 0/3, neu 3/3; ein Lauf dauert rund 116 statt 78 Sekunden. An Websites und Design-Vorlagen nicht eigens gemessen.
+
 ## 4.5.5 – Design: Leitwarte steht an ihrem Ort
 Anlass: Simon, 30.12.2026: mit Skill „schon deutlich besser, wenn jetz der Hintergrund da vielleicht auch noch besser passen würde“.
 - **`leitwarte`:** Hinter der Anlage liegt jetzt der Ort des Betriebs statt einer glatten Fläche (Gruppe `#ort`): draußen die Landschaft, drinnen der Raum aus wenigen Flächen. Die Töne mischen sich aus der Farbe des Betriebs, bleiben leise und tragen die Schrift mit mindestens 4,5:1. `--luft` ist die Farbe von Himmel oder Wand dort, kein beliebiger Pastellton.

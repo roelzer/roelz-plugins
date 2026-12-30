@@ -38,7 +38,7 @@ Die Vorlage gibt Aufteilung, Größen und Abstände vor; die bleiben. Alles ande
 - Beispielwerte in der Antwort nennen, nichts Echtes erfinden.
 
 ## 3. Ansehen und eine Runde nachbessern
-Laptop (1440), Tablet (1024) und Handy (390) fotografieren, neben `uebersicht.jpg` halten: Ist deins schwächer, wo genau? Das eine beheben. Dann Ausschnitt für Ausschnitt: nichts abgeschnitten, Text nie auf unruhigem Bild, Nebentext ab 13 px. Alle Knöpfe und Zeilen reagieren.
+Laptop (1440), Tablet (1024) und Handy (390) fotografieren, neben `uebersicht.jpg` halten: Ist deins schwächer, wo genau? Das eine beheben. Dann Ausschnitt für Ausschnitt: nichts abgeschnitten, Text nie auf unruhigem Bild, Nebentext ab 13 px. Alle Knöpfe und Zeilen reagieren; Feld, Sende-Knopf, Menü und Preis nach `<P>/wissen/fallen.md`, Zeile „Bedienen“.
 `node <P>/scripts/ki_look.mjs <ordner-mit-index.html> design/ki-look.json`, `P0` beheben; die Abschluss-Sperre verlangt den Lauf nach der letzten Änderung.
 
 Ziel: fertig in **15 Minuten**. Blender nur für das eine Bild von `modell`, sonst kein selbst gebautes 3D auf diesem Weg. Keine weiteren Richtungen, kein Prüfer nötig, außer der Auftrag verlangt es.
