@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.5.5 – Design: Leitwarte steht an ihrem Ort
+Anlass: Simon, 30.12.2026: mit Skill „schon deutlich besser, wenn jetz der Hintergrund da vielleicht auch noch besser passen würde“.
+- **`leitwarte`:** Hinter der Anlage liegt jetzt der Ort des Betriebs statt einer glatten Fläche (Gruppe `#ort`): draußen die Landschaft, drinnen der Raum aus wenigen Flächen. Die Töne mischen sich aus der Farbe des Betriebs, bleiben leise und tragen die Schrift mit mindestens 4,5:1. `--luft` ist die Farbe von Himmel oder Wand dort, kein beliebiger Pastellton.
+- **Behoben nach unabhängiger Prüfung:** Am Handy verschwand ein Teil des Hintergrunds (Klassenname `fern` doppelt belegt).
+- **Gemessen** (`pilot-auswertung/design/README.md`, gleiche Seite mit und ohne Hintergrund, 2 blinde Urteile): Kieswerk 8 · 8 gegen 7,5 · 7, also draußen besser. Serverraum 8 · 8 gegen 8,4 · 8, also drinnen kein Gewinn; deshalb dort nur zwei, drei Flächen ohne Fugen und Streifen.
+
 ## 4.5.2 – Design: Leitwarte mit Betriebswissen
 Anlass: Simon, 30.12.2026: „Besser alles noch so nach dass allesmessbar besser ist“. `leitwarte` stand an frischen Aufgaben nur unentschieden.
 - **Gezeichneter Anlagenschnitt statt 3D-Modell:** Messwerte stehen in den Behältern, weitere Werte unter ihrer Station, die Leitung verbindet alles. Störung, Weg und Folge färben sich nach Störmeldung und Grenzwert. Kein Blender mehr, dadurch rund 5 statt 12 Minuten.
