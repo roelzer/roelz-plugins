@@ -106,11 +106,8 @@ class Abschluss(Basis):
 
     def test_leitwarte_faerbt_nach_messwert_und_erfindet_nichts(self):
         d = os.path.join(P, "wissen", "design", "start", "leitwarte")
-        stationen = {f"tank{i}" for i in range(1, 5)} | {f"ventil{i}" for i in range(1, 5)} | {"anlage", "haupt"}
-        for f in ("quer", "hoch"):
-            self.assertEqual({n[len(f"rot-{f}-"):-5] for n in os.listdir(d) if n.startswith(f"rot-{f}-")}, stationen)
         js = """const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage(),fehler=[];p.on('pageerror',e=>fehler.push(String(e)));await p.goto('file://'+process.argv[1]);
-          const o=await p.evaluate(()=>{const lies=()=>({h:document.querySelector('h1').textContent,rot:[...document.querySelectorAll('#ebenen img')].map(i=>i.getAttribute('src').slice(9,-5)),t:document.querySelector('#text').textContent,s:document.querySelector('[data-n=tank1]')?.textContent}),
+          const o=await p.evaluate(()=>{const lies=()=>({h:document.querySelector('h1').textContent,rot:[...document.querySelectorAll('#schnitt .rot')].map(i=>i.dataset.n).sort(),t:document.querySelector('#text').textContent,s:document.querySelector('[data-n=tank1]')?.textContent}),
            mit=(d)=>{zeige({...DATEN,...d});return lies()},tank=(n,w)=>({...DATEN.werte,[n]:{...DATEN.werte[n],...w}}),st=(d)=>({...DATEN.stoerung,...d}),r={},gedrueckt=()=>document.querySelector('#tun button').getAttribute('aria-pressed');
            r.start=lies();
            document.querySelector('#tun button').focus();document.querySelector('#tun button').click();r.mein=gedrueckt();r.fokus=document.activeElement===document.querySelector('#tun button');
@@ -138,7 +135,7 @@ class Abschluss(Basis):
             self.skipTest("ohne Playwright")
         o = json.loads(r.stdout)
         self.assertEqual(o["fehler"], [])
-        self.assertEqual(o["start"]["rot"], ["ventil3", "tank3"])
+        self.assertEqual(o["start"]["rot"], ["tank3", "ventil3"])
         self.assertIn("15 Minuten", o["start"]["t"])       # (6 − 5,1) °C bei 0,3 °C je 5 Minuten
         self.assertEqual((o["mein"], o["fokus"], o["neu"]), ("true", True, "false"))   # neue Störung ist nicht schon übernommen
         self.assertEqual((o["ruhig"]["h"], o["ruhig"]["rot"]), ("Alles läuft.", []))
