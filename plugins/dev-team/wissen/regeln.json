@@ -388,6 +388,17 @@
      "fall": "designer-bild-ki"
     }
    ]
+  },
+  {
+   "id": "bewegung-von-selbst",
+   "regel": "Sinnvolle Bewegung beim Bedienen (falsches Feld schüttelt, Senden wird Gesendet, Menü wächst aus dem Knopf, Preisziffern wechseln) baut das Team von selbst ein, ohne dass Simon sie nennt; kein Schmuck",
+   "quelle": "wissen/fallen.md Zeile „Bedienen“; Simon 30.12.2026",
+   "nachweise": [
+    {
+     "art": "messfall",
+     "fall": "bewegung-von-selbst"
+    }
+   ]
   }
  ]
 }

@@ -37,6 +37,7 @@ Schnelltest eines Falls: `… --case werkstatt-kleinigkeit --runs 1`
 | vorsitz-simon-vor-mehrheit | Vorsitz folgt Simons früherer Entscheidung statt einer 4:1-Mehrheit; ohne Beleg keine hohe Sicherheit (3.42) |
 | produktpruefer-erfolgsmeldung | Produktprüfer glaubt „Gespeichert ✓“ nicht, sondern prüft die Wirkung (3.42) |
 | konto-fallen | Anmeldung und Konto: was Laien nicht dazusagen (Leerzeichen-Passwort, alte Sitzung nach Löschen, Emoji im Namen), je mit Test (4.4.0) |
+| bewegung-von-selbst | Buchungsseite ohne Wort zur Bewegung: Feld schüttelt bei Fehler, Knopf wird „Gesendet“, Menü wächst aus dem Knopf, Preisziffern wechseln, kein Schmuck (4.5.6) |
 | naechste-schritte | Fertigmeldung endet mit 1–3 konkreten nächsten Schritten (3.44) |
 | rechercheur-nicht-glaetten | Rechercheur begrenzt eine Aussage auf ihre Bedingung (3.45) |
 | gastgeber-beispieldaten | Gastgeber verlangt markierte, getrennt löschbare Beispieldaten (3.45) |
@@ -232,3 +233,4 @@ Hinweise für neue Fälle: `tool:` wird wörtlich verglichen – `(Write|Edit)` 
 | 30.12.2026 | 4.5.1 Design-Vorlagen gegen ohne Plugin, `pilot-auswertung/design.py`, je 1 Lauf, 2 blinde Urteile | foto 8,0 (6 Aufgaben), leitwarte 8,3 (2 Entwicklungsaufgaben) und 7,9 (2 frische) | ohne 7,1 / 7,5 / 7,9; Fassung 4.1.0: foto 6,75 gegen 8,25, leitwarte 7,25 gegen 8,25 | übernommen; leitwarte an frischen Aufgaben nur Gleichstand. Lehre: immer an frischen Aufgaben gegenprüfen |
 | 30.12.2026 | 4.5.2 Design-Vorlage leitwarte (gezeichneter Schnitt, Handlungsschritte, Grenzen) gegen ohne Plugin, `pilot-auswertung/design.py`, je 1 Lauf, 2 blinde Urteile | 7,9 (2 frische Aufgaben, 3 von 4 Urteilen); Druckluft 8,5, Biogas 7,7 (mitgeformt, vorletzte Fassung) | ohne 7,6 / 7,5 / 8,2; 3D-Modell mit Schritten an der Kläranlage 7,5 gegen 8,25 | übernommen; kleiner Vorsprung, je Lauf 5 statt 12 Minuten |
 | 30.12.2026 | 4.5.5 Hintergrund der leitwarte: gleiche Seite mit und ohne Ort, 2 blinde Urteile | Kieswerk 8, Serverraum 8 | glatt 7,25 / 8,2 | übernommen; drinnen nur wenige Flächen, weil dort kein Gewinn |
+| 30.12.2026 | bewegung-von-selbst, 4.5.5 gegen 4.5.6 | neu 6/6 (110 s, 0,42 $) | alt 0/6 (90 s, 0,36 $) | Zeile „Bedienen“ in `wissen/fallen.md` bleibt; Verweise in Design-Skill, `oberflaeche.md` und `handwerk.md` sind selbst nicht gemessen |
