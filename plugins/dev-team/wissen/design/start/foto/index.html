@@ -1,22 +1,38 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brandl Haustechnik · Bautagebuch</title><link rel="stylesheet" href="stil.css">
-<body>
-<header class="raster"><b>Brandl Haustechnik</b><nav><a href="#heute" aria-current="page">Heute</a>, <a href="#berichte">Berichte</a>, <a href="#monteure">Monteure</a></nav><span>Dienstag, 12. Januar</span></header>
-<main id="heute">
-<section class="lage">
- <div class="karte steht"><p>Bad im Altbau, Lindenstraße 8</p>
-  <h1>Bei Moser steht die Arbeit.</h1>
-  <div><p class="grund">Die Duschrinne ist falsch geliefert: 120 statt 90 cm. Sepp und Luka warten.</p>
-  <p class="tun"><a class="knopf" href="tel:+49000">Großhandel anrufen</a><a class="still" href="#moser">Zwei Monteure umplanen</a></p></div></div>
- <picture class="karte bild"><source media="(max-width:760px)" srcset="bilder/moser-hoch.jpg"><img src="bilder/moser.jpg" alt="Ausgeräumtes Bad mit alten gelben Fliesen, die Leitungen liegen frei"></picture>
-</section>
-<section class="karte rest">
- <h2>Vier Baustellen laufen</h2>
- <ul>
- <li><a href="#lechner"><img src="bilder/lechner.jpg" alt=""><span><b>Lechner</b>Rohinstallation<br>3 Monteure<i class="frost">Heute Nacht −4 °C, Leitungen entleeren</i></span></a></li>
- <li><a href="#schule"><img src="bilder/schule.jpg" alt=""><span><b>Schule Au</b>Lüftung<br>2 Monteure</span></a></li>
- <li><a href="#vogt"><img src="bilder/vogt.jpg" alt=""><span><b>Praxis Vogt</b>Heizraum<br>2 Monteure</span></a></li>
- <li><a href="#kramer"><img src="bilder/kramer.jpg" alt=""><span><b>Kramer</b>Bad fertig montiert<br>2 Monteure<i class="ok">Bericht fertig</i></span></a></li>
- </ul>
- <footer class="raster" id="berichte"><span><b>1 von 5</b> Tagesberichten fertig</span><a href="#erinnern">Die anderen vier erinnern</a></footer>
-</section>
-</main></body></html>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brandl Haustechnik heute</title><link rel="stylesheet" href="stil.css">
+<body><main>
+<header><b>Brandl Haustechnik</b><span>Dienstag, 12. Januar, 6:50</span></header>
+<section id="tafel" aria-live="polite"></section>
+<section id="foto"></section>
+<h2>Die anderen vier laufen nach Plan</h2>
+<nav id="rest" aria-label="Die anderen Baustellen"></nav>
+</main>
+<script>
+// Links steht, was zu tun ist, rechts im Foto, wo: gleiche Nummer, gleiche Farbe. Ein Klick hakt den Schritt ab, ein Klick auf ein kleines Foto holt es groß.
+// marke in Tausendsteln der Fotobreite (x nach rechts, y nach unten), quer fürs große Foto, hoch fürs Handybild:
+//   {nr, kreis:[x,y,rx,ry,drehung]} | {nr, feld:[[x,y],…]} (Ecken der Fläche; rund:1 macht daraus einen weichen Umriss, für Pfützen und Flecken) | {nr, linie:[[x,y],…]} (Riss, Leitung, Kante)   dazu wahlweise schild:[x,y], sonst sitzt die Nummer oben an der Marke; text nur für ein Maß, das nirgends sonst steht („14 Meter“), sonst genügt die Nummer. Der Ausschnitt rückt von selbst so, dass alle Marken frei liegen, Schilder bleiben im Bild.
+const O=[
+{n:"Moser",bild:"moser",hoch:1,was:"Wasser im Bad",bis:"heute 8 Uhr",satz:"Bei Moser steht Wasser im Bad.",grund:"Die alte Leitung ist aufgefroren. Um 8 Uhr kommt der Estrichleger.",
+ plan:[["7:10","Leck abdichten","Sepp"],["7:20","Wasser absaugen","Sepp, Luka"],["8:00","Estrich","Fa. Huber"]],knopf:"Sepp anrufen",
+ marke:{quer:[{nr:1,kreis:[828,284,30,24,8]},{nr:2,feld:[[546,352],[640,332],[742,346],[784,392],[738,436],[628,444],[552,412]],rund:1,text:"9 m²"}],
+        hoch:[{nr:1,kreis:[655,418,42,34,8]},{nr:2,feld:[[230,585],[400,540],[575,575],[615,645],[500,700],[320,700],[215,650]],rund:1,text:"9 m²"}]}},
+{n:"Lechner",bild:"lechner",was:"Leitungen im Erdgeschoss",bis:"bis Freitag",satz:"Lechner läuft.",grund:"Die Leitungen im Erdgeschoss kommen heute in die Wand.",plan:[["7:30","Schlitze fertig","Mira"],["10:00","Rohre setzen","Toni"]],knopf:"Mira anrufen"},
+{n:"Schule Au",bild:"schule",was:"Kabel im zweiten Stock",bis:"bis Mittwoch",satz:"Schule Au läuft.",grund:"Die Dosen sitzen, heute kommen die Kabel.",plan:[["8:00","Kabel ziehen","Lena"],["14:00","Messen","Lena"]],knopf:"Lena anrufen"},
+{n:"Praxis Vogt",bild:"vogt",was:"Heizung spülen und füllen",bis:"bis Donnerstag",satz:"Praxis Vogt läuft.",grund:"Der neue Verteiler ist dicht.",plan:[["9:00","Spülen","Kathi"],["13:00","Füllen","Kathi"]],knopf:"Kathi anrufen"},
+{n:"Kramer",bild:"kramer",was:"Abnahme im Dachbad",bis:"heute 14 Uhr",satz:"Kramer ist fertig.",grund:"Alles montiert, um 14 Uhr ist Abnahme.",plan:[["14:00","Abnahme","Chef"]],knopf:"Familie Kramer anrufen"}];
+const $=s=>document.querySelector(s),e=s=>String(s??"").replace(/[&<>"]/g,z=>"&#"+z.charCodeAt()+";"); // echte Daten nie roh einsetzen
+const schmal=matchMedia("(max-width:820px)");let wahl=0;const fertig=new Set();
+const weich=p=>{const n=p.length,q=i=>p[(i+n)%n],s=(a,b,c)=>[a[0]+(b[0]-c[0])/6,a[1]+(b[1]-c[1])/6];return`M${p[0]}`+p.map((a,i)=>`C${s(a,q(i+1),q(i-1))} ${s(q(i+1),a,q(i+2))} ${q(i+1)}`).join("")+"Z"}; // runder Umriss durch alle Punkte
+const marken=()=>(O[wahl].marke||{})[schmal.matches&&O[wahl].hoch?"hoch":"quer"]||[];
+function male(){const o=O[wahl],hand=schmal.matches&&o.hoch,m=marken(),zu=n=>fertig.has(wahl+"."+n);
+ $("#tafel").innerHTML=`<h1>${e(o.satz)}</h1><p>${e(o.grund)}</p><ol>${o.plan.map(([z,w,wer],i)=>`<li><button type="button" data-s="${i+1}" aria-pressed="${zu(i+1)}"><i>${zu(i+1)?"✓":i+1}</i><span><b>${e(w)}</b>${e(wer)}</span><time>${e(z)}</time></button></li>`).join("")}</ol><a id="ruf" href="tel:+49000">${e(o.knopf)}</a>`;
+ const form=k=>k.kreis?(([x,y,a,b,d=0])=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" transform="rotate(${d} ${x} ${y})"/>`)(k.kreis):k.linie?`<polyline points="${k.linie.map(p=>p.join()).join(" ")}"/>`:k.rund?`<path d="${weich(k.feld)}"/>`:`<polygon points="${k.feld.map(p=>p.join()).join(" ")}"/>`;
+ $("#foto").innerHTML=`<img src="bilder/${o.bild}${hand?"-hoch":""}.jpg" alt="${e(o.n)}: ${e(o.was)}"><svg aria-hidden="true">${m.map(k=>`<g class="${zu(k.nr)?"zu":""}">${form(k)}${form(k).replace(/^<(\w+)/,'<$1 class="strich"')}</g>`).join("")}</svg>`+m.map(k=>{const [x,y]=k.schild||(k.kreis?[k.kreis[0],k.kreis[1]-k.kreis[3]]:k.linie?k.linie[k.linie.length>>1]:k.feld.reduce((a,b)=>b[1]<a[1]?b:a));return`<div class="schild${k.kreis&&!k.schild?" auf":""}${zu(k.nr)?" zu":""}" data-x="${x}" data-y="${y}"><i>${zu(k.nr)?"✓":k.nr}</i>${k.text?`<span>${e(k.text)}</span>`:""}</div>`}).join("");
+ $("#foto img").addEventListener("load",lege);
+ $("#rest").innerHTML=O.map((r,i)=>i===wahl?"":`<button type="button" data-i="${i}"><img src="bilder/${r.bild}.jpg" alt=""><b>${e(r.n)}</b><span>${e(r.bis)}</span><em>${e(r.was)}</em></button>`).join("")}
+function lege(){const i=$("#foto img"),w=i.naturalWidth,h=i.naturalHeight;if(!w)return;const s=$("#foto svg"),H=1000*h/w;s.setAttribute("viewBox",`0 0 1000 ${H}`);
+ const b=i.clientWidth,t=i.clientHeight,k=Math.max(b/1000,t/H),p=marken().flatMap(m=>[...(m.kreis?[[m.kreis[0]-m.kreis[2],m.kreis[1]-m.kreis[3]-60],[m.kreis[0]+m.kreis[2]+60,m.kreis[1]+m.kreis[3]]]:m.feld||m.linie),...(m.schild?[m.schild]:[])]),
+  rueck=(j,ganz,feld)=>{if(ganz-feld<1)return 0;const v=p.map(q=>q[j]*k),m=p.length?(Math.min(...v)+Math.max(...v))/2:ganz/2;return-Math.min(ganz-feld,Math.max(0,m-feld/2))},x0=rueck(0,1000*k,b),y0=rueck(1,H*k,t);i.style.objectPosition=`${x0}px ${y0}px`;Object.assign(s.style,{left:x0+"px",top:y0+"px",width:1000*k+"px",height:H*k+"px"});
+ for(const n of document.querySelectorAll(".schild")){const x=x0+n.dataset.x*k,y=y0+n.dataset.y*k,g=n.classList.contains("auf")?n.offsetHeight+8:n.offsetHeight/2;n.style.left=Math.min(b-n.offsetWidth-10,Math.max(10,x-22))+"px";n.style.top=Math.min(t-n.offsetHeight-10,Math.max(10,y-g))+"px"}}
+addEventListener("resize",lege);schmal.addEventListener("change",male);document.fonts.ready.then(lege);
+document.addEventListener("click",k=>{const b=k.target.closest("[data-i],[data-s]");if(!b)return;if(b.dataset.i){wahl=+b.dataset.i;male();scrollTo({top:0,behavior:"smooth"})}else{const n=wahl+"."+b.dataset.s;fertig.has(n)?fertig.delete(n):fertig.add(n);male();$(`[data-s="${b.dataset.s}"]`).focus()}});male();
+</script></body></html>

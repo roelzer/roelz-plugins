@@ -104,6 +104,40 @@ class Abschluss(Basis):
                 self.skipTest("ohne Playwright")
             self.assertEqual(r.returncode, 0, v + r.stdout + r.stderr)
 
+    def test_leitwarte_faerbt_nach_messwert_und_erfindet_nichts(self):
+        d = os.path.join(P, "wissen", "design", "start", "leitwarte")
+        stationen = {f"tank{i}" for i in range(1, 5)} | {f"ventil{i}" for i in range(1, 5)} | {"anlage", "haupt"}
+        for f in ("quer", "hoch"):
+            self.assertEqual({n[len(f"rot-{f}-"):-5] for n in os.listdir(d) if n.startswith(f"rot-{f}-")}, stationen)
+        js = """const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto('file://'+process.argv[1]);
+          const o=await p.evaluate(()=>{const lies=()=>({h:document.querySelector('h1').textContent,rot:[...document.querySelectorAll('#ebenen img')].map(i=>i.getAttribute('src')),t:document.querySelector('#text').textContent,s:document.querySelector('[data-n=tank1]').textContent});
+          const a=lies();zeige({...DATEN,stoerung:null,werte:{...DATEN.werte,tank1:null}});return [a,lies()]});console.log(JSON.stringify(o));await b.close()})()"""
+        wurzel = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
+        r = subprocess.run(["node", "-e", js, os.path.join(d, "index.html")], capture_output=True, text=True,
+                           env={**os.environ, "NODE_PATH": wurzel})
+        if "Cannot find module 'playwright'" in r.stderr:
+            self.skipTest("ohne Playwright")
+        gestoert, ruhig = json.loads(r.stdout)
+        self.assertEqual(gestoert["rot"], ["rot-quer-ventil3.webp", "rot-quer-tank3.webp"])
+        self.assertIn("14 Minuten", gestoert["t"])       # (8 − 6,4) °C bei 0,567 °C je 5 Minuten
+        self.assertEqual((ruhig["h"], ruhig["rot"]), ("Alles läuft.", []))
+        self.assertIn("n. v.", ruhig["s"])
+
+    def test_foto_marken_sitzen_im_bild_und_schritte_haken_ab(self):
+        d = os.path.join(P, "wissen", "design", "start", "foto")
+        js = """const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),o=[];for(const [w,h] of [[1440,900],[1024,768],[390,844]]){
+          const p=await b.newPage({viewport:{width:w,height:h}});await p.goto('file://'+process.argv[1]);await p.waitForFunction(()=>document.fonts.status==='loaded'&&document.querySelector('.schild')?.style.left);
+          o.push(await p.evaluate(()=>{const f=document.querySelector('#foto').getBoundingClientRect(),drin=e=>{const r=e.getBoundingClientRect();return r.left>=f.left&&r.right<=f.right&&r.top>=f.top&&r.bottom<=f.bottom};
+            const teile=[...document.querySelectorAll('.schild,.strich')],alle=teile.every(drin);document.querySelector('[data-s="1"]').click();
+            return{n:teile.length,drin:alle,quer:document.documentElement.scrollWidth<=innerWidth,zu:document.querySelectorAll('.schild.zu').length}}))}console.log(JSON.stringify(o));await b.close()})()"""
+        wurzel = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
+        r = subprocess.run(["node", "-e", js, os.path.join(d, "index.html")], capture_output=True, text=True,
+                           env={**os.environ, "NODE_PATH": wurzel})
+        if "Cannot find module 'playwright'" in r.stderr:
+            self.skipTest("ohne Playwright")
+        for o in json.loads(r.stdout):
+            self.assertEqual(o, {"n": 4, "drin": True, "quer": True, "zu": 1})
+
     def test_offene_ki_merkmale_blockieren(self):
         self.fertig()
         schreibe(self.pfad("design", "ki-look.json"), '{"p0": 2}')

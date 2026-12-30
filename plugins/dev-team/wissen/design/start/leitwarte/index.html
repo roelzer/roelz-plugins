@@ -1,19 +1,35 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leitwarte</title><link rel="stylesheet" href="stil.css">
-<body><header><b>Leitwarte Heizzentralen</b><span id="uhr">12. Januar, 13:43</span></header>
-<nav id="anlagen" aria-label="Anlagen"></nav><main id="blatt" aria-live="polite"></main>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Milchkühlung</title><link rel="stylesheet" href="stil.css">
+<body><main>
+<div id="modell"><div id="szene"><picture><source media="(max-width:820px)" srcset="bild-hoch.jpg"><img id="bild" src="bild-quer.jpg" alt="Modell der Milchkühlung: Kälteanlage, Leitung, vier Tanks mit Ventilen"></picture><div id="ebenen"></div></div><button type="button" id="ganz"></button></div>
+<header><b>Molkerei Reitinger</b><span id="uhr"></span></header>
+<section id="text" aria-live="polite"></section>
+<ul id="rest"></ul>
+</main>
 <script>
-// Beispieldaten: vl Vorlauf, rl Rücklauf (°C), p Druck (bar), q Leistung (kW). Schwellen gehören aus der Fachregel des Projekts.
-const A=[{n:"Schulzentrum",vl:71,rl:48,p:1.9,q:412},{n:"Hallenbad",vl:68,rl:45,p:2.0,q:655},{n:"Rathaus",vl:70,rl:49,p:1.8,q:118},
-{n:"Klinik Nord",vl:52,rl:44,p:0.7,q:230,alarm:"Druck zu niedrig: 0,7 bar",seit:"seit 6 Minuten",tun:"Bereitschaft anrufen"},
-{n:"Seniorenheim",vl:69,rl:47,p:1.9,q:301},{n:"Bauhof",vl:66,rl:46,p:1.7,q:64},{n:"Feuerwehr",vl:70,rl:50,p:1.8,q:92},{n:"Kindergarten",vl:67,rl:45,p:1.9,q:41}];
-const R=[["vl","Vorlauf","°C",0],["rl","Rücklauf","°C",0],["p","Druck","bar",1],["q","Leistung","kW",0]],$=s=>document.querySelector(s),z=(w,k)=>w.toFixed(k).replace(".",",");
-let wahl=3;
-function kurve(a,i,k,b,h,n=90){const pts=[];for(let x=0;x<n;x++){const fall=a.alarm&&(k==="p"||k==="vl")&&x>n*.62?Math.min(1,(x-n*.62)/(n*.26)):0;
- pts.push([x/(n-1)*b,h*(.34+.10*Math.sin(x/7+i*2)+.05*Math.sin(x/2.3+i)+fall*.42)])}
- return `<svg viewBox="0 0 ${b} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join()).join(" ")}"/></svg>`}
-const e=s=>String(s??"").replace(/[&<>"]/g,z=>"&#"+z.charCodeAt()+";"); // echte Daten nie roh einsetzen
-function male(){$("#anlagen").innerHTML=A.map((a,i)=>`<button data-i="${i}" class="${a.alarm?"alarm":""}" aria-pressed="${i===wahl}"><b>${e(a.n)}</b>${kurve(a,i,"vl",200,44)}<span><i class="vl">${a.vl}<small> °C</small></i><i class="p">${z(a.p,1)}<small> bar</small></i></span></button>`).join("");
- const a=A[wahl];$("#blatt").innerHTML=`<section class="${a.alarm?"band":"band gut"}"><div><h1>${e(a.n)}</h1><p>${a.alarm?`${e(a.alarm)}, ${e(a.seit)}`:"läuft normal"}</p></div>${a.tun?`<a href="tel:+49000">${e(a.tun)}</a>`:""}</section>`+
- R.map(([k,n,e,s])=>`<section class="reihe ${k} ${a.alarm&&k==="p"?"warnt":""}"><h2>${n}</h2>${kurve(a,wahl,k,900,120)}<p>${z(a[k],s)}<small>${e}</small></p></section>`).join("")+`<footer><span>12:43</span><span>13:13</span><span>13:43</span></footer>`}
-document.addEventListener("click",k=>{const b=k.target.closest("[data-i]");if(b){wahl=+b.dataset.i;male();if(innerWidth<820)$("header").scrollIntoView({behavior:"smooth"})}});male();
+// Schildlagen in Prozent des Bildes, aus lage.json übernehmen.
+const LAGE={"quer": {"tank1": [51.6, 35.8], "ventil1": [53.5, 58.6], "tank2": [63.0, 32.8], "ventil2": [65.0, 55.2], "tank3": [74.1, 29.8], "ventil3": [76.2, 51.8], "tank4": [84.8, 27.0], "ventil4": [87.0, 48.6], "anlage": [43.4, 58.9]}, "hoch": {"tank1": [30.4, 61.9], "ventil1": [35.7, 74.6], "tank2": [45.6, 58.4], "ventil2": [50.8, 70.9], "tank3": [60.2, 55.0], "ventil3": [65.3, 67.3], "tank4": [74.3, 51.8], "ventil4": [79.3, 63.9], "anlage": [23.4, 77.1]}};
+// ---- Messwerte: zeige(daten) bei jedem neuen Stand aufrufen. Fehlt ein Wert, null übergeben: es erscheint „n. v.“, nie eine erfundene Zahl.
+// verlauf = letzte Werte in gleichen Abständen, dann rechnet die Seite, wann die Grenze erreicht ist. Grenze gehört aus der Fachregel des Projekts. rest = Name, Wert, Normalbereich.
+const DATEN={zeit:"Dienstag, 12. Januar, 13:43",minute:823,grenze:8,
+ werte:{tank1:3.9,tank2:4.1,tank3:6.4,tank4:4.0},namen:{tank1:"Tank 1",tank2:"Tank 2",tank3:"Tank 3",tank4:"Tank 4"},
+ stoerung:{rot:["ventil3","tank3"],wert:"tank3",satz:"Tank 3 wird warm.",grund:"Das Kühlventil klemmt seit 13:15.",ursache:["ventil3","Ventil zu"],folge:"Dann muss die Milch weg.",knopf:"Störung übernehmen",getan:"Du kümmerst dich ✓",neben:"Kältetechnik anrufen",verlauf:[4,4,4.1,4.7,5.3,5.9,6.4],abstand:5},
+ rest:[["Vorlauf Kälte","−1,8 °C","normal −3 bis −1"],["Druck","2,1 bar","normal 1,8 bis 2,4"],["Verdichter","62 %","normal bis 80"],["Raumluft","6,2 °C","normal bis 8"]]};
+const $=s=>document.querySelector(s),e=s=>String(s??"").replace(/[&<>"]/g,z=>"&#"+z.charCodeAt()+";"),z=(w,k=1)=>w==null?"n. v.":w.toFixed(k).replace(".",",");
+const hoch=matchMedia("(max-width:820px)"),uhr=m=>`${Math.floor(m/60)%24}:${String(Math.round(m)%60).padStart(2,"0")}`;let jetzt=DATEN,meins=false,alles=false;const NAH=1.9; // Vergrößerung am Handy
+
+function prognose(s,g,minute){ // gerade durch die letzten vier Werte weitergezogen
+ const v=s.verlauf,n=v.length-1,st=(v[n]-v[n-3])/3;if(st<=0||v[n]>=g)return null;const rest=(g-v[n])/st*s.abstand,ges=n*s.abstand+rest,lo=Math.min(...v)-.4,X=m=>8+m/ges*340,Y=w=>84-(w-lo)/(g-lo)*66,heute=n*s.abstand;
+ return{rest,svg:`<svg viewBox="0 0 360 112" role="img" aria-label="Verlauf und Vorhersage"><path class="grenze" d="M0 18H360"/><path class="war" d="M${v.map((w,i)=>X(i*s.abstand).toFixed(1)+" "+Y(w).toFixed(1)).join("L")}"/><path class="wird" d="M${X(heute)} ${Y(v[n])}L${X(ges)} 18"/><circle cx="${X(heute)}" cy="${Y(v[n])}" r="6"/><text x="0" y="10">Grenze ${z(g,0)} °C</text><text x="${X(heute)}" y="108" text-anchor="middle">jetzt</text><text x="352" y="108" text-anchor="end">${uhr(minute+rest)}</text></svg>`}}
+function zeige(d){jetzt=d;const s=d.stoerung;$("#uhr").textContent=d.zeit;const p=s&&prognose(s,d.grenze,d.minute),f=hoch.matches?"hoch":"quer";
+ $("#text").innerHTML=s?`<h1>${e(s.satz)}</h1><p>${e(s.grund)} ${p?`In <b>${Math.round(p.rest)} Minuten</b> ist die Grenze erreicht. ${e(s.folge)}`:""}</p><div id="tun"><button type="button" aria-pressed="${meins}">${e(meins?s.getan:s.knopf)}</button><a href="tel:+49000">${e(s.neben)}</a></div>${p?p.svg:""}`:`<h1>Alles läuft.</h1><p>Alle Werte sind im grünen Bereich.</p>`;
+ $("#ebenen").innerHTML=(s?s.rot.map(n=>`<img src="rot-${f}-${e(n)}.webp" alt="">`).join(""):"")+Object.entries(d.werte).map(([n,w])=>`<div class="schild${s&&s.wert===n?" rot":""}" data-n="${e(n)}"><b>${s&&s.wert===n?"":`<small>${e(d.namen[n])}</small> `}${z(w)}${w==null?"":" °C"}</b></div>`).join("")+(s&&s.ursache?`<div class="schild ursache" data-n="${e(s.ursache[0])}"><b>${e(s.ursache[1])}</b></div>`:"");
+ $("#rest").innerHTML=d.rest.map(([n,w,soll])=>`<li>${e(n)}<b>${e(w)}</b><small>${e(soll)}</small></li>`).join("");lege()}
+// Am Handy rückt das Bild an die Störung heran, damit Ursache und Folge groß sind; der Knopf zeigt die ganze Anlage.
+function lege(){const b=$("#bild"),w=b.naturalWidth,h=b.naturalHeight,L=LAGE[hoch.matches?"hoch":"quer"],m=$("#modell"),sz=$("#szene");if(!w)return;sz.style.cssText="";
+ const s=jetzt.stoerung,nah=hoch.matches&&s&&!alles;$("#ganz").hidden=!(hoch.matches&&s);$("#ganz").textContent=nah?"Rest läuft normal, ganze Anlage zeigen":"Störung groß zeigen";
+ if(nah){const p=[...s.rot,s.wert,s.ursache?.[0]].map(n=>L[n]).filter(Boolean),mitte=j=>(Math.min(...p.map(q=>q[j]))+Math.max(...p.map(q=>q[j])))/200,W=m.clientWidth,Z=m.clientHeight,B=W*NAH,H=B*h/w,
+  halt=(v,g)=>Math.min(0,Math.max(g,v));sz.style.cssText=`inset:auto;width:${B}px;height:${H}px;left:${halt(W/2-mitte(0)*B,W-B)}px;top:${halt(Z*.47-mitte(1)*H,Z-H)}px`}
+ const f=b.clientWidth,t=b.clientHeight,k=Math.max(f/w,t/h),x0=f-w*k,y0=(t-h*k)*(hoch.matches?1:.5);for(const c of document.querySelectorAll(".schild")){const q=L[c.dataset.n];if(q){c.style.left=x0+q[0]/100*w*k+"px";c.style.top=y0+q[1]/100*h*k+"px"}}}
+$("#bild").addEventListener("load",lege);addEventListener("resize",lege);hoch.addEventListener("change",()=>zeige(jetzt));
+document.addEventListener("click",k=>{if(k.target.closest("#tun button")){meins=!meins;zeige(jetzt)}if(k.target.id==="ganz"){alles=!alles;lege()}});zeige(DATEN);
 </script></body></html>

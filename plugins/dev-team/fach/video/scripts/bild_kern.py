@@ -9,6 +9,10 @@ Beispiel: wissen/design/start/modell/szene.py (Gärtnerei). Körper und Material
   B.schild("Name", (x, y, z))                    Lage für ein Schild in der Seite
   B.los(blick=(-22, 30), hoch=(-45, 38), sonne=(-1, -.35, .8))   Blick von links/oben in Grad, am Handy steiler; Sonne.
                                                  fenster=False nimmt das Fensterlicht weg
+LEITWARTE (laufende Messwerte, jede Störung kann kommen): das Modell gesund bauen, nichts rot, und je Teil eine Station anmelden:
+  B.station("tank3", [teil, teil, …], (x, y, z))  Teile, die bei Störung rot werden; Punkt = Lage des Schilds (weglassen: ohne Schild)
+                                                 schreibt je Station rot-quer-<name>.webp und rot-hoch-<name>.webp, deckungsgleich mit dem Bild:
+                                                 die Seite blendet bei Störung genau diese ein. Alles in einem Aufruf, grob nur für quer.
 fehlt() = Stoff für das Fehlende oder Kaputte: leuchtet rot, sonst ist im Bild nichts rot. umriss(kasten-Maße) = fehlendes Teil als rote Kanten.
 """
 import json
@@ -46,10 +50,71 @@ class Bild:
     def __init__(self, skript, grund="#1f4a3c"):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         K._mat.clear()
-        self.ordner, self.grund, self.schilder = Path(skript).resolve().parent, grund, []
+        self.ordner, self.grund, self.schilder, self.stationen = Path(skript).resolve().parent, grund, [], {}
 
     def schild(self, name, ort):
         self.schilder.append((name, Vector(ort)))
+
+    def station(self, name, teile, ort=None):
+        flach = []
+        for t in teile:
+            flach += t if isinstance(t, (list, tuple)) else [t, *t.children_recursive]
+        self.stationen[name] = flach
+        if ort: self.schild(name, ort)
+
+    def _rechne(self, datei, art="JPEG"):
+        s = bpy.context.scene; s.render.image_settings.file_format = art; s.render.filepath = str(datei); bpy.ops.render.render(write_still=True)
+        i = bpy.data.images.load(str(datei), check_existing=False); w, h = i.size
+        px = np.array(i.pixels[:], dtype=np.float32).reshape(h, w, 4); bpy.data.images.remove(i)
+        return px
+
+    def _faerben(self, wahl):
+        """Stoffe tauschen; gibt zurück, womit man es rückgängig macht."""
+        alt = []
+        for o in list(bpy.context.scene.objects):
+            neu = wahl(o)
+            if neu is None or not hasattr(o.data, "materials"): continue
+            alt.append((o, list(o.data.materials), o.hide_render))
+            if neu is False: o.hide_render = True; continue
+            for n in range(len(o.data.materials)): o.data.materials[n] = neu
+            if not len(o.data.materials): o.data.materials.append(neu)
+        def zurueck():
+            for o, stoffe, weg in alt:
+                o.hide_render = weg
+                for n, m in enumerate(stoffe): o.data.materials[n] = m
+        return zurueck
+
+    @staticmethod
+    def _flach(farbe):
+        """Reine Farbe ohne Licht, für die Masken."""
+        m = bpy.data.materials.new("maske"); m.use_nodes = True; t = m.node_tree; t.nodes.clear()
+        e, a = t.nodes.new("ShaderNodeEmission"), t.nodes.new("ShaderNodeOutputMaterial")
+        e.inputs[0].default_value = (*farbe, 1); t.links.new(e.outputs[0], a.inputs[0])
+        return m
+
+    def _rote_ebenen(self, name):
+        """Das Modell einmal ganz rot rechnen und je Station die sichtbaren Teile ausschneiden."""
+        s = bpy.context.scene; alle = {o for t in self.stationen.values() for o in t}; rot = fehlt()
+        durchsichtig = {o for o in s.objects if any(m and m.get("klar") for m in getattr(o.data, "materials", []))}
+        vorher = s.cycles.samples, s.cycles.use_denoising, s.view_settings.view_transform
+        s.cycles.samples = min(24, s.cycles.samples)                       # einfarbig rot: weniger Strahlen reichen
+        zurueck = self._faerben(lambda o: rot if o in alle and o not in durchsichtig else None)
+        ganz = self._rechne(self.ordner / f"_rot-{name}.png", "PNG"); zurueck()
+        s.cycles.samples, s.cycles.use_denoising, s.view_settings.view_transform = 8, False, "Raw"; s.render.dither_intensity = 0
+        namen = list(self.stationen); schwarz = self._flach((0, 0, 0)); farben = [self._flach(f) for f in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+        for a in range(0, len(namen), 3):                                  # drei Stationen je Durchgang, je eine Farbe
+            drei = namen[a:a + 3]
+            welche = lambda o: next((farben[i] for i, n in enumerate(drei) if o in self.stationen[n]), schwarz)
+            zurueck = self._faerben(lambda o: False if o in durchsichtig else welche(o))
+            masken = self._rechne(self.ordner / f"_maske-{name}.png", "PNG"); zurueck()
+            for i, st in enumerate(drei):
+                maske = masken[:, :, i:i + 1].clip(0, 1); maske = np.where(maske < .03, 0, maske).astype(np.float32); h, w = maske.shape[:2]
+                bild = bpy.data.images.new("e", w, h, alpha=True); bild.pixels = np.concatenate([ganz[:, :, :3] * (maske > 0), maske], 2).ravel()
+                bild.file_format = "WEBP"; bild.filepath_raw = str(self.ordner / f"rot-{name}-{st}.webp"); bild.save(quality=82); bpy.data.images.remove(bild)
+        s.cycles.samples, s.cycles.use_denoising, s.view_settings.view_transform = vorher; s.render.dither_intensity = 1
+        for alt in self.ordner.glob("rot-*-*.webp"):                      # Ebenen der Vorlage oder einer früheren Fassung
+            if alt.stem.split("-", 2)[2] not in self.stationen: alt.unlink()
+        for art in ("rot", "maske"): (self.ordner / f"_{art}-{name}.png").unlink(missing_ok=True)
 
     def _licht(self, sonne, mitte, r):
         s = bpy.context.scene
@@ -108,11 +173,11 @@ class Bild:
         for name, (groesse, feld) in FORMATE.items():
             k = self._kamera(punkte, mitte, r, blick if name == "quer" else hoch or blick, groesse, feld)
             s.render.resolution_percentage = 100 if fein else 45
-            datei = self.ordner / f"bild-{name}.jpg"; s.render.filepath = str(datei); bpy.ops.render.render(write_still=True)
+            px = self._rechne(self.ordner / f"bild-{name}.jpg")
             q = {n: world_to_camera_view(s, k, p) for n, p in self.schilder}
             lage[name] = {n: [round(p.x * 100, 1), round((1 - p.y) * 100, 1)] for n, p in q.items()}
-            i = bpy.data.images.load(str(datei), check_existing=False); w, h = i.size
-            px = np.array(i.pixels[:], dtype=np.float32).reshape(h, w, 4)[:int(h * .06), :, :3].mean((0, 1))
+            px = px[:int(len(px) * .06), :, :3].mean((0, 1))
             lage[name]["_grund"] = "#%02x%02x%02x" % tuple(int(c * 255 + .5) for c in px)      # unterer Rand: am Handy geht die Seite darin weiter
+            if self.stationen and (fein or name == "quer"): self._rote_ebenen(name)      # grob nur quer, spart die halbe Zeit
         (self.ordner / "lage.json").write_text(json.dumps(lage, ensure_ascii=False, indent=1), encoding="utf-8")
         print(json.dumps(lage, ensure_ascii=False)); print("Ansehen:", self.ordner / "bild-quer.jpg", self.ordner / "bild-hoch.jpg")
