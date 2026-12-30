@@ -1,5 +1,13 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.5.2 – Design: Leitwarte mit Betriebswissen
+Anlass: Simon, 30.12.2026: „Besser alles noch so nach dass allesmessbar besser ist“. `leitwarte` stand an frischen Aufgaben nur unentschieden.
+- **Gezeichneter Anlagenschnitt statt 3D-Modell:** Messwerte stehen in den Behältern, weitere Werte unter ihrer Station, die Leitung verbindet alles. Störung, Weg und Folge färben sich nach Störmeldung und Grenzwert. Kein Blender mehr, dadurch rund 5 statt 12 Minuten.
+- **Betriebswissen:** höchstens drei Handlungsschritte zum Abhaken (mit Uhrzeit), Grenze an jeder Zahl, Vorhersage neben einer gesunden Station. Schritte und Grenzen kommen aus dem Projekt; fehlen sie, sagt die Seite das. Im Beispiel gilt jetzt 6 °C für Milch im Verarbeitungsbetrieb (VO (EG) 853/2004), vorher standen dort falsche 8 °C.
+- **Handy:** die Störung groß, darunter sofort alle übrigen Stationen klein mit Wert.
+- **Behoben nach unabhängiger Prüfung:** „läuft normal“ trotz verletztem oder fehlendem Nebenwert, „Alles läuft“ bei einer Station ganz ohne Daten, Vorhersage ohne aktuellen Wert.
+- **Gemessen** (`pilot-auswertung/design/README.md`, je 1 Lauf, 2 blinde Urteile): an zwei frischen Aufgaben (Kieswerk, Serverraum) 3 von 4 Urteilen, 7,9 gegen 7,6, gleich schnell. Das ist ein kleiner Vorsprung, kein klarer. An den Aufgaben, die die Fassung mitgeformt haben: Druckluft 2 zu 0, Biogas 0 zu 2.
+
 ## 4.5.1 – Design: Vorlagen Foto und Leitwarte neu
 Anlass: Simon, 30.12.2026: „Besser alles noch so nach dass allesmessbar besser ist“. Beide Vorlagen verloren am 25.12. gegen „ohne Plugin“ (6,75 gegen 8,25 und 7,25 gegen 8,25).
 - **`foto`:** links der Plan (was, wer, wann), im echten Foto dieselben Nummern genau an der Stelle. Marken werden als Kreis, Fläche oder Linie angegeben; Ausschnitt und Schilder rücken von selbst ins Bild, ein Klick hakt den Schritt ab, ein Klick auf ein kleines Foto holt es groß.

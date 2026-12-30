@@ -22,3 +22,25 @@
 **Danach geändert:** Nach den Messungen hat ein unabhängiger Prüfer Fehler im Verhalten gefunden (Vorhersage bei fehlenden oder fallenden Werten, „Alles läuft“ trotz verletzter Grenze, Fokus der Tastatur). Die sind behoben, der Aufbau der Bildschirme ist gleich geblieben; im Beispiel von `foto` lautet nur der Satz anders. Nahwärme und Kläranlage sind mit der endgültigen Fassung gemessen, die übrigen Aufgaben danach nicht noch einmal.
 
 **Grenzen:** je ein Lauf, Noten derselben Seite schwanken um etwa einen Punkt. Alle Aufgaben außer den Gegenproben haben die Vorlage mitgeformt. Hausmeister, Gartenbau und Bauhof sind mit der jeweils vorletzten Fassung gemessen. Die Läufe liefen gleichzeitig, die Dauer der Leitwarten (Rechenzeit in Blender) ist dadurch eher zu hoch.
+
+## 4.5.2: `leitwarte` mit Betriebswissen (30.12.2026)
+
+Gleiches Werkzeug, gleiche Regeln. Neue Aufgaben je vor dem ersten Lauf mit Vorlage eingefroren. Noten Opus · Sonnet.
+
+| Fassung | Aufgabe | mit | ohne | Dauer mit / ohne |
+|---|---|---|---|---|
+| 3D-Modell plus Schritte | Kläranlage | 8 · 7 | 8,5 · 8 | 9 / 11 min |
+| Schnitt 1 | Kläranlage | 8 · 8 | 7 · 7 | 5 / 11 min |
+| Schnitt 2 | Druckluft (damals frisch) | 8 · 8 | 8,5 · 7 | 5 / 7 min |
+| Schnitt 2 | Biogas (damals frisch) | 7 · 7 | 9 · 8 | 5 / 5 min |
+| Schnitt 2 | Nahwärme | 7,5 · 8 | 8,5 · 7 | 6 / 5 min |
+| Schnitt 3 | Druckluft | 9 · 8 | 8 · 7 | 6 / 7 min |
+| Schnitt 3 | Biogas | 7,8 · 7,5 | 8,4 · 8 | 5 / 5 min |
+| **Schnitt 4 (Endfassung)** | **Kieswerk (frisch)** | 8,2 · 7 | 7,9 · 8 | 5 / 7 min |
+| **Schnitt 4 (Endfassung)** | **Serverraum (frisch)** | 8,5 · 8 | 7,5 · 7 | 5 / 4 min |
+
+**Ergebnis:** an frischen Aufgaben 3 von 4 Urteilen, im Schnitt 7,9 gegen 7,6. Ein kleiner Vorsprung bei einem Lauf je Aufgabe, also innerhalb der üblichen Schwankung von etwa einem Punkt. Sicher ist nur: Die Vorlage braucht noch 5 statt 12 Minuten.
+
+**Was half:** nicht die Handlungsschritte allein (sie werden in fast jedem Urteil gelobt, drehten es am 3D-Modell aber nicht), sondern der gezeichnete Schnitt, eine einzige Alarmfarbe, Werte unter ihrer Station und keine Dekoration. **Offene Kritik:** Eine Station, die erst auf dem Weg zur Grenze ist, leuchtet so rot wie das ausgefallene Gerät; der Kopf ist am Laptop textlastig.
+
+**Verworfen:** Die Aufgabe „Gewächshaus“ war eingefroren, ähnelte aber dem Beispiel der Vorlage `modell` und wurde vor jedem Lauf mit Vorlage durch „Druckluft“ ersetzt.
