@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.5.3 – Neue Repos direkt anlegen, ohne Schlüssel
+Anlass: 29.12.2026, der Lauf „Repo anlegen“ wurde rot und schickte eine Fehler-Mail. Der Token für den Umweg war nie eingetragen.
+- `scripts/repo_anlegen.py` legt private Repos jetzt direkt an; Cloud-Sitzungen dürfen das inzwischen. Der Workflow bleibt unverändert als Reserve (`--ueber-workflow`) und startet nie mehr von selbst.
+- Erfolg nur, wenn GitHub Besitzer und „privat“ bestätigt. `wissen/repo-anlegen.md` beschreibt den neuen Ablauf.
+- **Nicht geprüft:** ein echtes Anlegen aus einer Cloud-Sitzung; das zeigt sich beim nächsten neuen Projekt.
+
 ## 4.5.2 – Design: Leitwarte mit Betriebswissen
 Anlass: Simon, 30.12.2026: „Besser alles noch so nach dass allesmessbar besser ist“. `leitwarte` stand an frischen Aufgaben nur unentschieden.
 - **Gezeichneter Anlagenschnitt statt 3D-Modell:** Messwerte stehen in den Behältern, weitere Werte unter ihrer Station, die Leitung verbindet alles. Störung, Weg und Folge färben sich nach Störmeldung und Grenzwert. Kein Blender mehr, dadurch rund 5 statt 12 Minuten.

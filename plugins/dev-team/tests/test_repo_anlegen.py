@@ -55,12 +55,12 @@ def test_ablauf_erfolg(monkeypatch):
         return {"workflow_runs": [{"id": 9, "display_title": "Repo anlegen: neu", "created_at": "2999-01-01T00:00:00Z",
                                    "status": "completed", "conclusion": "success"}]}, ""
     monkeypatch.setattr(ra, "gh", gh)
-    assert ra.main(["neu", "--warten", "5"]) == 0
+    assert ra.main(["neu", "--ueber-workflow", "--warten", "5"]) == 0
 
 
 def test_workflow_nicht_erreichbar(monkeypatch):
     monkeypatch.setattr(ra, "gh", lambda *a, **k: (None, "HTTP 403"))
-    assert ra.main(["neu"]) == 5
+    assert ra.main(["neu", "--ueber-workflow"]) == 5
 
 
 def test_workflow_grenzen():
@@ -101,7 +101,7 @@ def test_fehlerpfad_schluessel_fehlt(monkeypatch):
             original.gestartet = True
         return original(*args, **k)
     monkeypatch.setattr(ra, "gh", mit_start)
-    assert ra.main(["neu", "--warten", "5"]) == 3
+    assert ra.main(["neu", "--ueber-workflow", "--warten", "5"]) == 3
 
 
 def test_zeitablauf(monkeypatch):
@@ -109,4 +109,53 @@ def test_zeitablauf(monkeypatch):
     monkeypatch.setattr(ra.time, "time", lambda: next(uhr))
     monkeypatch.setattr(ra.time, "sleep", lambda s: None)
     monkeypatch.setattr(ra, "gh", lambda *a, **k: ({"workflow_runs": []}, ""))
-    assert ra.main(["neu", "--warten", "30"]) == 1
+    assert ra.main(["neu", "--ueber-workflow", "--warten", "30"]) == 1
+
+
+def _direkt(monkeypatch, antwort):
+    aufrufe = []
+    monkeypatch.setattr(ra.time, "sleep", lambda s: (_ for _ in ()).throw(AssertionError("direkter Weg wartet nicht")))
+    monkeypatch.setattr(ra, "gh", lambda *a, **k: aufrufe.append(a) or antwort)
+    return aufrufe
+
+
+def test_direkt_ist_standard_und_immer_privat(monkeypatch, capsys):
+    aufrufe = _direkt(monkeypatch, ({"full_name": "roelzer/neu", "private": True}, ""))
+    assert ra.main(["neu"]) == 0
+    assert aufrufe == [("api", "-X", "POST", "user/repos", "-f", "name=neu", "-F", "private=true")]
+    assert "Angelegt: roelzer/neu" in capsys.readouterr().out
+
+
+def test_direkt_startet_nie_den_workflow(monkeypatch):
+    aufrufe = _direkt(monkeypatch, (None, "gh: not permitted (HTTP 403)"))
+    assert ra.main(["neu"]) == 3
+    assert len(aufrufe) == 1 and not any("dispatches" in teil for teil in aufrufe[0])
+
+
+def test_direkt_fehler(monkeypatch):
+    for fehler, code in [("name already exists on this account (HTTP 422)", 4), ("No linked GitHub account", 3),
+                         ("Bad credentials (HTTP 401)", 3), ("Command timed out after 30 seconds", 1),
+                         ("Server Error (HTTP 502)", 1),
+                         ("To get started with GitHub CLI, please run:  gh auth login", 3),
+                         ('Post "https://api.github.com/user/repos": unexpected EOF', 1), ("No such file or directory: 'gh'", 5)]:
+        _direkt(monkeypatch, (None, fehler))
+        assert ra.main(["neu"]) == code, fehler
+
+
+def test_direkt_falscher_besitzer_oder_oeffentlich_ist_kein_erfolg(monkeypatch):
+    for daten in [{"full_name": "fremd/neu", "private": True}, {"full_name": "roelzer/neu", "private": False}, {}, "text"]:
+        _direkt(monkeypatch, (daten, ""))
+        assert ra.main(["neu"]) == 1, daten
+
+
+def test_workflow_schalter_ohne_workflow_wird_gemeldet(monkeypatch, capsys):
+    _direkt(monkeypatch, ({"full_name": "roelzer/neu", "private": True}, ""))
+    assert ra.main(["neu", "--beschreibung", "x"]) == 0
+    assert "--ueber-workflow" in capsys.readouterr().out
+
+
+def test_trocken_ruft_nichts_auf(monkeypatch):
+    aufrufe = _direkt(monkeypatch, ({}, ""))
+    assert ra.main(["neu", "--trocken"]) == 0
+    assert ra.main(["neu", "--ueber-workflow", "--trocken"]) == 0
+    assert aufrufe == []
