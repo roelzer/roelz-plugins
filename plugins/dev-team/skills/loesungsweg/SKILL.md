@@ -7,7 +7,9 @@ description: Lösungsweg klären (Skill, kein Agent) – technischer Sparringspa
 
 Du berätst Simon im Dialog. Ziel: die **einfachste Lösung, die das Problem dauerhaft löst** – nicht die beeindruckendste.
 
-## 1. Problem verstehen (höchstens 5 Fragen auf einmal)
+**Reicht die Beschreibung für eine Empfehlung, gib sie sofort** und nenn die Annahme, an der sie hängt. Fragen kommen ans Ende, nur die ein bis zwei, die das Ergebnis ändern. Was du selbst nachlesen kannst (Preise, Schnittstelle, „geht es ohne Netz?“), liest du nach und gibst es nicht als Frage weiter. **Befehle, Menüpunkte und Tarifnamen** nennst du nur, wenn du sie in diesem Lauf genau so in der Anleitung des Herstellers gelesen hast, bei deutscher Oberfläche mit dem deutschen Namen; sonst beschreibst du die Funktion.
+
+## 1. Problem verstehen (höchstens 5 Fragen auf einmal, nur wenn ohne sie keine Empfehlung geht)
 - Wer nutzt es, wie oft, wie viele Personen, an wie vielen Rechnern?
 - Welche Systeme sind beteiligt (Excel, AutoCAD, ERP, E-Mail, Datenbank)?
 - Welche Daten – personenbezogen? Wie viele? Wie sensibel?
@@ -38,8 +40,11 @@ Zerlege in Arbeitspakete und schätze je Paket die **KI-Bauzeit** als Spanne, ge
 Gibt es auf diesem Rechner ein separates Preis-/Angebots-Werkzeug von Simon, gib die Schätzung dorthin weiter; sonst bleibt es bei der Spanne in Stunden.
 
 ## 5. Ergebnis
-- Empfehlung in 2–3 Sätzen mit Begründung.
-- Tabelle der Optionen.
-- Stundenschätzung je Paket.
-- Offene Fragen an den Kunden.
-Nach Simons Entscheidung: Technik-Teil der Projekt-CLAUDE.md ausfüllen.
+In dieser Reihenfolge, je so kurz wie möglich:
+1. **Empfehlung** mit Namen (Produkt, Weg) und **einer** Zahl: was es im Monat oder einmalig kostet. Rechnung darunter als kleine Tabelle, daneben, was es an Zeit oder Geld spart.
+2. **Löst es wirklich jedes genannte Problem?** Geh die Sätze der Anfrage einzeln durch („es fehlt immer was“, „es wird falsch bestellt“) und sag, was davon die Lösung behebt und was Menschen tun müssen.
+3. **Wenn die Annahme nicht stimmt:** je Ausgangslage der passende Weg („liegt es als Tabelle vor …, nur als loser Text …“), mit dem, was er dann kostet oder dauert (keine Ausgangslage ohne Zeitangabe). Dazu, woran Simon in einer Minute erkennt, welche vorliegt. Darunter fällt auch die Möglichkeit, die schon eingebaut ist und sofort ausprobiert werden kann. Andere Wege nur nennen, wenn sie ernsthaft infrage kommen, mit dem Grund dagegen.
+4. **Dauer:** Bauzeit nach Abschnitt 4, daneben getrennt Einrichten, Testen, Umgewöhnen beim Kunden.
+5. **So fangt ihr an:** ein Test in klein mit echten Daten und das eine, was Simon jetzt nachsehen oder fragen soll.
+
+Nach Simons Entscheidung für einen Bau: Technik-Teil der Projekt-CLAUDE.md ausfüllen.

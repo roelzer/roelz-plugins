@@ -1,10 +1,31 @@
 # Änderungsprotokoll Dev-Team
 
-## 4.4.3 – Neue Repos direkt anlegen, ohne Schlüssel
+## 4.5.3 – Neue Repos direkt anlegen, ohne Schlüssel
 Anlass: 29.12.2026, der Lauf „Repo anlegen“ wurde rot und schickte eine Fehler-Mail. Der Token für den Umweg war nie eingetragen.
 - `scripts/repo_anlegen.py` legt private Repos jetzt direkt an; Cloud-Sitzungen dürfen das inzwischen. Der Workflow bleibt unverändert als Reserve (`--ueber-workflow`) und startet nie mehr von selbst.
 - Erfolg nur, wenn GitHub Besitzer und „privat“ bestätigt. `wissen/repo-anlegen.md` beschreibt den neuen Ablauf.
 - **Nicht geprüft:** ein echtes Anlegen aus einer Cloud-Sitzung; das zeigt sich beim nächsten neuen Projekt.
+
+## 4.5.2 – Design: Leitwarte mit Betriebswissen
+Anlass: Simon, 30.12.2026: „Besser alles noch so nach dass allesmessbar besser ist“. `leitwarte` stand an frischen Aufgaben nur unentschieden.
+- **Gezeichneter Anlagenschnitt statt 3D-Modell:** Messwerte stehen in den Behältern, weitere Werte unter ihrer Station, die Leitung verbindet alles. Störung, Weg und Folge färben sich nach Störmeldung und Grenzwert. Kein Blender mehr, dadurch rund 5 statt 12 Minuten.
+- **Betriebswissen:** höchstens drei Handlungsschritte zum Abhaken (mit Uhrzeit), Grenze an jeder Zahl, Vorhersage neben einer gesunden Station. Schritte und Grenzen kommen aus dem Projekt; fehlen sie, sagt die Seite das. Im Beispiel gilt jetzt 6 °C für Milch im Verarbeitungsbetrieb (VO (EG) 853/2004), vorher standen dort falsche 8 °C.
+- **Handy:** die Störung groß, darunter sofort alle übrigen Stationen klein mit Wert.
+- **Behoben nach unabhängiger Prüfung:** „läuft normal“ trotz verletztem oder fehlendem Nebenwert, „Alles läuft“ bei einer Station ganz ohne Daten, Vorhersage ohne aktuellen Wert.
+- **Gemessen** (`pilot-auswertung/design/README.md`, je 1 Lauf, 2 blinde Urteile): an zwei frischen Aufgaben (Kieswerk, Serverraum) 3 von 4 Urteilen, 7,9 gegen 7,6, gleich schnell. Das ist ein kleiner Vorsprung, kein klarer. An den Aufgaben, die sie mitgeformt haben (vorletzte Fassung, Leitungen noch dicker): Druckluft 2 zu 0, Biogas 0 zu 2.
+
+## 4.5.1 – Design: Vorlagen Foto und Leitwarte neu
+Anlass: Simon, 30.12.2026: „Besser alles noch so nach dass allesmessbar besser ist“. Beide Vorlagen verloren am 25.12. gegen „ohne Plugin“ (6,75 gegen 8,25 und 7,25 gegen 8,25).
+- **`foto`:** links der Plan (was, wer, wann), im echten Foto dieselben Nummern genau an der Stelle. Marken werden als Kreis, Fläche oder Linie angegeben; Ausschnitt und Schilder rücken von selbst ins Bild, ein Klick hakt den Schritt ab, ein Klick auf ein kleines Foto holt es groß.
+- **`leitwarte`:** gerechnetes Modell statt schwarzer Kurvenwand. `B.station(…)` in `bild_kern.py` rechnet je Station eine rote Ebene; welche leuchtet, entscheiden Störmeldung und Grenzwerte (`zeige(daten)`). Dazu Vorhersage bis zur Grenze, Normalbereich an jeder Zahl, „n. v.“ statt erfundener Werte, Auskühlendes eisblau statt rot. Am Handy rückt das Bild an die Störung heran.
+- **Gemessen** (`pilot-auswertung/design/README.md`, je 1 Lauf, 2 blinde Urteile): `foto` gewinnt 11 von 12 Urteilen (8,0 gegen 7,1) und ist gleich schnell. `leitwarte` gewinnt an ihren zwei Entwicklungsaufgaben alle vier Urteile (8,3 gegen 7,5), an zwei frischen Aufgaben steht es unentschieden (2 zu 2, je 7,9). Also nicht mehr schlechter, aber noch kein belegter Vorsprung; sie braucht rund 12 statt 5 bis 11 Minuten.
+
+## 4.5.0 – Ideen, Rat und Lösungswege: konkret statt Kurzbericht
+Anlass: Simon, 30.12.2026: „Besser alles noch so nach dass allesmessbar besser ist“. Erste Messung der Beratungs-Skills gegen „ohne Plugin“: `wow`, `loesungsweg` und `rat` verloren.
+- **Fehler behoben:** Der Abschluss-Hook (`naechste_schritte.py`) zwang auch reine Beratungsantworten zu einer Kurzfassung, sobald ein Wort wie „gebaut“ vorkam. Er greift jetzt nur, wenn im Zug wirklich gebaut wurde; Meldungen von Hintergrund-Agenten und Verdichtungen zählen nicht als neuer Auftrag.
+- **Grundgesetz:** Fragen, Ideen und Rat sind kein Bericht: keine Ampel, keine Fünf-Punkte-Grenze, zuerst die Empfehlung, echte Namen, was sie kippt.
+- **`wow`:** eigener kurzer Weg für reine Ideenfragen, ohne Agent. **`loesungsweg`:** Empfehlung sofort, eine Zahl, jede genannte Sorge einzeln beantwortet, Befehls- und Tarifnamen nur nachgelesen. **`rat`:** Fakten vorher klären, Antwort mit Produkten, Rechnung, Kipp-Bedingung und Schritten.
+- **Gemessen** (`pilot-auswertung/alltag/README.md`, je 1 Lauf, 2 Urteile): `rat` vorher 7 gegen 8,25 ohne, jetzt 8,1 gegen 7,1; `wow` 7,25 gegen 7,6, jetzt 8,25 gegen 7,5; `loesungsweg` 7,25 gegen 7,75, jetzt 8 gegen 7,75, also nur knapp. Eine neue Fassung von `recherche` brachte nichts und ist nicht drin.
 
 ## 4.4.2 – Sicherheits-Schranke läuft von selbst
 Anlass: Simon, 28.12.2026: „Teste jetz das alles durch ob das auch zuverlässig greift“. Ergebnis: nur zum Teil.

@@ -1,0 +1,1 @@
+frag den rat: wir haben ein kleines angebotsprogramm für einen handwerker, läuft als einzelne html datei auf seinem laptop, daten im browser gespeichert. jetzt will er es auch am handy und seine frau soll auch reinschauen können. umbauen auf web app mit server, oder datei über onedrive teilen, oder ein fertiges programm kaufen? entscheidet das.
