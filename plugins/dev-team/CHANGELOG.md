@@ -1,5 +1,10 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.5.3 – Spiele-Prüfer: Versteckt-Test hängt nicht mehr vom Zufall ab
+Anlass: roter Prüflauf auf main am 30.12.2026 (`test_versteckt_laeuft_weiter`), ohne Fehler in der geprüften Änderung.
+- **Behoben:** Ob ein Spiel bei verstecktem Tab weiterläuft (S10), prüfte `spielpruefen.mjs` mit zufälligem Startwert. Bei etwa 1 von 80 Startwerten änderte sich in den 3 Sekunden nichts Sichtbares, und der Hinweis fehlte. Jetzt gilt der feste Startwert `?seed=42` wie beim Bot.
+- **Neuer Test** mit genau so einem Pech-Startwert; er war vor der Behebung rot.
+
 ## 4.5.2 – Design: Leitwarte mit Betriebswissen
 Anlass: Simon, 30.12.2026: „Besser alles noch so nach dass allesmessbar besser ist“. `leitwarte` stand an frischen Aufgaben nur unentschieden.
 - **Gezeichneter Anlagenschnitt statt 3D-Modell:** Messwerte stehen in den Behältern, weitere Werte unter ihrer Station, die Leitung verbindet alles. Störung, Weg und Folge färben sich nach Störmeldung und Grenzwert. Kein Blender mehr, dadurch rund 5 statt 12 Minuten.
