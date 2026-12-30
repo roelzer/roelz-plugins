@@ -128,7 +128,8 @@ class Abschluss(Basis):
            const plan=()=>[...document.querySelectorAll('#plan button')].map(x=>x.getAttribute('aria-pressed')+x.textContent),q=()=>document.querySelector('.quelle')?.textContent;
            mit({});r.plan=plan();r.quelle=q();document.querySelectorAll('#plan button')[1].focus();document.querySelectorAll('#plan button')[1].click();r.haken=plan();r.planfokus=document.activeElement===document.querySelectorAll('#plan button')[1];
            mit({minute:900});r.bleibt=plan();mit({stoerung:st({nr:'andere2'})});r.andrePlan=plan();mit({stoerung:st({nr:'q',quelle:undefined})});r.ohneQuelle=q();mit({stoerung:st({nr:'s',schritte:undefined})});r.ohneSchritte=[plan(),q()];
-           const nebenbei=(w)=>{const o=mit({stoerung:null,rest:[{name:'Druck',einheit:'bar',...w}]});return [o.h,o.t,document.querySelector('#rest').textContent,document.querySelectorAll('#rest .aus').length,document.querySelectorAll('#rest .strich').length]};
+           const nebenbei=(w)=>{const o=mit({stoerung:null,rest:[{name:'Druck',einheit:'bar',...w}]});return [o.h,o.t,document.querySelector('#rest').textContent,document.querySelectorAll('#rest .aus').length,DATEN.werte.tank1&&document.querySelector('#schnitt [data-n]').dataset.n]};
+           mit({});r.spalten=[document.querySelectorAll('#rest li').length,document.querySelector('#rest .stoer').textContent,document.querySelector('.neben')!==null];
            r.rest=[nebenbei({wert:2,min:1,max:3}),nebenbei({wert:4,min:1,max:3}),nebenbei({wert:2}),nebenbei({wert:null,max:3})];
            mit({stoerung:st({neben:['Anrufen','030 23125014']})});r.tel=document.querySelector('#tun a').getAttribute('href');mit({stoerung:st({neben:['Anrufen']})});r.ohneTel=document.querySelectorAll('#tun a').length;
            return r});o.fehler=fehler;console.log(JSON.stringify(o));await b.close()})()"""
@@ -149,8 +150,8 @@ class Abschluss(Basis):
         for f in ("warm", "kalt"):                          # Grenze verletzt, aber keine Störmeldung
             self.assertEqual((o[f]["h"], o[f]["rot"]), ("Tank 1 ist außerhalb der Grenze.", ["tank1"]))
         self.assertEqual(o["ohne"], [False] * 5)            # zu kurz, Lücke, Erholung, gleichbleibend: keine Vorhersage
-        self.assertEqual(o["andere"], ["Tank 13,9 °Cbis 6", "Tank 24,1 °Cbis 6", "Tank 44,0 °Cbis 6"])   # Handy: nichts verschwindet
-        self.assertEqual(o["zwei"], [["Tank 112,0 °Cbis 6", "Tank 411,0 °Cbis 6"], ["Tank 411,0 °Cbis 6"]])   # zweiter Alarm bleibt sichtbar
+        self.assertEqual(o["andere"], ["Tank 13,9 °C", "Tank 24,1 °C", "Tank 44,0 °C"])   # Handy: nichts verschwindet
+        self.assertEqual(o["zwei"], [["Tank 112,0 °C", "Tank 411,0 °C"], ["Tank 411,0 °C"]])   # zweiter Alarm bleibt sichtbar
         self.assertEqual((o["lage"], o["mehr"], o["stumm"]), ("Die anderen laufen normal", "1 weitere außerhalb", "1 ohne Wert oder Grenze"))
         self.assertEqual(o["lageRest"], ["1 weitere außerhalb", "1 ohne Wert oder Grenze"])   # auch Nebenwerte
         self.assertEqual(o["weg"], ["Tank 2 meldet nichts.", "n. v."])   # Station fehlt ganz in den Daten
@@ -166,11 +167,12 @@ class Abschluss(Basis):
         self.assertIn("Beispiel", o["quelle"])
         self.assertEqual(o["ohneQuelle"], "Quelle der Schritte fehlt")
         self.assertEqual(o["ohneSchritte"], [[], "Für diese Störung sind keine Handlungsschritte hinterlegt."])
+        self.assertEqual(o["spalten"], [5, "Füllstand74 %normal bis 95", True])   # Nebenwerte unter ihrer Station, gestörte Spalte rot
         gut, zu_hoch, ohne_grenze, stumm = o["rest"]
-        self.assertEqual((gut[0], gut[2:]), ("Alles läuft.", ["Druck2 barnormal 1 bis 3", 0, 1]))
+        self.assertEqual((gut[0], gut[2:]), ("Alles läuft.", ["Druck2 barnormal 1 bis 3", 0, "anlage"]))
         self.assertEqual((zu_hoch[0], zu_hoch[3]), ("Druck ist außerhalb der Grenze.", 1))
         self.assertIn("Ohne hinterlegte Grenze: Druck.", ohne_grenze[1])
-        self.assertEqual(ohne_grenze[2:], ["Druck2 barkeine Grenze hinterlegt", 0, 0])
+        self.assertEqual(ohne_grenze[2:], ["Druck2 barkeine Grenze hinterlegt", 0, "anlage"])
         self.assertEqual((stumm[0], stumm[3]), ("Druck meldet nichts.", 0))
         self.assertEqual((o["tel"], o["ohneTel"]), ("tel:03023125014", 0))   # keine erfundene Nummer
         self.assertIn("In 10 Minuten", o["faellt"])         # von 5 auf 3 bei 1 °C je 5 Minuten

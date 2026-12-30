@@ -1,6 +1,6 @@
 # Lizenzen
 
-Beim Kopieren mitnehmen und am Ziel stehen lassen. Zeichnung, HTML und CSS: eigene Arbeit, MIT wie das Plugin. `beton.jpg`: concrete_layers_02 von Rob Tuytel, polyhaven.com (CC0).
+Beim Kopieren mitnehmen und am Ziel stehen lassen. Zeichnung, HTML und CSS: eigene Arbeit, MIT wie das Plugin.
 
 ## Schrift Instrument Sans
 ```
