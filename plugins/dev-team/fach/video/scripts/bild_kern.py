@@ -50,16 +50,18 @@ class Bild:
     def __init__(self, skript, grund="#1f4a3c"):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         K._mat.clear()
-        self.ordner, self.grund, self.schilder, self.stationen = Path(skript).resolve().parent, grund, [], {}
+        self.ordner, self.grund, self.schilder, self.stationen, self.kalt = Path(skript).resolve().parent, grund, [], {}, set()
 
     def schild(self, name, ort):
         self.schilder.append((name, Vector(ort)))
 
-    def station(self, name, teile, ort=None):
+    def station(self, name, teile, ort=None, kalt=False):
+        """Teile, die bei einer Störung zusammen rot werden; kalt=True: eisblau, für alles, was auskühlt oder einfriert."""
         flach = []
         for t in teile:
             flach += t if isinstance(t, (list, tuple)) else [t, *t.children_recursive]
         self.stationen[name] = flach
+        if kalt: self.kalt.update(flach)
         if ort: self.schild(name, ort)
 
     def _rechne(self, datei, art="JPEG"):
@@ -72,6 +74,7 @@ class Bild:
         """Stoffe tauschen; gibt zurück, womit man es rückgängig macht."""
         alt = []
         for o in list(bpy.context.scene.objects):
+            if o.data and o.data.users > 1: o.data = o.data.copy()         # geteiltes Netz: sonst färbt eins das andere mit
             neu = wahl(o)
             if neu is None or not hasattr(o.data, "materials"): continue
             alt.append((o, list(o.data.materials), o.hide_render))
@@ -94,11 +97,11 @@ class Bild:
 
     def _rote_ebenen(self, name):
         """Das Modell einmal ganz rot rechnen und je Station die sichtbaren Teile ausschneiden."""
-        s = bpy.context.scene; alle = {o for t in self.stationen.values() for o in t}; rot = fehlt()
+        s = bpy.context.scene; alle = {o for t in self.stationen.values() for o in t}; rot, eis = fehlt(), fehlt("#7cc4ff", .3)
         durchsichtig = {o for o in s.objects if any(m and m.get("klar") for m in getattr(o.data, "materials", []))}
         vorher = s.cycles.samples, s.cycles.use_denoising, s.view_settings.view_transform
         s.cycles.samples = min(24, s.cycles.samples)                       # einfarbig rot: weniger Strahlen reichen
-        zurueck = self._faerben(lambda o: rot if o in alle and o not in durchsichtig else None)
+        zurueck = self._faerben(lambda o: (eis if o in self.kalt else rot) if o in alle and o not in durchsichtig else None)
         ganz = self._rechne(self.ordner / f"_rot-{name}.png", "PNG"); zurueck()
         s.cycles.samples, s.cycles.use_denoising, s.view_settings.view_transform = 8, False, "Raw"; s.render.dither_intensity = 0
         namen = list(self.stationen); schwarz = self._flach((0, 0, 0)); farben = [self._flach(f) for f in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
@@ -109,10 +112,11 @@ class Bild:
             masken = self._rechne(self.ordner / f"_maske-{name}.png", "PNG"); zurueck()
             for i, st in enumerate(drei):
                 maske = masken[:, :, i:i + 1].clip(0, 1); maske = np.where(maske < .03, 0, maske).astype(np.float32); h, w = maske.shape[:2]
+                if not maske.any(): print(f"Station {st}: in bild-{name} nicht zu sehen (verdeckt oder nur Glas), sie kann nicht rot werden")
                 bild = bpy.data.images.new("e", w, h, alpha=True); bild.pixels = np.concatenate([ganz[:, :, :3] * (maske > 0), maske], 2).ravel()
                 bild.file_format = "WEBP"; bild.filepath_raw = str(self.ordner / f"rot-{name}-{st}.webp"); bild.save(quality=82); bpy.data.images.remove(bild)
         s.cycles.samples, s.cycles.use_denoising, s.view_settings.view_transform = vorher; s.render.dither_intensity = 1
-        for alt in self.ordner.glob("rot-*-*.webp"):                      # Ebenen der Vorlage oder einer früheren Fassung
+        for alt in [*self.ordner.glob("rot-quer-*.webp"), *self.ordner.glob("rot-hoch-*.webp")]:                      # Ebenen der Vorlage oder einer früheren Fassung
             if alt.stem.split("-", 2)[2] not in self.stationen: alt.unlink()
         for art in ("rot", "maske"): (self.ordner / f"_{art}-{name}.png").unlink(missing_ok=True)
 

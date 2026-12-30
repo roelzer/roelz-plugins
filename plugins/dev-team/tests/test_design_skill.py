@@ -109,19 +109,43 @@ class Abschluss(Basis):
         stationen = {f"tank{i}" for i in range(1, 5)} | {f"ventil{i}" for i in range(1, 5)} | {"anlage", "haupt"}
         for f in ("quer", "hoch"):
             self.assertEqual({n[len(f"rot-{f}-"):-5] for n in os.listdir(d) if n.startswith(f"rot-{f}-")}, stationen)
-        js = """const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto('file://'+process.argv[1]);
-          const o=await p.evaluate(()=>{const lies=()=>({h:document.querySelector('h1').textContent,rot:[...document.querySelectorAll('#ebenen img')].map(i=>i.getAttribute('src')),t:document.querySelector('#text').textContent,s:document.querySelector('[data-n=tank1]').textContent});
-          const a=lies();zeige({...DATEN,stoerung:null,werte:{...DATEN.werte,tank1:null}});return [a,lies()]});console.log(JSON.stringify(o));await b.close()})()"""
+        js = """const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage(),fehler=[];p.on('pageerror',e=>fehler.push(String(e)));await p.goto('file://'+process.argv[1]);
+          const o=await p.evaluate(()=>{const lies=()=>({h:document.querySelector('h1').textContent,rot:[...document.querySelectorAll('#ebenen img')].map(i=>i.getAttribute('src').slice(9,-5)),t:document.querySelector('#text').textContent,s:document.querySelector('[data-n=tank1]')?.textContent}),
+           mit=(d)=>{zeige({...DATEN,...d});return lies()},tank=(n,w)=>({...DATEN.werte,[n]:{...DATEN.werte[n],...w}}),st=(d)=>({...DATEN.stoerung,...d}),r={},gedrueckt=()=>document.querySelector('#tun button').getAttribute('aria-pressed');
+           r.start=lies();
+           document.querySelector('#tun button').focus();document.querySelector('#tun button').click();r.mein=gedrueckt();r.fokus=document.activeElement===document.querySelector('#tun button');
+           mit({stoerung:st({nr:'andere'})});r.neu=gedrueckt();
+           r.ruhig=mit({stoerung:null});r.fehlt=mit({stoerung:null,werte:tank('tank1',{wert:null})});r.leer=mit({stoerung:null,werte:{}});
+           r.warm=mit({stoerung:null,werte:tank('tank1',{wert:9})});r.kalt=mit({stoerung:null,werte:tank('tank1',{wert:1,min:2})});
+           r.ohne=[[],[6],[4,null,5,6],[7,6.5,6,5.5],[6,6,6,6]].map(v=>mit({stoerung:st({verlauf:v})}).t.includes('ist die Grenze erreicht'));
+           r.faellt=mit({werte:tank('tank3',{wert:5,min:3}),stoerung:st({verlauf:[8,7,6,5]})}).t;
+           mit({});r.andere=[...document.querySelectorAll('#andere li')].map(x=>x.textContent);
+           r.eis=(mit({stoerung:st({kalt:['tank3']})}),[...document.querySelectorAll('.kalt')].map(x=>x.dataset.n));
+           r.erholt=mit({werte:tank('tank3',{wert:1.6,min:2}),stoerung:st({verlauf:[1,1.2,1.4,1.6]})}).t.includes('ist die Grenze erreicht');
+           const heiss={stoerung:null,werte:tank('tank1',{wert:9})};mit(heiss);document.querySelector('#tun button').click();r.pruefe=gedrueckt();mit({stoerung:null});mit(heiss);r.wieder=gedrueckt();
+           return r});o.fehler=fehler;console.log(JSON.stringify(o));await b.close()})()"""
         wurzel = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
         r = subprocess.run(["node", "-e", js, os.path.join(d, "index.html")], capture_output=True, text=True,
                            env={**os.environ, "NODE_PATH": wurzel})
         if "Cannot find module 'playwright'" in r.stderr:
             self.skipTest("ohne Playwright")
-        gestoert, ruhig = json.loads(r.stdout)
-        self.assertEqual(gestoert["rot"], ["rot-quer-ventil3.webp", "rot-quer-tank3.webp"])
-        self.assertIn("14 Minuten", gestoert["t"])       # (8 − 6,4) °C bei 0,567 °C je 5 Minuten
-        self.assertEqual((ruhig["h"], ruhig["rot"]), ("Alles läuft.", []))
-        self.assertIn("n. v.", ruhig["s"])
+        o = json.loads(r.stdout)
+        self.assertEqual(o["fehler"], [])
+        self.assertEqual(o["start"]["rot"], ["ventil3", "tank3"])
+        self.assertIn("14 Minuten", o["start"]["t"])       # (8 − 6,4) °C bei 0,567 °C je 5 Minuten
+        self.assertEqual((o["mein"], o["fokus"], o["neu"]), ("true", True, "false"))   # neue Störung ist nicht schon übernommen
+        self.assertEqual((o["ruhig"]["h"], o["ruhig"]["rot"]), ("Alles läuft.", []))
+        self.assertEqual(o["fehlt"]["h"], "Tank 1 meldet nichts.")
+        self.assertIn("n. v.", o["fehlt"]["s"])
+        self.assertEqual(o["leer"]["h"], "Keine Messwerte.")
+        for f in ("warm", "kalt"):                          # Grenze verletzt, aber keine Störmeldung
+            self.assertEqual((o[f]["h"], o[f]["rot"]), ("Tank 1 ist außerhalb der Grenze.", ["tank1"]))
+        self.assertEqual(o["ohne"], [False] * 5)            # zu kurz, Lücke, Erholung, gleichbleibend: keine Vorhersage
+        self.assertEqual(o["andere"], ["Tank 13,9 °C", "Tank 24,1 °C", "Tank 44,0 °C"])   # Handy: nichts verschwindet
+        self.assertEqual(o["eis"], ["tank3"])
+        self.assertFalse(o["erholt"])                       # schon außerhalb und auf dem Weg zurück
+        self.assertEqual((o["pruefe"], o["wieder"]), ("true", "false"))   # dazwischen war alles gut: neue Meldung
+        self.assertIn("In 10 Minuten", o["faellt"])         # von 5 auf 3 bei 1 °C je 5 Minuten
 
     def test_foto_marken_sitzen_im_bild_und_schritte_haken_ab(self):
         d = os.path.join(P, "wissen", "design", "start", "foto")

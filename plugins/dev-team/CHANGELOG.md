@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.5.1 – Design: Vorlagen Foto und Leitwarte neu
+Anlass: Simon, 30.12.2026: „Besser alles noch so nach dass allesmessbar besser ist“. Beide Vorlagen verloren am 25.12. gegen „ohne Plugin“ (6,75 gegen 8,25 und 7,25 gegen 8,25).
+- **`foto`:** links der Plan (was, wer, wann), im echten Foto dieselben Nummern genau an der Stelle. Marken werden als Kreis, Fläche oder Linie angegeben; Ausschnitt und Schilder rücken von selbst ins Bild, ein Klick hakt den Schritt ab, ein Klick auf ein kleines Foto holt es groß.
+- **`leitwarte`:** gerechnetes Modell statt schwarzer Kurvenwand. `B.station(…)` in `bild_kern.py` rechnet je Station eine rote Ebene; welche leuchtet, entscheiden Störmeldung und Grenzwerte (`zeige(daten)`). Dazu Vorhersage bis zur Grenze, Normalbereich an jeder Zahl, „n. v.“ statt erfundener Werte, Auskühlendes eisblau statt rot. Am Handy rückt das Bild an die Störung heran.
+- **Gemessen** (`pilot-auswertung/design/README.md`, je 1 Lauf, 2 blinde Urteile): `foto` gewinnt 11 von 12 Urteilen (8,0 gegen 7,1) und ist gleich schnell. `leitwarte` gewinnt an ihren zwei Entwicklungsaufgaben alle vier Urteile (8,3 gegen 7,5), an zwei frischen Aufgaben steht es unentschieden (2 zu 2, je 7,9). Also nicht mehr schlechter, aber noch kein belegter Vorsprung; sie braucht rund 12 statt 5 bis 11 Minuten.
+
 ## 4.5.0 – Ideen, Rat und Lösungswege: konkret statt Kurzbericht
 Anlass: Simon, 30.12.2026: „Besser alles noch so nach dass allesmessbar besser ist“. Erste Messung der Beratungs-Skills gegen „ohne Plugin“: `wow`, `loesungsweg` und `rat` verloren.
 - **Fehler behoben:** Der Abschluss-Hook (`naechste_schritte.py`) zwang auch reine Beratungsantworten zu einer Kurzfassung, sobald ein Wort wie „gebaut“ vorkam. Er greift jetzt nur, wenn im Zug wirklich gebaut wurde; Meldungen von Hintergrund-Agenten und Verdichtungen zählen nicht als neuer Auftrag.
