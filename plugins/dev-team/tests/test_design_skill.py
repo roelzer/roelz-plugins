@@ -117,7 +117,7 @@ class Abschluss(Basis):
            r.ohne=[[],[6],[4,null,5,6],[7,6.5,6,5.5],[6,6,6,6]].map(v=>mit({stoerung:st({verlauf:v})}).t.includes('ist die Grenze erreicht'));
            r.faellt=mit({werte:tank('tank3',{wert:5,min:3}),stoerung:st({verlauf:[8,7,6,5]})}).t;
            mit({});r.andere=[...document.querySelectorAll('#andere li')].map(x=>x.textContent);
-           r.zwei=['tank3','tank1'].map((q,i)=>{mit({stoerung:i?null:DATEN.stoerung,werte:{...DATEN.werte,tank1:{...DATEN.werte.tank1,wert:12},tank4:{...DATEN.werte.tank4,wert:11}}});return [...document.querySelectorAll('#andere .aus')].map(x=>x.textContent)});
+           r.lage=document.querySelector('#lage b').textContent;r.zwei=['tank3','tank1'].map((q,i)=>{mit({stoerung:i?null:DATEN.stoerung,werte:{...DATEN.werte,tank1:{...DATEN.werte.tank1,wert:12},tank4:{...DATEN.werte.tank4,wert:11}}});r.mehr=document.querySelector('#lage b').textContent;return [...document.querySelectorAll('#andere .aus')].map(x=>x.textContent)});r.stumm=(mit({werte:tank('tank1',{wert:null})}),document.querySelector('#lage b').textContent);
            r.eis=(mit({stoerung:st({kalt:['tank3']})}),[...document.querySelectorAll('.kalt')].map(x=>x.dataset.n));
            r.erholt=mit({werte:tank('tank3',{wert:1.6,min:2}),stoerung:st({verlauf:[1,1.2,1.4,1.6]})}).t.includes('ist die Grenze erreicht');
            const heiss={stoerung:null,werte:tank('tank1',{wert:9})};mit(heiss);document.querySelector('#tun button').click();r.pruefe=gedrueckt();mit({stoerung:null});mit(heiss);r.wieder=gedrueckt();
@@ -147,6 +147,7 @@ class Abschluss(Basis):
         self.assertEqual(o["ohne"], [False] * 5)            # zu kurz, Lücke, Erholung, gleichbleibend: keine Vorhersage
         self.assertEqual(o["andere"], ["Tank 13,9 °Cbis 6", "Tank 24,1 °Cbis 6", "Tank 44,0 °Cbis 6"])   # Handy: nichts verschwindet
         self.assertEqual(o["zwei"], [["Tank 112,0 °Cbis 6", "Tank 411,0 °Cbis 6"], ["Tank 411,0 °Cbis 6"]])   # zweiter Alarm bleibt sichtbar
+        self.assertEqual((o["lage"], o["mehr"], o["stumm"]), ("Die anderen laufen normal", "1 weitere außerhalb", "1 ohne Wert oder Grenze"))
         self.assertEqual(o["eis"], ["tank3"])
         self.assertFalse(o["erholt"])                       # schon außerhalb und auf dem Weg zurück
         self.assertEqual((o["pruefe"], o["wieder"]), ("true", "false"))   # dazwischen war alles gut: neue Meldung
