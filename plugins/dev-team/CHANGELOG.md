@@ -1,9 +1,15 @@
 # Änderungsprotokoll Dev-Team
 
-## 4.5.4 – Spiele-Prüfer: Versteckt-Test hängt nicht mehr vom Zufall ab
+## 4.5.6 – Spiele-Prüfer: Versteckt-Test hängt nicht mehr vom Zufall ab
 Anlass: roter Prüflauf auf main am 30.12.2026 (`test_versteckt_laeuft_weiter`), ohne Fehler in der geprüften Änderung.
 - **Behoben:** Ob ein Spiel bei verstecktem Tab weiterläuft (S10), prüfte `spielpruefen.mjs` mit zufälligem Startwert. Bei etwa 1 von 80 Startwerten änderte sich in den 3 Sekunden nichts Sichtbares, und der Hinweis fehlte. Jetzt gilt der feste Startwert `?seed=42` wie beim Bot.
 - **Neuer Test** mit genau so einem Pech-Startwert; er war vor der Behebung rot.
+
+## 4.5.5 – Design: Leitwarte steht an ihrem Ort
+Anlass: Simon, 30.12.2026: mit Skill „schon deutlich besser, wenn jetz der Hintergrund da vielleicht auch noch besser passen würde“.
+- **`leitwarte`:** Hinter der Anlage liegt jetzt der Ort des Betriebs statt einer glatten Fläche (Gruppe `#ort`): draußen die Landschaft, drinnen der Raum aus wenigen Flächen. Die Töne mischen sich aus der Farbe des Betriebs, bleiben leise und tragen die Schrift mit mindestens 4,5:1. `--luft` ist die Farbe von Himmel oder Wand dort, kein beliebiger Pastellton.
+- **Behoben nach unabhängiger Prüfung:** Am Handy verschwand ein Teil des Hintergrunds (Klassenname `fern` doppelt belegt).
+- **Gemessen** (`pilot-auswertung/design/README.md`, gleiche Seite mit und ohne Hintergrund, 2 blinde Urteile): Kieswerk 8 · 8 gegen 7,5 · 7, also draußen besser. Serverraum 8 · 8 gegen 8,4 · 8, also drinnen kein Gewinn; deshalb dort nur zwei, drei Flächen ohne Fugen und Streifen.
 
 ## 4.5.2 – Design: Leitwarte mit Betriebswissen
 Anlass: Simon, 30.12.2026: „Besser alles noch so nach dass allesmessbar besser ist“. `leitwarte` stand an frischen Aufgaben nur unentschieden.

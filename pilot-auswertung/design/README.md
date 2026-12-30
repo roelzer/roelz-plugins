@@ -46,3 +46,19 @@ Gleiches Werkzeug, gleiche Regeln. Neue Aufgaben je vor dem ersten Lauf mit Vorl
 **Was half:** nicht die Handlungsschritte allein (sie werden in fast jedem Urteil gelobt, drehten es am 3D-Modell aber nicht), sondern der gezeichnete Schnitt, eine einzige Alarmfarbe, Werte unter ihrer Station und keine Dekoration. **Offene Kritik:** Eine Station, die erst auf dem Weg zur Grenze ist, leuchtet so rot wie das ausgefallene Gerät; der Kopf ist am Laptop textlastig.
 
 **Verworfen:** Die Aufgabe „Gewächshaus“ war eingefroren, ähnelte aber dem Beispiel der Vorlage `modell` und wurde vor jedem Lauf mit Vorlage durch „Druckluft“ ersetzt.
+
+## 4.5.5: Hintergrund der `leitwarte` (30.12.2026)
+
+Je ein neuer Lauf mit der neuen Regel, danach dieselbe Seite einmal mit und einmal ohne Hintergrund (`#ort`) blind verglichen. So zählt nur der Hintergrund. Noten Opus · Sonnet.
+
+| Aufgabe | mit Ort | glatt |
+|---|---|---|
+| Kieswerk (Grube mit Abbaustufen und Baggersee) | 8 · 8 | 7,5 · 7 |
+| Serverraum (Wand mit Paneelfugen, wie geliefert) | 8 · 7 | 8,5 · 7 |
+| Serverraum (Fugen von Hand entfernt) | 8 · 8 | 8,4 · 8 |
+
+**Ergebnis:** Draußen gewinnt der Hintergrund beide Urteile („nur A sieht nach einem echten Kieswerk aus“). Drinnen bringt er in Noten nichts, Fugen und Streifen stören; die Regel verlangt dort deshalb wenige Flächen.
+
+**Neue Läufe gegen die Bilder von 4.5.2** (andere Zeichnung, nicht nur anderer Hintergrund): Kieswerk 7,5 · 7,5 gegen 8 · 7, Serverraum 7,5 · 7 gegen 8,5 · 8. Die Zeichnung der Anlage schwankt von Lauf zu Lauf stärker, als der Hintergrund ausmacht.
+
+**Grenzen:** je ein Lauf. Kieswerk und Serverraum sind nicht mehr frisch. Zwei erste Kieswerk-Vergleiche zählen nicht, weil der Hintergrund auf beiden Bildern zu sehen war.
