@@ -124,6 +124,12 @@ class Abschluss(Basis):
            r.eis=(mit({stoerung:st({kalt:['tank3']})}),[...document.querySelectorAll('.kalt')].map(x=>x.dataset.n));
            r.erholt=mit({werte:tank('tank3',{wert:1.6,min:2}),stoerung:st({verlauf:[1,1.2,1.4,1.6]})}).t.includes('ist die Grenze erreicht');
            const heiss={stoerung:null,werte:tank('tank1',{wert:9})};mit(heiss);document.querySelector('#tun button').click();r.pruefe=gedrueckt();mit({stoerung:null});mit(heiss);r.wieder=gedrueckt();
+           const plan=()=>[...document.querySelectorAll('#plan button')].map(x=>x.getAttribute('aria-pressed')+x.textContent),q=()=>document.querySelector('.quelle')?.textContent;
+           mit({});r.plan=plan();r.quelle=q();document.querySelectorAll('#plan button')[1].focus();document.querySelectorAll('#plan button')[1].click();r.haken=plan();r.planfokus=document.activeElement===document.querySelectorAll('#plan button')[1];
+           mit({minute:900});r.bleibt=plan();mit({stoerung:st({nr:'andere2'})});r.andrePlan=plan();mit({stoerung:st({nr:'q',quelle:undefined})});r.ohneQuelle=q();mit({stoerung:st({nr:'s',schritte:undefined})});r.ohneSchritte=[plan(),q()];
+           const nebenbei=(w)=>{const o=mit({stoerung:null,rest:[{name:'Druck',einheit:'bar',...w}]});return [o.h,o.t,document.querySelector('#rest').textContent,document.querySelectorAll('#rest .aus').length,document.querySelectorAll('#rest .strich').length]};
+           r.rest=[nebenbei({wert:2,min:1,max:3}),nebenbei({wert:4,min:1,max:3}),nebenbei({wert:2}),nebenbei({wert:null,max:3})];
+           mit({stoerung:st({neben:['Anrufen','030 23125014']})});r.tel=document.querySelector('#tun a').getAttribute('href');mit({stoerung:st({neben:['Anrufen']})});r.ohneTel=document.querySelectorAll('#tun a').length;
            return r});o.fehler=fehler;console.log(JSON.stringify(o));await b.close()})()"""
         wurzel = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
         r = subprocess.run(["node", "-e", js, os.path.join(d, "index.html")], capture_output=True, text=True,
@@ -133,7 +139,7 @@ class Abschluss(Basis):
         o = json.loads(r.stdout)
         self.assertEqual(o["fehler"], [])
         self.assertEqual(o["start"]["rot"], ["ventil3", "tank3"])
-        self.assertIn("14 Minuten", o["start"]["t"])       # (8 − 6,4) °C bei 0,567 °C je 5 Minuten
+        self.assertIn("15 Minuten", o["start"]["t"])       # (6 − 5,1) °C bei 0,3 °C je 5 Minuten
         self.assertEqual((o["mein"], o["fokus"], o["neu"]), ("true", True, "false"))   # neue Störung ist nicht schon übernommen
         self.assertEqual((o["ruhig"]["h"], o["ruhig"]["rot"]), ("Alles läuft.", []))
         self.assertEqual(o["fehlt"]["h"], "Tank 1 meldet nichts.")
@@ -142,11 +148,26 @@ class Abschluss(Basis):
         for f in ("warm", "kalt"):                          # Grenze verletzt, aber keine Störmeldung
             self.assertEqual((o[f]["h"], o[f]["rot"]), ("Tank 1 ist außerhalb der Grenze.", ["tank1"]))
         self.assertEqual(o["ohne"], [False] * 5)            # zu kurz, Lücke, Erholung, gleichbleibend: keine Vorhersage
-        self.assertEqual(o["andere"], ["Tank 13,9 °C", "Tank 24,1 °C", "Tank 44,0 °C"])   # Handy: nichts verschwindet
-        self.assertEqual(o["zwei"], [["Tank 112,0 °C", "Tank 411,0 °C"], ["Tank 411,0 °C"]])   # zweiter Alarm bleibt sichtbar
+        self.assertEqual(o["andere"], ["Tank 13,9 °Cbis 6", "Tank 24,1 °Cbis 6", "Tank 44,0 °Cbis 6"])   # Handy: nichts verschwindet
+        self.assertEqual(o["zwei"], [["Tank 112,0 °Cbis 6", "Tank 411,0 °Cbis 6"], ["Tank 411,0 °Cbis 6"]])   # zweiter Alarm bleibt sichtbar
         self.assertEqual(o["eis"], ["tank3"])
         self.assertFalse(o["erholt"])                       # schon außerhalb und auf dem Weg zurück
         self.assertEqual((o["pruefe"], o["wieder"]), ("true", "false"))   # dazwischen war alles gut: neue Meldung
+        s = ["Zulauf zu Tank 3 schließen", "Ventil 3 von Hand öffnen", "Bleibt es zu: Milch in Tank 1 umpumpen"]
+        offen = [f"false{i + 1}{t}" for i, t in enumerate(s)]
+        abgehakt = [offen[0], f"true✓{s[1]}13:43", offen[2]]
+        self.assertEqual((o["plan"], o["haken"], o["planfokus"]), (offen, abgehakt, True))
+        self.assertEqual((o["bleibt"], o["andrePlan"]), (abgehakt, offen))   # Uhrzeit bleibt stehen, neue Störung fängt neu an
+        self.assertIn("Beispiel", o["quelle"])
+        self.assertEqual(o["ohneQuelle"], "Quelle der Schritte fehlt")
+        self.assertEqual(o["ohneSchritte"], [[], "Für diese Störung sind keine Handlungsschritte hinterlegt."])
+        gut, zu_hoch, ohne_grenze, stumm = o["rest"]
+        self.assertEqual((gut[0], gut[2:]), ("Alles läuft.", ["Druck2 barnormal 1 bis 3", 0, 1]))
+        self.assertEqual((zu_hoch[0], zu_hoch[3]), ("Druck ist außerhalb der Grenze.", 1))
+        self.assertIn("Ohne hinterlegte Grenze: Druck.", ohne_grenze[1])
+        self.assertEqual(ohne_grenze[2:], ["Druck2 barkeine Grenze hinterlegt", 0, 0])
+        self.assertEqual((stumm[0], stumm[3]), ("Druck meldet nichts.", 0))
+        self.assertEqual((o["tel"], o["ohneTel"]), ("tel:03023125014", 0))   # keine erfundene Nummer
         self.assertIn("In 10 Minuten", o["faellt"])         # von 5 auf 3 bei 1 °C je 5 Minuten
 
     def test_foto_marken_sitzen_im_bild_und_schritte_haken_ab(self):
