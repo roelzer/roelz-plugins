@@ -41,6 +41,8 @@ Gleiches Werkzeug, gleiche Regeln. Neue Aufgaben je vor dem ersten Lauf mit Vorl
 
 **Ergebnis:** an frischen Aufgaben 3 von 4 Urteilen, im Schnitt 7,9 gegen 7,6. Ein kleiner Vorsprung bei einem Lauf je Aufgabe, also innerhalb der üblichen Schwankung von etwa einem Punkt. Sicher ist nur: Die Vorlage braucht noch 5 statt 12 Minuten.
 
+**Danach geändert:** nur das Verhalten in Randfällen nach der Nachprüfung (Stationsnamen und Grenzen in den Listen am Handy, Spalten überdecken sich nie, Werte ohne Station stehen oben). Der erste Bildschirm am Laptop ist gleich geblieben.
+
 **Was half:** nicht die Handlungsschritte allein (sie werden in fast jedem Urteil gelobt, drehten es am 3D-Modell aber nicht), sondern der gezeichnete Schnitt, eine einzige Alarmfarbe, Werte unter ihrer Station und keine Dekoration. **Offene Kritik:** Eine Station, die erst auf dem Weg zur Grenze ist, leuchtet so rot wie das ausgefallene Gerät; der Kopf ist am Laptop textlastig.
 
 **Verworfen:** Die Aufgabe „Gewächshaus“ war eingefroren, ähnelte aber dem Beispiel der Vorlage `modell` und wurde vor jedem Lauf mit Vorlage durch „Druckluft“ ersetzt.

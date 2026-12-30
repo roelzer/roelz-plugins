@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Milchkühlung</title><link rel="stylesheet" href="stil.css">
 <body><main>
-<header><b>Molkerei Reitinger</b><span id="uhr"></span></header>
+<header><b>Molkerei Reitinger</b><div id="frei"></div><span id="uhr"></span></header>
 <section id="text" aria-live="polite"></section>
 <!-- Der Schnitt durch die Anlage. Eine Gruppe data-n je Station, von links nach rechts in Fließrichtung, alles steht auf der Bodenlinie y=400.
      Füllungen über var(--stoff) und var(--zu), dann färbt die Seite sie selbst. Texte mit data-t füllt die Seite: name, wert, soll. fluss = Strömung, steht bei Störung still. -->
@@ -47,7 +47,7 @@
 // Jede Störung braucht ihre eigene nr (Teil und Uhrzeit), sonst gilt die nächste schon als übernommen.
 // Was auskühlt oder einfriert, steht zusätzlich in stoerung.kalt: eisblau statt rot, rot liest man als heiß.
 // schritte: höchstens drei, in der Reihenfolge der Betriebsanweisung, abhakbar. Sie und min/max kommen aus dem Projekt (Betriebsanweisung, Fachregel, Vorschrift), quelle sagt woher und steht auf der Seite. Im Entwurf mit Beispielwerten steht dort „Beispiel“.
-// vergleich: Verlauf einer gesunden Station zur gleichen Zeit, graue Linie in der Kurve. rest: weitere Werte, an = Station, unter der sie stehen, höchstens zwei je Station.
+// vergleich: Verlauf einer gesunden Station zur gleichen Zeit, graue Linie in der Kurve. rest: weitere Werte, an = Station, unter der sie stehen, höchstens zwei je Station; ohne an (Außentemperatur) stehen sie oben neben der Uhrzeit.
 // Fehlen Schritte oder Grenzen, sagt die Seite das. neben = [Text, Telefonnummer].
 // einheit gilt für alle, eine eigene einheit an einem Wert geht vor; in rest steht sie immer dabei. min und max: eins genügt (6 °C im Beispiel: VO (EG) 853/2004 Anhang III Abschnitt IX, Milch im Verarbeitungsbetrieb). verlauf = letzte Werte in gleichem abstand (Minuten): daraus rechnet die Seite, wann die Grenze erreicht ist.
 const DATEN={zeit:"Dienstag, 12. Januar, 13:43",minute:823,einheit:"°C",
@@ -82,11 +82,15 @@ function zeige(d){jetzt=d;$("#uhr").textContent=d.zeit;// Station gezeichnet, ab
  schild(s);
  const uebrig=W.filter(([n])=>n!==s?.wert&&!s?.rot.includes(n)),stumm=[...uebrig.map(([,w])=>w),...d.rest].filter(w=>!da(w.wert)||!grenze(w)).length,mehr=aus.filter(n=>n!==s?.wert).length+neben.length-(s&&!d.stoerung&&!aus.length?1:0);
  $("#lage").hidden=!s;$("#lage b").textContent=mehr?`${mehr} weitere außerhalb`:stumm?`${stumm} ohne Wert oder Grenze`:uebrig.length?"Die anderen laufen normal":"";
- $("#andere").hidden=!s;setze($("#andere ul"),W.filter(([n])=>n!==s?.wert&&!s?.rot.includes(n)||aus.includes(n)&&n!==s?.wert).sort((a,b)=>aus.includes(b[0])-aus.includes(a[0])).map(([n,w])=>`<li${aus.includes(n)?' class="aus"':""}><span data-m="${e(n)}"></span><small>${e(w.name)}</small><b>${z(w.wert)}${da(w.wert)?" "+e(w.einheit??d.einheit):""}</b></li>`).join(""));document.querySelectorAll("#andere [data-m]").forEach(mini); // nur am Handy, wo das Bild beschnitten ist: alle übrigen, weitere Verstöße zuerst und rot
- // Nebenwerte stehen als Spalte unter ihrer Station (an)
- const an=w=>gruppe(w.an)?w.an:$("#schnitt [data-n]")?.dataset.n,sp=[...new Set(d.rest.map(an))],voll=VOLL.split(" ")[2];
- setze($("#rest"),sp.map(n=>{const l=lage(gruppe(n)),b=Math.max(l.b,200),x=Math.min(Math.max(l.x+l.b/2-b/2,30),voll-30-b);return`<li${n===s?.wert?` class="stoer${s.kalt?.includes(n)?" kalt":""}"`:""} style="left:${(x/voll*100).toFixed(2)}%;width:${(b/voll*100).toFixed(2)}%">${d.rest.filter(w=>an(w)===n).map(w=>`<p${drueber(w)?' class="aus"':""}><span>${e(w.name)}</span><b>${da(w.wert)?zahl(w.wert)+" "+e(w.einheit):"n. v."}</b><small>${grenze(w)?"normal "+grenze(w):"keine Grenze hinterlegt"}</small></p>`).join("")}</li>`}).join(""));
- const g=s&&gruppe(s.wert),l=g&&lage(g),k=$("#saeule");k.style.display=l?"":"none";k.classList.toggle("kalt",!!s?.kalt?.includes(s.wert));if(l){k.setAttribute("x",l.x);k.setAttribute("width",l.b)}lege()}
+ $("#andere").hidden=!s;setze($("#andere ul"),W.filter(([n])=>n!==s?.wert&&!s?.rot.includes(n)||aus.includes(n)&&n!==s?.wert).sort((a,b)=>aus.includes(b[0])-aus.includes(a[0])).map(([n,w])=>`<li${aus.includes(n)?' class="aus"':""}><span data-m="${e(n)}"></span><small>${e(w.name)}</small><b>${z(w.wert)}${da(w.wert)?" "+e(w.einheit??d.einheit):""}</b><small>${e(grenze(w)||"keine Grenze")}</small></li>`).join(""));document.querySelectorAll("#andere [data-m]").forEach(mini); // nur am Handy, wo das Bild beschnitten ist: alle übrigen, weitere Verstöße zuerst und rot
+ // Nebenwerte stehen als Spalte unter ihrer Station (an); Spalten, die sich überdecken würden, werden eine. Ohne an: oben neben der Uhrzeit, am Handy unter „Allgemein“
+ const voll=VOLL.split(" ")[2],zeile=w=>`<p${drueber(w)?' class="aus"':""}><span>${e(w.name)}</span><b>${da(w.wert)?zahl(w.wert)+" "+e(w.einheit):"n. v."}</b><small>${grenze(w)?"normal "+grenze(w):"keine Grenze hinterlegt"}</small></p>`,frei=d.rest.filter(w=>!w.an||!gruppe(w.an)),sp=[];
+ for(const n of new Set(d.rest.filter(w=>!frei.includes(w)).map(w=>w.an))){const l=lage(gruppe(n)),b=Math.max(l.b,200);sp.push({n:[n],b,x:Math.min(Math.max(l.x+l.b/2-b/2,30),voll-30-b)})}
+ sp.sort((a,b)=>a.x-b.x);for(let i=1;i<sp.length;)if(sp[i].x<sp[i-1].x+sp[i-1].b-20){sp[i-1].n.push(...sp[i].n);sp.splice(i,1)}else i++;
+ const heisst=n=>M[n]?.name||gruppe(n).querySelector("[data-t=name]")?.textContent||"";
+ setze($("#frei"),frei.map(zeile).join(""));
+ setze($("#rest"),sp.map(({n,b,x})=>`<li${n.includes(s?.wert)?` class="stoer${s.kalt?.includes(s.wert)?" kalt":""}"`:""} style="left:${(x/voll*100).toFixed(2)}%;width:${(b/voll*100).toFixed(2)}%"><h2>${e(n.map(heisst).filter(Boolean).join(", "))}</h2>${d.rest.filter(w=>n.includes(w.an)&&!frei.includes(w)).map(zeile).join("")}</li>`).join("")+(frei.length?`<li class="frei"><h2>Allgemein</h2>${frei.map(zeile).join("")}</li>`:""));
+ const g=s&&gruppe(s.wert),l=g&&lage(g),k=$("#saeule");k.style.display=l?"":"none";k.classList.toggle("kalt",!!s?.kalt?.includes(s.wert));if(l){k.setAttribute("x",l.x);k.setAttribute("width",l.b)}lege();boden()}
 const NS=$("#schnitt").namespaceURI,VOLL=$("#schnitt").getAttribute("viewBox"),gruppe=n=>document.querySelector(`#schnitt [data-n="${CSS.escape(n)}"]`);
 // Umriss einer Gruppe im Maß der Zeichnung
 function lage(g){const b=g.getBBox(),m=g.transform.baseVal.consolidate()?.matrix;return{x:b.x+(m?m.e:0),y:b.y+(m?m.f:0),b:b.width,h:b.height}}
@@ -99,6 +103,8 @@ function mini(o){const g=gruppe(o.dataset.m);if(!g)return;const k=g.cloneNode(tr
 function lege(){const s=jetzt.aktiv,b=$("#schnitt"),q=hoch.matches&&s&&!ganz?[...new Set([...s.rot,s.wert,s.ursache?.[0]])].map(n=>n&&gruppe(n)).filter(Boolean).map(lage):[];$("#ganz").textContent=ganz?"Störung groß zeigen":"Ganze Anlage zeigen";b.classList.toggle("nah",q.length>0);
  document.querySelectorAll("#schnitt [data-n]").forEach(g=>g.classList.toggle("fern",q.length>0&&!(s.rot.includes(g.dataset.n)||g.dataset.n===s.wert||g.dataset.n===s.ursache?.[0])));
  if(!q.length)return b.setAttribute("viewBox",VOLL);const o=$("#schild").childElementCount?lage($("#schild")):q[0];q.push(o);const x=Math.min(...q.map(l=>l.x)),X=Math.max(...q.map(l=>l.x+l.b)),y=Math.min(...q.map(l=>l.y))-16,Y=Math.max(...q.map(l=>l.y+l.h))+24,B=Math.max(X-x+40,(Y-y)*1.4);b.setAttribute("viewBox",[(x+X-B)/2,y,B,Y-y].join(" "))}
-hoch.addEventListener("change",()=>zeige(jetzt));document.fonts.ready.then(()=>zeige(jetzt));
+// Der Boden wächst mit, wenn eine Spalte länger ist als der Platz unter der Leitung
+function boden(){const b=$("#schnitt"),r=$("#rest");b.style.marginBottom=r.style.height="";if(hoch.matches)return;const h=Math.max(0,...[...r.children].map(x=>x.offsetHeight))+14,m=h-r.offsetHeight;if(m>0){b.style.marginBottom=parseFloat(getComputedStyle(b).marginBottom)+m+"px";r.style.height=h+"px"}}
+addEventListener("resize",boden);hoch.addEventListener("change",()=>zeige(jetzt));document.fonts.ready.then(()=>zeige(jetzt));
 document.addEventListener("click",k=>{if(k.target.closest("#tun button")){const n=jetzt.aktiv.nr;meins.has(n)?meins.delete(n):meins.add(n);zeige(jetzt)}const t=k.target.closest("#plan button");if(t){const n=jetzt.aktiv.nr,h=erledigt.get(n)||{};t.dataset.i in h?delete h[t.dataset.i]:h[t.dataset.i]=uhr(jetzt.minute);erledigt.set(n,h);zeige(jetzt)}if(k.target.id==="ganz"){ganz=!ganz;lege()}});zeige(DATEN);
 </script></body></html>
