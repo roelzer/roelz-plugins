@@ -1,49 +1,110 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Milchkühlung</title><link rel="stylesheet" href="stil.css">
 <body><main>
-<div id="modell"><div id="szene"><picture><source media="(max-width:820px)" srcset="bild-hoch.jpg"><img id="bild" src="bild-quer.jpg" alt="Modell der Milchkühlung: Kälteanlage, Leitung, vier Tanks mit Ventilen"></picture><div id="ebenen"></div></div></div>
-<header><b>Molkerei Reitinger</b><span id="uhr"></span></header>
+<header><b>Molkerei Reitinger</b><div id="frei"></div><span id="uhr"></span></header>
 <section id="text" aria-live="polite"></section>
-<section id="andere"><p>Die anderen</p><button type="button" id="ganz"></button><ul></ul></section>
+<!-- Der Schnitt durch die Anlage. Eine Gruppe data-n je Station, von links nach rechts in Fließrichtung, alles steht auf der Bodenlinie y=400.
+     Füllungen über var(--stoff) und var(--zu), dann färbt die Seite sie selbst. Texte mit data-t füllt die Seite: name, wert, soll. fluss = Strömung, steht bei Störung still. -->
+<svg id="schnitt" viewBox="0 40 1440 560" role="img" aria-label="Schnitt durch die Milchkühlung: Kälteanlage, Leitung und vier Tanks">
+<defs>
+ <linearGradient id="stahl"><stop offset="0" stop-color="#8797a5"/><stop offset=".22" stop-color="#eef2f4"/><stop offset=".6" stop-color="#b9c5ce"/><stop offset="1" stop-color="#74838f"/></linearGradient>
+ <g id="tank">
+  <path d="M-62 372V400M62 372V400" stroke="#33424f" stroke-width="14"/>
+  <path d="M-104 176Q-104 128 0 128T104 176V338Q104 384 0 384T-104 338Z" fill="url(#stahl)"/>
+  <path d="M-94 178Q-94 138 0 138T94 178V336Q94 374 0 374T-94 336Z" style="fill:var(--zu,#2a86d8)"/>
+  <path d="M-80 182Q-80 150 0 150T80 182V332Q80 360 0 360T-80 332Z" fill="#dfe6ea"/>
+  <path d="M-80 206H80V332Q80 360 0 360T-80 332Z" style="fill:var(--stoff,#fff)"/>
+  <path d="M-80 206Q-60 200-40 206T0 206T40 206T80 206V214H-80Z" style="fill:var(--stoff,#fff)"/>
+  <path d="M-30 132V112H30V132" fill="none" stroke="#5d6d7a" stroke-width="9"/><rect x="-16" y="84" width="32" height="30" rx="4" fill="#33424f"/><path d="M-9 92H9M-9 99H9M-9 106H9" stroke="#8797a5" stroke-width="3"/>
+ </g>
+ <g id="ventil"><circle r="19" style="fill:var(--griff,#fff)"/><path d="M-11-8V8L11-8V8Z" style="fill:var(--zeichen,#17304a)"/></g>
+</defs>
+<rect class="boden" x="-2000" y="400" width="5440" height="1400"/><path d="M-2000 402H3440" stroke="#eef2f4" stroke-width="5"/><rect id="saeule" y="400" height="1400"/>
+<path class="rohr" d="M170 330V448H1250"/>
+<path class="fluss" d="M170 330V448H1250"/>
+<g data-n="anlage">
+ <path d="M62 400V212H278V400Z" fill="#f3f5f6"/><path d="M62 212H278V228H62Z" fill="#33424f"/>
+ <circle cx="122" cy="282" r="40" fill="#33424f"/><circle cx="218" cy="282" r="40" fill="#33424f"/>
+ <path d="M122 246Q138 264 122 282Q106 300 122 318M86 282Q104 266 122 282Q140 298 158 282M218 246Q234 264 218 282Q202 300 218 318M182 282Q200 266 218 282Q236 298 254 282" fill="none" stroke="#b9c5ce" stroke-width="9" stroke-linecap="round"/>
+ <path d="M84 346H256M84 360H256M84 374H256" stroke="#c3ced6" stroke-width="5"/><text data-t="name" x="170" y="196">Kälteanlage</text>
+</g>
+<g data-n="tank1" transform="translate(440)"><use href="#tank"/><text data-t="name" y="66"/><text data-t="wert" y="286"/><text data-t="soll" y="318"/></g>
+<g data-n="tank2" transform="translate(710)"><use href="#tank"/><text data-t="name" y="66"/><text data-t="wert" y="286"/><text data-t="soll" y="318"/></g>
+<g data-n="tank3" transform="translate(980)"><use href="#tank"/><text data-t="name" y="66"/><text data-t="wert" y="286"/><text data-t="soll" y="318"/></g>
+<g data-n="tank4" transform="translate(1250)"><use href="#tank"/><text data-t="name" y="66"/><text data-t="wert" y="286"/><text data-t="soll" y="318"/></g>
+<g data-n="ventil1" transform="translate(440)"><path class="rohr" d="M0 448V384"/><use href="#ventil" y="418"/></g>
+<g data-n="ventil2" transform="translate(710)"><path class="rohr" d="M0 448V384"/><use href="#ventil" y="418"/></g>
+<g data-n="ventil3" transform="translate(980)"><path class="rohr" d="M0 448V384"/><use href="#ventil" y="418"/></g>
+<g data-n="ventil4" transform="translate(1250)"><path class="rohr" d="M0 448V384"/><use href="#ventil" y="418"/></g>
+<g id="schild"></g>
+</svg>
+<div id="lage"><b></b><button type="button" id="ganz"></button></div>
+<section id="andere"><ul></ul></section>
 <ul id="rest"></ul>
 </main>
 <script>
-// Schildlagen in Prozent des Bildes, aus lage.json übernehmen.
-const LAGE={"quer": {"tank1": [51.6, 35.8], "ventil1": [53.5, 58.6], "tank2": [63.0, 32.8], "ventil2": [65.0, 55.2], "tank3": [74.1, 29.8], "ventil3": [76.2, 51.8], "tank4": [84.8, 27.0], "ventil4": [87.0, 48.6], "anlage": [43.4, 58.9]}, "hoch": {"tank1": [30.4, 61.9], "ventil1": [35.7, 74.6], "tank2": [45.6, 58.4], "ventil2": [50.8, 70.9], "tank3": [60.2, 55.0], "ventil3": [65.3, 67.3], "tank4": [74.3, 51.8], "ventil4": [79.3, 63.9], "anlage": [23.4, 77.1]}};
 // ---- Messwerte: zeige(daten) bei jedem neuen Stand aufrufen. Fehlt ein Wert, null übergeben: es erscheint „n. v.“, nie eine erfundene Zahl.
 // Rot wird, was die Störmeldung der Anlage nennt (stoerung.rot), und jeder Wert außerhalb von min/max. „Alles läuft“ steht nur da, wenn alle Werte da und in Ordnung sind.
 // Jede Störung braucht ihre eigene nr (Teil und Uhrzeit), sonst gilt die nächste schon als übernommen.
-// Was auskühlt oder einfriert, steht zusätzlich in stoerung.kalt und ist in szene.py mit kalt=True angemeldet: eisblau statt rot, rot liest man als heiß.
-// min und max gehören aus der Fachregel des Projekts, eins genügt. verlauf = letzte Werte in gleichem abstand (Minuten): daraus rechnet die Seite, wann die Grenze erreicht ist.
+// Was auskühlt oder einfriert, steht zusätzlich in stoerung.kalt: eisblau statt rot, rot liest man als heiß.
+// schritte: höchstens drei, in der Reihenfolge der Betriebsanweisung, abhakbar. Sie und min/max kommen aus dem Projekt (Betriebsanweisung, Fachregel, Vorschrift), quelle sagt woher und steht auf der Seite. Im Entwurf mit Beispielwerten steht dort „Beispiel“.
+// vergleich: Verlauf einer gesunden Station zur gleichen Zeit, graue Linie in der Kurve. rest: weitere Werte, an = Station, unter der sie stehen, höchstens zwei je Station; ohne an (Außentemperatur) stehen sie oben neben der Uhrzeit.
+// Fehlen Schritte oder Grenzen, sagt die Seite das. neben = [Text, Telefonnummer].
+// einheit gilt für alle, eine eigene einheit an einem Wert geht vor; in rest steht sie immer dabei. min und max: eins genügt (6 °C im Beispiel: VO (EG) 853/2004 Anhang III Abschnitt IX, Milch im Verarbeitungsbetrieb). verlauf = letzte Werte in gleichem abstand (Minuten): daraus rechnet die Seite, wann die Grenze erreicht ist.
 const DATEN={zeit:"Dienstag, 12. Januar, 13:43",minute:823,einheit:"°C",
- werte:{tank1:{name:"Tank 1",wert:3.9,max:8},tank2:{name:"Tank 2",wert:4.1,max:8},tank3:{name:"Tank 3",wert:6.4,max:8},tank4:{name:"Tank 4",wert:4.0,max:8}},
- stoerung:{nr:"ventil3-1315",rot:["ventil3","tank3"],wert:"tank3",satz:"Tank 3 wird warm.",grund:"Das Kühlventil klemmt seit 13:15.",ursache:["ventil3","Ventil zu"],folge:"Dann muss die Milch weg.",knopf:"Störung übernehmen",getan:"Du kümmerst dich ✓",neben:"Kältetechnik anrufen",verlauf:[4,4,4.1,4.7,5.3,5.9,6.4],abstand:5},
- rest:[["Vorlauf Kälte","−1,8 °C","normal −3 bis −1"],["Druck","2,1 bar","normal 1,8 bis 2,4"],["Verdichter","62 %","normal bis 80"],["Raumluft","6,2 °C","normal bis 8"]]};
+ werte:{tank1:{name:"Tank 1",wert:3.9,max:6},tank2:{name:"Tank 2",wert:4.1,max:6},tank3:{name:"Tank 3",wert:5.1,max:6},tank4:{name:"Tank 4",wert:4.0,max:6}},
+ stoerung:{nr:"ventil3-1315",rot:["ventil3","tank3"],wert:"tank3",satz:"Tank 3 wird warm.",grund:"Das Kühlventil klemmt seit 13:15.",ursache:["ventil3","Ventil zu"],folge:"Dann muss die Milch sofort verarbeitet werden.",knopf:"Störung übernehmen",getan:"Du kümmerst dich ✓",neben:["Kältetechnik anrufen","030 23125014"],
+  schritte:["Zulauf zu Tank 3 schließen","Ventil 3 von Hand öffnen","Bleibt es zu: Milch in Tank 1 umpumpen"],quelle:"Beispiel, keine Betriebsanweisung",kurve:"Temperatur in Tank 3",verlauf:[3.8,3.8,3.9,4.2,4.5,4.8,5.1],abstand:5,vergleich:{name:"Tank 4",verlauf:[4,4,4.1,4,4,4.1,4]}},
+ rest:[{an:"anlage",name:"Vorlauf",wert:-1.8,einheit:"°C",min:-3,max:-1},{an:"anlage",name:"Leistung",wert:62,einheit:"%",max:80},{an:"tank1",name:"Füllstand",wert:71,einheit:"%",max:95},{an:"tank2",name:"Füllstand",wert:78,einheit:"%",max:95},{an:"tank3",name:"Füllstand",wert:74,einheit:"%",max:95},{an:"tank4",name:"Füllstand",wert:69,einheit:"%",max:95}]};
 const $=s=>document.querySelector(s),e=s=>String(s??"").replace(/[&<>"]/g,z=>"&#"+z.charCodeAt()+";"),da=w=>typeof w==="number"&&isFinite(w),z=(w,k=1)=>da(w)?w.toLocaleString("de-DE",{minimumFractionDigits:k,maximumFractionDigits:Math.max(k,2),useGrouping:false}).replace("-","−"):"n. v.";
-const hoch=matchMedia("(max-width:820px)"),uhr=m=>`${Math.floor(m/60)%24}:${String(Math.floor(m)%60).padStart(2,"0")}`;let jetzt=DATEN,alles=false;const meins=new Set();const NAH=1.6; // Vergrößerung am Handy
+const hoch=matchMedia("(max-width:820px)"),uhr=m=>`${Math.floor(m/60)%24}:${String(Math.floor(m)%60).padStart(2,"0")}`;let jetzt=DATEN,ganz=false;const meins=new Set(),erledigt=new Map();
 // Nur ändern, was sich ändert, und den Fokus dort lassen, wo er war
 const setze=(el,neu)=>{if(el.alt===neu)return;const f=[...el.querySelectorAll("button,a")].indexOf(document.activeElement);el.innerHTML=el.alt=neu;if(f>=0)el.querySelectorAll("button,a")[f]?.focus({preventScroll:true})};
 const drueber=w=>da(w.wert)&&(da(w.max)&&w.wert>=w.max||da(w.min)&&w.wert<=w.min);
+const zahl=w=>w.toLocaleString("de-DE",{maximumFractionDigits:2,useGrouping:false}).replace("-","−"),grenze=w=>da(w.min)&&da(w.max)?`${zahl(w.min)} bis ${zahl(w.max)}`:da(w.max)?`bis ${zahl(w.max)}`:da(w.min)?`ab ${zahl(w.min)}`:"";
 function prognose(s,w,minute,einheit){const{min,max}=w; // gerade durch die letzten vier Werte weitergezogen, steigend bis max, fallend bis min; ohne vier echte Werte keine Vorhersage
- const v=s.verlauf||[],n=v.length-1;if(drueber(w)||n<3||!v.every(da)||!(s.abstand>0))return null;const st=(v[n]-v[n-3])/3,g=st>0?max:min;if(!st||!da(g)||(g-v[n])/st<=0)return null;
+ const v=s.verlauf||[],n=v.length-1;if(!da(w.wert)||drueber(w)||n<3||!v.every(da)||!(s.abstand>0))return null;const st=(v[n]-v[n-3])/3,g=st>0?max:min;if(!st||!da(g)||(g-v[n])/st<=0)return null;
  const rest=(g-v[n])/st*s.abstand;if(rest>1440)return null;
- const heute=n*s.abstand,ges=heute+rest,lo=Math.min(g,...v),hi=Math.max(g,...v),X=m=>8+m/ges*340,Y=w=>84-(w-lo)/(hi-lo)*66,G=Y(g),oben=st>0;
- return{rest,svg:`<svg viewBox="0 0 360 112" role="img" aria-label="Verlauf und Vorhersage"><path class="grenze" d="M0 ${G}H360"/><path class="war" d="M${v.map((w,i)=>X(i*s.abstand).toFixed(1)+" "+Y(w).toFixed(1)).join("L")}"/><path class="wird" d="M${X(heute)} ${Y(v[n])}L${X(ges)} ${G}"/><circle cx="${X(heute)}" cy="${Y(v[n])}" r="6"/><text x="0" y="${oben?10:G+24}">Grenze ${z(g,0)} ${e(einheit)}</text><text x="${X(heute)}" y="${oben?108:Y(v[n])-14}" text-anchor="middle">jetzt</text><text x="352" y="108" text-anchor="end">${uhr(minute+rest)}</text></svg>`}}
+ const heute=n*s.abstand,ges=heute+rest,V=s.vergleich?.verlauf,vg=V?.length===v.length&&V.every(da)?V:[],lo=Math.min(g,...v,...vg),hi=Math.max(g,...v,...vg),X=m=>8+m/ges*340,Y=w=>84-(w-lo)/(hi-lo)*66,G=Y(g),oben=st>0,bahn=q=>"M"+q.map((w,i)=>X(i*s.abstand).toFixed(1)+" "+Y(w).toFixed(1)).join("L");
+ return{rest,svg:`<svg viewBox="0 0 360 112" role="img" aria-label="Verlauf und Vorhersage"><path class="grenze" d="M0 ${G}H360"/>${vg.length?`<path class="neben" d="${bahn(vg)}"/><text class="leise" x="${X(heute)+10}" y="${Y(vg[n])+5}">${e(s.vergleich.name)}</text>`:""}<path class="war" d="${bahn(v)}"/><path class="wird" d="M${X(heute)} ${Y(v[n])}L${X(ges)} ${G}"/><circle cx="${X(heute)}" cy="${Y(v[n])}" r="6"/><text x="0" y="${oben?10:G+24}">Grenze ${z(g,0)} ${e(einheit)}</text><text x="${X(heute)}" y="${oben?108:Y(v[n])-14}" text-anchor="middle">jetzt</text><text class="leise" x="0" y="${oben?108:-6}">${uhr(minute-heute)}</text><text x="352" y="108" text-anchor="end">${uhr(minute+rest)}</text></svg>`}}
 const dauer=m=>m<1?"unter einer Minute":m<90?`${Math.floor(m)} Minute${Math.floor(m)===1?"":"n"}`:`${Math.floor(m/60)} Std. ${Math.floor(m%60)} Min.`;
-function zeige(d){jetzt=d;$("#uhr").textContent=d.zeit;const f=hoch.matches?"hoch":"quer",W=Object.entries(d.werte),aus=W.filter(([,w])=>drueber(w)).map(([n])=>n),fehlt=W.filter(([,w])=>!da(w.wert)).map(([,w])=>w.name);
+// Handlungsschritte aus der Betriebsanweisung; ein Klick hakt ab und hält die Uhrzeit fest
+function plan(s){const h=erledigt.get(s.nr)||{},k=s.schritte||[];return k.length?`<ol id="plan">${k.slice(0,3).map((t,i)=>`<li><button type="button" data-i="${i}" aria-pressed="${i in h}"><i>${i in h?"✓":i+1}</i><span>${e(t)}</span>${i in h?`<small>${h[i]}</small>`:""}</button></li>`).join("")}</ol><p class="quelle">${e(s.quelle||"Quelle der Schritte fehlt")}</p>`:`<p class="quelle">Für diese Störung sind keine Handlungsschritte hinterlegt.</p>`}
+function zeige(d){jetzt=d;$("#uhr").textContent=d.zeit;// Station gezeichnet, aber nicht in den Daten: zählt als fehlender Wert, nie als „in Ordnung“
+ const W=Object.entries(d.werte);for(const t of document.querySelectorAll("#schnitt [data-n] [data-t=wert]")){const g=t.closest("[data-n]"),n=g.dataset.n;if(!(n in d.werte))W.push([n,{name:g.querySelector("[data-t=name]")?.textContent||n,wert:null}])}
+ const M=Object.fromEntries(W),aus=W.filter(([,w])=>drueber(w)).map(([n])=>n),neben=d.rest.filter(drueber),fehlt=[...W.map(([,w])=>w),...d.rest].filter(w=>!da(w.wert)).map(w=>w.name),ohne=[...W.map(([,w])=>w),...d.rest].filter(w=>!da(w.min)&&!da(w.max)).map(w=>w.name);
  // ohne Störmeldung, aber Wert außerhalb: die Seite meldet es selbst
- const s=d.stoerung||(aus.length?{nr:"grenze-"+aus.join(),rot:[],wert:aus[0],satz:`${d.werte[aus[0]].name} ist außerhalb der Grenze.`,grund:"Dazu liegt keine Störmeldung vor. Bitte vor Ort prüfen.",knopf:"Ich prüfe das",getan:"Du prüfst das ✓"}:null);d.aktiv=s;[...meins].forEach(n=>{if(String(n).startsWith("grenze-")&&n!==s?.nr)meins.delete(n)});
- const rot=s?[...new Set([...s.rot,...aus])]:[],w=s&&d.werte[s.wert],p=w&&prognose(s,w,d.minute,d.einheit),mein=s&&meins.has(s.nr);
- setze($("#text"),s?`<h1>${e(s.satz)}</h1><p>${e(s.grund)} ${p?`In <b>${dauer(p.rest)}</b> ist die Grenze erreicht. ${e(s.folge)}`:""}</p><div id="tun"><button type="button" aria-pressed="${!!mein}">${e(mein?s.getan:s.knopf)}</button>${s.neben?`<a href="tel:+49000">${e(s.neben)}</a>`:""}</div>${p?p.svg:""}`
-  :!W.length||fehlt.length===W.length?`<h1>Keine Messwerte.</h1><p>Die Verbindung zur Anlage prüfen.</p>`:fehlt.length?`<h1>${e(fehlt[0])} meldet nichts.</h1><p>${fehlt.length>1?`Ohne Messwert: ${e(fehlt.join(", "))}. `:""}Alle anderen Werte sind in Ordnung.</p>`:`<h1>Alles läuft.</h1><p>Alle Werte sind da und in Ordnung.</p>`);
- setze($("#ebenen"),rot.map(n=>`<img src="rot-${f}-${e(n)}.webp" alt="">`).join("")+W.map(([n,w])=>`<div class="schild${rot.includes(n)?" rot":""}${s?.kalt?.includes(n)?" kalt":""}" data-n="${e(n)}"><b>${s&&s.wert===n?"":`<small>${e(w.name)}</small> `}${z(w.wert)}${da(w.wert)?" "+e(d.einheit):""}</b></div>`).join("")+(s&&s.ursache?`<div class="schild ursache" data-n="${e(s.ursache[0])}"><b>${e(s.ursache[1])}</b></div>`:""));
- $("#andere").hidden=!s;setze($("#andere ul"),W.filter(([n])=>n!==s?.wert).sort((a,b)=>aus.includes(b[0])-aus.includes(a[0])).map(([n,w])=>`<li${aus.includes(n)?' class="aus"':""}>${e(w.name)}<b>${z(w.wert)}${da(w.wert)?" "+e(d.einheit):""}</b></li>`).join("")); // nur am Handy, wo das Bild beschnitten ist: alle übrigen, weitere Verstöße zuerst und rot
- setze($("#rest"),d.rest.map(([n,w,soll])=>`<li>${e(n)}<b>${e(w??"n. v.")}</b><small>${e(soll)}</small></li>`).join(""));lege()}
-// Am Handy rückt das Bild an die Störung heran, damit Ursache und Folge groß sind; der Knopf zeigt die ganze Anlage.
-function lege(){const b=$("#bild"),w=b.naturalWidth,h=b.naturalHeight,L=LAGE[hoch.matches?"hoch":"quer"],m=$("#modell"),sz=$("#szene");if(!w)return;sz.style.cssText="";
- const s=jetzt.aktiv,nah=hoch.matches&&s&&!alles;$("#ebenen").classList.toggle("wenig",!!nah&&document.querySelectorAll(".schild").length>6);$("#ganz").hidden=!(hoch.matches&&s);$("#ganz").textContent=nah?"Ganze Anlage zeigen":"Störung groß zeigen";
- if(nah){const p=[...s.rot,s.wert,s.ursache?.[0]].map(n=>L[n]).filter(Boolean),mitte=j=>(Math.min(...p.map(q=>q[j]))+Math.max(...p.map(q=>q[j])))/200,W=m.clientWidth,Z=m.clientHeight,B=W*NAH,H=B*h/w,
-  halt=(v,g)=>Math.min(0,Math.max(g,v));sz.style.cssText=`inset:auto;width:${B}px;height:${H}px;left:${halt(W/2-mitte(0)*B,W-B)}px;top:${halt(Z*.47-mitte(1)*H,Z-H)}px`}
- const f=b.clientWidth,t=b.clientHeight,k=Math.max(f/w,t/h),x0=f-w*k,y0=(t-h*k)*(hoch.matches?1:.5);for(const c of document.querySelectorAll(".schild")){const q=L[c.dataset.n];if(q){c.style.left=x0+q[0]/100*w*k+"px";c.style.top=y0+q[1]/100*h*k+"px";const r=c.getBoundingClientRect(),M=m.getBoundingClientRect();c.style.visibility=nah&&!c.matches(".ursache")&&c.dataset.n!==s.wert&&(r.left<M.left||r.right>M.right||r.top<M.top)?"hidden":""}}}
-$("#bild").addEventListener("load",lege);addEventListener("resize",lege);hoch.addEventListener("change",()=>zeige(jetzt));
-document.addEventListener("click",k=>{if(k.target.closest("#tun button")){const n=jetzt.aktiv.nr;meins.has(n)?meins.delete(n):meins.add(n);zeige(jetzt)}if(k.target.id==="ganz"){alles=!alles;lege()}});zeige(DATEN);
+ const s=d.stoerung||(aus.length||neben.length?{nr:"grenze-"+[...aus,...neben.map(w=>w.name)].join(),rot:[],wert:aus[0],satz:`${(d.werte[aus[0]]||neben[0]).name} ist außerhalb der Grenze.`,grund:"Dazu liegt keine Störmeldung vor. Bitte vor Ort prüfen.",knopf:"Ich prüfe das",getan:"Du prüfst das ✓"}:null);d.aktiv=s;[...meins].forEach(n=>{if(String(n).startsWith("grenze-")&&n!==s?.nr)meins.delete(n)});
+ const rot=s?[...new Set([...s.rot,...aus])]:[],w=s&&d.werte[s.wert],p=w&&prognose(s,w,d.minute,w.einheit??d.einheit),mein=s&&meins.has(s.nr);
+ setze($("#text"),s?`<h1>${e(s.satz)}</h1><p class="grund">${e(s.grund)} ${p?`In <b>${dauer(p.rest)}</b> ist die Grenze erreicht. ${e(s.folge)}`:""}</p><div id="tun"><button type="button" aria-pressed="${!!mein}">${e(mein?s.getan:s.knopf)}</button>${s.neben?.[1]?`<a href="tel:${e(String(s.neben[1]).replace(/[^+\d]/g,""))}">${e(s.neben[0])}</a>`:""}</div>${plan(s)}${p?`<figure>${s.kurve?`<figcaption>${e(s.kurve)}</figcaption>`:""}${p.svg}</figure>`:""}`
+  :!W.some(([,w])=>da(w.wert))?`<h1>Keine Messwerte.</h1><p>Die Verbindung zur Anlage prüfen.</p>`:fehlt.length?`<h1>${e(fehlt[0])} meldet nichts.</h1><p>${fehlt.length>1?`Ohne Messwert: ${e(fehlt.join(", "))}. `:""}${ohne.length?`Ohne hinterlegte Grenze: ${e(ohne.join(", "))}.`:"Alle anderen Werte sind in Ordnung."}</p>`:`<h1>Alles läuft.</h1><p>${ohne.length?`Alle Werte sind da. Ohne hinterlegte Grenze: ${e(ohne.join(", "))}.`:"Alle Werte sind da und in Ordnung."}</p>`);
+ for(const g of document.querySelectorAll("#schnitt [data-n]")){const n=g.dataset.n,w=M[n],T=(k,x)=>{const t=g.querySelector(`[data-t=${k}]`);if(t&&t.textContent!==x)t.textContent=x};
+  g.classList.toggle("rot",rot.includes(n));g.classList.toggle("kalt",!!s?.kalt?.includes(n));if(w){T("name",w.name);T("wert",z(w.wert)+(da(w.wert)?" "+(w.einheit??d.einheit):""));T("soll",grenze(w)?"erlaubt "+grenze(w):"keine Grenze")}}
+ schild(s);
+ const uebrig=W.filter(([n])=>n!==s?.wert&&!s?.rot.includes(n)),stumm=[...uebrig.map(([,w])=>w),...d.rest].filter(w=>!da(w.wert)||!grenze(w)).length,mehr=aus.filter(n=>n!==s?.wert).length+neben.length-(s&&!d.stoerung&&!aus.length?1:0);
+ $("#lage").hidden=!s;$("#lage b").textContent=mehr?`${mehr} weitere außerhalb`:stumm?`${stumm} ohne Wert oder Grenze`:uebrig.length?"Die anderen laufen normal":"";
+ $("#andere").hidden=!s;setze($("#andere ul"),W.filter(([n])=>n!==s?.wert&&!s?.rot.includes(n)||aus.includes(n)&&n!==s?.wert).sort((a,b)=>aus.includes(b[0])-aus.includes(a[0])).map(([n,w])=>`<li${aus.includes(n)?' class="aus"':""}><span data-m="${e(n)}"></span><small>${e(w.name)}</small><b>${z(w.wert)}${da(w.wert)?" "+e(w.einheit??d.einheit):""}</b><small>${e(grenze(w)||"keine Grenze")}</small></li>`).join(""));document.querySelectorAll("#andere [data-m]").forEach(mini); // nur am Handy, wo das Bild beschnitten ist: alle übrigen, weitere Verstöße zuerst und rot
+ // Nebenwerte stehen als Spalte unter ihrer Station (an); Spalten, die sich überdecken würden, werden eine. Ohne an: oben neben der Uhrzeit, am Handy unter „Allgemein“
+ const voll=VOLL.split(" ")[2],zeile=w=>`<p${drueber(w)?' class="aus"':""}><span>${e(w.name)}</span><b>${da(w.wert)?zahl(w.wert)+" "+e(w.einheit):"n. v."}</b><small>${grenze(w)?"normal "+grenze(w):"keine Grenze hinterlegt"}</small></p>`,frei=d.rest.filter(w=>!w.an||!gruppe(w.an)),sp=[];
+ for(const n of new Set(d.rest.filter(w=>!frei.includes(w)).map(w=>w.an))){const l=lage(gruppe(n)),b=Math.max(l.b,200);sp.push({n:[n],b,x:Math.min(Math.max(l.x+l.b/2-b/2,30),voll-30-b)})}
+ sp.sort((a,b)=>a.x-b.x);for(let i=1;i<sp.length;)if(sp[i].x<sp[i-1].x+sp[i-1].b-20){sp[i-1].n.push(...sp[i].n);sp.splice(i,1)}else i++;
+ const heisst=n=>M[n]?.name||gruppe(n).querySelector("[data-t=name]")?.textContent||"";
+ setze($("#frei"),frei.map(zeile).join(""));
+ setze($("#rest"),sp.map(({n,b,x})=>`<li${n.includes(s?.wert)?` class="stoer${s.kalt?.includes(s.wert)?" kalt":""}"`:""} style="left:${(x/voll*100).toFixed(2)}%;width:${(b/voll*100).toFixed(2)}%"><h2>${e(n.map(heisst).filter(Boolean).join(", ")||n.join(", "))}</h2>${d.rest.filter(w=>n.includes(w.an)&&!frei.includes(w)).map(zeile).join("")}</li>`).join("")+(frei.length?`<li class="frei"><h2>Allgemein</h2>${frei.map(zeile).join("")}</li>`:""));
+ const g=s&&gruppe(s.wert),l=g&&lage(g),k=$("#saeule");k.style.display=l?"":"none";k.classList.toggle("kalt",!!s?.kalt?.includes(s.wert));if(l){k.setAttribute("x",l.x);k.setAttribute("width",l.b)}lege();boden()}
+const NS=$("#schnitt").namespaceURI,VOLL=$("#schnitt").getAttribute("viewBox"),gruppe=n=>document.querySelector(`#schnitt [data-n="${CSS.escape(n)}"]`);
+// Umriss einer Gruppe im Maß der Zeichnung
+function lage(g){const b=g.getBBox(),m=g.transform.baseVal.consolidate()?.matrix;return{x:b.x+(m?m.e:0),y:b.y+(m?m.f:0),b:b.width,h:b.height}}
+// Schild an der Ursache: Text neben die Gruppe, nach links, wenn rechts kein Platz ist
+function schild(s){const o=$("#schild"),g=s?.ursache&&gruppe(s.ursache[0]);o.innerHTML="";if(!g)return;const l=lage(g),t=document.createElementNS(NS,"text"),k=document.createElementNS(NS,"rect");t.textContent=s.ursache[1];o.append(k,t);
+ const b=t.getComputedTextLength()+32,links=l.x+l.b+b+20>VOLL.split(" ")[2],x=links?l.x-b-10:l.x+l.b+10,y=l.y+l.h/2-20;for(const[a,v]of Object.entries({x,y,width:b,height:42,rx:6}))k.setAttribute(a,v);t.setAttribute("x",x+16);t.setAttribute("y",y+29)}
+// Kleines Bild der Station in der Liste am Handy, aus derselben Zeichnung
+function mini(o){const g=gruppe(o.dataset.m);if(!g)return;const k=g.cloneNode(true),s=document.createElementNS(NS,"svg"),l=lage(g);k.querySelectorAll("text").forEach(t=>t.remove());k.removeAttribute("data-n");s.setAttribute("viewBox",[l.x,l.y,l.b,l.h].join(" "));s.setAttribute("aria-hidden","true");s.append(k);o.replaceChildren(s)}
+// Am Handy zeigt der Ausschnitt nur Ursache und Folge, alles andere steht als Liste darunter; der Knopf zeigt die ganze Anlage.
+function lege(){const s=jetzt.aktiv,b=$("#schnitt"),q=hoch.matches&&s&&!ganz?[...new Set([...s.rot,s.wert,s.ursache?.[0]])].map(n=>n&&gruppe(n)).filter(Boolean).map(lage):[];$("#ganz").textContent=ganz?"Störung groß zeigen":"Ganze Anlage zeigen";b.classList.toggle("nah",q.length>0);
+ document.querySelectorAll("#schnitt [data-n]").forEach(g=>g.classList.toggle("fern",q.length>0&&!(s.rot.includes(g.dataset.n)||g.dataset.n===s.wert||g.dataset.n===s.ursache?.[0])));
+ if(!q.length)return b.setAttribute("viewBox",VOLL);const o=$("#schild").childElementCount?lage($("#schild")):q[0];q.push(o);const x=Math.min(...q.map(l=>l.x)),X=Math.max(...q.map(l=>l.x+l.b)),y=Math.min(...q.map(l=>l.y))-16,Y=Math.max(...q.map(l=>l.y+l.h))+24,B=Math.max(X-x+40,(Y-y)*1.4);b.setAttribute("viewBox",[(x+X-B)/2,y,B,Y-y].join(" "))}
+// Der Boden wächst mit, wenn eine Spalte länger ist als der Platz unter der Leitung
+function boden(){const b=$("#schnitt"),r=$("#rest");b.style.marginBottom=r.style.height="";if(hoch.matches)return;const h=Math.max(0,...[...r.children].map(x=>x.offsetHeight))+14,m=h-r.offsetHeight;if(m>0){b.style.marginBottom=parseFloat(getComputedStyle(b).marginBottom)+m+"px";r.style.height=h+"px"}}
+addEventListener("resize",boden);hoch.addEventListener("change",()=>zeige(jetzt));document.fonts.ready.then(()=>zeige(jetzt));
+document.addEventListener("click",k=>{if(k.target.closest("#tun button")){const n=jetzt.aktiv.nr;meins.has(n)?meins.delete(n):meins.add(n);zeige(jetzt)}const t=k.target.closest("#plan button");if(t){const n=jetzt.aktiv.nr,h=erledigt.get(n)||{};t.dataset.i in h?delete h[t.dataset.i]:h[t.dataset.i]=uhr(jetzt.minute);erledigt.set(n,h);zeige(jetzt)}if(k.target.id==="ganz"){ganz=!ganz;lege()}});zeige(DATEN);
 </script></body></html>

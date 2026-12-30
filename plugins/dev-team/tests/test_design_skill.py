@@ -106,11 +106,8 @@ class Abschluss(Basis):
 
     def test_leitwarte_faerbt_nach_messwert_und_erfindet_nichts(self):
         d = os.path.join(P, "wissen", "design", "start", "leitwarte")
-        stationen = {f"tank{i}" for i in range(1, 5)} | {f"ventil{i}" for i in range(1, 5)} | {"anlage", "haupt"}
-        for f in ("quer", "hoch"):
-            self.assertEqual({n[len(f"rot-{f}-"):-5] for n in os.listdir(d) if n.startswith(f"rot-{f}-")}, stationen)
         js = """const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage(),fehler=[];p.on('pageerror',e=>fehler.push(String(e)));await p.goto('file://'+process.argv[1]);
-          const o=await p.evaluate(()=>{const lies=()=>({h:document.querySelector('h1').textContent,rot:[...document.querySelectorAll('#ebenen img')].map(i=>i.getAttribute('src').slice(9,-5)),t:document.querySelector('#text').textContent,s:document.querySelector('[data-n=tank1]')?.textContent}),
+          const o=await p.evaluate(()=>{const lies=()=>({h:document.querySelector('h1').textContent,rot:[...document.querySelectorAll('#schnitt .rot')].map(i=>i.dataset.n).sort(),t:document.querySelector('#text').textContent,s:document.querySelector('[data-n=tank1]')?.textContent}),
            mit=(d)=>{zeige({...DATEN,...d});return lies()},tank=(n,w)=>({...DATEN.werte,[n]:{...DATEN.werte[n],...w}}),st=(d)=>({...DATEN.stoerung,...d}),r={},gedrueckt=()=>document.querySelector('#tun button').getAttribute('aria-pressed');
            r.start=lies();
            document.querySelector('#tun button').focus();document.querySelector('#tun button').click();r.mein=gedrueckt();r.fokus=document.activeElement===document.querySelector('#tun button');
@@ -120,10 +117,23 @@ class Abschluss(Basis):
            r.ohne=[[],[6],[4,null,5,6],[7,6.5,6,5.5],[6,6,6,6]].map(v=>mit({stoerung:st({verlauf:v})}).t.includes('ist die Grenze erreicht'));
            r.faellt=mit({werte:tank('tank3',{wert:5,min:3}),stoerung:st({verlauf:[8,7,6,5]})}).t;
            mit({});r.andere=[...document.querySelectorAll('#andere li')].map(x=>x.textContent);
-           r.zwei=['tank3','tank1'].map((q,i)=>{mit({stoerung:i?null:DATEN.stoerung,werte:{...DATEN.werte,tank1:{...DATEN.werte.tank1,wert:12},tank4:{...DATEN.werte.tank4,wert:11}}});return [...document.querySelectorAll('#andere .aus')].map(x=>x.textContent)});
-           r.eis=(mit({stoerung:st({kalt:['tank3']})}),[...document.querySelectorAll('.kalt')].map(x=>x.dataset.n));
+           r.lage=document.querySelector('#lage b').textContent;r.zwei=['tank3','tank1'].map((q,i)=>{mit({stoerung:i?null:DATEN.stoerung,werte:{...DATEN.werte,tank1:{...DATEN.werte.tank1,wert:12},tank4:{...DATEN.werte.tank4,wert:11}}});r.mehr=document.querySelector('#lage b').textContent;return [...document.querySelectorAll('#andere .aus')].map(x=>x.textContent)});r.stumm=(mit({werte:tank('tank1',{wert:null})}),document.querySelector('#lage b').textContent);
+           r.lageRest=[{wert:9,max:3},{wert:null,max:3}].map(w=>{mit({rest:[{name:'Druck',einheit:'bar',...w}]});return document.querySelector('#lage b').textContent});
+           const w2={...DATEN.werte};delete w2.tank2;r.weg=[mit({stoerung:null,werte:w2}).h,document.querySelector('[data-n=tank2] [data-t=wert]').textContent];
+           r.blind=mit({werte:tank('tank3',{wert:null})}).t.includes('ist die Grenze erreicht');
+           mit({});mit({minute:830});document.querySelector('#plan button').click();r.minis=Math.max(...[...document.querySelectorAll('#andere [data-m]')].map(x=>x.children.length));document.querySelector('#plan button').click();
+           r.eis=(mit({stoerung:st({kalt:['tank3']})}),[...document.querySelectorAll('#schnitt [data-n].kalt')].map(x=>x.dataset.n));
            r.erholt=mit({werte:tank('tank3',{wert:1.6,min:2}),stoerung:st({verlauf:[1,1.2,1.4,1.6]})}).t.includes('ist die Grenze erreicht');
            const heiss={stoerung:null,werte:tank('tank1',{wert:9})};mit(heiss);document.querySelector('#tun button').click();r.pruefe=gedrueckt();mit({stoerung:null});mit(heiss);r.wieder=gedrueckt();
+           const plan=()=>[...document.querySelectorAll('#plan button')].map(x=>x.getAttribute('aria-pressed')+x.textContent),q=()=>document.querySelector('.quelle')?.textContent;
+           mit({});r.plan=plan();r.quelle=q();document.querySelectorAll('#plan button')[1].focus();document.querySelectorAll('#plan button')[1].click();r.haken=plan();r.planfokus=document.activeElement===document.querySelectorAll('#plan button')[1];
+           mit({minute:900});r.bleibt=plan();mit({stoerung:st({nr:'andere2'})});r.andrePlan=plan();mit({stoerung:st({nr:'q',quelle:undefined})});r.ohneQuelle=q();mit({stoerung:st({nr:'s',schritte:undefined})});r.ohneSchritte=[plan(),q()];
+           const nebenbei=(w)=>{const o=mit({stoerung:null,rest:[{an:'anlage',name:'Druck',einheit:'bar',...w}]});return [o.h,o.t,document.querySelector('#rest').textContent,document.querySelectorAll('#rest .aus').length,DATEN.werte.tank1&&document.querySelector('#schnitt [data-n]').dataset.n]};
+           const vier=['ventil3','tank3',undefined,'gibtsnicht'].map((an,i)=>({an,name:'W'+i,wert:1,max:3,einheit:''}));mit({rest:vier});r.zusammen=[[...document.querySelectorAll('#rest li:not(.frei)')].map(x=>x.textContent),document.querySelector('#frei').textContent];
+           mit({rest:Array.from({length:6},(_,i)=>({an:'tank1',name:'W'+i,wert:1,max:3,einheit:''}))});r.platz=document.querySelector('#rest li').getBoundingClientRect().bottom<=document.querySelector('main').getBoundingClientRect().bottom;
+           mit({});r.spalten=[document.querySelectorAll('#rest li').length,document.querySelector('#rest .stoer').textContent,document.querySelector('.neben')!==null];
+           r.rest=[nebenbei({wert:2,min:1,max:3}),nebenbei({wert:4,min:1,max:3}),nebenbei({wert:2}),nebenbei({wert:null,max:3})];
+           mit({stoerung:st({neben:['Anrufen','030 23125014']})});r.tel=document.querySelector('#tun a').getAttribute('href');mit({stoerung:st({neben:['Anrufen']})});r.ohneTel=document.querySelectorAll('#tun a').length;
            return r});o.fehler=fehler;console.log(JSON.stringify(o));await b.close()})()"""
         wurzel = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
         r = subprocess.run(["node", "-e", js, os.path.join(d, "index.html")], capture_output=True, text=True,
@@ -132,8 +142,8 @@ class Abschluss(Basis):
             self.skipTest("ohne Playwright")
         o = json.loads(r.stdout)
         self.assertEqual(o["fehler"], [])
-        self.assertEqual(o["start"]["rot"], ["ventil3", "tank3"])
-        self.assertIn("14 Minuten", o["start"]["t"])       # (8 − 6,4) °C bei 0,567 °C je 5 Minuten
+        self.assertEqual(o["start"]["rot"], ["tank3", "ventil3"])
+        self.assertIn("15 Minuten", o["start"]["t"])       # (6 − 5,1) °C bei 0,3 °C je 5 Minuten
         self.assertEqual((o["mein"], o["fokus"], o["neu"]), ("true", True, "false"))   # neue Störung ist nicht schon übernommen
         self.assertEqual((o["ruhig"]["h"], o["ruhig"]["rot"]), ("Alles läuft.", []))
         self.assertEqual(o["fehlt"]["h"], "Tank 1 meldet nichts.")
@@ -142,11 +152,33 @@ class Abschluss(Basis):
         for f in ("warm", "kalt"):                          # Grenze verletzt, aber keine Störmeldung
             self.assertEqual((o[f]["h"], o[f]["rot"]), ("Tank 1 ist außerhalb der Grenze.", ["tank1"]))
         self.assertEqual(o["ohne"], [False] * 5)            # zu kurz, Lücke, Erholung, gleichbleibend: keine Vorhersage
-        self.assertEqual(o["andere"], ["Tank 13,9 °C", "Tank 24,1 °C", "Tank 44,0 °C"])   # Handy: nichts verschwindet
-        self.assertEqual(o["zwei"], [["Tank 112,0 °C", "Tank 411,0 °C"], ["Tank 411,0 °C"]])   # zweiter Alarm bleibt sichtbar
+        self.assertEqual(o["andere"], ["Tank 13,9 °Cbis 6", "Tank 24,1 °Cbis 6", "Tank 44,0 °Cbis 6"])   # Handy: nichts verschwindet
+        self.assertEqual(o["zwei"], [["Tank 112,0 °Cbis 6", "Tank 411,0 °Cbis 6"], ["Tank 411,0 °Cbis 6"]])   # zweiter Alarm bleibt sichtbar
+        self.assertEqual((o["lage"], o["mehr"], o["stumm"]), ("Die anderen laufen normal", "1 weitere außerhalb", "1 ohne Wert oder Grenze"))
+        self.assertEqual(o["lageRest"], ["1 weitere außerhalb", "1 ohne Wert oder Grenze"])   # auch Nebenwerte
+        self.assertEqual(o["weg"], ["Tank 2 meldet nichts.", "n. v."])   # Station fehlt ganz in den Daten
+        self.assertEqual((o["blind"], o["minis"]), (False, 1))
         self.assertEqual(o["eis"], ["tank3"])
         self.assertFalse(o["erholt"])                       # schon außerhalb und auf dem Weg zurück
         self.assertEqual((o["pruefe"], o["wieder"]), ("true", "false"))   # dazwischen war alles gut: neue Meldung
+        s = ["Zulauf zu Tank 3 schließen", "Ventil 3 von Hand öffnen", "Bleibt es zu: Milch in Tank 1 umpumpen"]
+        offen = [f"false{i + 1}{t}" for i, t in enumerate(s)]
+        abgehakt = [offen[0], f"true✓{s[1]}13:43", offen[2]]
+        self.assertEqual((o["plan"], o["haken"], o["planfokus"]), (offen, abgehakt, True))
+        self.assertEqual((o["bleibt"], o["andrePlan"]), (abgehakt, offen))   # Uhrzeit bleibt stehen, neue Störung fängt neu an
+        self.assertIn("Beispiel", o["quelle"])
+        self.assertEqual(o["ohneQuelle"], "Quelle der Schritte fehlt")
+        self.assertEqual(o["ohneSchritte"], [[], "Für diese Störung sind keine Handlungsschritte hinterlegt."])
+        self.assertEqual(o["zusammen"], [["Tank 3W01 normal bis 3W11 normal bis 3"], "W21 normal bis 3W31 normal bis 3"])   # nie übereinander, nie der falschen Station zugeschrieben
+        self.assertTrue(o["platz"])
+        self.assertEqual(o["spalten"], [5, "Tank 3Füllstand74 %normal bis 95", True])   # Nebenwerte unter ihrer Station, gestörte Spalte rot
+        gut, zu_hoch, ohne_grenze, stumm = o["rest"]
+        self.assertEqual((gut[0], gut[2:]), ("Alles läuft.", ["KälteanlageDruck2 barnormal 1 bis 3", 0, "anlage"]))
+        self.assertEqual((zu_hoch[0], zu_hoch[3]), ("Druck ist außerhalb der Grenze.", 1))
+        self.assertIn("Ohne hinterlegte Grenze: Druck.", ohne_grenze[1])
+        self.assertEqual(ohne_grenze[2:], ["KälteanlageDruck2 barkeine Grenze hinterlegt", 0, "anlage"])
+        self.assertEqual((stumm[0], stumm[3]), ("Druck meldet nichts.", 0))
+        self.assertEqual((o["tel"], o["ohneTel"]), ("tel:03023125014", 0))   # keine erfundene Nummer
         self.assertIn("In 10 Minuten", o["faellt"])         # von 5 auf 3 bei 1 °C je 5 Minuten
 
     def test_foto_marken_sitzen_im_bild_und_schritte_haken_ab(self):

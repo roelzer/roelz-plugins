@@ -1,4 +1,4 @@
-"""Rote Ebenen der Vorlage leitwarte (bild_kern.py) mit echtem Blender, winzig gerechnet. Ohne eingerichtetes Blender übersprungen."""
+"""Rote Ebenen einzelner Stationen (bild_kern.py) mit echtem Blender, winzig gerechnet. Ohne eingerichtetes Blender übersprungen."""
 import os, pathlib, subprocess, tempfile, unittest
 
 P = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

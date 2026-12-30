@@ -1,6 +1,6 @@
 # Lizenzen
 
-Beim Kopieren mitnehmen und am Ziel stehen lassen. Szene, Bilder, HTML und CSS: eigene Arbeit, MIT wie das Plugin.
+Beim Kopieren mitnehmen und am Ziel stehen lassen. Zeichnung, HTML und CSS: eigene Arbeit, MIT wie das Plugin.
 
 ## Schrift Instrument Sans
 ```
