@@ -1,6 +1,6 @@
 # Änderungsprotokoll Dev-Team
 
-## 4.5.3 – Spiele-Prüfer: Versteckt-Test hängt nicht mehr vom Zufall ab
+## 4.5.4 – Spiele-Prüfer: Versteckt-Test hängt nicht mehr vom Zufall ab
 Anlass: roter Prüflauf auf main am 30.12.2026 (`test_versteckt_laeuft_weiter`), ohne Fehler in der geprüften Änderung.
 - **Behoben:** Ob ein Spiel bei verstecktem Tab weiterläuft (S10), prüfte `spielpruefen.mjs` mit zufälligem Startwert. Bei etwa 1 von 80 Startwerten änderte sich in den 3 Sekunden nichts Sichtbares, und der Hinweis fehlte. Jetzt gilt der feste Startwert `?seed=42` wie beim Bot.
 - **Neuer Test** mit genau so einem Pech-Startwert; er war vor der Behebung rot.
