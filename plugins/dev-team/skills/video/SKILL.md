@@ -69,7 +69,7 @@ Aus der Probe wird der Film: Ebenen bewegen, die ein bis zwei gerenderten Moment
 Bei drei Vierteln der Zeit liegt eine abgabefähige Fassung in `ausgabe/`, auch wenn noch Wünsche offen sind.
 
 ## 5. Prüfen (auch bei reinem Schnitt)
-1. `python3 <P>/fach/video/scripts/messen.py <video> --plattform … --format … --dauer … --json video/<name>/pruefung/messung.json` (Schnitt: `--art schnitt`), jedes `P0` beheben. Nach dem letzten Rendern noch einmal auf der Abgabedatei.
+1. `python3 <P>/fach/video/scripts/messen.py <video> --plattform … --format … --dauer … --json video/<name>/pruefung/messung.json` (Schnitt: `--art schnitt`), jedes `P0` beheben (Film nur mit einzelnen Geräuschen: `--nur-geraeusche`). Nach dem letzten Rendern noch einmal auf der Abgabedatei.
 2. `python3 <P>/fach/video/scripts/boegen.py <video> video/<name>/pruefung/bilder`, Bilder selbst ansehen.
 3. Zweiter Blick `scripts/ansehen.py` (Gemini, kostenlos, Google darf die Daten nutzen): bei Vertraulichem nur mit Simons Ja.
 4. Bei 3D einmal `scripts/massstab.py blatt` gegen `video/MASSSTAB/` (fehlt er: drei echte Vorbilder), Urteil mit `massstab.py urteil`.

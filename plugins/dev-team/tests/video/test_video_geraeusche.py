@@ -27,6 +27,12 @@ def test_unbekannter_name_nennt_die_auswahl(tmp_path):
     assert schnitt.tondatei(tmp_path, {"datei": "ton/a.wav"}) == tmp_path / "ton/a.wav"
 
 
+def test_sprecher_mit_geraeusch_wird_weiter_angeglichen():
+    klick, sprecher = {"geraeusch": "klick"}, {"datei": "sprecher.wav"}
+    assert "loudnorm" in schnitt.tonende([klick, sprecher]) and "loudnorm" in schnitt.tonende([sprecher])
+    assert "loudnorm" not in schnitt.tonende([klick, klick])
+
+
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg fehlt")
 def test_klick_sitzt_im_film(tmp_path):
     arbeit = tmp_path / "video" / "probe" / "arbeit"; (arbeit / "bilder" / "grob").mkdir(parents=True)

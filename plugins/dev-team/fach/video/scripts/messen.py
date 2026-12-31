@@ -290,7 +290,7 @@ def main():
 
     if m["ton"]:
         m.update(lautheit(arg.video))
-        if m["lufs"] is None or m["lufs"] < -40:
+        if m["lufs"] is None or m["lufs"] < (-60 if arg.nur_geraeusche else -40):
             if m["dauer"] > 15:
                 p0.append("F5: Tonspur praktisch stumm (%s LUFS) bei Film über 15 s" % m["lufs"])
             else:

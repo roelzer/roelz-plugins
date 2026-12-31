@@ -80,6 +80,11 @@ def tondatei(basis, x):
     return GERAEUSCHE / f"{x['geraeusch']}.wav"
 
 
+def tonende(ton):
+    """Letzter Schritt der Mischung: nur einzelne Geräusche bleiben, wie angegeben; sonst Sprecher-Lautheit."""
+    return "alimiter=limit=0.7:level=0" if all("geraeusch" in x for x in ton) else "loudnorm=I=-15:TP=-1.5:LRA=9"
+
+
 def schrift(pfad, px):
     return ImageFont.truetype(str(pfad), int(px))
 
@@ -322,7 +327,7 @@ def film(pfad, fein):
         k += ["-i", str(tondatei(basis, x))]
     if ton:
         # Einzelne Klicks auf −15 LUFS hochgezogen knallen (gemessen: Spitze −0,7 dBTP); „laut“ soll dann gelten
-        ende = "alimiter=limit=0.7:level=0" if all("geraeusch" in x for x in ton) else "loudnorm=I=-15:TP=-1.5:LRA=9"
+        ende = tonende(ton)
         fl = "".join(f"[{i + 1}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={x.get('laut', 1)},adelay={int(x.get('ab', 0) * 1000)}:all=1[a{i}];" for i, x in enumerate(ton))
         k += ["-filter_complex", fl + "".join(f"[a{i}]" for i in range(len(ton))) + f"amix={len(ton)}:normalize=0,apad,atrim=0:{st_gesamt:.3f},afade=t=out:st={max(0, st_gesamt - .6):.3f}:d=0.6,{ende}[a]", "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
     r = subprocess.run(k + ["-c:v", "copy", "-movflags", "+faststart", str(aus)], capture_output=True, text=True)
