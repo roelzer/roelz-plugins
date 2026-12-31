@@ -39,8 +39,8 @@ def test_klick_sitzt_im_film(tmp_path):
         "farben": {"text": "#222222", "leise": "#555555", "akzent": "#bb5522"}, "stationen": [{"bild": "1-a", "dauer": 3, "titel": "Probe"}],
         "ton": [{"geraeusch": "klick", "ab": 1.5, "laut": 0.4}]}), encoding="utf-8")
     r = subprocess.run(["python3", str(VIDEO / "scripts" / "schnitt.py"), "film", str(arbeit / "drehbuch.json")], capture_output=True, text=True); assert r.returncode == 0, r.stderr + r.stdout
-    roh = subprocess.run(["ffmpeg", "-v", "error", "-i", str(arbeit / "probe-grob.mp4"), "-f", "s16le", "-ac", "1", "-ar", "8000", "-"], capture_output=True).stdout
-    x = np.abs(np.frombuffer(roh, "<i2").astype("f4")); laut = np.flatnonzero(x > x.max() * .3) / 8000
+    roh = subprocess.run(["ffmpeg", "-v", "error", "-i", str(arbeit / "probe-grob.mp4"), "-f", "s16le", "-ac", "1", "-ar", "48000", "-"], capture_output=True).stdout
+    x = np.abs(np.frombuffer(roh, "<i2").astype("f4")); laut = np.flatnonzero(x > x.max() * .3) / 48000
     assert 300 < x.max() < 16000   # leise genug: nicht auf Sprecher-Lautheit hochgezogen
     assert 1.4 < laut[0] < 1.75 and laut[-1] < 2.1
     for schalter, sauber in ((["--nur-geraeusche"], True), ([], False)):
