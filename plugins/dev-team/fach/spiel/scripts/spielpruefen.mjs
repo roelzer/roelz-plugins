@@ -65,6 +65,7 @@ const spielServer = await server((req, res) => {
   fs.createReadStream(p).pipe(res);
 });
 const spielUrl = `http://127.0.0.1:${spielServer.address().port}/${encodeURI(startDatei)}`;
+const festeUrl = spielUrl + "?seed=42"; // gleicher Zufall in jedem Lauf (Bot, Versteckt-Test)
 const huelleServer = await server((req, res) => {
   res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
   res.end(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font:16px sans-serif}p{margin:0;padding:16px;height:400px;background:linear-gradient(#eee,#ccc)}iframe{display:block;width:100%;height:560px;border:0}</style></head>
@@ -249,8 +250,7 @@ const messDauer = SCHNELL ? 2000 : 3000;
 // ---------- 4. Bot (nur mit --bot): fester Zufall, zufällige Eingaben mit Rauschen, Punkte, Spielende, Neustart
 if (BOT) {
   const { ctx, seite } = await neueSeite(390, 844, true);
-  const url = spielUrl + (spielUrl.includes("?") ? "&" : "?") + "seed=42";
-  if (await oeffne(seite, url)) {
+  if (await oeffne(seite, festeUrl)) {
     const hat = await mitFrist(seite.evaluate(() => typeof window.game?.step === "function" && typeof window.render_game_to_text === "function"), 5000, false);
     if (!hat) melde("Hinweis", "S8", "Keine Bot-Schnittstelle (window.game.step und window.render_game_to_text fehlen). Spielbarkeit nicht belegt.");
     else {
@@ -307,9 +307,10 @@ if (BOT) {
 
 // ---------- 5. Versteckt = Pause (S10, Hinweis): Tab verstecken (visibilitychange), 3 s warten, Zustand vergleichen.
 // Läuft das Spiel versteckt weiter, stirbt der Spieler beim Tab-Wechsel oder das Spiel springt beim Zurückkommen.
+// Fester Startwert: Mit Zufall änderte sich in den 3 s manchmal nichts Sichtbares, dann sah „läuft weiter“ wie „pausiert“ aus.
 {
   const { ctx, seite } = await neueSeite(390, 844, true);
-  if (await oeffne(seite, spielUrl)) {
+  if (await oeffne(seite, festeUrl)) {
     const zustand = () => mitFrist(seite.evaluate(() => {
       let t; try { t = String(window.render_game_to_text()); } catch { return null; }
       let j; try { j = JSON.parse(t); } catch { return { text: t, modus: "" }; }

@@ -11,6 +11,8 @@ Vorlagen in tests/werkzeug/vorlagen/:
 - scrollt: flache Spielfläche ohne touch-action → S2 und S4 (Wisch im iframe scrollt die Seite).
 - sperrt: touch-action: none auf html/body → S5.
 - gut läuft bei verstecktem Tab weiter → S10 (Hinweis); pausiert (gut + visibilitychange) → kein S10.
+- pechstart: „gut“ mit einem Startwert, bei dem in den 3 s zufällig nichts Sichtbares passiert (etwa 1 von 80). Der
+  Prüfer muss S10 trotzdem finden, weil er selbst einen festen Startwert vorgibt (CI rot am 30.12.2026).
 Alle Läufe laufen parallel (je etwa 15 s). Braucht Node und Playwright mit Chromium.
 """
 
@@ -25,13 +27,25 @@ import pytest
 
 PLUGIN = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "fach", "spiel"))
 VORLAGEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "werkzeug", "vorlagen")
-LAEUFE = {"elfmeter": [], "werkstatt": [], "raetsel": [], "gut": ["--bot"], "scrollt": ["--bot"], "sperrt": [], "pausiert": []}
+LAEUFE = {"elfmeter": [], "werkstatt": [], "raetsel": [], "gut": ["--bot"], "scrollt": ["--bot"], "sperrt": [], "pausiert": [], "pechstart": []}
 _ERGEBNIS = {}
+
+
+def _spiel(name):
+    if name != "pechstart":
+        return os.path.join(VORLAGEN, name)
+    with open(os.path.join(VORLAGEN, "gut", "index.html"), encoding="utf-8") as d:
+        html = d.read()
+    assert html.count("Date.now() % 100000") == 1
+    ordner = tempfile.mkdtemp()
+    with open(os.path.join(ordner, "index.html"), "w", encoding="utf-8") as d:
+        d.write(html.replace("Date.now() % 100000", "218"))
+    return ordner
 
 
 def _lauf(name):
     aus = tempfile.mkdtemp()
-    p = subprocess.run(["node", os.path.join(PLUGIN, "scripts", "spielpruefen.mjs"), os.path.join(VORLAGEN, name), aus, "--schnell"] + LAEUFE[name],
+    p = subprocess.run(["node", os.path.join(PLUGIN, "scripts", "spielpruefen.mjs"), _spiel(name), aus, "--schnell"] + LAEUFE[name],
                        capture_output=True, text=True, timeout=300)
     with open(os.path.join(aus, "pruefung.json")) as d:
         j = json.load(d)
@@ -106,6 +120,10 @@ class Eichung(unittest.TestCase):
         j = ergebnis("gut")
         self.assertTrue(hinweise(j, "S10"), j["befunde"])
         self.assertTrue(j["versteckt"]["lief_weiter"])
+
+    def test_versteckt_nicht_vom_zufall_abhaengig(self):
+        j = ergebnis("pechstart")
+        self.assertTrue(hinweise(j, "S10"), j)
 
     def test_versteckt_pausiert(self):
         j = ergebnis("pausiert")
