@@ -20,7 +20,8 @@ Herkunft: Recherchen vom 18.11.2026 (`docs/personal/video-editor/recherche.md`, 
 - Unter Sprache 6–10 dB absenken.
 
 ## Geräusche
-- Die Geräusche der HyperFrames-Skills (`media-use/audio/assets/sfx/`, Lizenz laut deren `CREDITS.md`: Pixabay) und Simons Sammlung `~/.roelz-video/geraeusche/`. CC0 von Freesound nur, wenn Simon einen eigenen API-Schlüssel hinterlegt hat.
+- **Zuerst die sieben mitgelieferten** in `geraeusche/` (alle CC0, Zeilen für die Lizenzdatei stehen in deren `LIZENZEN.md`): `wisch`, `zisch` (schneller, härter), `blatt`, `klick`, `schalter`, `kamera`, `kamera-alt`. In `schnitt.py` genügt der Name: `{"geraeusch": "klick", "ab": 2.1, "laut": 0.4}`; sonst die Datei ins Projekt kopieren.
+- Reicht das nicht: die Geräusche der HyperFrames-Skills (`media-use/audio/assets/sfx/`, Lizenz laut deren `CREDITS.md`: Pixabay) und Simons Sammlung `~/.roelz-video/geraeusche/`. CC0 von Freesound nur, wenn Simon einen eigenen API-Schlüssel hinterlegt hat.
 - Sparsam, nur auf Schlüsselmomente (Ankommen eines wichtigen Elements, Klick, Ergebnis). Nicht derselbe Whoosh bei jedem Schnitt.
 - Der Klang setzt ein Frame nach dem Bild ein. Keine selbst erzeugten Pieptöne.
 
@@ -31,7 +32,7 @@ Simon will verschiedene Stimmen, auch Charakterstimmen mit Gefühl. Die Stimme �
 - **Tempo:** Erzähler etwa 2,0–2,4 Wörter pro Sekunde auf Deutsch; die Bilder richten sich nach der Sprecherspur, nicht umgekehrt.
 
 ## Mischung und Messung
-- Endmischung −16 bis −14 LUFS, True Peak höchstens −1 dBTP, zweistufig mit `ffmpeg loudnorm` (erst messen, dann angleichen).
+- Endmischung −16 bis −14 LUFS, True Peak höchstens −1 dBTP, zweistufig mit `ffmpeg loudnorm` (erst messen, dann angleichen). Ausnahme: Hat der Film nur einzelne Geräusche, wird nicht hochgezogen (`schnitt.py` lässt sie so laut wie angegeben, 0.4 bis 0.8), und `messen.py` läuft mit `--nur-geraeusche`.
 - `scripts/messen.py` prüft das.
 - **Du kannst nicht hören.** Im Bericht stehen die Messwerte und der Satz, dass Simon den Ton am Probevideo (Stufe 2) und an der Vorschau anhören muss.
 

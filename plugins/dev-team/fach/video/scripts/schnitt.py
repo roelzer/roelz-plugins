@@ -20,7 +20,8 @@ drehbuch.json (Pfade relativ zur Datei; Schriften holt scripts/holen.py --schrif
       "wechsel": "wisch",              // Übergang in dieses Bild: "blende" bei gleicher Kamera, sonst "wisch" (kommt von selbst)
       "farben": {"text": "#f4efe4"} } ],
   "satt": 1.18,                                                         // Farbkraft des ganzen Films
-  "ton": [{"datei": "ton/plaetschern.wav", "ab": 0.8, "laut": 0.6}] }          // optional; Sprecher genauso
+  "ton": [{"datei": "ton/plaetschern.wav", "ab": 0.8, "laut": 0.6}, {"geraeusch": "klick", "ab": 2.1, "laut": 0.4}] }   // optional; Sprecher genauso
+Mitgelieferte Geräusche (frei, CC0): wisch, zisch, blatt, klick, schalter, kamera, kamera-alt. Nur auf Schlüsselmomente, "ab" = Bild plus 0,03 s.
 """
 import json, math, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -64,6 +65,19 @@ def einsetzen(bild, grund):
     gy = np.where((y[0] < 4) & (np.arange(H) < H / 2) | (y[-1] > H - 5) & (np.arange(H) >= H / 2), np.where((np.arange(H) >= y[0]) & (np.arange(H) <= y[-1]), s, -1), gy)
     w = weich(np.minimum(gx[None, :], gy[:, None]) / s)[..., None]
     return grund + (bild - grund) * w
+
+
+GERAEUSCHE = Path(__file__).resolve().parent.parent / "geraeusche"
+
+
+def tondatei(basis, x):
+    """Eigene Datei neben dem Drehbuch oder ein mitgeliefertes Geräusch ({"geraeusch": "klick"})."""
+    if "geraeusch" not in x:
+        return basis / x["datei"]
+    da = sorted(p.stem for p in GERAEUSCHE.glob("*.wav"))
+    if x["geraeusch"] not in da:
+        sys.exit(f"Geräusch „{x['geraeusch']}“ gibt es nicht. Mitgeliefert: {', '.join(da)}")
+    return GERAEUSCHE / f"{x['geraeusch']}.wav"
 
 
 def schrift(pfad, px):
@@ -286,7 +300,7 @@ def film(pfad, fein):
     t0 = time.time(); pfad = Path(pfad).resolve(); basis = pfad.parent; d = json.loads(pfad.read_text(encoding="utf-8")); W, H = d.get("groesse", [1920, 1080]); fps = d.get("fps", 30)
     if not fein:
         W, H = W // 2, H // 2
-    fehlt = [x["datei"] for x in d.get("ton", []) if not (basis / x["datei"]).exists()]
+    fehlt = [x["datei"] for x in d.get("ton", []) if not tondatei(basis, x).exists()]
     if fehlt:
         sys.exit(f"Tondatei fehlt: {', '.join(fehlt)} (Pfade im Drehbuch relativ zu {basis})")
     u = d.get("ueberblendung", .5); plan, s = [], 0.0
@@ -305,10 +319,12 @@ def film(pfad, fein):
     aus = basis.parent / "ausgabe" / f"{name}.mp4" if fein else basis / f"{name}-grob.mp4"; aus.parent.mkdir(exist_ok=True)
     k = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(liste)]; ton = d.get("ton", [])
     for x in ton:
-        k += ["-i", str(basis / x["datei"])]
+        k += ["-i", str(tondatei(basis, x))]
     if ton:
+        # Einzelne Klicks auf −15 LUFS hochgezogen knallen (gemessen: Spitze −0,7 dBTP); „laut“ soll dann gelten
+        ende = "alimiter=limit=0.7:level=0" if all("geraeusch" in x for x in ton) else "loudnorm=I=-15:TP=-1.5:LRA=9"
         fl = "".join(f"[{i + 1}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={x.get('laut', 1)},adelay={int(x.get('ab', 0) * 1000)}:all=1[a{i}];" for i, x in enumerate(ton))
-        k += ["-filter_complex", fl + "".join(f"[a{i}]" for i in range(len(ton))) + f"amix={len(ton)}:normalize=0,apad,atrim=0:{st_gesamt:.3f},afade=t=out:st={max(0, st_gesamt - .6):.3f}:d=0.6,loudnorm=I=-15:TP=-1.5:LRA=9[a]", "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+        k += ["-filter_complex", fl + "".join(f"[a{i}]" for i in range(len(ton))) + f"amix={len(ton)}:normalize=0,apad,atrim=0:{st_gesamt:.3f},afade=t=out:st={max(0, st_gesamt - .6):.3f}:d=0.6,{ende}[a]", "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
     r = subprocess.run(k + ["-c:v", "copy", "-movflags", "+faststart", str(aus)], capture_output=True, text=True)
     if r.returncode:
         sys.exit(r.stderr[-600:])
