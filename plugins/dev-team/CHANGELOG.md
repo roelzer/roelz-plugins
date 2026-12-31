@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.5.8 – Video: sieben freie Geräusche liegen bei
+Anlass: Simon teilte am 31.12.2026 ein Video über eine Geräusche-Sammlung; Nützliches daraus soll das Team von selbst einsetzen.
+- **Neu:** Wischen, Zischen, Blättern, Klick, Schalter und zwei Kameras in `fach/video/geraeusche/`, alle CC0, Herkunft in `LIZENZEN.md`. Klänge mit unklaren Rechten sind bewusst nicht dabei. Im Drehbuch genügt der Name: `{"geraeusch": "klick", "ab": 2.1}`.
+- **Behoben:** Ein Film nur mit einzelnen Geräuschen wurde auf Sprecher-Lautheit hochgezogen (Spitze −0,7 dBTP, erlaubt −1). Jetzt bleibt er so laut wie angegeben; `messen.py --nur-geraeusche` wertet dort nur Spitzen.
+- **Gemessen** (Erklärvideo ohne Material und Netz vertonen, je 2 Läufe, vor der Lautheits-Änderung): alt 0/2 vertont, neu 2/2. Wie es klingt, hat niemand angehört.
+
 ## 4.5.7 – Spiele-Prüfer: Versteckt-Test hängt nicht mehr vom Zufall ab
 Anlass: roter Prüflauf auf main am 30.12.2026 (`test_versteckt_laeuft_weiter`), ohne Fehler in der geprüften Änderung.
 - **Behoben:** Ob ein Spiel bei verstecktem Tab weiterläuft (S10), prüfte `spielpruefen.mjs` mit zufälligem Startwert. Bei etwa 1 von 80 Startwerten änderte sich in den 3 Sekunden nichts Sichtbares, und der Hinweis fehlte. Jetzt gilt der feste Startwert `?seed=42` wie beim Bot.

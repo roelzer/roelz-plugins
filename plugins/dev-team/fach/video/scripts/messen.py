@@ -239,6 +239,7 @@ def main():
     a.add_argument("--srt")
     a.add_argument("--json")
     a.add_argument("--hf-check", help="JSON-Ausgabe von `hyperframes check --json` zum Einrechnen")
+    a.add_argument("--nur-geraeusche", action="store_true", help="Film hat bewusst nur einzelne Geräusche, keine Musik, keinen Sprecher: dann zählen Spitzen, nicht −16…−14 LUFS")
     a.add_argument("--art", choices=["komposition", "schnitt"], default="komposition",
                    help="schnitt = Bild stammt aus vorhandenem Material (z. B. Interview vor ruhigem Hintergrund): "
                         "lange Strecken ohne neue Bildinformation sind dann nur ein Hinweis, kein P0")
@@ -289,13 +290,16 @@ def main():
 
     if m["ton"]:
         m.update(lautheit(arg.video))
-        if m["lufs"] is None or m["lufs"] < -40:
+        if m["lufs"] is None or m["lufs"] < (-60 if arg.nur_geraeusche else -40):
             if m["dauer"] > 15:
                 p0.append("F5: Tonspur praktisch stumm (%s LUFS) bei Film über 15 s" % m["lufs"])
             else:
                 hinweise.append("Tonspur stumm – nur in Ordnung, wenn bewusst für stummes Abspielen gebaut")
         else:
-            if not -16.5 <= m["lufs"] <= -13.5:
+            if arg.nur_geraeusche:
+                m["nur_geraeusche"] = True
+                hinweise.append("Nur einzelne Geräusche: Lautheit %.1f LUFS nicht gewertet" % m["lufs"])
+            elif not -16.5 <= m["lufs"] <= -13.5:
                 p0.append("F5: Lautheit %.1f LUFS (Ziel −16…−14)" % m["lufs"])
             if m["true_peak_dbtp"] is not None and m["true_peak_dbtp"] > -1.0:
                 p0.append("F5: True Peak %.1f dBTP (> −1)" % m["true_peak_dbtp"])
