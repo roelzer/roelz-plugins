@@ -1,5 +1,10 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.5.10 – Website: Kamerafahrt kommt immer als Vorschlag mit
+Anlass: Simon, 01.01.2027, nach dem Vergleich in 4.5.9: „Gut dann nehmen wir das auch immer noch als Vorschlag mit“.
+- **Neu (Punkt 6, gilt auch gründlich):** Die Seite entsteht weiter aus einer eigenen Idee. Hat der Betrieb ein starkes Foto und mindestens sechs eigene, liegt danach die Kamerafahrt mit seinen Fotos als zweiter Entwurf bei, mit zwei Bildern. Sagt Simon „Fahrt“, wird sie der Einstieg.
+- **Geprüft** an einer echten Töpferei, 1 Lauf: Vorschlag war dabei, getrennt von der Seite, 15 statt 11 Minuten (ein Lauf gegen einen). Der gründliche Weg ist nicht eigens geprüft.
+
 ## 4.5.9 – Website: Baustein „Fahrt rückwärts“ und vier fertige Scroll-Abläufe
 Anlass: Simon, 01.01.2027, zu einem Reel, in dem fertige Designs nachgebaut statt neue erfunden werden: „werden wir das hier machen“.
 - **Neu:** Baustein `e5-fahrt-rueckwaerts`: Das erste Foto hängt in einer Wand aus allen Arbeiten, die Wand steckt in Zeichnung, Plan oder Haus des Betriebs. Dazu `wissen/ablaeufe.md` mit vier Abläufen nach MotionSites (MIT).
