@@ -1,6 +1,6 @@
 // Fahrt rückwärts. Alles hängt an einem Wert, der Scrollweite u (in Bildschirmhöhen); zurückscrollen spielt rückwärts.
 // Die Wand baut sich selbst aus den Fotos unter .b-arbeiten und füllt jeden Bildschirm, auch das Handy hochkant.
-// Ohne .b-ziel endet die Fahrt auf der Wand (wenn es keine Zeichnung, keinen Plan und kein Foto vom Haus gibt).
+// Ohne .b-ziel endet die Fahrt auf der Wand, .b-zielsatz bleibt dann weg (wenn es keine Zeichnung, keinen Plan und kein Foto vom Haus gibt).
 (function () {
   var EINSTELLUNGEN = {
     spalten: 3.2, spaltenHandy: 1.9,   // so viele Fotos passen auf der Wand nebeneinander auf den Schirm
@@ -13,13 +13,14 @@
   var E = EINSTELLUNGEN, $ = function (q) { return fahrt.querySelector(q); };
   var fahrt = document.querySelector(".b-fahrt"), arbeiten = [].slice.call(document.querySelectorAll(".b-arbeiten img"));
   if (!fahrt || !arbeiten.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var buehne = $(".b-buehne"), held = $(".b-held"), titel = $(".b-titel"), wort = $(".b-wandwort"), satz = $(".b-zielsatz"), ziel = $(".b-ziel");
+  var buehne = $(".b-buehne"), held = $(".b-held"), titel = $(".b-titel"), wort = $(".b-wandwort"), satz = $(".b-zielsatz"), ziel = $(".b-ziel[data-fenster]");
   var F = ziel && ziel.dataset.fenster.split(/[ ,]+/).map(Number), zb = ziel && ziel.querySelector("img");
   var ende = ziel ? E.ziel[1] + 0.25 : E.wand[1] + 0.5;
   var fenster = document.createElement("div"), wand = document.createElement("div");
   fenster.className = "b-fenster"; wand.className = "b-wand"; fenster.setAttribute("aria-hidden", "true");
   fenster.appendChild(wand); buehne.insertBefore(fenster, held);
   if (ziel) fenster.before(ziel);
+  if (zb) { zb.loading = "eager"; if (!zb.complete) zb.addEventListener("load", messen); } // erst mit Bildmaßen stimmt das Fenster
   fahrt.style.setProperty("--b-laenge", ende + 1); fahrt.classList.add("b-faehrt");
   if (!ziel && satz) satz.style.display = "none";
 
@@ -59,7 +60,7 @@
       for (v = 0; v < n && nachbarn.indexOf(j) >= 0; v++) j = (j + 1) % n;
       belegt[p[0] + "," + p[1]] = j;
       var b = new Image(); b.decoding = "async"; b.alt = ""; b.src = arbeiten[j].currentSrc || arbeiten[j].src;
-      b.style.cssText = "width:" + c + "px;height:" + ch + "px;left:" + (p[0] * (c + g) - c / 2) + "px;top:" + (p[1] * (ch + g) - ch / 2) + "px"; wand.appendChild(b);
+      b.style.cssText = "max-width:none;max-height:none;width:" + c + "px;height:" + ch + "px;left:" + (p[0] * (c + g) - c / 2) + "px;top:" + (p[1] * (ch + g) - ch / 2) + "px"; wand.appendChild(b);
     });
   }
   function zeige(el, a) { if (!el) return; el.style.opacity = a; el.style.visibility = a > 0.01 ? "" : "hidden"; }
@@ -93,7 +94,7 @@
   }
   function los() { if (!laeuft) { laeuft = true; requestAnimationFrame(lauf); } }
   addEventListener("scroll", los, { passive: true });
-  var breite = innerWidth; // Adressleiste am Handy ändert nur die Höhe: nicht neu aufbauen
-  addEventListener("resize", function () { if (innerWidth !== breite || Math.abs(innerHeight - h) > 160) { breite = innerWidth; messen(); } });
+  var breite = innerWidth, luft = matchMedia("(pointer: coarse)").matches ? 160 : 0; // Adressleiste am Handy ändert nur die Höhe: nicht neu aufbauen
+  addEventListener("resize", function () { if (innerWidth !== breite || Math.abs(innerHeight - h) > luft) { breite = innerWidth; messen(); } });
   addEventListener("load", messen); messen();
 })();

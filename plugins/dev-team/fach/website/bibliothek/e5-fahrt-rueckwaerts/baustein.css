@@ -4,10 +4,13 @@
    Achtung: Kein Elternteil darf overflow hidden/auto haben, sonst bleibt die Bühne nicht stehen (clip geht). */
 .b-fahrt { --b-fokus: 50% 50%; --b-papier: #f3f0e8; --b-tinte: #1d1f1c; --b-fuge-farbe: #f3f0e8; --b-rand: clamp(20px, 3.4vw, 56px);
   --b-schatten: linear-gradient(0deg, rgb(0 0 0 / .72), rgb(0 0 0 / .12) 60%, rgb(0 0 0 / .3)); position: relative; background: var(--b-papier); color: var(--b-tinte); }
-.b-fahrt img { display: block; max-width: none; }
+.b-fahrt .b-buehne img { display: block; max-width: none; max-height: none; }
 .b-buehne { position: relative; }
+.b-fahrt, .b-fahrt * { box-sizing: border-box; }
+.b-fahrt :is(h1, h2, p) { margin: 0; }
+.b-titel :is(h1, p), .b-zielsatz :is(h2, p) { color: inherit; }
 .b-held { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: #222; }
-.b-held img { width: 100%; height: 100%; object-fit: cover; object-position: var(--b-fokus); }
+.b-fahrt .b-held img { width: 100%; height: 100%; object-fit: cover; object-position: var(--b-fokus); }
 .b-held::after { content: ""; position: absolute; inset: 0; background: var(--b-schatten); opacity: var(--b-dunkel, 1); }
 .b-buehne { display: flex; flex-direction: column; }
 .b-held { order: 0; } .b-titel { order: 1; } .b-ziel { order: 2; } .b-zielsatz { order: 3; }
@@ -16,7 +19,7 @@
 .b-titel > * { pointer-events: auto; }
 .b-titel h1 { font-size: min(10.4vw, 22svh); line-height: .96; letter-spacing: -.03em; }
 .b-titel p { max-width: 19em; padding-bottom: .5em; }
-.b-ziel img { width: 100%; height: auto; }
+.b-fahrt .b-ziel img { width: 100%; height: auto; }
 .b-zielsatz { padding: 2rem var(--b-rand) 4rem; }
 .b-zielsatz h2, .b-wandwort { font-size: min(7.4vw, 15svh); line-height: .98; letter-spacing: -.03em; text-wrap: balance; }
 .b-zielsatz p { max-width: 24em; margin-top: .9em; }
@@ -26,7 +29,7 @@
 .b-faehrt { height: calc(var(--b-laenge) * 100vh); height: calc(var(--b-laenge) * 100svh); }
 .b-faehrt .b-buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: block; }
 .b-faehrt .b-ziel, .b-faehrt .b-held, .b-faehrt .b-fenster { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
-.b-faehrt .b-ziel img { width: 100%; height: 100%; }
+.b-faehrt .b-buehne .b-ziel img { width: 100%; height: 100%; }
 .b-faehrt .b-held { width: 100%; height: 100%; }
 .b-fenster { overflow: hidden; background: var(--b-fuge-farbe); }
 .b-wand { position: absolute; left: 50%; top: 50%; will-change: transform; }
