@@ -13,14 +13,14 @@
   var E = EINSTELLUNGEN, $ = function (q) { return fahrt.querySelector(q); };
   var fahrt = document.querySelector(".b-fahrt"), arbeiten = [].slice.call(document.querySelectorAll(".b-arbeiten img"));
   if (!fahrt || !arbeiten.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var buehne = $(".b-buehne"), held = $(".b-held"), titel = $(".b-titel"), wort = $(".b-wort"), satz = $(".b-satz"), ziel = $(".b-ziel");
+  var buehne = $(".b-buehne"), held = $(".b-held"), titel = $(".b-titel"), wort = $(".b-wandwort"), satz = $(".b-zielsatz"), ziel = $(".b-ziel");
   var F = ziel && ziel.dataset.fenster.split(/[ ,]+/).map(Number), zb = ziel && ziel.querySelector("img");
   var ende = ziel ? E.ziel[1] + 0.25 : E.wand[1] + 0.5;
   var fenster = document.createElement("div"), wand = document.createElement("div");
   fenster.className = "b-fenster"; wand.className = "b-wand"; fenster.setAttribute("aria-hidden", "true");
   fenster.appendChild(wand); buehne.insertBefore(fenster, held);
   if (ziel) fenster.before(ziel);
-  fahrt.style.setProperty("--b-laenge", ende + 1); fahrt.classList.add("b-an");
+  fahrt.style.setProperty("--b-laenge", ende + 1); fahrt.classList.add("b-faehrt");
   if (!ziel && satz) satz.style.display = "none";
 
   var w, h, c, ch, T0, T1, ex, ey, fw, fh, rest, oben, u = -1, letzte = 0, laeuft = false;

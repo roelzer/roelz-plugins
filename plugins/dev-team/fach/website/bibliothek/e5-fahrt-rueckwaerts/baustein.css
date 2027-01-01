@@ -4,35 +4,35 @@
    Achtung: Kein Elternteil darf overflow hidden/auto haben, sonst bleibt die Bühne nicht stehen (clip geht). */
 .b-fahrt { --b-fokus: 50% 50%; --b-papier: #f3f0e8; --b-tinte: #1d1f1c; --b-fuge-farbe: #f3f0e8; --b-rand: clamp(20px, 3.4vw, 56px);
   --b-schatten: linear-gradient(0deg, rgb(0 0 0 / .72), rgb(0 0 0 / .12) 60%, rgb(0 0 0 / .3)); position: relative; background: var(--b-papier); color: var(--b-tinte); }
-.b-fahrt img { display: block; }
+.b-fahrt img { display: block; max-width: none; }
 .b-buehne { position: relative; }
 .b-held { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: #222; }
 .b-held img { width: 100%; height: 100%; object-fit: cover; object-position: var(--b-fokus); }
 .b-held::after { content: ""; position: absolute; inset: 0; background: var(--b-schatten); opacity: var(--b-dunkel, 1); }
 .b-buehne { display: flex; flex-direction: column; }
-.b-held { order: 0; } .b-titel { order: 1; } .b-ziel { order: 2; } .b-satz { order: 3; }
+.b-held { order: 0; } .b-titel { order: 1; } .b-ziel { order: 2; } .b-zielsatz { order: 3; }
 .b-titel { position: absolute; z-index: 3; left: var(--b-rand); right: var(--b-rand); bottom: auto; top: 0; height: 100vh; height: 100svh; padding-bottom: clamp(24px, 4vh, 48px); color: #fff;
   display: flex; align-items: flex-end; justify-content: space-between; gap: 3vw; flex-wrap: wrap; align-content: flex-end; pointer-events: none; }
 .b-titel > * { pointer-events: auto; }
 .b-titel h1 { font-size: min(10.4vw, 22svh); line-height: .96; letter-spacing: -.03em; }
 .b-titel p { max-width: 19em; padding-bottom: .5em; }
 .b-ziel img { width: 100%; height: auto; }
-.b-satz { padding: 2rem var(--b-rand) 4rem; }
-.b-satz h2, .b-wort { font-size: min(7.4vw, 15svh); line-height: .98; letter-spacing: -.03em; text-wrap: balance; }
-.b-satz p { max-width: 24em; margin-top: .9em; }
-.b-wort { display: none; }
+.b-zielsatz { padding: 2rem var(--b-rand) 4rem; }
+.b-zielsatz h2, .b-wandwort { font-size: min(7.4vw, 15svh); line-height: .98; letter-spacing: -.03em; text-wrap: balance; }
+.b-zielsatz p { max-width: 24em; margin-top: .9em; }
+.b-wandwort { display: none; }
 
 /* Mit Fahrt */
-.b-an { height: calc(var(--b-laenge) * 100vh); height: calc(var(--b-laenge) * 100svh); }
-.b-an .b-buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: block; }
-.b-an .b-ziel, .b-an .b-held, .b-an .b-fenster { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
-.b-an .b-ziel img { width: 100%; height: 100%; }
-.b-an .b-held { width: 100%; height: 100%; }
+.b-faehrt { height: calc(var(--b-laenge) * 100vh); height: calc(var(--b-laenge) * 100svh); }
+.b-faehrt .b-buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: block; }
+.b-faehrt .b-ziel, .b-faehrt .b-held, .b-faehrt .b-fenster { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.b-faehrt .b-ziel img { width: 100%; height: 100%; }
+.b-faehrt .b-held { width: 100%; height: 100%; }
 .b-fenster { overflow: hidden; background: var(--b-fuge-farbe); }
 .b-wand { position: absolute; left: 50%; top: 50%; will-change: transform; }
-.b-wand > * { position: absolute; object-fit: cover; }
-.b-an .b-satz { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 22svh var(--b-rand) clamp(24px, 5vh, 56px); background: linear-gradient(0deg, var(--b-papier) 45%, transparent); }
-.b-an .b-wort { display: block; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 30svh var(--b-rand) clamp(24px, 5vh, 56px); color: #fff; background: linear-gradient(0deg, rgb(0 0 0 / .8), transparent); }
+.b-wand > * { position: absolute; max-width: none; max-height: none; object-fit: cover; }
+.b-faehrt .b-zielsatz { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 22svh var(--b-rand) clamp(24px, 5vh, 56px); background: linear-gradient(0deg, var(--b-papier) 45%, transparent); }
+.b-faehrt .b-wandwort { display: block; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 30svh var(--b-rand) clamp(24px, 5vh, 56px); color: #fff; background: linear-gradient(0deg, rgb(0 0 0 / .8), transparent); }
 
 /* Danach: dieselben Arbeiten groß, jede mit Namen */
 .b-arbeiten { padding: clamp(4rem, 12vh, 9rem) clamp(20px, 3.4vw, 56px); display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(1.5rem, 3vw, 3.5rem); align-items: end; }
@@ -41,7 +41,7 @@
 .b-arbeiten figure:nth-of-type(4n+1) { grid-column: span 7; } .b-arbeiten figure:nth-of-type(4n) { grid-column: span 7; }
 .b-arbeiten img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .b-arbeiten figcaption { margin-top: .6em; }
-@media (max-width: 760px) { .b-titel { display: block; height: auto; top: auto; } .b-an .b-titel { bottom: 0; }
-  .b-fahrt:not(.b-an) .b-titel { top: 0; height: 100svh; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-end; gap: 1rem; }
-  .b-titel h1 { font-size: 14vw; margin-bottom: .3em; } .b-satz h2, .b-wort { font-size: 12vw; }
+@media (max-width: 760px) { .b-titel { display: block; height: auto; top: auto; } .b-faehrt .b-titel { bottom: 0; }
+  .b-fahrt:not(.b-faehrt) .b-titel { top: 0; height: 100svh; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-end; gap: 1rem; }
+  .b-titel h1 { font-size: 14vw; margin-bottom: .3em; } .b-zielsatz h2, .b-wandwort { font-size: 12vw; }
   .b-arbeiten figure:nth-of-type(n) { grid-column: 1 / -1; } }

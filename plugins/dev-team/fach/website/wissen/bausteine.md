@@ -15,7 +15,7 @@ Risiko: gemessen auf einem Laptop ohne Grafikkarte.
 | E2 Aufziehen | Eine eingerückte Bild- oder Videokarte zieht beim Scrollen zur vollen Breite auf, der Satz darüber bleibt ruhig | `clip-path: inset()` oder `scale` mit `scrub` | gering | gering | Zoox |
 | E3 Ein Objekt baut sich auf | Das Werkstück setzt sich Teil für Teil zusammen (Schrank, Fliesenfeld, Wappen) | SVG oder Bildebenen mit transform; 3D nur nach `3d-leistung.md` | mittel bis hoch | mittel | SFH, Schreinerei |
 | E4 Licht und Tageszeit | Über dem Ort wird es Abend, Lichter gehen an | Bildebenen und Überblendung, Farbverlauf in CSS-Variablen | mittel | gering | SFH |
-| E5 Fahrt rückwärts | Das erste Foto hängt in einer Wand aus allen Arbeiten, die Wand steckt in Zeichnung, Plan oder Haus (Baustein `e5-fahrt-rueckwaerts`) | sticky, transform und clip-path aus einer Scrollweite | gering | gering | MotionSites |
+| E5 Fahrt rückwärts | Das erste Foto hängt in einer Wand aus allen Arbeiten, die Wand steckt in Zeichnung, Plan oder Haus (Baustein `e5-fahrt-rueckwaerts`; wann und wie: `ablaeufe.md`) | sticky, transform und clip-path aus einer Scrollweite | gering | gering | MotionSites |
 
 ## Leistungen, Angebot
 | Bauform | Was man sieht | Technik | Aufwand | Risiko | Vorbild |

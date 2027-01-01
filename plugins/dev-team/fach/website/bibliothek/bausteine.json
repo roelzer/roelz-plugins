@@ -78,7 +78,7 @@
     "genutzt_in": [],
     "herkunft": "nach einem Reel (01.01.2027), an der Seite eines Handwerksbetriebs erprobt, neu geschrieben und neutralisiert",
     "gemessen": {
-      "fps_normal": 61,
+      "fps_normal": 59,
       "fps_4x": 60,
       "datum": "2027-01-01",
       "renderer": "SwiftShader (nur Vergleich)"

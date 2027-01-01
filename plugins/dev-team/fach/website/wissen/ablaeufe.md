@@ -2,7 +2,7 @@
 
 Anlass: Simon, 01.01.2027, zu einem Reel, in dem fertige Designs nachgebaut statt neue erfunden werden: „werden wir das hier machen“. Abläufe nach „cinematic-scroll-websites“ von MotionSites (MIT, siehe LIZENZEN.md), gekürzt auf das, was ohne bezahlte Film-KI mit echten Fotos des Betriebs geht.
 
-**Ein Ablauf trägt die Seite.** Wähl den ersten, dessen Bedingung erfüllt ist, und schreib ihn in `arbeit/hauptidee.md`. Passt keiner, gilt deine eigene Idee. Übernommen wird der Ablauf; Farben, Schrift, Worte und Bilder kommen vom Betrieb.
+**Zuerst die eigene Idee.** Gemessen am 01.01.2027 an zwei echten Betrieben: Die Seite mit eigener Idee zum Anfassen gewann drei von vier Blindurteilen gegen „Fahrt rückwärts“. Nimm einen Ablauf, wenn Simon ihn will oder keine Idee die Tausch-Probe besteht, dann den ersten, dessen Bedingung erfüllt ist. Er trägt die Seite und steht in `arbeit/hauptidee.md`. Übernommen wird der Ablauf; Farben, Schrift, Worte und Bilder kommen vom Betrieb.
 
 | Ablauf | Geht, wenn | Was beim Scrollen passiert |
 |---|---|---|
