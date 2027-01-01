@@ -1,0 +1,47 @@
+{
+  "id": "e5-fahrt-rueckwaerts",
+  "abschnitt": "einstieg",
+  "name": "Fahrt rückwärts",
+  "lautstaerke": "laut",
+  "bauform": "E5",
+  "was_man_sieht": "Das stärkste Foto füllt den Schirm. Beim Scrollen fährt die Kamera zurück: Es hängt in einer Wand aus allen Arbeiten, und die Wand steckt im Fenster einer Zeichnung, eines Plans oder des eigenen Hauses. Danach stehen die Arbeiten groß untereinander.",
+  "technik": "position: sticky, transform und clip-path aus einer Scrollweite; Wand baut sich aus den Fotos der Arbeiten",
+  "vorbild": "MotionSites „Renaissance Film“ (MIT), nur der Ablauf, eigener Code",
+  "slots": [
+    "held (stärkstes Foto, ab 1600 px breit)",
+    "titel",
+    "zeile",
+    "wort",
+    "arbeiten[]: {foto, name}, mindestens 6",
+    "ziel (Zeichnung, Plan, Haus; entfällt ohne passendes Bild)",
+    "satz"
+  ],
+  "stellschrauben": [
+    "data-fenster",
+    "--b-fokus",
+    "--b-papier",
+    "--b-tinte",
+    "--b-schatten",
+    "--b-fuge-farbe",
+    "EINSTELLUNGEN.spalten",
+    "EINSTELLUNGEN.form",
+    "EINSTELLUNGEN.fokus",
+    "EINSTELLUNGEN.wand",
+    "EINSTELLUNGEN.ziel",
+    "EINSTELLUNGEN.zielLage"
+  ],
+  "abwandeln": [
+    "Zielbild (Handzeichnung, Haus, Werkstattfenster, Karte) oder Ende auf der Wand",
+    "Form und Fuge der Wandfotos",
+    "Lage und Schrift des Titels"
+  ],
+  "reduzierte_bewegung": "Foto, Zielbild und Arbeiten stehen untereinander",
+  "genutzt_in": [],
+  "herkunft": "nach einem Reel (01.01.2027), an der Seite eines Handwerksbetriebs erprobt, neu geschrieben und neutralisiert",
+  "gemessen": {
+    "fps_normal": 58,
+    "fps_4x": 59,
+    "datum": "2027-01-01",
+    "renderer": "SwiftShader (nur Vergleich)"
+  }
+}

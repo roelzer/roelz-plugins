@@ -1,5 +1,11 @@
 # Änderungsprotokoll Dev-Team
 
+## 4.5.9 – Website: Baustein „Fahrt rückwärts“ und vier fertige Scroll-Abläufe
+Anlass: Simon, 01.01.2027, zu einem Reel, in dem fertige Designs nachgebaut statt neue erfunden werden: „werden wir das hier machen“.
+- **Neu:** Baustein `e5-fahrt-rueckwaerts`: Das erste Foto hängt in einer Wand aus allen Arbeiten, die Wand steckt in Zeichnung, Plan oder Haus des Betriebs. Dazu `wissen/ablaeufe.md` mit vier Abläufen nach MotionSites (MIT).
+- **Gemessen** an zwei echten Betrieben, je 1 Lauf, je 2 blinde Urteile: „erst fertiger Ablauf“ gegen „erst eigene Idee“ 7 · 7 gegen 8,5 · 8 und 7,5 · 6,5 gegen 8 · 6,5. Drei von vier Urteilen für die eigene Idee. Deshalb bleibt der Website-Skill, wie er ist; der Ablauf ist Ersatz, wenn keine eigene Idee trägt, oder auf Simons Wunsch.
+- **Im Einsatz gefunden und behoben:** Der Baustein teilte sich Klassennamen mit `s6` und `s7`, und Bildregeln der Seite (`max-width: 100%`, `height: auto`) machten die Fotowand unsichtbar. Aus der unabhängigen Prüfung: Zielbild wird auch bei spätem Laden richtig vermessen, Fenstergröße am Laptop ändert nichts mehr falsch, Titel bleibt lesbar.
+
 ## 4.5.8 – Video: sieben freie Geräusche liegen bei
 Anlass: Simon teilte am 31.12.2026 ein Video über eine Geräusche-Sammlung; Nützliches daraus soll das Team von selbst einsetzen.
 - **Neu:** Wischen, Zischen, Blättern, Klick, Schalter und zwei Kameras in `fach/video/geraeusche/`, alle CC0, Herkunft in `LIZENZEN.md`. Klänge mit unklaren Rechten sind bewusst nicht dabei. Im Drehbuch genügt der Name: `{"geraeusch": "klick", "ab": 2.1}`.
